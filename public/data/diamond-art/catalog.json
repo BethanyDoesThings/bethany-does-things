@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "description": "Curated Diamond Art puzzle library. Published puzzles are selected automatically for players.",
+  "schemaVersion": 2,
+  "description": "Curated Diamond Art puzzle library. Each puzzle may have separate Standard and Mobile artwork. Published puzzles are selected automatically for players.",
   "collections": [
     {
       "id": "characters",
@@ -18,6 +18,7 @@
       "id": "bethany",
       "title": "Bethany",
       "image": "/artwork/characters/cartoon-bethany.png",
+      "mobileImage": null,
       "thumbnail": "/artwork/characters/cartoon-bethany.png",
       "category": "characters",
       "description": "Bethany's cartoon character portrait.",
@@ -27,6 +28,7 @@
       "id": "evan",
       "title": "Evan",
       "image": "/artwork/characters/cartoon-evan.png",
+      "mobileImage": null,
       "thumbnail": "/artwork/characters/cartoon-evan.png",
       "category": "characters",
       "description": "Evan's cartoon character portrait.",
@@ -36,6 +38,7 @@
       "id": "auggie",
       "title": "Auggie",
       "image": "/artwork/characters/cartoon-auggie.png",
+      "mobileImage": null,
       "thumbnail": "/artwork/characters/cartoon-auggie.png",
       "category": "characters",
       "description": "Auggie's cartoon character portrait.",
@@ -45,6 +48,7 @@
       "id": "rucca",
       "title": "Rucca",
       "image": "/artwork/characters/cartoon-rucca.png",
+      "mobileImage": null,
       "thumbnail": "/artwork/characters/cartoon-rucca.png",
       "category": "characters",
       "description": "Rucca's cartoon character portrait.",
