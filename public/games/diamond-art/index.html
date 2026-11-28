@@ -290,6 +290,7 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 }
 .winner-test-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .winner-test-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px){.tile{touch-action:manipulation;min-width:0;min-height:0}.board-frame{gap:2px;padding:3px}.board-card{padding:8px}.tile-number{font-size:clamp(9px,2.7vw,13px)}}
 </style>
 </head>
 <body>
@@ -367,14 +368,16 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 (() => {
 "use strict";
 const grid=document.querySelector("#diamond-grid"),status=document.querySelector("#game-status");
-const key=document.querySelector("#colour-key"),sizes={easy:30,standard:50,hard:70};
+const key=document.querySelector("#colour-key"),sizes={easy:30,standard:50,hard:70},mobileQuery=window.matchMedia("(max-width:760px)");
+function isMobileLayout(){return mobileQuery.matches;}
+function puzzleArtwork(puzzle){return isMobileLayout()?(puzzle.mobileImage||puzzle.mobile_image||puzzle.image):puzzle.image;}
 let catalog=null,puzzles=[],activePuzzle=null,level="standard",size=50,palette={},selected=1,started=true,solution=[],cells=[],revealed=false;
 const engine=window.DiamondArtEngine;
 function setStatus(message,success=false){status.textContent=message;status.classList.toggle("success",success);}
 function updateDifficulty(){
  const preset=catalog?.difficultyPresets?.[level]||{gridSize:sizes[level]};
- size=preset.gridSize||sizes[level];palette=engine.getPaletteForDifficulty(level);
- document.querySelector("#grid-size").textContent=size+" × "+size;
+ size=isMobileLayout()?15:(preset.gridSize||sizes[level]);palette=engine.getPaletteForDifficulty(level);
+ document.querySelector("#grid-size").textContent=size+" × "+size+(isMobileLayout()?" · Mobile":"");
  document.querySelector("#colour-count").textContent=Object.keys(palette).length;
  document.querySelectorAll(".difficulty").forEach(b=>b.classList.toggle("active",b.dataset.level===level));
  renderKey();
@@ -394,7 +397,7 @@ function renderKey(){
 function render(){
  grid.innerHTML="";grid.style.setProperty("--grid",size);grid.setAttribute("aria-label",size+" by "+size+" diamond art grid");
  if(revealed){
-  const image=document.createElement("img");image.src=activePuzzle.image;image.alt="Completed mystery artwork";
+  const image=document.createElement("img");image.src=puzzleArtwork(activePuzzle);image.alt="Completed mystery artwork";
   image.style.cssText="width:100%;height:100%;object-fit:cover;display:block;border-radius:4px";
   grid.style.display="block";grid.append(image);return;
  }
@@ -517,7 +520,7 @@ async function loadPuzzle(puzzle){
  setStatus("Preparing your mystery picture…");
  document.querySelector("#start-button").disabled=true;
  try{
-  const converted=await engine.convertImageToGrid(puzzle.image,size,palette);
+  const converted=await engine.convertImageToGrid(puzzleArtwork(puzzle),size,palette);
   if(activePuzzle?.id!==puzzle.id)return;
   solution=converted.solution;cells=Array(size*size).fill(0);
   document.querySelector("#start-button").disabled=false;
@@ -546,6 +549,7 @@ document.querySelector("#new-button").addEventListener("click",newPuzzle);
 const menu=document.querySelector(".menu-toggle"),nav=document.querySelector(".primary-nav");
 menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰";});
 nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.textContent="☰";}});
+mobileQuery.addEventListener("change",()=>{updateDifficulty();if(activePuzzle)loadPuzzle(activePuzzle);});
 async function init(){
  try{
   catalog=await engine.loadCatalog();
