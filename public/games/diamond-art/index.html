@@ -30,7 +30,7 @@
 .settings-card .settings-content{padding:10px 14px 13px;background:linear-gradient(180deg,#fff8ff,#ead5ff);color:#21102f}.small-label{font-size:13px;font-weight:1000;margin:0 0 5px}.difficulty-row{display:flex;gap:5px;margin-bottom:10px}.difficulty{flex:1;border:1px solid #bf8bdc;border-radius:99px;padding:5px 6px;color:#321447;background:linear-gradient(#fff,#e8cafa);font-size:12px;font-weight:1000;cursor:pointer;box-shadow:0 2px 0 #b98bd2}.difficulty.active{color:white;border-color:#f9a0ff;background:linear-gradient(#f02cc8,#b6009e);box-shadow:0 2px 0 #7b0874}.stat-line{font-size:13px;font-weight:900;margin:6px 0}.action{width:100%;min-height:37px;border-radius:99px;margin-top:7px;border:2px solid #b980e2;background:linear-gradient(#fff,#e5c6ff);color:#321047;font-weight:1000;font-size:14px;box-shadow:0 3px 0 #a36bc5,inset 0 1px 3px white;cursor:pointer}.action.start{background:linear-gradient(#20e879,#00ae4f);border-color:#8cffae;color:#fff;text-shadow:0 1px 2px #00612d;box-shadow:0 3px 0 #087a39,0 0 10px #00e55a77}.action:hover{filter:brightness(1.07);transform:translateY(-1px)}.action:disabled{opacity:.5;cursor:not-allowed}
 .status{min-height:20px;margin:10px 0 0;text-align:center;color:#ffe7ff;font-size:13px;font-weight:900}.status.success{color:#9bffcf}
 @media(max-width:1050px){.site-header{gap:12px}.brand-link{width:82px}.nav-link{font-size:12px}.game-layout{grid-template-columns:190px minmax(300px,1fr) 210px;gap:12px}.game-shell{padding:18px}.banner{height:115px}.banner img{height:120px}}
-@media(max-width:760px){.site-header{height:68px;padding:0 12px}.brand-link{width:78px}.menu-toggle{display:block;margin-left:auto}.primary-nav{display:none;position:absolute;top:68px;left:0;right:0;background:#08070b;padding:10px 18px;flex-direction:column;align-items:stretch}.primary-nav.open{display:flex}.nav-link{height:46px;font-size:15px}.tiktok-link{font-size:11px;padding:9px 11px}.scene{width:96vw}.banner{height:100px}.banner img{height:110px}.game-shell{padding:12px;border-radius:25px}.game-layout{grid-template-columns:1fr;gap:12px}.board-card{order:1}.right-column{order:2;grid-template-columns:1fr 1fr;align-items:start}.info-card{order:3}.objective-list{gap:10px}.objective-list li{font-size:13px}.key-card .key-grid{gap:5px;padding:9px}.colour-item{gap:5px}.swatch{width:23px;height:23px}.settings-card .settings-content{padding:9px}.difficulty-row{flex-wrap:wrap}.difficulty{font-size:10px}.game-shell{background:#180629eF}}
+@media(max-width:760px){.site-header{height:68px;padding:0 12px}.brand-link{width:78px}.menu-toggle{display:block;margin-left:auto}.primary-nav{display:none;position:absolute;top:68px;left:0;right:0;background:#08070b;padding:10px 18px;flex-direction:column;align-items:stretch}.primary-nav.open{display:flex}.nav-link{height:46px;font-size:15px}.tiktok-link{font-size:11px;padding:9px 11px}.scene{width:96vw}.banner{height:100px}.banner img{height:110px}.game-shell{padding:12px;border-radius:25px}.game-layout{grid-template-columns:1fr;gap:12px}.board-card{order:1}.right-column{order:2;grid-template-columns:1fr 1fr;align-items:start}.left-column{order:3}.objective-list{gap:10px}.objective-list li{font-size:13px}.key-card .key-grid{gap:5px;padding:9px}.colour-item{gap:5px}.swatch{width:23px;height:23px}.settings-card .settings-content{padding:9px}.difficulty-row{flex-wrap:wrap}.difficulty{font-size:10px}.game-shell{background:#180629eF}}
 @media(max-width:480px){.right-column{grid-template-columns:1fr}.board-card{padding:6px}.banner{height:88px}.banner img{height:98px}.game-shell{padding:9px}.tiktok-link{font-size:0;gap:0}.tiktok-link span{font-size:18px}.nav-link[aria-current=page]:after{display:none}}
 @media(min-width:761px) and (max-height:850px){.banner{height:112px}.banner img{height:118px}.game-shell{padding:16px 22px}.tile:after{width:1.5px;height:1.5px}}
 @media(max-width:760px){body{background-attachment:scroll;background-position:center top;background-size:auto 100vh}.mobile-note{display:block}}
@@ -231,8 +231,9 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 
 .board-card{aspect-ratio:auto}
 /* Completed artwork download panel */
+.left-column{display:flex;flex-direction:column;gap:36px;min-width:0}
 .save-art-card{
- margin-top:64px;padding:14px 16px;text-align:center;
+ margin-top:0;padding:14px 16px;text-align:center;
  border:2px solid #b98bd2;border-radius:16px;
  background:linear-gradient(145deg,#241039,#160923);
  box-shadow:inset 0 0 14px #b34bff22;
@@ -309,6 +310,7 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 <div class="banner"><img src="https://raw.githubusercontent.com/BethanyDoesThings/bethany-does-things/main/assets/images/backgrounds/diamond-art-banner.webp" alt="Diamond Art Puzzle" fetchpriority="high"></div>
 <section class="game-shell" aria-label="Diamond Art Puzzle">
 <div class="game-layout">
+<div class="left-column">
 <aside class="info-card">
 <div class="card-heading"><span class="heading-icon">◈</span><h2>The Objective</h2></div>
 <ul class="objective-list">
@@ -317,13 +319,14 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 <li><span class="tick">✓</span><span>Complete every diamond to reveal the hidden picture.</span></li>
 </ul>
 <div class="ornament"><span>✦ ◈ ✦</span></div>
+</aside>
 <div class="save-art-card" aria-label="Save completed diamond art">
  <h2 class="save-art-title">Save Your Diamond Art</h2>
  <p class="save-art-help" id="save-art-help">Complete the puzzle to unlock your download.</p>
  <button id="save-art-button" class="save-art-button" type="button" disabled>⬇ Save Your Diamond Art</button>
  <button id="winner-test-button" class="winner-test-button" type="button">★ Winner Test</button>
 </div>
-</aside>
+</div>
 <section class="board-card" aria-label="Diamond art grid">
 <div id="diamond-grid" class="board-frame" style="--grid:50" role="grid" aria-label="50 by 50 diamond art grid"></div>\n<div id="celebration-overlay" class="celebration-overlay" aria-hidden="true"></div>
 <p id="game-status" class="status" aria-live="polite">Your mystery picture is ready. Choose a colour to begin.</p>
