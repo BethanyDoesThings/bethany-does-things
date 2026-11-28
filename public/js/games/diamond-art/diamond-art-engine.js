@@ -136,9 +136,10 @@
     }
     return best;
   }
-  async function prepareImage(url,level) {
+  async function prepareImage(url,level,gridSizeOverride=null) {
     const settings={easy:{size:30,colours:6,blur:0.7},standard:{size:50,colours:10,blur:0.25},hard:{size:70,colours:14,blur:0}};
-    const preset=settings[level]||settings.standard;
+    const preset={...(settings[level]||settings.standard)};
+    if(Number.isInteger(gridSizeOverride)&&gridSizeOverride>0)preset.size=gridSizeOverride;
     const image=await loadImage(url);
     const canvas=document.createElement("canvas");
     canvas.width=preset.size;canvas.height=preset.size;
