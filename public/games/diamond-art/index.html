@@ -457,20 +457,28 @@ function launchCelebration(){
  const overlay=document.querySelector("#celebration-overlay");
  overlay.innerHTML="";
  const symbols=["★","✦","✧","⭐"];
- // Scatter launch points around the complete perimeter, then send particles radially outward.
- for(let i=0;i<112;i++){
+ // Distribute launch points evenly along all four straight edges of the square grid.
+ for(let i=0;i<128;i++){
   const particle=document.createElement("span");
   const isStar=i%3===0;
   particle.className="celebration-particle"+(isStar?" star":" spark");
   if(isStar)particle.textContent=symbols[i%symbols.length];
-  const angle=Math.random()*Math.PI*2;
-  const radiusX=50+Math.cos(angle)*49;
-  const radiusY=50+Math.sin(angle)*49;
-  const distance=90+Math.random()*190;
-  particle.style.setProperty("--origin-x",radiusX+"%");
-  particle.style.setProperty("--origin-y",radiusY+"%");
-  particle.style.setProperty("--dx",(Math.cos(angle)*distance)+"px");
-  particle.style.setProperty("--dy",(Math.sin(angle)*distance)+"px");
+  const edgePosition=(i/128)*4;
+  let x,y;
+  if(edgePosition<1){x=edgePosition*100;y=0;}
+  else if(edgePosition<2){x=100;y=(edgePosition-1)*100;}
+  else if(edgePosition<3){x=100-(edgePosition-2)*100;y=100;}
+  else{x=0;y=100-(edgePosition-3)*100;}
+  // Add a little variation while keeping each launch attached to a square edge.
+  const jitter=(Math.random()-.5)*5;
+  if(y===0||y===100)x=Math.max(0,Math.min(100,x+jitter));
+  else y=Math.max(0,Math.min(100,y+jitter));
+  const vx=x-50,vy=y-50,length=Math.hypot(vx,vy)||1;
+  const distance=105+Math.random()*200;
+  particle.style.setProperty("--origin-x",x+"%");
+  particle.style.setProperty("--origin-y",y+"%");
+  particle.style.setProperty("--dx",(vx/length*distance)+"px");
+  particle.style.setProperty("--dy",(vy/length*distance)+"px");
   particle.style.setProperty("--spin",((Math.random()>.5?1:-1)*(140+Math.random()*600))+"deg");
   particle.style.setProperty("--size",(isStar?14+Math.random()*20:4+Math.random()*8)+"px");
   particle.style.setProperty("--delay",(Math.random()*.42)+"s");
