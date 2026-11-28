@@ -253,16 +253,17 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 .save-art-button.ready:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .save-art-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-/* Completion celebration: fireworks and gold stars burst from both grid edges */
+/* 360-degree celebration bursts from all around the circular grid */
 .board-card{position:relative}
 .celebration-overlay{
  position:absolute;z-index:12;left:0;top:0;width:100%;aspect-ratio:1;
  pointer-events:none;overflow:visible;
 }
 .celebration-particle{
- position:absolute;top:50%;left:var(--origin);font-size:var(--size,22px);
- line-height:1;opacity:0;filter:drop-shadow(0 0 5px #ffd84a);
- animation:diamond-firework 1.65s cubic-bezier(.12,.72,.2,1) var(--delay,0s) forwards;
+ position:absolute;left:var(--origin-x);top:var(--origin-y);
+ font-size:var(--size,22px);line-height:1;opacity:0;
+ filter:drop-shadow(0 0 5px #ffd84a);
+ animation:diamond-firework 1.8s cubic-bezier(.12,.72,.2,1) var(--delay,0s) forwards;
 }
 .celebration-particle.spark{
  width:var(--size,8px);height:var(--size,8px);border-radius:50%;
@@ -271,10 +272,10 @@ body{min-height:2400px;height:auto;overflow-y:visible;background-attachment:scro
 }
 .celebration-particle.star{color:#ffe45b;text-shadow:0 0 5px #fff4a3,0 0 13px #ffb300}
 @keyframes diamond-firework{
- 0%{opacity:0;transform:translate(0,-50%) scale(.25) rotate(0deg)}
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0deg)}
  12%{opacity:1}
- 75%{opacity:1}
- 100%{opacity:0;transform:translate(var(--dx),calc(-50% + var(--dy))) scale(1.15) rotate(var(--spin,180deg))}
+ 76%{opacity:1}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--spin,180deg))}
 }
 @media(prefers-reduced-motion:reduce){
  .celebration-particle{animation-duration:.4s}
@@ -456,57 +457,77 @@ function launchCelebration(){
  const overlay=document.querySelector("#celebration-overlay");
  overlay.innerHTML="";
  const symbols=["★","✦","✧","⭐"];
- for(const side of ["left","right"]){
-  for(let i=0;i<34;i++){
-   const particle=document.createElement("span");
-   const isStar=i%3===0;
-   particle.className="celebration-particle"+(isStar?" star":" spark");
-   if(isStar)particle.textContent=symbols[i%symbols.length];
-   const distance=110+Math.random()*210;
-   const direction=side==="left"?-1:1;
-   particle.style.setProperty("--origin",side==="left"?"0%":"100%");
-   particle.style.setProperty("--dx",(direction*distance)+"px");
-   particle.style.setProperty("--dy",((Math.random()-.5)*460)+"px");
-   particle.style.setProperty("--spin",((Math.random()>.5?1:-1)*(120+Math.random()*540))+"deg");
-   particle.style.setProperty("--size",(isStar?14+Math.random()*18:4+Math.random()*7)+"px");
-   particle.style.setProperty("--delay",(Math.random()*.22)+"s");
-   overlay.append(particle);
-  }
+ // Scatter launch points around the complete perimeter, then send particles radially outward.
+ for(let i=0;i<112;i++){
+  const particle=document.createElement("span");
+  const isStar=i%3===0;
+  particle.className="celebration-particle"+(isStar?" star":" spark");
+  if(isStar)particle.textContent=symbols[i%symbols.length];
+  const angle=Math.random()*Math.PI*2;
+  const radiusX=50+Math.cos(angle)*49;
+  const radiusY=50+Math.sin(angle)*49;
+  const distance=90+Math.random()*190;
+  particle.style.setProperty("--origin-x",radiusX+"%");
+  particle.style.setProperty("--origin-y",radiusY+"%");
+  particle.style.setProperty("--dx",(Math.cos(angle)*distance)+"px");
+  particle.style.setProperty("--dy",(Math.sin(angle)*distance)+"px");
+  particle.style.setProperty("--spin",((Math.random()>.5?1:-1)*(140+Math.random()*600))+"deg");
+  particle.style.setProperty("--size",(isStar?14+Math.random()*20:4+Math.random()*8)+"px");
+  particle.style.setProperty("--delay",(Math.random()*.42)+"s");
+  overlay.append(particle);
  }
- setTimeout(()=>{overlay.innerHTML="";},2300);
+ setTimeout(()=>{overlay.innerHTML="";},2800);
 }
 function playCompletionCheer(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return;
  try{
   const audio=new AudioContextClass();
-  const master=audio.createGain();master.gain.value=.42;master.connect(audio.destination);
-  // A short layered crowd-like cheer made locally in the browser.
-  const length=Math.floor(audio.sampleRate*1.35);
-  const buffer=audio.createBuffer(1,length,audio.sampleRate);
-  const data=buffer.getChannelData(0);
-  for(let i=0;i<length;i++){
-   const t=i/audio.sampleRate;
-   const envelope=Math.min(1,t*9)*Math.max(0,1-t/1.35);
-   data[i]=(Math.random()*2-1)*envelope*(.65+.35*Math.sin(t*17));
+  const master=audio.createGain();master.gain.value=.8;master.connect(audio.destination);
+  const now=audio.currentTime;
+  const duration=3.2;
+
+  // Several independently filtered, slowly swelling noise layers create a broad crowd roar.
+  const makeCrowdLayer=(low,high,volume,phase)=>{
+   const length=Math.ceil(audio.sampleRate*duration);
+   const buffer=audio.createBuffer(1,length,audio.sampleRate);
+   const data=buffer.getChannelData(0);
+   for(let i=0;i<length;i++){
+    const t=i/audio.sampleRate;
+    const swell=Math.pow(Math.max(0,Math.sin(Math.PI*t/duration)),.55);
+    const movement=.68+.22*Math.sin(t*(2.1+phase)*Math.PI)+.1*Math.sin(t*(4.4+phase)*Math.PI);
+    data[i]=(Math.random()*2-1)*swell*movement;
+   }
+   const source=audio.createBufferSource();source.buffer=buffer;
+   const band=audio.createBiquadFilter();band.type="bandpass";
+   band.frequency.value=(low+high)/2;band.Q.value=(low+high)/(high-low);
+   const gain=audio.createGain();
+   gain.gain.setValueAtTime(.001,now);
+   gain.gain.linearRampToValueAtTime(volume,now+.55+phase*.08);
+   gain.gain.setValueAtTime(volume,now+1.5);
+   gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+   source.connect(band);band.connect(gain);gain.connect(master);source.start(now);
+  };
+  makeCrowdLayer(250,650,.32,.2);    // lower crowd roar
+  makeCrowdLayer(650,1450,.24,.8);   // mid-range voices
+  makeCrowdLayer(1450,3100,.12,1.4); // distant higher-pitched cheers
+
+  // Irregular applause: short, bright noise bursts with slightly varied timing.
+  for(let i=0;i<34;i++){
+   const start=now+.25+Math.random()*2.45;
+   const length=Math.floor(audio.sampleRate*(.035+Math.random()*.045));
+   const buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
+   for(let n=0;n<length;n++){
+    const fade=1-n/length;
+    data[n]=(Math.random()*2-1)*fade;
+   }
+   const source=audio.createBufferSource();source.buffer=buffer;
+   const filter=audio.createBiquadFilter();filter.type="highpass";filter.frequency.value=1100+Math.random()*1300;
+   const gain=audio.createGain();gain.gain.value=.07+Math.random()*.1;
+   source.connect(filter);filter.connect(gain);gain.connect(master);source.start(start);
   }
-  const noise=audio.createBufferSource();noise.buffer=buffer;
-  const band=audio.createBiquadFilter();band.type="bandpass";band.frequency.value=850;band.Q.value=.65;
-  const noiseGain=audio.createGain();noiseGain.gain.setValueAtTime(.001,audio.currentTime);
-  noiseGain.gain.linearRampToValueAtTime(.34,audio.currentTime+.16);
-  noiseGain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+1.3);
-  noise.connect(band);band.connect(noiseGain);noiseGain.connect(master);noise.start();
-  // Bright three-note victory fanfare over the cheer.
-  [523.25,659.25,783.99,1046.5].forEach((frequency,index)=>{
-   const osc=audio.createOscillator(),gain=audio.createGain();
-   osc.type="triangle";osc.frequency.value=frequency;
-   const start=audio.currentTime+.05+index*.13;
-   gain.gain.setValueAtTime(.001,start);
-   gain.gain.linearRampToValueAtTime(.16,start+.035);
-   gain.gain.exponentialRampToValueAtTime(.001,start+.42);
-   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+.45);
-  });
-  setTimeout(()=>audio.close().catch(()=>{}),1900);
+  // No synthesized melody: keep the focus on the crowd and applause.
+  setTimeout(()=>audio.close().catch(()=>{}),3900);
  }catch(error){console.warn("Completion sound unavailable:",error);}
 }
 function paint(i){
