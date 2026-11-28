@@ -487,56 +487,13 @@ function launchCelebration(){
  setTimeout(()=>{overlay.innerHTML="";},2800);
 }
 function playCompletionCheer(){
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass)return;
- try{
-  const audio=new AudioContextClass();
-  const master=audio.createGain();master.gain.value=.8;master.connect(audio.destination);
-  const now=audio.currentTime;
-  const duration=3.2;
-
-  // Several independently filtered, slowly swelling noise layers create a broad crowd roar.
-  const makeCrowdLayer=(low,high,volume,phase)=>{
-   const length=Math.ceil(audio.sampleRate*duration);
-   const buffer=audio.createBuffer(1,length,audio.sampleRate);
-   const data=buffer.getChannelData(0);
-   for(let i=0;i<length;i++){
-    const t=i/audio.sampleRate;
-    const swell=Math.pow(Math.max(0,Math.sin(Math.PI*t/duration)),.55);
-    const movement=.68+.22*Math.sin(t*(2.1+phase)*Math.PI)+.1*Math.sin(t*(4.4+phase)*Math.PI);
-    data[i]=(Math.random()*2-1)*swell*movement;
-   }
-   const source=audio.createBufferSource();source.buffer=buffer;
-   const band=audio.createBiquadFilter();band.type="bandpass";
-   band.frequency.value=(low+high)/2;band.Q.value=(low+high)/(high-low);
-   const gain=audio.createGain();
-   gain.gain.setValueAtTime(.001,now);
-   gain.gain.linearRampToValueAtTime(volume,now+.55+phase*.08);
-   gain.gain.setValueAtTime(volume,now+1.5);
-   gain.gain.exponentialRampToValueAtTime(.001,now+duration);
-   source.connect(band);band.connect(gain);gain.connect(master);source.start(now);
-  };
-  makeCrowdLayer(250,650,.32,.2);    // lower crowd roar
-  makeCrowdLayer(650,1450,.24,.8);   // mid-range voices
-  makeCrowdLayer(1450,3100,.12,1.4); // distant higher-pitched cheers
-
-  // Irregular applause: short, bright noise bursts with slightly varied timing.
-  for(let i=0;i<34;i++){
-   const start=now+.25+Math.random()*2.45;
-   const length=Math.floor(audio.sampleRate*(.035+Math.random()*.045));
-   const buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
-   for(let n=0;n<length;n++){
-    const fade=1-n/length;
-    data[n]=(Math.random()*2-1)*fade;
-   }
-   const source=audio.createBufferSource();source.buffer=buffer;
-   const filter=audio.createBiquadFilter();filter.type="highpass";filter.frequency.value=1100+Math.random()*1300;
-   const gain=audio.createGain();gain.gain.value=.07+Math.random()*.1;
-   source.connect(filter);filter.connect(gain);gain.connect(master);source.start(start);
-  }
-  // No synthesized melody: keep the focus on the crowd and applause.
-  setTimeout(()=>audio.close().catch(()=>{}),3900);
- }catch(error){console.warn("Completion sound unavailable:",error);}
+ const cheer=document.querySelector("#completion-cheer");
+ if(!cheer)return;
+ cheer.currentTime=0;
+ const playback=cheer.play();
+ if(playback&&typeof playback.catch==="function"){
+  playback.catch(error=>console.warn("Completion sound unavailable:",error));
+ }
 }
 function paint(i){
  if(revealed)return;
@@ -596,5 +553,6 @@ async function init(){
 init();
 })();
 </script>
+<audio id="completion-cheer" preload="auto" src="/assets/audio/diamond-art-cheer.mp3"></audio>
 </body>
 </html>
