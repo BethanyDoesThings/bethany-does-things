@@ -143,7 +143,7 @@ async function handleJigsaw(request, env, url) {
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 4096 || height > 4096) {
       return json({ error: "Invalid generated image dimensions." }, 400, cors);
     }
-    const key = "jigsaw/versions/" + puzzleId + "/" + pieceCount + ".webp";
+    const key = "jigsaw/versions/" + puzzleId + "/" + pieceCount + "-" + crypto.randomUUID() + ".webp";
     const previous = await env.JIGSAW_DB.prepare(
       "SELECT generated_object_key FROM jigsaw_puzzle_versions WHERE puzzle_id = ? AND piece_count = ?"
     ).bind(puzzleId, pieceCount).first();
