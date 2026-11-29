@@ -59,7 +59,7 @@ function validatePlacements(game,placements,guessTargetId,guessSpyId){
  if(guessTargetId===guessSpyId)return {ok:false,reason:'The Target and Spy must be two different people.'};
  const layoutCorrect=game.people.every(p=>placements[p.id]&&placements[p.id].row===p.solution.row&&placements[p.id].col===p.solution.col);
  const targetCorrect=guessTargetId===game.targetId,spyCorrect=guessSpyId===game.spyId;
- return {ok:true,layoutCorrect,targetCorrect,spyCorrect,correct:layoutCorrect&&targetCorrect&&spyCorrect,actualTargetId:game.targetId,actualSpyId:game.spyId};
+ return {ok:true,layoutCorrect,targetCorrect,spyCorrect,correct:layoutCorrect&&targetCorrect&&spyCorrect,targetId:game.targetId,spyId:game.spyId};
 }
 root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms,version:'2.0.0'});
 })(window);
