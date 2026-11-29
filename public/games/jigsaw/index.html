@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:Nunito,system-ui,sans-serif;background:#080714 url('/assets/images/backgrounds/jigsaw-puzzle-background.png') center top / 100% auto repeat-y}
 header{height:72px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;background:#09070df2;border-bottom:1px solid #a84bc4}header a{color:#fff;text-decoration:none;font-weight:900}.wrap{width:min(1440px,96vw);margin:auto;padding:24px 0 48px}
 h1{margin:0;font-size:clamp(28px,4vw,42px)}.intro{color:#e4d2ef;margin:5px 0 20px}
-.toolbar{display:none!important}.game-controls{display:grid;gap:9px;margin:14px 0 16px}.difficulty-menu{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px;border:1px solid #8d66a5;border-radius:999px;background:linear-gradient(110deg,#f6eaff,#e9c8f8);box-shadow:0 4px 0 #75458e}.difficulty-label{color:#34154b;font-weight:900;padding:0 8px}.difficulty-option{flex:1;min-width:68px;padding:9px 12px;border:1px solid #b17acb;border-radius:999px;color:#3c1755;background:linear-gradient(180deg,#fff,#e9d5f5);font-weight:900;box-shadow:0 3px 0 #a779bd}.difficulty-option.active{color:#fff;background:linear-gradient(120deg,#a329d1,#e20ac0);border-color:#ff8de9;box-shadow:0 0 12px #f14bd8,0 3px 0 #842c9f}.difficulty-value{display:none!important}.game-status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.game-controls label{font-size:13px;font-weight:900;color:#f1dffb}.game-controls select,.game-controls button{width:100%}.game-controls>.secondary{width:100%}.game-controls button{white-space:nowrap}
+.toolbar{display:none!important}.game-controls{display:grid;gap:9px;margin:14px 0 16px}.difficulty-menu{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px;border:1px solid #8d66a5;border-radius:999px;background:linear-gradient(110deg,#f6eaff,#e9c8f8);box-shadow:0 4px 0 #75458e}.difficulty-label{color:#34154b;font-weight:900;padding:0 8px}.difficulty-option{flex:1;min-width:68px;padding:9px 12px;border:1px solid #b17acb;border-radius:999px;color:#3c1755;background:linear-gradient(180deg,#fff,#e9d5f5);font-weight:900;box-shadow:0 3px 0 #a779bd}.difficulty-option.active{color:#fff;background:linear-gradient(120deg,#a329d1,#e20ac0);border-color:#ff8de9;box-shadow:0 0 12px #f14bd8,0 3px 0 #842c9f}.difficulty-value{display:none!important}.game-status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.game-controls label{font-size:13px;font-weight:900;color:#f1dffb}.game-controls select,.game-controls button{width:100%}.game-controls>.secondary{width:100%}.interaction-help{margin:0!important;text-align:center;font-size:12px!important;line-height:1.4;color:#f0dff8!important}.game-controls button{white-space:nowrap}
 button,.upload{border:1px solid #bd83d9;border-radius:999px;padding:10px 16px;color:#fff;background:linear-gradient(120deg,#7934a2,#b23b91);font:800 14px Nunito,system-ui;cursor:pointer}
 button.secondary{background:#332142;border-color:#785a8d}button:disabled{opacity:.45;cursor:not-allowed}
 select{padding:10px 13px;border:1px solid #8d66a5;border-radius:999px;background:#241431;color:#fff;font:800 14px Nunito}
@@ -125,7 +125,9 @@ body{background-color:#080714;background-image:url('/assets/images/backgrounds/j
 <button type="button" class="difficulty-option" data-pieces="300" aria-pressed="false">Expert</button>
 </div>
 <select id="difficulty" class="difficulty-value" aria-hidden="true" tabindex="-1"><option value="48">48</option><option value="96">96</option><option value="192">192</option><option value="300">300</option></select>
+<button id="new-puzzle" class="secondary">New Puzzle</button>
 <button id="shuffle" class="secondary" disabled>Shuffle Pieces</button>
+<p class="interaction-help">Left-click and drag a piece to place it. Right-click a piece to rotate it.</p>
 <p class="game-status" id="status" role="status" aria-live="polite"></p>
 </div>
 <p>Drag pieces into place. Right-click any loose piece to rotate it. You can also press <b>R</b> to rotate the selected piece.</p></div></aside>
@@ -169,6 +171,16 @@ async function loadSelectedPuzzle(){
  im.onerror=()=>setStatus('The '+difficulty.value+'-piece version could not be retrieved. Check the Worker version-image route and R2 binding.');
  im.src=version.image_url;
 }
+function chooseNewPuzzle(){
+ const options=library.filter(p=>(p.versions||[]).some(v=>Number(v.piece_count)===Number(difficulty.value)));
+ if(!options.length){setStatus('No images are prepared for this difficulty yet.');return;}
+ let choices=options.filter(p=>p.id!==librarySelect.value);
+ if(!choices.length)choices=options;
+ const next=choices[Math.floor(Math.random()*choices.length)];
+ librarySelect.value=next.id;
+ loadSelectedPuzzle();
+}
+document.getElementById('new-puzzle').addEventListener('click',chooseNewPuzzle);
 librarySelect.addEventListener('change',loadSelectedPuzzle);
 document.querySelectorAll('.difficulty-option').forEach(button=>button.addEventListener('click',()=>{difficulty.value=button.dataset.pieces;document.querySelectorAll('.difficulty-option').forEach(option=>{const active=option===button;option.classList.toggle('active',active);option.setAttribute('aria-pressed',String(active));});loadSelectedPuzzle();}));
 function edgeType(r,c,side){if(side==='top'){if(r===0)return 0;return -edgeType(r-1,c,'bottom')}if(side==='left'){if(c===0)return 0;return -edgeType(r,c-1,'right')}return ((r*37+c*19+(side==='right'?11:7))%2)?1:-1}
