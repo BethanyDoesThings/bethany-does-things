@@ -17,7 +17,7 @@ const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.f
 function generate(){
  const columns=shuffle([0,1,2,3,4,5]),targetIndex=Math.floor(Math.random()*6),spyIndex=(targetIndex+1+Math.floor(Math.random()*5))%6;
  const peopleWithPositions=people.map((p,row)=>({...p,solution:{row,col:columns[row]},room:roomForRow(row)}));
- const target=people[targetIndex],spy=people[spyIndex];
+ const target=peopleWithPositions[targetIndex],spy=peopleWithPositions[spyIndex];
  const pairSpace=[];people.forEach(t=>people.forEach(s=>{if(t.id!==s.id)pairSpace.push({targetId:t.id,spyId:s.id})}));
  const tests=[];
  people.forEach(p=>tests.push({id:'target-not-'+p.id,kind:'target-not',person:p.id,text:'The target is not '+p.name+'.'}));
