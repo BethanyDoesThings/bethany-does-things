@@ -28,6 +28,7 @@ function generate(scene,characterLibrary,options={}){
  const target=people[targetIndex],spy=people[spyIndex];
  const clueResult=root.MysteryGridClueEngine?.buildUniqueClues(scene,{people,targetId:target.id,spyId:spy.id});
  if(!clueResult)throw new Error('The clue validation engine is not loaded.');
+ if(!clueResult.validation.unique)throw new Error('This case did not produce a unique room-and-role solution. Try generating the case again. '+clueResult.validation.reason);
  const clues=clueResult.clues;
  const pairCount=people.filter(p=>p.roomId===target.roomId).length;
  const roomCounts=new Map();people.forEach(p=>roomCounts.set(p.roomId,(roomCounts.get(p.roomId)||0)+1));
@@ -35,5 +36,5 @@ function generate(scene,characterLibrary,options={}){
  if(!valid)throw new Error('Generated case failed the Target/Spy room occupancy rules.');
  return {schemaVersion:1,id:'MG-'+hashSeed((scene.buildingSeed||'scene')+':'+(options.seed||'case')).toString(36).toUpperCase(),title:options.title||'Generated Mystery',difficulty:options.difficulty||'Extra Hard',buildingArchetype:scene.buildingArchetype,buildingSeed:scene.buildingSeed,themeId:scene.themeId,themeName:scene.themeName,rows:scene.rows,columns:scene.columns,people,targetId:target.id,spyId:spy.id,rooms:scene.rooms.map(r=>({id:r.id,name:r.name})),objects:scene.objects,clues,validation:{sixCharacters:true,distinctTargetAndSpy:target.id!==spy.id,oneSharedRoom:true,fourSingleOccupantRooms:true,allPositionsWalkable:people.every(p=>scene.cells.some(c=>c.row===p.row&&c.column===p.column&&c.kind!=='corridor'&&!c.objectId)),uniqueRoomAndRoleSolution:clueResult.validation.unique,solutionCount:clueResult.validation.solutionCount,solverNodes:clueResult.validation.nodes,solverScope:clueResult.scope},solutionValidation:clueResult.validation,summary:{characterCount:6,occupiedRooms:roomCounts.size,pairedRoom:target.roomName,pairedCharacters:[target.title,spy.title],soloRooms:4}};
 }
-root.MysteryGridCaseGenerator=Object.freeze({generate,version:'1.0.0'});
+root.MysteryGridCaseGenerator=Object.freeze({generate,version:'1.1.0'});
 })(window);
