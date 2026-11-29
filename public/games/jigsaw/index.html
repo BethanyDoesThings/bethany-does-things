@@ -12,7 +12,7 @@ h1{margin:0;font-size:clamp(28px,4vw,42px)}.intro{color:#e4d2ef;margin:5px 0 20p
 button,.upload{border:1px solid #bd83d9;border-radius:999px;padding:10px 16px;color:#fff;background:linear-gradient(120deg,#7934a2,#b23b91);font:800 14px Nunito,system-ui;cursor:pointer}
 button.secondary{background:#332142;border-color:#785a8d}button:disabled{opacity:.45;cursor:not-allowed}
 select{padding:10px 13px;border:1px solid #8d66a5;border-radius:999px;background:#241431;color:#fff;font:800 14px Nunito}
-#file{display:none}.status{margin-left:auto;color:#e8d9f2;font-size:13px;font-weight:800}
+#file{display:none}#libraryPuzzle{max-width:min(360px,60vw)}.status{margin-left:auto;color:#e8d9f2;font-size:13px;font-weight:800}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
 .board-panel,.side{border:1px solid #75498d;border-radius:18px;background:#160d23d9;padding:14px;box-shadow:0 14px 34px #08030c66}
 .board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.board-head h2{font-size:18px;margin:0}
@@ -23,15 +23,43 @@ select{padding:10px 13px;border:1px solid #8d66a5;border-radius:999px;background
 .side h2{margin:0 0 10px;font-size:18px}.side p{font-size:13px;line-height:1.5;color:#d9c8e4}.preview{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #76538b;background:#261b30}.progress{height:9px;border-radius:99px;background:#382642;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#d74eb8,#b78cff);transition:width .2s}.side .row{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#e8d8ef}
 .hint{font-size:12px!important;color:#bca8c9!important}.hidden{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:120px 1fr;gap:12px}.side h2,.side .row,.side .progress{grid-column:1/-1}#playfield{height:72vh;min-height:560px}}
-@media(max-width:560px){header{padding:0 12px}.wrap{width:96vw;padding-top:15px}.toolbar{gap:7px}.toolbar button,.toolbar select,.upload{font-size:12px;padding:9px 11px}.status{width:100%;margin:0}#playfield{height:68vh;min-height:510px}.side{grid-template-columns:95px 1fr}}
+@media(max-width:560px){.site-header{padding:7px .9rem}.wrap{width:96vw;padding-top:15px}.toolbar{gap:7px}.toolbar button,.toolbar select,.upload{font-size:12px;padding:9px 11px}.status{width:100%;margin:0}#playfield{height:68vh;min-height:510px}.side{grid-template-columns:95px 1fr}}
+
+.site-header{position:sticky;z-index:20;top:0;display:flex;align-items:center;justify-content:flex-start;gap:clamp(.6rem,1vw,1.25rem);height:92px;min-height:92px;padding:0 clamp(1rem,2.5vw,2.75rem);overflow:visible;color:#fff;background:#08070b;border-bottom:1px solid rgb(225 75 255 / 22%);box-shadow:0 4px 22px rgb(0 0 0 / 28%)}
+.brand-link{position:absolute;z-index:3;top:0;left:clamp(1rem,2.5vw,2.75rem);display:inline-flex;align-items:flex-start;width:clamp(142.5px,10.5vw,180px);height:135px;min-width:0;text-decoration:none}
+.brand-logo{display:block;width:100%;max-height:135px;object-fit:contain;object-position:left center}
+.primary-nav{display:flex;flex:1 1 auto;align-items:center;justify-content:space-evenly;gap:0;min-width:0;margin-left:clamp(230px,15.5vw,260px)}
+.nav-link{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:84px;flex:0 1 auto;padding:0 .12rem;color:#f8f5fb;font-size:clamp(.88rem,.95vw,1.05rem);font-weight:800;text-decoration:none;white-space:nowrap;transition:color .18s ease}
+.nav-link:hover,.nav-link:focus-visible,.nav-link[aria-current="page"]{color:#ff59c7}
+.nav-link[aria-current="page"]::after{position:absolute;right:-9px;bottom:-1px;left:-9px;height:5px;content:"";background:#ed2ba9;box-shadow:0 0 12px rgb(237 43 169 / 65%)}
+.nav-icon{font-size:1.4em;line-height:1}
+.tiktok-link{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:.65rem;min-height:62px;padding:.65rem .9rem;border:1px solid #ff83d8;border-radius:999px;color:#fff;background:linear-gradient(135deg,#ff65c5,#e6008e);box-shadow:0 3px 15px rgb(255 36 169 / 28%),inset 0 1px 0 rgb(255 255 255 / 35%);font-size:.92rem;font-weight:850;text-decoration:none;white-space:nowrap;transition:transform .18s ease,filter .18s ease;margin-left:auto;flex-shrink:0}
+.tiktok-link:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.menu-toggle{display:none;width:64px;height:64px;padding:0;border:1px solid #8b3e9d;border-radius:14px;color:#fff;background:#21112b;font-size:2rem;cursor:pointer}
+@media(max-width:1450px){.site-header{height:auto;min-height:150px;gap:1rem;padding:8px 1.25rem}.brand-link{position:static;width:clamp(225px,22.5vw,322.5px);height:auto}.brand-logo{max-height:102px}.primary-nav{margin-left:0}.menu-toggle{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;margin-left:auto}.primary-nav{position:absolute;top:calc(100% + 1px);right:0;left:0;display:none;align-items:stretch;gap:0;padding:.6rem 1.25rem 1.25rem;background:#08070b;border-bottom:1px solid #9135a6;box-shadow:0 14px 22px rgb(0 0 0 / 30%)}.primary-nav.is-open{display:flex;flex-direction:column}.nav-link{justify-content:flex-start;min-height:66px;padding:.5rem .8rem;font-size:1.25rem;gap:.75rem}.nav-icon{font-size:1.55em}.nav-link[aria-current="page"]::after{top:10px;right:auto;bottom:10px;left:0;width:5px;height:auto}.tiktok-link{min-height:58px;padding-inline:1.2rem;font-size:1.05rem}}
+@media(max-width:820px){.site-header{min-height:124px;padding:7px .9rem;gap:.65rem}.brand-link{width:min(34.5vw,225px)}.brand-logo{max-height:82.5px}.menu-toggle{width:56px;height:56px;font-size:1.8rem}.tiktok-link{min-height:50px;padding:.65rem .85rem;font-size:.88rem;gap:.35rem}}
+@media(max-width:480px){.site-header{min-height:104px;gap:.45rem;padding-inline:.65rem}.brand-link{width:min(32.25vw,180px)}.brand-logo{max-height:69px}.menu-toggle{width:48px;height:48px;font-size:1.55rem}.tiktok-link{min-height:44px;padding:.55rem .6rem;font-size:.72rem}}
+
 </style>
 </head>
 <body>
-<header><a href="/">← Bethany Does Things</a><a href="/admin/">Admin Control Center ↗</a></header>
+<header class="site-header">
+<a class="brand-link" href="/" aria-label="Bethany Does Things home"><img class="brand-logo" src="/assets/images/branding/website-logo.png" alt="Bethany Does Things"></a>
+<button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span aria-hidden="true">☰</span></button>
+<nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+<a class="nav-link" href="/"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
+<a class="nav-link" href="/#puzzle-room" aria-current="page"><span class="nav-icon" aria-hidden="true">🧩</span>Puzzle Map</a>
+<a class="nav-link" href="/#challenge-board"><span class="nav-icon" aria-hidden="true">🏆</span>Challenge Board</a>
+<a class="nav-link" href="/#meet-bethany"><span class="nav-icon" aria-hidden="true">👤</span>Meet Bethany</a>
+<a class="nav-link" href="/#latest-things"><span class="nav-icon" aria-hidden="true">🎬</span>Latest Things</a>
+<a class="nav-link" href="/#get-in-touch"><span class="nav-icon" aria-hidden="true">✉</span>Get in Touch</a>
+</nav>
+<a class="tiktok-link" href="https://www.tiktok.com/@bethany.does.thing" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♪</span> Watch on TikTok <span aria-hidden="true">↗</span></a>
+</header>
 <main class="wrap">
 <h1>Jigsaw Puzzle Room</h1><p class="intro">Choose an image, set your challenge and piece together the picture.</p>
 <section class="toolbar" aria-label="Puzzle controls">
-<label class="upload" for="file">Choose image</label><input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+<label for="libraryPuzzle">Puzzle image</label><select id="libraryPuzzle" aria-label="Choose a puzzle image"><option value="">Loading puzzle library…</option></select>
 <label for="difficulty">Difficulty</label><select id="difficulty"><option value="48">Easy · 48 pieces</option><option value="96">Standard · 96 pieces</option><option value="192">Hard · 192 pieces</option><option value="300">Expert · 300 pieces</option></select>
 <button id="start">Create puzzle</button><button id="rotate" class="secondary" disabled>↻ Rotate selected</button><button id="shuffle" class="secondary" disabled>Shuffle pieces</button>
 <span class="status" id="status">Choose an image to begin.</span>
@@ -43,11 +71,44 @@ select{padding:10px 13px;border:1px solid #8d66a5;border-radius:999px;background
 </div>
 </main>
 <script>
-const fileInput=document.getElementById('file'),difficulty=document.getElementById('difficulty'),field=document.getElementById('playfield'),statusEl=document.getElementById('status'),preview=document.getElementById('preview');
+const difficulty=document.getElementById('difficulty'),field=document.getElementById('playfield'),statusEl=document.getElementById('status'),preview=document.getElementById('preview'),librarySelect=document.getElementById('libraryPuzzle');
+let library=[],gameSettings={piece_rotation_enabled:true,rotation_step_degrees:90,random_selection:true,piece_shape:'traditional-curved',show_reference_preview:true,snap_tolerance:18,shuffle_on_start:true},currentPuzzle=null;
 const rotateBtn=document.getElementById('rotate'),shuffleBtn=document.getElementById('shuffle'),countEl=document.getElementById('count'),bar=document.getElementById('bar'),percent=document.getElementById('percent');
 let source=null,sourceUrl=null,pieces=[],selected=null,placed=0,cols=8,rows=6,cell=64,tab=12,board={x:0,y:0,size:0};
 function setStatus(t){statusEl.textContent=t}
-fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);const im=new Image();im.onload=()=>{source=im;preview.src=sourceUrl;setStatus('Image ready. Choose a difficulty and create your puzzle.');};im.onerror=()=>setStatus('That image could not be opened.');im.src=sourceUrl;});
+async function loadGameLibrary(){
+ try{
+  const [settingsResponse,libraryResponse]=await Promise.all([fetch('/api/jigsaw/settings'),fetch('/api/jigsaw/puzzles')]);
+  const settingsData=await settingsResponse.json(),libraryData=await libraryResponse.json();
+  if(!settingsResponse.ok)throw new Error(settingsData.error||'Could not load puzzle settings.');
+  if(!libraryResponse.ok)throw new Error(libraryData.error||'Could not load puzzle library.');
+  gameSettings={...gameSettings,...settingsData.settings};
+  library=(libraryData.puzzles||[]).filter(p=>p.status==='published'&&p.in_rotation===1);
+  librarySelect.innerHTML='';
+  if(!library.length){librarySelect.innerHTML='<option value="">No puzzles available yet</option>';document.getElementById('start').disabled=true;setStatus('No prepared puzzles are available yet.');return;}
+  for(const puzzle of library){const option=document.createElement('option');option.value=puzzle.id;option.textContent=puzzle.title;librarySelect.append(option);}
+  const prepared=library.filter(p=>(p.versions||[]).some(v=>Number(v.piece_count)===Number(difficulty.value)));
+  if(gameSettings.random_selection&&prepared.length){librarySelect.value=prepared[Math.floor(Math.random()*prepared.length)].id;}
+  else if(prepared.length){librarySelect.value=prepared[0].id;}
+  else{setStatus('No puzzles have a prepared version for this difficulty.');}
+  preview.hidden=!gameSettings.show_reference_preview;
+  document.getElementById('rotate').hidden=!gameSettings.piece_rotation_enabled;
+  await loadSelectedPuzzle();
+ }catch(error){setStatus(error.message||'Could not connect to the puzzle library.');document.getElementById('start').disabled=true;}
+}
+async function loadSelectedPuzzle(){
+ const puzzle=library.find(p=>p.id===librarySelect.value);
+ const version=puzzle&&(puzzle.versions||[]).find(v=>Number(v.piece_count)===Number(difficulty.value));
+ currentPuzzle=puzzle||null;source=null;document.getElementById('start').disabled=true;
+ if(!puzzle){setStatus('Choose a puzzle from the library.');return;}
+ if(!version){setStatus('This image does not have a '+difficulty.value+'-piece version yet.');return;}
+ setStatus('Loading '+puzzle.title+'…');
+ const im=new Image();im.onload=()=>{source=im;preview.src=puzzle.image_url;document.getElementById('start').disabled=false;setStatus(puzzle.title+' is ready.');};
+ im.onerror=()=>setStatus('Could not load the prepared puzzle image.');
+ im.src=version.image_url;
+}
+librarySelect.addEventListener('change',loadSelectedPuzzle);
+difficulty.addEventListener('change',loadSelectedPuzzle);
 function edgeType(r,c,side){if(side==='top'){if(r===0)return 0;return -edgeType(r-1,c,'bottom')}if(side==='left'){if(c===0)return 0;return -edgeType(r,c-1,'right')}return ((r*37+c*19+(side==='right'?11:7))%2)?1:-1}
 function traceEdge(ctx,x1,y1,x2,y2,type,tabSize){const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len; if(!type){ctx.lineTo(x2,y2);return}const s=type;const p=(t,o)=>[x1+dx*t+nx*o*s,y1+dy*t+ny*o*s];let a=p(.32,0),b=p(.38,tabSize*.42),c=p(.43,tabSize),d=p(.57,tabSize),e=p(.62,tabSize*.42),f=p(.68,0);ctx.lineTo(...a);ctx.bezierCurveTo(...b,...c,...c);ctx.bezierCurveTo(...p(.48,tabSize*1.18),...p(.52,tabSize*1.18),...d);ctx.bezierCurveTo(...d,...e,...f);ctx.lineTo(x2,y2)}
 function piecePath(r,c,w,h){const t=tab,ctx=new Path2D();ctx.moveTo(t,t);traceEdgePath(ctx,t,t,t+w,t,edgeType(r,c,'top'),t);traceEdgePath(ctx,t+w,t,t+w,t+h,edgeType(r,c,'right'),t);traceEdgePath(ctx,t+w,t+h,t,t+h,edgeType(r,c,'bottom'),t);traceEdgePath(ctx,t,t+h,t,t,edgeType(r,c,'left'),t);ctx.closePath();return ctx}
@@ -55,12 +116,14 @@ function traceEdgePath(p,x1,y1,x2,y2,type,s){const dx=x2-x1,dy=y2-y1,len=Math.hy
 function makePiece(r,c,w,h){const canvas=document.createElement('canvas');canvas.width=w+tab*2;canvas.height=h+tab*2;const ctx=canvas.getContext('2d');const path=piecePath(r,c,w,h);ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=5;ctx.shadowOffsetY=3;ctx.fillStyle='#fff';ctx.fill(path);ctx.restore();ctx.save();ctx.clip(path);ctx.drawImage(source,c*w-tab,r*h-tab,w+tab*2,h+tab*2,0,0,w+tab*2,h+tab*2);ctx.restore();ctx.lineWidth=1.7;ctx.strokeStyle='#fff9';ctx.stroke(path);ctx.lineWidth=1;ctx.strokeStyle='#4b315c';ctx.stroke(path);return canvas}
 function updateProgress(){countEl.textContent=placed+' / '+pieces.length+' placed';const n=pieces.length?Math.round(placed/pieces.length*100):0;percent.textContent=n+'%';bar.style.width=n+'%';if(n===100)setStatus('Puzzle completed! Every piece is in place.')}
 function shufflePositions(){const rect=field.getBoundingClientRect(),traySize=Math.min(rect.width*.58,520),trayX=(rect.width-traySize)/2,trayY=(rect.height-traySize)/2;pieces.forEach(p=>{if(p.done)return;p.x=Math.random()*(rect.width-p.el.width);p.y=Math.random()*(rect.height-p.el.height);if(p.x>trayX&&p.x<trayX+traySize&&p.y>trayY&&p.y<trayY+traySize){p.x=Math.random()<.5?8:rect.width-p.el.width-8;}p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';});}
-function build(){if(!source){setStatus('Please choose an image first.');return}field.querySelectorAll('.piece').forEach(e=>e.remove());pieces=[];placed=0;selected=null;const total=+difficulty.value;const ratios={48:[8,6],96:[12,8],192:[16,12],300:[20,15]};[cols,rows]=ratios[total];const rect=field.getBoundingClientRect();const square=Math.min(rect.width*.58,520);board={x:(rect.width-square)/2,y:(rect.height-square)/2,size:square};const cw=square/cols,ch=square/rows;tab=Math.max(7,Math.min(13,cw*.2,ch*.2));const scale=Math.max(square/source.width,square/source.height),sw=square/scale,sh=square/scale,sx=(source.width-sw)/2,sy=(source.height-sh)/2;const cropped=document.createElement('canvas');cropped.width=square;cropped.height=square;cropped.getContext('2d').drawImage(source,sx,sy,sw,sh,0,0,square,square);source=cropped;
+function build(){if(!source){setStatus('Choose a library image with a prepared version first.');return}field.querySelectorAll('.piece').forEach(e=>e.remove());pieces=[];placed=0;selected=null;const total=+difficulty.value;const ratios={48:[8,6],96:[12,8],192:[16,12],300:[20,15]};[cols,rows]=ratios[total];const rect=field.getBoundingClientRect();const square=Math.min(rect.width*.58,520);board={x:(rect.width-square)/2,y:(rect.height-square)/2,size:square};const cw=square/cols,ch=square/rows;tab=Math.max(7,Math.min(13,cw*.2,ch*.2));const scale=Math.max(square/source.width,square/source.height),sw=square/scale,sh=square/scale,sx=(source.width-sw)/2,sy=(source.height-sh)/2;const cropped=document.createElement('canvas');cropped.width=square;cropped.height=square;cropped.getContext('2d').drawImage(source,sx,sy,sw,sh,0,0,square,square);source=cropped;
 for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const el=document.createElement('canvas');const art=makePiece(r,c,cw,ch);el.width=art.width;el.height=art.height;el.className='piece';el.style.width=art.width+'px';el.style.height=art.height+'px';el.getContext('2d').drawImage(art,0,0);const p={r,c,el,x:0,y:0,done:false,angle:0,correctX:board.x+c*cw-tab,correctY:board.y+r*ch-tab};el.addEventListener('pointerdown',e=>pick(e,p));field.appendChild(el);pieces.push(p)}
-shufflePositions();rotateBtn.disabled=false;shuffleBtn.disabled=false;updateProgress();setStatus('Puzzle created — drag pieces into place. Select a piece, then rotate it.')}
-function pick(e,p){if(p.done)return;e.preventDefault();if(selected)selected.el.classList.remove('selected');selected=p;p.el.classList.add('selected');p.el.style.zIndex=10000;const sx=e.clientX-p.x-field.getBoundingClientRect().left,sy=e.clientY-p.y-field.getBoundingClientRect().top;p.el.setPointerCapture(e.pointerId);function move(ev){p.x=ev.clientX-field.getBoundingClientRect().left-sx;p.y=ev.clientY-field.getBoundingClientRect().top-sy;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px'}function up(){p.el.removeEventListener('pointermove',move);p.el.removeEventListener('pointerup',up);const dx=p.x-p.correctX,dy=p.y-p.correctY;if(Math.hypot(dx,dy)<Math.max(18,Math.min(28,cell*.55))&&p.angle===0){p.x=p.correctX;p.y=p.correctY;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';p.done=true;p.el.classList.remove('selected');p.el.style.zIndex=1;p.el.style.cursor='default';placed++;selected=null;updateProgress()}else{p.el.classList.remove('selected');p.el.style.zIndex=pieces.indexOf(p)+1}}p.el.addEventListener('pointermove',move);p.el.addEventListener('pointerup',up,{once:true})}
-function rotate(){if(!selected||selected.done)return;selected.angle=(selected.angle+90)%360;selected.el.style.transform='rotate('+selected.angle+'deg)';setStatus('Selected piece rotated '+selected.angle+'°.')}
+if(gameSettings.shuffle_on_start)shufflePositions();rotateBtn.disabled=!gameSettings.piece_rotation_enabled;shuffleBtn.disabled=false;updateProgress();setStatus('Puzzle created — drag pieces into place. Select a piece, then rotate it.')}
+function pick(e,p){if(p.done)return;e.preventDefault();if(selected)selected.el.classList.remove('selected');selected=p;p.el.classList.add('selected');p.el.style.zIndex=10000;const sx=e.clientX-p.x-field.getBoundingClientRect().left,sy=e.clientY-p.y-field.getBoundingClientRect().top;p.el.setPointerCapture(e.pointerId);function move(ev){p.x=ev.clientX-field.getBoundingClientRect().left-sx;p.y=ev.clientY-field.getBoundingClientRect().top-sy;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px'}function up(){p.el.removeEventListener('pointermove',move);p.el.removeEventListener('pointerup',up);const dx=p.x-p.correctX,dy=p.y-p.correctY;if(Math.hypot(dx,dy)<Number(gameSettings.snap_tolerance||18)&&p.angle===0){p.x=p.correctX;p.y=p.correctY;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';p.done=true;p.el.classList.remove('selected');p.el.style.zIndex=1;p.el.style.cursor='default';placed++;selected=null;updateProgress()}else{p.el.classList.remove('selected');p.el.style.zIndex=pieces.indexOf(p)+1}}p.el.addEventListener('pointermove',move);p.el.addEventListener('pointerup',up,{once:true})}
+function rotate(){if(!selected||selected.done)return;selected.angle=(selected.angle+Number(gameSettings.rotation_step_degrees||90))%360;selected.el.style.transform='rotate('+selected.angle+'deg)';setStatus('Selected piece rotated '+selected.angle+'°.')}
 document.getElementById('start').addEventListener('click',build);rotateBtn.addEventListener('click',rotate);shuffleBtn.addEventListener('click',shufflePositions);document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')rotate()});
-setStatus('Choose an image to begin.'); 
+document.querySelector('.menu-toggle').addEventListener('click',()=>{const nav=document.querySelector('#primary-navigation'),btn=document.querySelector('.menu-toggle'),open=nav.classList.toggle('is-open');btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');btn.querySelector('span').textContent=open?'×':'☰';});
+document.querySelector('#primary-navigation').addEventListener('click',e=>{if(e.target.closest('a')){document.querySelector('#primary-navigation').classList.remove('is-open');document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');document.querySelector('.menu-toggle span').textContent='☰';}});
+loadGameLibrary(); 
 </script>
 </body></html>
