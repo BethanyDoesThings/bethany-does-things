@@ -44,6 +44,21 @@ async function handleJigsaw(request, env, url) {
   if (request.method !== "GET" && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Development-origin check failed." }, 403);
   if (!env.JIGSAW_DB || !env.JIGSAW_STORAGE) return json({ error: "Jigsaw storage bindings are not configured." }, 503);
 
+  const versionImageMatch = url.pathname.match(/^\/api\/jigsaw\/version\/([a-f0-9-]+)\/(48|96|192|300)$/i);
+  if (versionImageMatch && request.method === "GET") {
+    const version = await env.JIGSAW_DB.prepare(
+      "SELECT generated_object_key FROM jigsaw_puzzle_versions WHERE puzzle_id = ? AND piece_count = ? AND status = 'approved'"
+    ).bind(versionImageMatch[1], Number(versionImageMatch[2])).first();
+    if (!version) return new Response("Not found", { status: 404 });
+    const object = await env.JIGSAW_STORAGE.get(version.generated_object_key);
+    if (!object) return new Response("Not found", { status: 404 });
+    const headers = new Headers(cors);
+    headers.set("Content-Type", object.httpMetadata?.contentType || "image/webp");
+    headers.set("Cache-Control", "public, max-age=300");
+    headers.set("ETag", object.httpEtag);
+    return new Response(object.body, { headers });
+  }
+
   const imageMatch = url.pathname.match(/^\/api\/jigsaw\/image\/([a-f0-9-]+)$/i);
   if (imageMatch && request.method === "GET") {
     const row = await env.JIGSAW_DB.prepare("SELECT original_object_key FROM jigsaw_puzzles WHERE id = ?").bind(imageMatch[1]).first();
@@ -64,7 +79,21 @@ async function handleJigsaw(request, env, url) {
       (archived ? "= 'archived'" : "!= 'archived'") + " ORDER BY created_at DESC"
     ).all();
     const count = await env.JIGSAW_DB.prepare("SELECT COUNT(*) AS count FROM jigsaw_puzzles WHERE status = 'published' AND in_rotation = 1").first();
-    return json({ puzzles: (result.results || []).map(p => ({ ...p, image_url: "/api/jigsaw/image/" + p.id })), active_count: count?.count || 0, capacity: 40 }, 200, cors);
+    const versionRows = await env.JIGSAW_DB.prepare("SELECT puzzle_id, piece_count, status, width, height FROM jigsaw_puzzle_versions WHERE status = 'approved'").all();
+    const versionsByPuzzle = new Map();
+    for (const version of versionRows.results || []) {
+      if (!versionsByPuzzle.has(version.puzzle_id)) versionsByPuzzle.set(version.puzzle_id, []);
+      versionsByPuzzle.get(version.puzzle_id).push(version);
+    }
+    return json({
+      puzzles: (result.results || []).map(p => ({
+        ...p,
+        image_url: "/api/jigsaw/image/" + p.id,
+        versions: versionsByPuzzle.get(p.id) || []
+      })),
+      active_count: count?.count || 0,
+      capacity: 40
+    }, 200, cors);
   }
 
   if (url.pathname === "/api/jigsaw/puzzles" && request.method === "POST") {
@@ -89,6 +118,49 @@ async function handleJigsaw(request, env, url) {
       throw error;
     }
     return json({ ok: true, id, title }, 201, cors);
+  }
+
+  const versionsMatch = url.pathname.match(/^\/api\/jigsaw\/puzzles\/([a-f0-9-]+)\/versions$/i);
+  if (versionsMatch && request.method === "GET") {
+    const result = await env.JIGSAW_DB.prepare(
+      "SELECT piece_count, width, height, status, created_at FROM jigsaw_puzzle_versions WHERE puzzle_id = ? ORDER BY piece_count"
+    ).bind(versionsMatch[1]).all();
+    return json({ versions: result.results || [] }, 200, cors);
+  }
+
+  if (versionsMatch && request.method === "POST") {
+    const puzzleId = versionsMatch[1];
+    const puzzle = await env.JIGSAW_DB.prepare("SELECT id FROM jigsaw_puzzles WHERE id = ?").bind(puzzleId).first();
+    if (!puzzle) return json({ error: "Puzzle not found." }, 404, cors);
+    const form = await request.formData();
+    const file = form.get("image");
+    const pieceCount = Number(form.get("piece_count"));
+    const width = Number(form.get("width"));
+    const height = Number(form.get("height"));
+    if (![48, 96, 192, 300].includes(pieceCount)) return json({ error: "Unsupported puzzle difficulty." }, 400, cors);
+    if (!(file instanceof File) || file.size < 1 || file.size > MAX_UPLOAD) return json({ error: "Generated image must be between 1 byte and 8 MB." }, 400, cors);
+    if (file.type !== "image/webp" || !(await validImage(file))) return json({ error: "Generated versions must be valid WEBP images." }, 400, cors);
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 4096 || height > 4096) {
+      return json({ error: "Invalid generated image dimensions." }, 400, cors);
+    }
+    const key = "jigsaw/versions/" + puzzleId + "/" + pieceCount + ".webp";
+    const previous = await env.JIGSAW_DB.prepare(
+      "SELECT generated_object_key FROM jigsaw_puzzle_versions WHERE puzzle_id = ? AND piece_count = ?"
+    ).bind(puzzleId, pieceCount).first();
+    await env.JIGSAW_STORAGE.put(key, file.stream(), { httpMetadata: { contentType: "image/webp" } });
+    try {
+      await env.JIGSAW_DB.prepare(
+        "INSERT INTO jigsaw_puzzle_versions (id,puzzle_id,piece_count,generated_object_key,width,height,status) VALUES (?,?,?,?,?,?,'approved') " +
+        "ON CONFLICT(puzzle_id,piece_count) DO UPDATE SET generated_object_key=excluded.generated_object_key,width=excluded.width,height=excluded.height,status='approved',created_at=CURRENT_TIMESTAMP"
+      ).bind(crypto.randomUUID(), puzzleId, pieceCount, key, width, height).run();
+    } catch (error) {
+      await env.JIGSAW_STORAGE.delete(key);
+      throw error;
+    }
+    if (previous?.generated_object_key && previous.generated_object_key !== key) {
+      await env.JIGSAW_STORAGE.delete(previous.generated_object_key);
+    }
+    return json({ ok: true, puzzle_id: puzzleId, piece_count: pieceCount, width, height, image_url: "/api/jigsaw/version/" + puzzleId + "/" + pieceCount }, 201, cors);
   }
 
   const itemMatch = url.pathname.match(/^\/api\/jigsaw\/puzzles\/([a-f0-9-]+)$/i);
