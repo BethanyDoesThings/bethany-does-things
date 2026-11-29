@@ -27,9 +27,11 @@ function make(building,theme,iconLibrary,options={}){
  for(const room of rooms){
   const spaces=byRoom.get(room.id)||[];if(spaces.length<4||!pool.length)continue;
   const count=Math.min(spaces.length>=20?3:spaces.length>=9?2:1,Math.max(1,Math.floor(spaces.length/5)));
-  const preferred=pool.filter(item=>featured.has(item.id)),choices=preferred.length?preferred:pool;
+  const used=new Set();
   for(let n=0;n<count;n++){
-   const candidates=spaces.filter(cell=>!cell.objectId),item=choices[Math.floor(random()*choices.length)],cell=candidates[Math.floor(random()*candidates.length)];
+   const candidates=spaces.filter(cell=>!cell.objectId),available=pool.filter(item=>!used.has(item.id)),choices=available.length?available:pool;
+   const preferred=choices.filter(item=>featured.has(item.id)),useFeatured=preferred.length>0&&random()<0.35,source=useFeatured?preferred:choices;
+   const item=source[Math.floor(random()*source.length)],cell=candidates[Math.floor(random()*candidates.length)];
    if(!item||!cell)continue;
    const object={id:'scene-object-'+(objects.length+1),iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,roomId:room.id,roomName:room.name,row:cell.row,column:cell.column,footprint:item.footprint||'1x1'};
    cell.objectId=object.id;objects.push(object);room.objectIds.push(object.id);
