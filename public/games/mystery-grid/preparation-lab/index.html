@@ -100,7 +100,7 @@ function renderCasePlan(){
   card.innerHTML=art+'<strong>'+person.title+'</strong><span class="case-role">'+(person.role==='Associate'?'Associate':person.role)+'</span><div>'+person.roomName+'</div><small>Grid: '+String.fromCharCode(65+person.column)+(person.row+1)+'</small>';
   host.append(card);
  });
- $('caseStats').textContent='Six characters · '+currentCase.summary.occupiedRooms+' occupied rooms · Target and Spy share '+currentCase.summary.pairedRoom+' · four other rooms have one person each. '+(currentCase.validation.uniqueRoomAndRoleSolution?'UNIQUE ROOM + ROLE SOLUTION VERIFIED.':'VALIDATION FAILED: '+currentCase.solutionValidation.reason)+' Checked '+currentCase.solutionValidation.nodes+' candidate assignments.';
+ $('caseStats').textContent='Six characters · '+currentCase.summary.occupiedRooms+' occupied rooms · Target and Spy share '+currentCase.summary.pairedRoom+' · four other rooms have one person each. '+(currentCase.validation.uniqueExactPositionSolution?'UNIQUE EXACT-POSITION SOLUTION VERIFIED.':'VALIDATION FAILED: '+currentCase.solutionValidation.reason)+' Checked '+currentCase.solutionValidation.nodes+' candidate assignments.';
  const list=document.createElement('ol');currentCase.clues.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});$('caseClues').innerHTML='';$('caseClues').append(list);
 }
 
