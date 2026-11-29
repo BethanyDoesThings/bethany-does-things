@@ -105,7 +105,6 @@ async function loadGameLibrary(){
   else if(prepared.length){librarySelect.value=prepared[0].id;}
   else{setStatus('No puzzles have a prepared version for this difficulty.');}
   preview.hidden=!gameSettings.show_reference_preview;
-  document.getElementById('rotate').hidden=!gameSettings.piece_rotation_enabled;
   await loadSelectedPuzzle();
  }catch(error){setStatus(error.message||'Could not connect to the puzzle library.');document.getElementById('start').disabled=true;}
 }
@@ -134,7 +133,7 @@ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const el=document.createElement('
 if(gameSettings.shuffle_on_start)shufflePositions();shuffleBtn.disabled=false;updateProgress();setStatus('Puzzle created — drag pieces into place. Right-click a loose piece to rotate it.')}
 function pick(e,p){if(p.done||e.button===2)return;e.preventDefault();if(selected)selected.el.classList.remove('selected');selected=p;p.el.classList.add('selected');p.el.style.zIndex=10000;const sx=e.clientX-p.x-field.getBoundingClientRect().left,sy=e.clientY-p.y-field.getBoundingClientRect().top;p.el.setPointerCapture(e.pointerId);function move(ev){p.x=ev.clientX-field.getBoundingClientRect().left-sx;p.y=ev.clientY-field.getBoundingClientRect().top-sy;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px'}function up(){p.el.removeEventListener('pointermove',move);p.el.removeEventListener('pointerup',up);const dx=p.x-p.correctX,dy=p.y-p.correctY;if(Math.hypot(dx,dy)<Number(gameSettings.snap_tolerance||18)&&p.angle===0){p.x=p.correctX;p.y=p.correctY;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';p.done=true;p.el.classList.remove('selected');p.el.style.zIndex=1;p.el.style.cursor='default';placed++;selected=null;updateProgress()}else{p.el.classList.remove('selected');p.el.style.zIndex=pieces.indexOf(p)+1}}p.el.addEventListener('pointermove',move);p.el.addEventListener('pointerup',up,{once:true})}
 function rotate(){if(!selected||selected.done)return;selected.angle=(selected.angle+Number(gameSettings.rotation_step_degrees||90))%360;selected.el.style.transform='rotate('+selected.angle+'deg)';setStatus('Selected piece rotated '+selected.angle+'°.')}
-document.getElementById('start').addEventListener('click',build);rotateBtn.addEventListener('click',rotate);shuffleBtn.addEventListener('click',shufflePositions);document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')rotate()});
+document.getElementById('start').addEventListener('click',build);shuffleBtn.addEventListener('click',shufflePositions);document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')rotate()});
 document.querySelector('.menu-toggle').addEventListener('click',()=>{const nav=document.querySelector('#primary-navigation'),btn=document.querySelector('.menu-toggle'),open=nav.classList.toggle('is-open');btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');btn.querySelector('span').textContent=open?'×':'☰';});
 document.querySelector('#primary-navigation').addEventListener('click',e=>{if(e.target.closest('a')){document.querySelector('#primary-navigation').classList.remove('is-open');document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');document.querySelector('.menu-toggle span').textContent='☰';}});
 loadGameLibrary(); 
