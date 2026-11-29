@@ -110,7 +110,7 @@ function renderBoard(){
   else if(manualXs.has(r*game.columns+c)){const x=document.createElement('span');x.className='cross-mark';x.textContent='×';cell.append(x);}
   else if(ghostAt(r*game.columns+c).length){const stack=document.createElement('span');stack.className='ghost-stack';cell.classList.add('has-ghost');ghostAt(r*game.columns+c).slice(0,3).forEach(id=>stack.append(imageFor(id,true)));cell.append(stack);}
   else if(previewCell===r*game.columns+c){cell.append(imageFor(selectedPerson,true));}
-  else{const label=document.createElement('small');label.textContent=String.fromCharCode(65+c)+(r+1);cell.append(label);}
+  // Empty playable squares remain visually unlabelled during gameplay.
   cell.addEventListener('pointerdown',e=>beginHold(e,r,c,cell));cell.addEventListener('pointerup',e=>endHold(e,r,c));cell.addEventListener('pointerleave',cancelHold);cell.addEventListener('pointercancel',cancelHold);
   cell.addEventListener('contextmenu',e=>{e.preventDefault();if(who||object||isCorridor)return;const index=r*game.columns+c;manualXs.has(index)?manualXs.delete(index):manualXs.add(index);draw();});
   board.append(cell);
