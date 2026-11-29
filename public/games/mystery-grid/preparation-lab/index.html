@@ -74,7 +74,7 @@ makeChecks($('objectCategories'),(window.MysteryGridIcons?.categories||[]).map(x
 function checked(host){return [...host.querySelectorAll('input:checked')].map(x=>x.value)}
 function countRoles(){const n=checked($('roleLibrary')).length;$('roleCount').textContent=n+' occupations enabled'+(n<6?' — enable at least six before saving.':'');}
 function defaults(){const set=(id,v)=>{if($(id))$(id).value=v};const tick=(id,v)=>$(id).checked=v;
-['allowOverlaps','requireCorridors','allowMultipleWings','allowIrregular','allowRoomReuse','objectsOccupy','objectsBlock','objectsClues','allowLargeObjects','requireUnique','validateTargetSpy','validateRoomPair','validateClues','rejectDirectAnswers'].forEach(id=>tick(id,true));tick('roomsNeedObjects',false);
+['allowOverlaps','requireCorridors','allowMultipleWings','allowIrregular','objectsOccupy','objectsBlock','objectsClues','allowLargeObjects','requireUnique','validateTargetSpy','validateRoomPair','validateClues','rejectDirectAnswers'].forEach(id=>tick(id,true));
 set('minClues','6');set('maxClues','12');set('clueComplexity','Two linked facts');set('hintCount','3');
 makeChecks($('roleLibrary'),(window.MysteryGridCharacters?.roles||[]).map(x=>[x.id,x.title]),DEFAULT_ROLES,'role');makeChecks($('objectCategories'),(window.MysteryGridIcons?.categories||[]).map(x=>[x.id,x.name]),DEFAULT_OBJECTS,'object');
 
