@@ -148,9 +148,9 @@ function renderIconLibrary(){
  });updateIconCount();
 }
 function updateIconCount(){$('iconCount').textContent=enabledIconIds.size+' / '+window.MysteryGridIcons.items.length+' enabled';}
-$('iconsAll').onclick=()=>{enabledIconIds=new Set(window.MysteryGridIcons.items.map(x=>x.id));renderIconLibrary()};
-$('iconsNone').onclick=()=>{enabledIconIds.clear();renderIconLibrary()};
-$('iconsDefaults').onclick=()=>{enabledIconIds=new Set(window.MysteryGridIcons.items.filter(x=>x.enabledByDefault).map(x=>x.id));renderIconLibrary()};
+$('iconsAll').onclick=()=>{enabledIconIds=new Set(window.MysteryGridIcons.items.map(x=>x.id));renderIconLibrary();if(currentBuildingPlan)renderScenePlan()};
+$('iconsNone').onclick=()=>{enabledIconIds.clear();renderIconLibrary();if(currentBuildingPlan)renderScenePlan()};
+$('iconsDefaults').onclick=()=>{enabledIconIds=new Set(window.MysteryGridIcons.items.filter(x=>x.enabledByDefault).map(x=>x.id));renderIconLibrary();if(currentBuildingPlan)renderScenePlan()};
 let enabledThemeIds=new Set(window.MysteryGridThemes.themes.map(t=>t.id));
 let enabledIconIds=new Set(window.MysteryGridIcons.items.filter(x=>x.enabledByDefault).map(x=>x.id));
 function drawThemeOptions(){const host=$('themeOptions');host.innerHTML='';MysteryGridThemes.themes.forEach(t=>{const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=enabledThemeIds.has(t.id);cb.addEventListener('change',()=>{cb.checked?enabledThemeIds.add(t.id):enabledThemeIds.delete(t.id);if(!enabledThemeIds.size){enabledThemeIds.add(t.id);cb.checked=true}});label.append(cb,document.createTextNode(t.name));host.append(label)});describeTheme()}
