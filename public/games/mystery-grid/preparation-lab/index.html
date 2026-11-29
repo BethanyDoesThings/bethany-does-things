@@ -92,7 +92,7 @@ let currentScene=null;
 let currentCase=null;
 function renderCasePlan(){
  if(!currentScene||!window.MysteryGridCaseGenerator)return;
- currentCase=window.MysteryGridCaseGenerator.generate(currentScene,window.MysteryGridCharacters,{seed:currentScene.buildingSeed,title:$('title').value,difficulty:$('difficulty').value});
+ try{currentCase=window.MysteryGridCaseGenerator.generate(currentScene,window.MysteryGridCharacters,{seed:currentScene.buildingSeed,title:$('title').value,difficulty:$('difficulty').value});}catch(error){currentCase=null;$('caseRoster').innerHTML='';$('caseClues').innerHTML='';$('caseStats').textContent='CASE REJECTED — '+error.message;return;}
  const host=$('caseRoster');host.innerHTML='';
  currentCase.people.forEach(person=>{
   const card=document.createElement('div');card.className='case-person '+(person.role==='Target'?'target':person.role==='Spy'?'spy':'');
