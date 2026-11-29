@@ -20,23 +20,22 @@ function build(options={}){
  const random=rng(options.seed??Date.now()),key=options.archetype||'composite-16',base=ARCHETYPES[key]||ARCHETYPES['composite-16'];
  const parts=base.parts.map((p,i)=>({moduleId:p[0],r:p[1],c:p[2],turn:options.rotate===false?0:Math.floor(random()*4),id:'module-'+(i+1)}));
  const cells=new Map(),modules=[];
- for(const part of parts){
-  const def=MODULES[part.moduleId],rotatedRows=part.turn%2?def.columns:def.rows,rotatedCols=part.turn%2?def.rows:def.columns;
-  modules.push({...part,name:def.name,rows:rotatedRows,columns:rotatedCols});
+ for(let i=0;i<parts.length;i++){
+  const part=parts[i],def=MODULES[part.moduleId],rotatedRows=part.turn%2?def.columns:def.rows,rotatedCols=part.turn%2?def.rows:def.columns;
+  const module={...part,name:def.name,rows:rotatedRows,columns:rotatedCols};modules.push(module);
+  // Connect the new module to the already placed footprint before adding its cells.
+  if(i>0){
+   let best=null,bestD=Infinity;
+   for(let r=part.r;r<part.r+rotatedRows;r++)for(let c=part.c;c<part.c+rotatedCols;c++)for(const cell of cells.values()){
+    const d=Math.abs(r-cell.row)+Math.abs(c-cell.column);if(d<bestD){bestD=d;best={r,c,er:cell.row,ec:cell.column}}
+   }
+   if(best&&bestD>1){let r=best.r,c=best.c;while(r!==best.er){r+=Math.sign(best.er-r);const k=r+','+c;if(!cells.has(k))cells.set(k,{row:r,column:c,kind:'corridor',moduleIds:[],roomIds:['connector-'+i]})}while(c!==best.ec){c+=Math.sign(best.ec-c);const k=r+','+c;if(!cells.has(k))cells.set(k,{row:r,column:c,kind:'corridor',moduleIds:[],roomIds:['connector-'+i]})}}
+  }
   for(let r=0;r<def.rows;r++)for(let c=0;c<def.columns;c++){
    const p=rotatePoint(r,c,def.rows,def.columns,part.turn),rr=p.r+part.r,cc=p.c+part.c,k=rr+','+cc;
    if(!cells.has(k))cells.set(k,{row:rr,column:cc,kind:'room',moduleIds:[],roomIds:[]});
    const cell=cells.get(k);cell.moduleIds.push(part.id);const room=part.id+'-room';if(!cell.roomIds.includes(room))cell.roomIds.push(room);if(cell.moduleIds.length>1)cell.kind='shared';
   }
- }
- // Connect every module footprint to the nearest existing walkable cell using an orthogonal corridor.
- const occupied=()=>new Set(cells.keys());
- for(let i=1;i<modules.length;i++){
-  const m=modules[i],set=occupied();let best=null,bestD=Infinity;
-  for(let r=m.r;r<m.r+m.rows;r++)for(let c=m.c;c<m.c+m.columns;c++){
-   for(const k of set){const [er,ec]=k.split(',').map(Number),d=Math.abs(r-er)+Math.abs(c-ec);if(d<bestD){bestD=d;best={r,c,er,ec}}}
-  }
-  if(best&&bestD>1){let r=best.r,c=best.c;while(r!==best.er){r+=Math.sign(best.er-r);const k=r+','+c;if(!cells.has(k))cells.set(k,{row:r,column:c,kind:'corridor',moduleIds:[],roomIds:['connector-'+i]})}while(c!==best.ec){c+=Math.sign(best.ec-c);const k=r+','+c;if(!cells.has(k))cells.set(k,{row:r,column:c,kind:'corridor',moduleIds:[],roomIds:['connector-'+i]})}}
  }
  const values=[...cells.values()],minRow=Math.min(...values.map(x=>x.row)),minCol=Math.min(...values.map(x=>x.column)),maxRow=Math.max(...values.map(x=>x.row)),maxCol=Math.max(...values.map(x=>x.column));
  const map=values.map(x=>({...x,row:x.row-minRow,column:x.column-minCol}));
