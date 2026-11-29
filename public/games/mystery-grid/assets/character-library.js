@@ -1,0 +1,22 @@
+(function(root){
+'use strict';
+const roles=[
+{id:'librarian',title:'Librarian',hair:'#493126',skin:'#d99b72',shirt:'#6c7fb6',pants:'#343b62',accessory:'book',hairStyle:'bun'},
+{id:'gardener',title:'Gardener',hair:'#34271f',skin:'#b97954',shirt:'#67945b',pants:'#6a573f',accessory:'plant',hairStyle:'hat'},
+{id:'clockmaker',title:'Clockmaker',hair:'#b6b0a2',skin:'#e5b58e',shirt:'#8a6655',pants:'#45404b',accessory:'gear',hairStyle:'swept'},
+{id:'artist',title:'Artist',hair:'#3d2b50',skin:'#e4b18b',shirt:'#d36d92',pants:'#475d7a',accessory:'brush',hairStyle:'curly'},
+{id:'curator',title:'Curator',hair:'#2e2534',skin:'#c88768',shirt:'#9471a8',pants:'#353044',accessory:'key',hairStyle:'bob'},
+{id:'inventor',title:'Inventor',hair:'#6d4931',skin:'#e5b88e',shirt:'#d18b43',pants:'#40586a',accessory:'goggles',hairStyle:'spiky'}
+];
+const accessories={
+book:'<rect x="67" y="48" width="17" height="21" rx="2" fill="#e8c56c" stroke="#392c3d" stroke-width="2"/><path d="M75 49v19" stroke="#8e5a39" stroke-width="1.5"/>',
+plant:'<path d="M74 61q-12-15-17-5 7 10 17 7m0-2q6-17 15-11-3 12-15 13" fill="#72a65e" stroke="#355b40" stroke-width="2"/><path d="M74 62v8" stroke="#76513b" stroke-width="2"/>',
+gear:'<circle cx="75" cy="58" r="9" fill="#e1b75d" stroke="#4c3b35" stroke-width="2"/><circle cx="75" cy="58" r="3" fill="#4c3b35"/><path d="M75 46v4m0 16v4m-12-12h4m16 0h4m-20-8 3 3m10 10 3 3m0-16-3 3m-10 10-3 3" stroke="#4c3b35" stroke-width="2"/>',
+brush:'<path d="M66 68 83 48l5 4-17 20z" fill="#b87b48" stroke="#473345" stroke-width="2"/><path d="m83 48 5-7q5 1 4 7l-4 4z" fill="#d65b80" stroke="#473345" stroke-width="2"/>',
+key:'<circle cx="68" cy="58" r="6" fill="none" stroke="#e5c16d" stroke-width="4"/><path d="M74 58h15m-5 0v5m-5-5v4" stroke="#e5c16d" stroke-width="4" stroke-linecap="round"/>',
+goggles:'<path d="M62 49q13-8 25 0l-2 8q-7 5-11-2-5 7-11 2z" fill="#b9e2e8" stroke="#394252" stroke-width="2.5"/><path d="M62 51h-4m29 0h4" stroke="#394252" stroke-width="2.5"/>'
+};
+function hair(p){if(p.hairStyle==='hat')return '<path d="M48 32q3-25 27-25 25 0 28 25z" fill="#5c4936" stroke="#342b2b" stroke-width="3"/><path d="M43 32h65" stroke="#342b2b" stroke-width="5" stroke-linecap="round"/>';if(p.hairStyle==='bun')return '<circle cx="75" cy="12" r="10" fill="'+p.hair+'"/><path d="M48 37q-3-29 27-29 29 0 27 29l-7-8H55z" fill="'+p.hair+'"/>';if(p.hairStyle==='swept')return '<path d="M48 38q-5-31 27-31 29 0 28 29-15-17-32-16-12 0-23 18z" fill="'+p.hair+'"/>';if(p.hairStyle==='curly')return '<path d="M48 37q-8-28 10-30 8-12 18-3 16-9 23 7 11 9 3 28l-9-8H56z" fill="'+p.hair+'"/>';if(p.hairStyle==='bob')return '<path d="M47 39q-5-34 28-34 34 0 29 39l-9 5-2-24H57l-2 24z" fill="'+p.hair+'"/>';return '<path d="M48 38 43 23l12 4 2-17 13 11 7-17 8 18 14-9-1 25z" fill="'+p.hair+'"/>'}
+function renderSVG(id,opts={}){const p=roles.find(x=>x.id===id)||roles[0],size=opts.size||128;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 190" width="'+size+'" height="'+size+'" role="img" aria-label="'+p.title+' character"><ellipse cx="75" cy="181" rx="36" ry="6" fill="#35263b" opacity=".16"/><path d="M42 174 47 121q4-20 28-20 24 0 28 20l5 53z" fill="'+p.pants+'" stroke="#352b3a" stroke-width="3"/><path d="M38 176 42 122q5-23 33-23 28 0 33 23l4 54H92l-3-42H61l-3 42z" fill="'+p.shirt+'" stroke="#352b3a" stroke-width="3"/><path d="M52 67q-4-17 3-29 7-13 20-13t20 13q7 12 3 29l-5 18q-7 14-18 14T57 85z" fill="'+p.skin+'" stroke="#352b3a" stroke-width="3"/>'+hair(p)+'<path d="M62 57q4-3 8 0m11 0q4-3 8 0" fill="none" stroke="#352b3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="67" cy="65" r="2.7" fill="#292332"/><circle cx="84" cy="65" r="2.7" fill="#292332"/><path d="M70 78q5 4 10 0" fill="none" stroke="#8c4f4d" stroke-width="2" stroke-linecap="round"/><path d="M49 116 37 143m64-27 12 27" stroke="'+p.skin+'" stroke-width="10" stroke-linecap="round"/>'+accessories[p.accessory]+'<path d="M67 101h16l-8 12z" fill="#f2dfc5" opacity=".8"/><rect x="9" y="154" width="132" height="25" rx="12" fill="#fff" opacity=".92"/><text x="75" y="171" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#34283d">'+p.title+'</text></svg>'}
+root.MysteryGridCharacters=Object.freeze({roles,renderSVG,version:'1.0.0'});
+})(window);
