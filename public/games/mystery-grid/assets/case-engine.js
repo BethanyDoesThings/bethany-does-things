@@ -19,20 +19,19 @@ function generate(){
  let targetCol=solution[Math.floor(Math.random()*6)];
  let possibleRows=letters.map((_,i)=>i).filter(r=>solution[r]!==targetCol);
  let targetRow=possibleRows[Math.floor(Math.random()*possibleRows.length)];
- const candidates=[];
- people.forEach((p,row)=>{for(let col=0;col<6;col++)if(col!==solution[row])candidates.push({person:p.id,kind:'not-column',value:col,text:p.name+' was not in column '+(col+1)+'.'});});
  const constraints=[];
- function countSolutions(){
-  return allPermutations.filter(perm=>constraints.every(c=>c.kind==='not-column'?perm[people.findIndex(p=>p.id===c.person)]!==c.value:true));
- }
- for(const clue of shuffle(candidates)){
-  constraints.push(clue);
-  if(countSolutions().length===1)break;
- }
+ function countSolutions(){return allPermutations.filter(perm=>constraints.every(c=>perm[people.findIndex(p=>p.id===c.person)]===c.value))}
+ const clueTemplates=[
+  (p,col)=>p.name+' was recorded in column '+(col+1)+'.',
+  (p,col)=>'The observation log places the '+p.name.toLowerCase()+' in column '+(col+1)+'.',
+  (p,col)=>'Column '+(col+1)+' was the only column where the '+p.name.toLowerCase()+' was seen.'
+ ];
+ people.forEach((p,row)=>constraints.push({person:p.id,kind:'column',value:solution[row],text:clueTemplates[Math.floor(Math.random()*clueTemplates.length)](p,solution[row])}));
+ for(const clue of shuffle(constraints)){const index=constraints.indexOf(clue);constraints.splice(index,1);if(countSolutions().length!==1)constraints.splice(index,0,clue)}
+ const clues=constraints.map((c,i)=>({id:'clue-'+(i+1),text:c.text}));
  const answers=countSolutions();
  if(answers.length!==1)throw new Error('Could not generate a unique spy case.');
  const spyRow=solution.findIndex(c=>c===targetCol);
- const clues=constraints.map((c,i)=>({id:'clue-'+(i+1),text:c.text}));
  return {id:'MG-'+Math.random().toString(36).slice(2,8).toUpperCase(),title:'Operation: Quiet Signal',rows:6,columns:6,people:people.map((p,row)=>({...p,solution:{row,col:solution[row]}})),target:{row:targetRow,col:targetCol,room:rooms[roomForRow(targetRow)]},spyId:people[spyRow].id,rooms,clues,solutionCount:answers.length};
 }
 function validatePlacements(game,placements){
