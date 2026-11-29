@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS jigsaw_settings (
 );
 
 INSERT OR IGNORE INTO jigsaw_settings (setting_key, setting_value) VALUES
-  ('max_active_puzzles', '20'),
+  ('max_active_puzzles', '40'),
   ('piece_rotation_enabled', 'true'),
   ('rotation_step_degrees', '90'),
   ('random_selection', 'true'),
