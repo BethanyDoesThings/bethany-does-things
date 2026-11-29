@@ -84,7 +84,7 @@ window.addEventListener('error',event=>{const status=document.querySelector('#st
 window.addEventListener('unhandledrejection',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.reason?.message||'A game component failed to load')+'. Please refresh the page.'}});
 </script>
 <script src="/games/mystery-grid/assets/case-engine.js?v=3.2.1"></script><script src="/games/mystery-grid/assets/character-library.js?v=1.0.1"></script>
-<script src="/games/mystery-grid/assets/case-engine.js?v=3.3.0"></script><script src="/games/mystery-grid/assets/character-library.js?v=1.0.1"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.2.0"></script>
+<script src="/games/mystery-grid/assets/case-engine.js?v=3.3.0"></script><script src="/games/mystery-grid/assets/character-library.js?v=1.0.1"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.2.0"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=1.0.0"></script>
 <script>
 const Characters=window.MysteryGridCharacters;
 const board=document.querySelector('#board'),suspects=document.querySelector('#suspects'),status=document.querySelector('#status'),clues=document.querySelector('.clues');
@@ -121,7 +121,7 @@ function renderBoard(){
  for(let r=0;r<game.rows;r++)for(let c=0;c<game.columns;c++){
   const planCell=cells.get(key(r,c)),cell=document.createElement(planCell?'button':'div');
   if(!planCell){cell.className='void-cell';cell.style.width=cellSize+'px';cell.style.height=cellSize+'px';board.append(cell);continue;}
-  cell.type='button';cell.className='cell room-'+(colors.get(planCell.roomId)||'a');cell.style.width=cellSize+'px';cell.style.height=cellSize+'px';cell.dataset.index=String(r*game.columns+c);
+  cell.type='button';cell.className='cell room-'+(colors.get(planCell.roomId)||'a');cell.style.width=cellSize+'px';cell.style.height=cellSize+'px';cell.dataset.index=String(r*game.columns+c);if(window.MysteryGridFloorTextures&&planCell.floorTextureId)Object.assign(cell.style,window.MysteryGridFloorTextures.style(planCell.floorTextureId));
   const who=lockedAt(r,c),object=objectAt(r,c),isCorridor=planCell.kind==='corridor';
   if(isCorridor){cell.classList.add('locked');cell.disabled=true;cell.textContent='↔';cell.title='Connecting corridor';}
   else if(object){cell.classList.add('object-occupied');cell.disabled=true;cell.textContent=object.emoji;cell.title=object.name;}
