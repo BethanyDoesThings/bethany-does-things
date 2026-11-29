@@ -108,7 +108,8 @@ function renderScenePlan(){
  if(!currentBuildingPlan||!window.MysteryGridSceneGenerator)return;
  const theme=window.MysteryGridThemes.get($('theme').value);
  currentScene=window.MysteryGridSceneGenerator.generate(currentBuildingPlan,theme,window.MysteryGridIcons,{seed:currentBuildingPlan.seed,enabledIconIds:[...enabledIconIds]});
- currentCase=null;$('caseRoster').innerHTML='';$('caseClues').innerHTML='';$('caseStats').textContent='Scene updated. Generate the six-character case again.';\n const plan=currentScene,host=$('scenePreview');host.innerHTML='';host.style.setProperty('--building-columns',plan.columns);
+ currentCase=null;$('caseRoster').innerHTML='';$('caseClues').innerHTML='';$('caseStats').textContent='Scene updated. Generate the six-character case again.';
+ const plan=currentScene,host=$('scenePreview');host.innerHTML='';host.style.setProperty('--building-columns',plan.columns);
  const byCoord=new Map(plan.cells.map(cell=>[cell.row+','+cell.column,cell]));
  for(let r=0;r<plan.rows;r++)for(let c=0;c<plan.columns;c++){
   const cell=byCoord.get(r+','+c),tile=document.createElement('div');tile.className='building-cell '+(cell?cell.kind:'void');
