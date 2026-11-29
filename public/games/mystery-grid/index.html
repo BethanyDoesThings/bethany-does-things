@@ -26,6 +26,12 @@ main{width:100%;margin:0;padding:0 0 54px}.mystery-hero{position:relative;width:
 .game-layout>*{min-width:0}
 .left-stack{min-width:0}
 .side-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.side-stack .clues-panel{grid-column:1}
+.side-stack .associates-panel{grid-column:2}
+.side-stack .difficulty-card{grid-column:1/-1}
+.side-stack .game-status-panel{grid-column:1/-1;padding:0;border:0;background:transparent;box-shadow:none}
+@media(max-width:760px){.side-stack .clues-panel,.side-stack .associates-panel,.side-stack .difficulty-card,.side-stack .game-status-panel{grid-column:1}}
+
 .board-wrap{display:flex;justify-content:center;align-items:flex-start;min-height:260px}
 .grid-shell{margin:0 auto}
 @media(max-width:760px){.side-stack{grid-template-columns:minmax(0,1fr)}}
@@ -52,8 +58,8 @@ main{width:100%;margin:0;padding:0 0 54px}.mystery-hero{position:relative;width:
 <aside class="side-stack">
 <section class="panel clues-panel"><div class="panel-head"><h2>Clues</h2></div><div class="clues" aria-label="Classified clues"></div></section>
 <section class="difficulty-card" aria-label="Puzzle difficulty"><div class="difficulty-heading"><span class="difficulty-icon">⚙</span><h2>Game Preferences</h2></div><div class="difficulty-content"><p class="difficulty-caption">Choose your challenge</p><div class="difficulty-options" role="group" aria-label="Select difficulty"><button type="button" class="difficulty-option" data-difficulty="easy" aria-pressed="false">Easy</button><button type="button" class="difficulty-option is-active" data-difficulty="standard" aria-pressed="true">Standard</button><button type="button" class="difficulty-option" data-difficulty="hard" aria-pressed="false">Hard</button><button type="button" class="difficulty-option" data-difficulty="extra-hard" aria-pressed="false">Extra Hard</button></div><div class="sound-setting"><button type="button" class="sound-toggle is-on" id="sound-toggle" aria-pressed="true"><span class="sound-state">Sound On</span></button></div></div></section>
-<section class="panel"><div class="panel-head"><h2>Associates</h2><span class="small">Select one</span></div><div class="suspects" id="suspects"></div></section>
-<section class="panel"><div class="panel-head"><h2>Case Progress</h2><span class="small" id="count">0 / 6 placed</span></div><div class="status" id="status" role="status" aria-live="polite">Choose an associate and a square to begin.</div></section>
+<section class="panel associates-panel"><div class="panel-head"><h2>Associates</h2><span class="small">Select one</span></div><div class="suspects" id="suspects"></div></section>
+<section class="panel game-status-panel"><div class="status" id="status" role="status" aria-live="polite">Choose an associate and a square to begin.</div><span id="count" hidden>0 / 6 placed</span></section>
 </aside></div></main>
 <script>
 const menuButton=document.querySelector(".menu-toggle"),navigation=document.querySelector("#primary-navigation");
