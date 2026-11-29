@@ -22,11 +22,6 @@
 <div class="rule"><strong>Only one shared room.</strong> The Target and Spy are the only two people in that room. Every other occupied room contains exactly one person.</div>
 <div class="rule"><strong>One placement per person.</strong> Every selected associate appears exactly once in the scene.</div>
 <div class="rule"><strong>No two associates may share a row or column.</strong> Once an associate’s position has been confirmed, no other associate may be placed in that same row or column. Every confirmed placement therefore eliminates its row and column from the remaining choices.</div>
-</div><h3 class="subhead">Case structure</h3><div class="form-grid">
-<div class="field"><label for="personCount">People in every case</label><input id="personCount" type="number" value="6" min="6" max="6" readonly></div>
-<div class="field"><label for="associateCount">Ordinary associates</label><input id="associateCount" type="number" value="4" min="4" max="4" readonly></div>
-<div class="field"><label for="sharedRoomCapacity">Shared Target / Spy room capacity</label><select id="sharedRoomCapacity"><option value="2" selected>Exactly 2 people</option></select></div>
-<div class="field"><label for="otherRoomCapacity">All other occupied rooms</label><select id="otherRoomCapacity"><option value="1" selected>Exactly 1 person</option></select></div>
 </div></section>
 <section class="section" id="buildings"><h2>Building rules</h2><p>Choose which building archetypes the case generator is allowed to use. Custom Boards controls the actual shape, dimensions and module arrangement.</p><div class="checks" id="buildingTypes"></div><h3 class="subhead">Building behaviour</h3><div class="checks">
 <label><input id="allowOverlaps" type="checkbox" checked> Allow overlapping modules</label>
@@ -61,7 +56,7 @@ Security Room | restricted | 1</textarea><small>The shared Target/Spy room is an
 <label><input id="validateClues" type="checkbox" checked> Verify every clue against the answer key</label>
 <label><input id="rejectDirectAnswers" type="checkbox" checked> Reject clues that directly reveal the answer</label>
 </div><h3 class="subhead">Publication checklist</h3><div class="rule-list"><div class="rule">Every associate is placed exactly once.</div><div class="rule">Exactly one Target and one different Spy are assigned.</div><div class="rule">Only the Target and Spy share a room.</div><div class="rule">All spatial clues match the generated floor plan.</div><div class="rule">Target and Spy can each be deduced without a direct answer clue.</div><div class="rule">The complete solution is unique.</div></div></section>
-<div class="footer-actions"><button class="primary" id="saveRules" type="button">Save rules in this browser</button><button class="secondary" id="resetRules" type="button">Restore defaults</button><button class="secondary" id="exportRules" type="button">Export rules JSON</button></div><div class="status" id="status" role="status" aria-live="polite">Rule settings are ready. Save when you are satisfied.</div>
+<div class="status" id="status" role="status" aria-live="polite">Rule settings are ready. Changes are saved automatically in this browser.</div>
 </main></div></div>
 <script src="/games/mystery-grid/assets/character-library.js?v=1.0.1"></script><script src="/games/mystery-grid/assets/icon-library.js?v=1.0.1"></script>
 <script>
@@ -89,8 +84,8 @@ if(cl.enabledTypes)$('clueTypes').querySelectorAll('input').forEach(x=>x.checked
 [['requireUnique','requireUniqueSolution'],['validateTargetSpy','validateTargetSpyIndependently'],['validateRoomPair','validateSharedRoom'],['validateClues','verifyClues'],['rejectDirectAnswers','rejectDirectAnswerClues']].forEach(([id,k])=>tick(id,v[k]));countRoles();}
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab))}));
 $('roleLibrary').addEventListener('change',countRoles);$('rolesAll').addEventListener('change',()=>{$('roleLibrary').querySelectorAll('input').forEach(x=>x.checked=true);countRoles()});$('rolesNone').addEventListener('change',()=>{$('roleLibrary').querySelectorAll('input').forEach(x=>x.checked=false);countRoles()});
-$('saveRules').addEventListener('click',()=>{const c=config();if(c.associates.enabledRoles.length<6){$('status').textContent='At least six occupations must be enabled.';return}if(c.buildings.enabled.length<1){$('status').textContent='Enable at least one building type.';return}if(c.buildings.minRooms>c.buildings.maxRooms){$('status').textContent='Minimum rooms cannot exceed maximum rooms.';return}localStorage.setItem('mysteryGridRules',JSON.stringify(c));$('status').textContent='Game rules saved in this browser.'});
-$('resetRules').addEventListener('click',()=>{defaults();$('status').textContent='Default rule settings restored. Save to keep them.'});
-$('exportRules').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(config(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mysterygrid-rules.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Rules configuration exported.'});
+function saveRulesAutomatically(){const c=config();if(c.associates.enabledRoles.length<6){$('status').textContent='At least six occupations must remain enabled.';return}if(c.buildings.enabled.length<1){$('status').textContent='At least one building type must remain enabled.';return}if(c.buildings.minRooms>c.buildings.maxRooms){$('status').textContent='Minimum rooms cannot exceed maximum rooms.';return}if(c.clues.minimum>c.clues.maximum){$('status').textContent='Minimum clues cannot exceed maximum clues.';return}localStorage.setItem('mysteryGridRules',JSON.stringify(c));$('status').textContent='Changes saved automatically in this browser.'}
+document.querySelector('.content').addEventListener('change',e=>{if(e.target.matches('input,select,textarea'))saveRulesAutomatically()});
+document.querySelector('.content').addEventListener('input',e=>{if(e.target.matches('input[type="number"],textarea'))saveRulesAutomatically()});
 defaults();try{const saved=JSON.parse(localStorage.getItem('mysteryGridRules')||'null');if(saved)apply(saved)}catch(e){$('status').textContent='Saved rules could not be loaded: '+e.message}
 </script></body></html>
