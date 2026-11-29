@@ -36,8 +36,7 @@ input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;ov
 <input id="sourceFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose a puzzle source image">
 <label class="drop" for="sourceFile" tabindex="0" role="button" aria-controls="sourceFile"><span class="upload-icon" aria-hidden="true">＋</span><b>Choose an image or drop it here</b><small>PNG, JPG or WEBP · Recommended square artwork</small></label>
 <div class="preview" id="preview"><img id="previewImage" alt="Selected source preview"><div><strong id="fileName">Selected image</strong><span id="fileInfo"></span></div></div>
-<div class="fields"><label class="field">Puzzle title<input id="title" type="text" maxlength="80" placeholder="e.g. Bethany's Puzzle Garden"></label><label class="field">Puzzle ID<input id="slug" type="text" maxlength="50" placeholder="generated-from-title"></label><label class="field full">Description / internal notes<textarea id="description" maxlength="400" placeholder="Optional notes about this image"></textarea></label></div>
-<div class="actions"><button id="saveDraft" disabled>Save to R2 Library</button><button class="secondary" id="clearImage">Clear selection</button></div>
+<div class="actions"><button id="saveDraft" disabled>Save to Library</button><button class="secondary" id="clearImage">Clear selection</button></div>
 </section>
 <section class="panel"><h2>2. Generate puzzle versions</h2><p class="sub">Choose which difficulties should be available for this image. The generator will create traditional interlocking piece shapes.</p>
 <div class="checks"><label class="check"><input type="checkbox" checked> Easy · 48</label><label class="check"><input type="checkbox" checked> Standard · 96</label><label class="check"><input type="checkbox" checked> Hard · 192</label><label class="check"><input type="checkbox" checked> Expert · 300</label></div>
