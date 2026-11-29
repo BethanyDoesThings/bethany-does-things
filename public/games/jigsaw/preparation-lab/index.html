@@ -46,12 +46,11 @@ input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;ov
 <script>
 const input=document.getElementById('sourceFile'),dropZone=document.querySelector('.drop'),preview=document.getElementById('preview'),img=document.getElementById('previewImage');
 let localUrl=null;
-function showFile(f){if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){alert('Please choose a PNG, JPG or WEBP image.');input.value='';return;}if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);img.src=localUrl;document.getElementById('fileName').textContent=f.name;document.getElementById('fileInfo').textContent=(f.size/1024/1024).toFixed(2)+' MB · Local preview only';preview.classList.add('show');const title=document.getElementById('title');if(!title.value)title.value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');}
+function showFile(f){if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){alert('Please choose a PNG, JPG or WEBP image.');input.value='';return;}if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);img.src=localUrl;document.getElementById('fileName').textContent=f.name;document.getElementById('fileInfo').textContent=(f.size/1024/1024).toFixed(2)+' MB · Local preview only';preview.classList.add('show');}
 input.addEventListener('change',()=>showFile(input.files&&input.files[0]));
 dropZone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();}});
 dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.style.borderColor='var(--pink)';});
 dropZone.addEventListener('dragleave',()=>{dropZone.style.borderColor='';});
 dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.style.borderColor='';const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;showFile(f);});
 document.getElementById('clearImage').addEventListener('click',()=>{if(localUrl)URL.revokeObjectURL(localUrl);localUrl=null;input.value='';img.removeAttribute('src');preview.classList.remove('show');});
-|-$/g,'');});
 </script></body></html>
