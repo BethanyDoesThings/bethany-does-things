@@ -199,13 +199,13 @@ function playWinShimmer(){
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
   const ctx=new AudioCtx(),now=ctx.currentTime;
-  const master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.16,now+.08);master.gain.exponentialRampToValueAtTime(.0001,now+1.65);master.connect(ctx.destination);
+  const master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.16,now+.16);master.gain.exponentialRampToValueAtTime(.0001,now+3.3);master.connect(ctx.destination);
   [880,1174.66,1567.98,2093].forEach((frequency,index)=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency*.92,now);osc.frequency.exponentialRampToValueAtTime(frequency*1.08,now+.55+index*.06);
-   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.34/(index+1),now+.09+index*.07);gain.gain.exponentialRampToValueAtTime(.0001,now+1.45);
-   osc.connect(gain);gain.connect(master);osc.start(now+index*.045);osc.stop(now+1.5);
+   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency*.92,now);osc.frequency.exponentialRampToValueAtTime(frequency*1.08,now+1.1+index*.12);
+   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.34/(index+1),now+.18+index*.14);gain.gain.exponentialRampToValueAtTime(.0001,now+2.9);
+   osc.connect(gain);gain.connect(master);osc.start(now+index*.045);osc.stop(now+3);
   });
-  setTimeout(()=>ctx.close().catch(()=>{}),1900);
+  setTimeout(()=>ctx.close().catch(()=>{}),3800);
  }catch(error){console.warn('Jigsaw shimmer audio unavailable:',error);}
 }
 function updateProgress(){countEl.textContent=placed+' / '+pieces.length+' placed';const n=pieces.length?Math.round(placed/pieces.length*100):0;percent.textContent=n+'%';bar.style.width=n+'%';if(n===100&&!winnerShown){winnerShown=true;setStatus('Puzzle completed! Every piece is in place.');playWinShimmer();}}
