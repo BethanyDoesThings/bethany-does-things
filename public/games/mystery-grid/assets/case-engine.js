@@ -20,8 +20,8 @@ function generate(){
  const target=peopleWithPositions[targetIndex],spy=peopleWithPositions[spyIndex];
  const pairSpace=[];people.forEach(t=>people.forEach(s=>{if(t.id!==s.id)pairSpace.push({targetId:t.id,spyId:s.id})}));
  const tests=[];
- people.forEach(p=>tests.push({id:'target-not-'+p.id,kind:'target-not',person:p.id,text:'The target is not '+p.name+'.'}));
- people.forEach(p=>tests.push({id:'spy-not-'+p.id,kind:'spy-not',person:p.id,text:'The spy is not '+p.name+'.'}));
+ people.filter(p=>p.id!==target.id).forEach(p=>tests.push({id:'target-not-'+p.id,kind:'target-not',person:p.id,text:'The target is not '+p.name+'.'}));
+ people.filter(p=>p.id!==spy.id).forEach(p=>tests.push({id:'spy-not-'+p.id,kind:'spy-not',person:p.id,text:'The spy is not '+p.name+'.'}));
  tests.push({id:'target-room',kind:'target-room',value:target.room,text:'The target was last seen in the '+target.room+' section.'});
  tests.push({id:'target-row',kind:'target-row',value:target.solution.row,text:'The target was recorded on row '+letters[target.solution.row]+'.'});
  tests.push({id:'spy-room',kind:'spy-room',value:spy.room,text:'The spy was observed in the '+spy.room+' section.'});
