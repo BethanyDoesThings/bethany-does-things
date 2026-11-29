@@ -8,6 +8,41 @@ const roles=[
 {id:'curator',title:'Curator',hair:'#2e2534',skin:'#c88768',shirt:'#9471a8',pants:'#353044',accessory:'key',hairStyle:'bob'},
 {id:'inventor',title:'Inventor',hair:'#6d4931',skin:'#e5b88e',shirt:'#d18b43',pants:'#40586a',accessory:'goggles',hairStyle:'spiky'}
 ];
+
+// Setting-specific occupations. Artwork uses the same procedural SVG character system.
+roles.push(
+{id:'receptionist',title:'Receptionist',hair:'#4b302b',skin:'#d69a78',shirt:'#5b86a8',pants:'#343b62',accessory:'key',hairStyle:'bob',environments:['workplace','museum']},
+{id:'manager',title:'Manager',hair:'#352b2c',skin:'#b97954',shirt:'#78659b',pants:'#343b62',accessory:'book',hairStyle:'swept',environments:['workplace','warehouse']},
+{id:'chef',title:'Chef',hair:'#493126',skin:'#e5b58e',shirt:'#e8e2d9',pants:'#45404b',accessory:'gear',hairStyle:'hat',environments:['workplace','home','warehouse','estate','castle']},
+{id:'cleaner',title:'Cleaner',hair:'#34271f',skin:'#c88768',shirt:'#579b91',pants:'#354b58',accessory:'plant',hairStyle:'bun',environments:['workplace','home','warehouse','airport','museum']},
+{id:'security-officer',title:'Security Officer',hair:'#2e2534',skin:'#b97954',shirt:'#344e78',pants:'#29334b',accessory:'goggles',hairStyle:'swept',environments:['workplace','warehouse','bunker','airport','museum']},
+{id:'maintenance-technician',title:'Maintenance Technician',hair:'#6d4931',skin:'#d99b72',shirt:'#c17a39',pants:'#40586a',accessory:'gear',hairStyle:'spiky',environments:['workplace','warehouse','bunker','airport']},
+{id:'pilot',title:'Pilot',hair:'#493126',skin:'#e5b58e',shirt:'#405c91',pants:'#29334b',accessory:'goggles',hairStyle:'swept',environments:['airport']},
+{id:'flight-attendant',title:'Flight Attendant',hair:'#34271f',skin:'#d99b72',shirt:'#a64f83',pants:'#343b62',accessory:'book',hairStyle:'bun',environments:['airport']},
+{id:'baggage-handler',title:'Baggage Handler',hair:'#6d4931',skin:'#b97954',shirt:'#c17a39',pants:'#45404b',accessory:'key',hairStyle:'hat',environments:['airport','warehouse']},
+{id:'air-traffic-controller',title:'Air Traffic Controller',hair:'#2e2534',skin:'#e4b18b',shirt:'#596d9c',pants:'#343b62',accessory:'gear',hairStyle:'bob',environments:['airport']},
+{id:'customs-officer',title:'Customs Officer',hair:'#493126',skin:'#c88768',shirt:'#55745d',pants:'#343b62',accessory:'book',hairStyle:'swept',environments:['airport']},
+{id:'aircraft-mechanic',title:'Aircraft Mechanic',hair:'#b6b0a2',skin:'#d99b72',shirt:'#8a6655',pants:'#45404b',accessory:'gear',hairStyle:'hat',environments:['airport','warehouse']},
+{id:'royal-guard',title:'Royal Guard',hair:'#34271f',skin:'#b97954',shirt:'#9b354e',pants:'#343b62',accessory:'key',hairStyle:'swept',environments:['castle','estate']},
+{id:'knight',title:'Knight',hair:'#493126',skin:'#e5b58e',shirt:'#8795a8',pants:'#45404b',accessory:'gear',hairStyle:'swept',environments:['castle','estate']},
+{id:'royal-advisor',title:'Royal Advisor',hair:'#b6b0a2',skin:'#e4b18b',shirt:'#735b91',pants:'#343b62',accessory:'book',hairStyle:'bob',environments:['castle','estate']},
+{id:'blacksmith',title:'Blacksmith',hair:'#34271f',skin:'#b97954',shirt:'#765347',pants:'#45404b',accessory:'gear',hairStyle:'hat',environments:['castle','estate','warehouse']},
+{id:'stable-keeper',title:'Stable Keeper',hair:'#6d4931',skin:'#d99b72',shirt:'#67945b',pants:'#6a573f',accessory:'plant',hairStyle:'hat',environments:['castle','estate']},
+{id:'castle-cook',title:'Castle Cook',hair:'#493126',skin:'#e5b58e',shirt:'#e8e2d9',pants:'#45404b',accessory:'book',hairStyle:'bun',environments:['castle','estate']},
+{id:'warehouse-supervisor',title:'Warehouse Supervisor',hair:'#2e2534',skin:'#c88768',shirt:'#5b86a8',pants:'#343b62',accessory:'book',hairStyle:'swept',environments:['warehouse']},
+{id:'forklift-operator',title:'Forklift Operator',hair:'#6d4931',skin:'#b97954',shirt:'#c17a39',pants:'#45404b',accessory:'goggles',hairStyle:'hat',environments:['warehouse']},
+{id:'delivery-driver',title:'Delivery Driver',hair:'#493126',skin:'#d99b72',shirt:'#67945b',pants:'#40586a',accessory:'key',hairStyle:'swept',environments:['warehouse','airport','workplace']},
+{id:'inventory-clerk',title:'Inventory Clerk',hair:'#34271f',skin:'#e4b18b',shirt:'#9471a8',pants:'#343b62',accessory:'book',hairStyle:'bob',environments:['warehouse','workplace']},
+{id:'quality-inspector',title:'Quality Inspector',hair:'#b6b0a2',skin:'#e5b58e',shirt:'#6c7fb6',pants:'#45404b',accessory:'goggles',hairStyle:'swept',environments:['warehouse','workplace']},
+{id:'scientist',title:'Scientist',hair:'#493126',skin:'#d99b72',shirt:'#e8e2d9',pants:'#40586a',accessory:'gear',hairStyle:'bun',environments:['bunker','workplace','museum']},
+{id:'engineer',title:'Engineer',hair:'#6d4931',skin:'#b97954',shirt:'#c17a39',pants:'#45404b',accessory:'gear',hairStyle:'spiky',environments:['bunker','warehouse','airport']},
+{id:'communications-officer',title:'Communications Officer',hair:'#2e2534',skin:'#c88768',shirt:'#596d9c',pants:'#343b62',accessory:'goggles',hairStyle:'bob',environments:['bunker','airport']},
+{id:'medic',title:'Medic',hair:'#34271f',skin:'#e5b58e',shirt:'#e8e2d9',pants:'#579b91',accessory:'key',hairStyle:'bun',environments:['bunker','workplace','airport']},
+{id:'researcher',title:'Researcher',hair:'#b6b0a2',skin:'#d99b72',shirt:'#9471a8',pants:'#343b62',accessory:'book',hairStyle:'swept',environments:['bunker','workplace','museum']},
+{id:'security-specialist',title:'Security Specialist',hair:'#2e2534',skin:'#b97954',shirt:'#344e78',pants:'#29334b',accessory:'goggles',hairStyle:'spiky',environments:['bunker','workplace','airport']},
+{id:'archivist',title:'Archivist',hair:'#493126',skin:'#e4b18b',shirt:'#78659b',pants:'#343b62',accessory:'book',hairStyle:'bun',environments:['museum','estate','castle','workplace']}
+);
+
 const accessories={
 book:'<rect x="67" y="48" width="17" height="21" rx="2" fill="#e8c56c" stroke="#392c3d" stroke-width="2"/><path d="M75 49v19" stroke="#8e5a39" stroke-width="1.5"/>',
 plant:'<path d="M74 61q-12-15-17-5 7 10 17 7m0-2q6-17 15-11-3 12-15 13" fill="#72a65e" stroke="#355b40" stroke-width="2"/><path d="M74 62v8" stroke="#76513b" stroke-width="2"/>',
