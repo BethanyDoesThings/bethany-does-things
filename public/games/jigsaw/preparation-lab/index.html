@@ -27,7 +27,7 @@ input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;ov
 <body><div class="shell">
 <header><a class="back" href="/admin/">← Admin Control Center</a><nav class="headerlinks"><a class="pill" href="/games/jigsaw/">Preview Jigsaw Game ↗</a><a class="pill" href="/">Public Website ↗</a></nav></header>
 <section class="hero"><div class="eyebrow">Puzzle management · Admin workspace</div><h1>Jigsaw Preparation Lab</h1></section>
-<div class="notice"><strong>Development write controls are being prepared</strong>The upload, archive, restore and delete interface is in place. Cloudflare still needs to authorize the D1 migration and Worker bindings before uploads can be stored. This development workspace will be writable without administrator sign-in; do not use it for private or sensitive images. Administrator protection will be added before launch.</div>
+<div class="notice"><strong>Development workspace — not ready for public use</strong>This lab is connected to the Cloudflare Jigsaw library. Uploads, archives, restores and deletions write to the shared D1 database and R2 bucket. Administrator sign-in has not been added yet, so use this page only for development testing and never upload private or sensitive images. Access protection is required before launch.</div>
 <div class="columns"><div>
 <section class="panel"><h2>Add a puzzle image</h2><p class="sub">Upload a PNG, JPG or WEBP image. The original artwork is stored separately from generated puzzle versions.</p>
 <input id="sourceFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose a puzzle source image">
