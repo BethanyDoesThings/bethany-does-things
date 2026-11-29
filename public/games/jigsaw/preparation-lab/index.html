@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10091b">
+<title>Jigsaw Preparation Lab | Bethany Does Things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10091b;--panel:#1d1230;--panel2:#28183b;--line:#684481;--pink:#ff62c8;--purple:#b78aff;--muted:#cbbbdc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0,#48215f 0,transparent 35%),var(--bg);color:#fff;font:15px/1.5 Nunito,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}.shell{width:min(1440px,95vw);margin:auto;padding:22px 0 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #754b91}.back{font-weight:900}.headerlinks{display:flex;gap:9px;flex-wrap:wrap}.pill{padding:9px 14px;border:1px solid #80569b;border-radius:999px;background:#28173c;font-weight:800}
+.hero{padding:26px 0 18px}.eyebrow{color:#ff9cdd;text-transform:uppercase;letter-spacing:.15em;font-size:12px;font-weight:900}.hero h1{font-size:clamp(30px,4vw,44px);line-height:1.1;margin:7px 0}.hero p{margin:0;color:var(--muted);max-width:850px}
+.notice{border:1px solid #b77a43;background:#392519;color:#ffe3c3;border-radius:13px;padding:13px 16px;margin:0 0 20px;font-size:13px}.notice strong{display:block;color:#ffd19c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:18px}.stat,.panel,.puzzle-card{background:linear-gradient(145deg,#29183eeb,#190f29f5);border:1px solid var(--line);border-radius:15px}.stat{padding:13px 15px}.stat strong{display:block;font-size:23px;color:#ffd0f1}.stat span{font-size:12px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:16px;align-items:start}.panel{padding:18px;margin-bottom:15px}.panel h2{font-size:19px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.drop{border:2px dashed #8c60a6;border-radius:13px;background:#170d25;text-align:center;padding:25px 15px;cursor:pointer}.drop:hover{border-color:var(--pink)}.drop b{display:block;font-size:16px}.drop small{color:var(--muted)}input[type=file]{display:none}
+.preview{display:none;margin-top:13px;grid-template-columns:120px 1fr;gap:13px;align-items:center}.preview.show{display:grid}.preview img{width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid #80569b}.preview strong{display:block}.preview span{font-size:12px;color:var(--muted)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.field.full{grid-column:1/-1}label.field{display:block;font-size:12px;color:#e7d8f2;font-weight:900}input[type=text],textarea,select{width:100%;margin-top:5px;border:1px solid #76528e;background:#160d23;color:#fff;border-radius:9px;padding:10px 11px;font:600 14px Nunito,system-ui}textarea{min-height:72px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.check{padding:10px;border:1px solid #63427a;background:#1b102a;border-radius:10px;font-size:13px}.check input{accent-color:#d44db5}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:1px solid #ff9cdd;border-radius:999px;padding:10px 16px;color:#fff;background:linear-gradient(110deg,#f64ab6,#9b4be0);font:900 13px Nunito;cursor:pointer}button.secondary{background:#342047;border-color:#8555a4}button:disabled{opacity:.45;cursor:not-allowed}
+.queue{display:grid;gap:9px}.empty{border:1px dashed #684481;border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.puzzle-card{padding:13px;display:grid;grid-template-columns:74px 1fr auto;gap:12px;align-items:center}.thumb{width:74px;height:74px;object-fit:cover;border-radius:9px;background:#241431}.puzzle-card strong{display:block}.puzzle-card small{display:block;color:var(--muted)}.tag{font-size:10px;border:1px solid #74548a;border-radius:999px;padding:4px 7px;color:#e6c7f7;white-space:nowrap}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setting{padding:11px;border:1px solid #63427a;border-radius:10px;background:#1b102a}.setting strong{display:block;font-size:13px}.setting small{color:var(--muted);font-size:11px}
+.footnote{color:#a995b8;font-size:11px;margin-top:12px}
+@media(max-width:850px){.columns{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.shell{width:94vw}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.checks{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}.puzzle-card{grid-template-columns:58px 1fr}.thumb{width:58px;height:58px}.tag{grid-column:2}}
+</style>
+</head>
+<body><div class="shell">
+<header><a class="back" href="/admin/">← Admin Control Center</a><nav class="headerlinks"><a class="pill" href="/games/jigsaw/">Preview Jigsaw Game ↗</a><a class="pill" href="/">Public Website ↗</a></nav></header>
+<section class="hero"><div class="eyebrow">Puzzle management · Admin workspace</div><h1>Jigsaw Preparation Lab</h1><p>Prepare artwork, generate the four puzzle difficulties, manage the active image rotation and control how the Jigsaw game behaves.</p></section>
+<div class="notice"><strong>Storage connection is the next activation step</strong>This page currently provides a local image preview and the planned management controls. Saving images to R2 or changing the live puzzle library is intentionally disabled until administrator sign-in and protected Worker endpoints are connected.</div>
+<section class="stats">
+<div class="stat"><strong id="activeCount">0 / 20</strong><span>Active puzzle slots</span></div><div class="stat"><strong>4</strong><span>Difficulty versions per image</span></div><div class="stat"><strong>R2</strong><span>Image storage target</span></div><div class="stat"><strong>D1</strong><span>Library settings target</span></div>
+</section>
+<div class="columns"><div>
+<section class="panel"><h2>1. Add a puzzle image</h2><p class="sub">Upload a clean source image. The original will be preserved separately from generated puzzle artwork.</p>
+<label class="drop" for="sourceFile"><b>＋ Choose an image or drop it here</b><small>PNG, JPG or WEBP · Recommended square artwork</small></label><input id="sourceFile" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="preview" id="preview"><img id="previewImage" alt="Selected source preview"><div><strong id="fileName">Selected image</strong><span id="fileInfo"></span></div></div>
+<div class="fields"><label class="field">Puzzle title<input id="title" type="text" maxlength="80" placeholder="e.g. Bethany's Puzzle Garden"></label><label class="field">Puzzle ID<input id="slug" type="text" maxlength="50" placeholder="generated-from-title"></label><label class="field full">Description / internal notes<textarea id="description" maxlength="400" placeholder="Optional notes about this image"></textarea></label></div>
+<div class="actions"><button id="saveDraft" disabled>Save to R2 Library</button><button class="secondary" id="clearImage">Clear selection</button></div>
+</section>
+<section class="panel"><h2>2. Generate puzzle versions</h2><p class="sub">Choose which difficulties should be available for this image. The generator will create traditional interlocking piece shapes.</p>
+<div class="checks"><label class="check"><input type="checkbox" checked> Easy · 48</label><label class="check"><input type="checkbox" checked> Standard · 96</label><label class="check"><input type="checkbox" checked> Hard · 192</label><label class="check"><input type="checkbox" checked> Expert · 300</label></div>
+<div class="actions"><button disabled>Generate puzzle versions</button><button class="secondary" disabled>Preview all versions</button></div><p class="footnote">Generation controls will activate when the secure storage workflow is connected. Each generated version will retain a link to its original image.</p>
+</section>
+</div>
+<div>
+<section class="panel"><h2>3. Active puzzle library</h2><p class="sub">Only published puzzles included in rotation will appear in the public Jigsaw game.</p><div class="queue"><div class="empty">No Jigsaw images have been saved to the hosted library yet.<br>Upload and approve artwork to begin building the rotation.</div></div></section>
+<section class="panel"><h2>4. Jigsaw game settings</h2><p class="sub">Default settings for the public puzzle experience.</p><div class="settings">
+<div class="setting"><strong>Maximum active images</strong><small>20 puzzles</small></div>
+<div class="setting"><strong>Piece rotation</strong><small>Enabled · 90° steps</small></div>
+<div class="setting"><strong>Piece shape</strong><small>Traditional curved tabs and sockets</small></div>
+<div class="setting"><strong>Difficulty choices</strong><small>48 · 96 · 192 · 300 pieces</small></div>
+<div class="setting"><strong>Random selection</strong><small>Choose from active library</small></div>
+<div class="setting"><strong>Completed puzzles</strong><small>Keep progress for current session</small></div>
+</div><p class="footnote">Additional controls planned: enable/disable individual difficulties, shuffle behavior, snap tolerance, rotation requirement, preview visibility and completion behavior.</p></section>
+<section class="panel"><h2>5. Storage &amp; publishing</h2><p class="sub">Planned image lifecycle</p><div class="settings">
+<div class="setting"><strong>Original image</strong><small>R2 · originals/</small></div><div class="setting"><strong>Generated versions</strong><small>R2 · generated/</small></div>
+<div class="setting"><strong>Library metadata</strong><small>D1 · jigsaw tables</small></div><div class="setting"><strong>Public delivery</strong><small>Worker image route + cache</small></div>
+</div><p class="footnote">Archive removes an image from rotation without deleting it. Permanent deletion will require confirmation.</p></section>
+</div></div>
+</div>
+<script>
+const input=document.getElementById('sourceFile'),preview=document.getElementById('preview'),img=document.getElementById('previewImage');
+let localUrl=null;
+input.addEventListener('change',()=>{const f=input.files&&input.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);img.src=localUrl;document.getElementById('fileName').textContent=f.name;document.getElementById('fileInfo').textContent=(f.size/1024/1024).toFixed(2)+' MB · Local preview only';preview.classList.add('show');const title=document.getElementById('title');if(!title.value)title.value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');});
+document.querySelector('.drop').addEventListener('dragover',e=>{e.preventDefault();});
+document.querySelector('.drop').addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event('change'));});
+document.getElementById('clearImage').addEventListener('click',()=>{if(localUrl)URL.revokeObjectURL(localUrl);localUrl=null;input.value='';img.removeAttribute('src');preview.classList.remove('show');});
+document.getElementById('title').addEventListener('input',e=>{document.getElementById('slug').value=e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');});
+</script></body></html>
