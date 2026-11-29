@@ -199,13 +199,27 @@ function playWinShimmer(){
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
   const ctx=new AudioCtx(),now=ctx.currentTime;
-  const master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.16,now+.16);master.gain.exponentialRampToValueAtTime(.0001,now+3.3);master.connect(ctx.destination);
-  [880,1174.66,1567.98,2093].forEach((frequency,index)=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency*.92,now);osc.frequency.exponentialRampToValueAtTime(frequency*1.08,now+1.1+index*.12);
-   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.34/(index+1),now+.18+index*.14);gain.gain.exponentialRampToValueAtTime(.0001,now+2.9);
-   osc.connect(gain);gain.connect(master);osc.start(now+index*.045);osc.stop(now+3);
+  const master=ctx.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.2,now+.08);master.gain.setValueAtTime(.2,now+2.55);master.gain.exponentialRampToValueAtTime(.0001,now+3.65);master.connect(ctx.destination);
+  // Original 8-bit-inspired victory arpeggio: bright, ascending, and gently sparkling.
+  const notes=[1046.5,1318.5,1568,2093,1568,2093,2637,3136,2637,3136,4186];
+  const starts=[0,.17,.34,.54,.82,1.02,1.22,1.48,1.82,2.05,2.32];
+  notes.forEach((frequency,index)=>{
+   const start=now+starts[index],duration=index>7?.62:.42;
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(index>7?.105:.13,start+.018);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+duration+.02);
   });
-  setTimeout(()=>ctx.close().catch(()=>{}),3800);
+  // Soft high-frequency sparkle layered over the main notes.
+  [2637,3136,3520].forEach((frequency,index)=>{
+   const start=now+.48+index*.34,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.045,start+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+.72);
+   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+.75);
+  });
+  setTimeout(()=>ctx.close().catch(()=>{}),4100);
  }catch(error){console.warn('Jigsaw shimmer audio unavailable:',error);}
 }
 function updateProgress(){countEl.textContent=placed+' / '+pieces.length+' placed';const n=pieces.length?Math.round(placed/pieces.length*100):0;percent.textContent=n+'%';bar.style.width=n+'%';if(n===100&&!winnerShown){winnerShown=true;setStatus('Puzzle completed! Every piece is in place.');playWinShimmer();}}
