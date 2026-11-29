@@ -78,21 +78,15 @@ function generate(layoutId){
  const peopleWithPositions=people.map((p,row)=>({...p,solution:{row,col:columns[row]},room:layout.rooms.find(x=>x.id===layout.map[row][columns[row]]).name}));
  const target=peopleWithPositions[targetIndex],spy=peopleWithPositions[spyIndex];
  const pairSpace=[];people.forEach(t=>people.forEach(s=>{if(t.id!==s.id)pairSpace.push({targetId:t.id,spyId:s.id})}));
- const tests=[];
- people.filter(p=>p.id!==target.id).forEach(p=>tests.push({kind:'target-not',person:p.id,text:'The Target is not '+p.name+'.'}));
- people.filter(p=>p.id!==spy.id).forEach(p=>tests.push({kind:'spy-not',person:p.id,text:'The Spy is not '+p.name+'.'}));
- tests.push({kind:'target-room',value:target.room,text:'The Target was last seen in '+target.room+'.'});
- tests.push({kind:'target-row',value:target.solution.row,text:'The Target was recorded on row '+letters[target.solution.row]+'.'});
- tests.push({kind:'spy-room',value:spy.room,text:'The Spy was observed in '+spy.room+'.'});
- tests.push({kind:'spy-column',value:spy.solution.col,text:'The Spy crossed column '+(spy.solution.col+1)+'.'});
- tests.push({kind:'same-room',value:target.room===spy.room,text:target.room===spy.room?'The Target and Spy were in the same area.':'The Target and Spy were in different areas.'});
- function matches(pair,test){const t=peopleWithPositions.find(p=>p.id===pair.targetId),s=peopleWithPositions.find(p=>p.id===pair.spyId);if(test.kind==='target-not')return pair.targetId!==test.person;if(test.kind==='spy-not')return pair.spyId!==test.person;if(test.kind==='target-room')return t.room===test.value;if(test.kind==='target-row')return t.solution.row===test.value;if(test.kind==='spy-room')return s.room===test.value;if(test.kind==='spy-column')return s.solution.col===test.value;if(test.kind==='same-room')return (t.room===s.room)===test.value;return true}
- let remaining=pairSpace.slice(),selected=[];
- while(remaining.length>1){let best=null,bestRemaining=remaining;for(const test of tests.filter(x=>!selected.includes(x))){const filtered=remaining.filter(pair=>matches(pair,test));if(filtered.length<bestRemaining.length){best=test;bestRemaining=filtered}}if(!best)break;selected.push(best);remaining=bestRemaining}
- if(remaining.length!==1||remaining[0].targetId!==target.id||remaining[0].spyId!==spy.id)throw new Error('Could not produce a unique target and spy deduction.');
- const locationClues=peopleWithPositions.map(p=>({id:'location-'+p.id,text:p.name+' was placed at '+letters[p.solution.row]+(p.solution.col+1)+'.',type:'location'}));
- return {id:'MG-'+Math.random().toString(36).slice(2,8).toUpperCase(),title:nextOperationName(),rows:6,columns:6,layout,people:peopleWithPositions,targetId:target.id,spyId:spy.id,rooms:layout.rooms.map(x=>x.name),objects,clues:[...locationClues,...selected.map((x,i)=>({id:'role-'+(i+1),text:x.text,type:'role'}))],solutionCount:1};
+ const locationClues=peopleWithPositions.map(person=>{
+  const adjacent=objects.find(object=>object.cells.some(([or,oc])=>Math.abs(or-person.solution.row)+Math.abs(oc-person.solution.col)===1));
+  const text=adjacent
+   ? 'The '+person.name+' is next to '+( /^[aeiou]/i.test(adjacent.name)?'an ':'a ')+adjacent.name.toLowerCase()+'.'
+   : 'The '+person.name+' is in the '+person.room+'.';
+  return {id:'clue-'+person.id,personId:person.id,text,type:'relationship'};
+ });
+ return {id:'MG-'+Math.random().toString(36).slice(2,8).toUpperCase(),title:nextOperationName(),rows:6,columns:6,layout,people:peopleWithPositions,targetId:target.id,spyId:spy.id,rooms:layout.rooms.map(x=>x.name),objects,clues:locationClues,solutionCount:1};
 }
 function validatePlacements(game,placements,guessTargetId,guessSpyId){const ids=Object.keys(placements);if(ids.length!==6)return {ok:false,reason:'Place all six people on the grid first.'};if(new Set(Object.values(placements).map(p=>p.row)).size!==6||new Set(Object.values(placements).map(p=>p.col)).size!==6)return {ok:false,reason:'Each person must occupy a different row and column.'};if(!guessTargetId||!guessSpyId)return {ok:false,reason:'Select who you believe is the Target and who you believe is the Spy.'};if(guessTargetId===guessSpyId)return {ok:false,reason:'The Target and Spy must be two different people.'};const layoutCorrect=game.people.every(p=>placements[p.id]&&placements[p.id].row===p.solution.row&&placements[p.id].col===p.solution.col);return {ok:true,layoutCorrect,targetCorrect:guessTargetId===game.targetId,spyCorrect:guessSpyId===game.spyId,correct:layoutCorrect&&guessTargetId===game.targetId&&guessSpyId===game.spyId,targetId:game.targetId,spyId:game.spyId}}
-root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms:layouts[0].rooms.map(x=>x.name),layouts,operationNames:Object.freeze(operationNames.slice()),version:'3.1.0'});
+root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms:layouts[0].rooms.map(x=>x.name),layouts,operationNames:Object.freeze(operationNames.slice()),version:'3.2.0'});
 })(window);
