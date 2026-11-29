@@ -38,25 +38,9 @@ input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;ov
 <div class="preview" id="preview"><img id="previewImage" alt="Selected source preview"><div><strong id="fileName">Selected image</strong><span id="fileInfo"></span></div></div>
 <div class="actions"><button id="saveDraft" disabled>Save to Library</button><button class="secondary" id="clearImage">Clear selection</button></div>
 </section>
-<section class="panel"><h2>2. Generate puzzle versions</h2><p class="sub">Choose which difficulties should be available for this image. The generator will create traditional interlocking piece shapes.</p>
-<div class="checks"><label class="check"><input type="checkbox" checked> Easy · 48</label><label class="check"><input type="checkbox" checked> Standard · 96</label><label class="check"><input type="checkbox" checked> Hard · 192</label><label class="check"><input type="checkbox" checked> Expert · 300</label></div>
-<div class="actions"><button disabled>Generate puzzle versions</button><button class="secondary" disabled>Preview all versions</button></div><p class="footnote">Generation controls will activate when the secure storage workflow is connected. Each generated version will retain a link to its original image.</p>
-</section>
 </div>
 <div>
 <section class="panel"><div class="library-heading"><h2>3. Active puzzle library</h2><span class="slot-count" id="activeCount">0 / 20 slots used</span></div><p class="sub">Only published puzzles included in rotation will appear in the public Jigsaw game.</p><div class="queue"><div class="empty">No Jigsaw images have been saved to the hosted library yet.<br>Upload and approve artwork to begin building the rotation.</div></div></section>
-<section class="panel"><h2>4. Jigsaw game settings</h2><p class="sub">Default settings for the public puzzle experience.</p><div class="settings">
-<div class="setting"><strong>Maximum active images</strong><small>20 puzzles</small></div>
-<div class="setting"><strong>Piece rotation</strong><small>Enabled · 90° steps</small></div>
-<div class="setting"><strong>Piece shape</strong><small>Traditional curved tabs and sockets</small></div>
-<div class="setting"><strong>Difficulty choices</strong><small>48 · 96 · 192 · 300 pieces</small></div>
-<div class="setting"><strong>Random selection</strong><small>Choose from active library</small></div>
-<div class="setting"><strong>Completed puzzles</strong><small>Keep progress for current session</small></div>
-</div><p class="footnote">Additional controls planned: enable/disable individual difficulties, shuffle behavior, snap tolerance, rotation requirement, preview visibility and completion behavior.</p></section>
-<section class="panel"><h2>5. Storage &amp; publishing</h2><p class="sub">Planned image lifecycle</p><div class="settings">
-<div class="setting"><strong>Original image</strong><small>R2 · originals/</small></div><div class="setting"><strong>Generated versions</strong><small>R2 · generated/</small></div>
-<div class="setting"><strong>Library metadata</strong><small>D1 · jigsaw tables</small></div><div class="setting"><strong>Public delivery</strong><small>Worker image route + cache</small></div>
-</div><p class="footnote">Archive removes an image from rotation without deleting it. Permanent deletion will require confirmation.</p></section>
 </div></div>
 </div>
 <script>
@@ -69,5 +53,5 @@ dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.style.borde
 dropZone.addEventListener('dragleave',()=>{dropZone.style.borderColor='';});
 dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.style.borderColor='';const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;showFile(f);});
 document.getElementById('clearImage').addEventListener('click',()=>{if(localUrl)URL.revokeObjectURL(localUrl);localUrl=null;input.value='';img.removeAttribute('src');preview.classList.remove('show');});
-document.getElementById('title').addEventListener('input',e=>{document.getElementById('slug').value=e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');});
+|-$/g,'');});
 </script></body></html>
