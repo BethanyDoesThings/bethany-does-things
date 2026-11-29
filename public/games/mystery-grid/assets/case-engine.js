@@ -40,8 +40,8 @@ function validatePlacements(game,placements){
  const values=Object.values(placements);const rows=values.map(p=>p.row),cols=values.map(p=>p.col);
  if(new Set(rows).size!==6)return {ok:false,reason:'Two associates cannot occupy the same row.'};
  if(new Set(cols).size!==6)return {ok:false,reason:'Two associates cannot occupy the same column.'};
- const contact=ids.find(id=>placements[id].col===game.target.col);
- return {ok:true,spyId:contact||null,correct:contact===game.spyId};
+ const contact=ids.find(id=>placements[id].col===game.target.col);const layoutCorrect=game.people.every(p=>placements[p.id]&&placements[p.id].col===p.solution.col);
+ return {ok:true,spyId:contact||null,correct:contact===game.spyId&&layoutCorrect,layoutCorrect};
 }
 root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms,version:'1.0.0'});
 })(window);
