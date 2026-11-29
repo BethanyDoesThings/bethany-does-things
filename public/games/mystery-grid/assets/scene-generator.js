@@ -1,0 +1,42 @@
+(function(root){
+'use strict';
+function hashSeed(value){let h=2166136261;for(const c of String(value||'scene')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function randomFor(value){let a=hashSeed(value);return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function make(building,theme,iconLibrary,options={}){
+ if(!building||!Array.isArray(building.cells))throw new Error('A generated building plan is required.');
+ if(!theme)throw new Error('A theme definition is required.');
+ const random=randomFor(options.seed||building.seed||building.archetype),names=theme.rooms||['Room'],modules=building.modules||[];
+ const roomByModule=new Map(),rooms=[];
+ modules.forEach((module,index)=>{
+  const name=names[index%names.length]||('Room '+(index+1)),id='room-'+module.id;
+  roomByModule.set(module.id,id);
+  rooms.push({id,name,moduleId:module.id,moduleName:module.name,area:0,objectIds:[]});
+ });
+ const roomLookup=new Map(rooms.map(room=>[room.id,room]));
+ const cells=building.cells.map(cell=>{
+  if(cell.kind==='corridor')return {...cell,roomId:'corridor',roomName:'Connecting Corridor',objectId:null};
+  const moduleId=cell.moduleIds[0],roomId=roomByModule.get(moduleId)||'room-unassigned',room=roomLookup.get(roomId);
+  if(room)room.area++;
+  return {...cell,roomId,roomName:room?.name||'Unassigned',sharedRoomIds:(cell.moduleIds||[]).slice(1).map(id=>roomByModule.get(id)).filter(Boolean),objectId:null};
+ });
+ const byRoom=new Map();cells.filter(c=>c.kind!=='corridor').forEach(c=>{if(!byRoom.has(c.roomId))byRoom.set(c.roomId,[]);byRoom.get(c.roomId).push(c)});
+ const enabled=new Set(options.enabledIconIds||[]),all=(iconLibrary?.items||[]).filter(item=>enabled.has(item.id)&&!['structural','spy'].includes(item.category));
+ const featured=new Set(theme.featured||[]),eligible=all.filter(item=>theme.categories?.includes(item.category));
+ const pool=eligible.length?eligible:all;
+ const objects=[];
+ for(const room of rooms){
+  const spaces=byRoom.get(room.id)||[];if(spaces.length<4||!pool.length)continue;
+  const count=Math.min(spaces.length>=20?3:spaces.length>=9?2:1,Math.max(1,Math.floor(spaces.length/5)));
+  const preferred=pool.filter(item=>featured.has(item.id)),choices=preferred.length?preferred:pool;
+  for(let n=0;n<count;n++){
+   const candidates=spaces.filter(cell=>!cell.objectId),item=choices[Math.floor(random()*choices.length)],cell=candidates[Math.floor(random()*candidates.length)];
+   if(!item||!cell)continue;
+   const object={id:'scene-object-'+(objects.length+1),iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,roomId:room.id,roomName:room.name,row:cell.row,column:cell.column,footprint:item.footprint||'1x1'};
+   cell.objectId=object.id;objects.push(object);room.objectIds.push(object.id);
+  }
+ }
+ const cellIndex=new Map(cells.map(c=>[c.row+','+c.column,c]));
+ return {schemaVersion:1,buildingArchetype:building.archetype,buildingSeed:building.seed,themeId:theme.id,themeName:theme.name,rows:building.rows,columns:building.columns,rooms,cells,objects,summary:{roomCount:rooms.length,corridorCount:cells.filter(c=>c.kind==='corridor').length,sharedCount:cells.filter(c=>c.kind==='shared').length,objectCount:objects.length,occupiedCellCount:cells.filter(c=>c.objectId).length}};
+}
+root.MysteryGridSceneGenerator=Object.freeze({generate:make,version:'1.0.0'});
+})(window);
