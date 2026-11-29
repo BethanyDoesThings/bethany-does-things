@@ -1,6 +1,18 @@
 (function(root){
 'use strict';
-const letters=['A','B','C','D','E','F'];
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const difficultyProfiles={
+ easy:{label:'Easy',rows:6,columns:6,geometry:'square',buildingScale:'single-building',roomComplexity:1,clueComplexity:1,description:'A compact 6 × 6 floor plan with familiar rooms and straightforward clues.'},
+ standard:{label:'Standard',rows:10,columns:10,geometry:'square',buildingScale:'large-building',roomComplexity:2,clueComplexity:2,description:'A 10 × 10 building with more rooms, connected areas and linked clues.'},
+ hard:{label:'Hard',rows:16,columns:16,geometry:'square',buildingScale:'multi-section',roomComplexity:3,clueComplexity:3,description:'A 16 × 16 floor plan with advanced room groups, wings and restricted areas.'},
+ 'extra-hard':{label:'Extra Hard',rows:16,columns:16,geometry:'overlapping-modules',central:{rows:10,columns:10},modules:{rows:6,columns:6,count:4,anchors:['north-west','north-east','south-west','south-east'],overlap:true},buildingScale:'complex-campus',roomComplexity:4,clueComplexity:4,description:'A composite building: a 10 × 10 central grid overlapped by four 6 × 6 corner sections.'}
+};
+const advancedBuildings=[
+{id:'multi-wing-estate',name:'Multi-Wing Estate',theme:'estate',buildingType:'multi-wing',roomSet:['Grand Entrance','West Library','East Gallery','Conservatory','Private Study','Ballroom','Servants’ Corridor','Cellar','East Tower','West Tower']},
+{id:'research-facility',name:'Research Facility',theme:'research',buildingType:'research-campus',roomSet:['Reception','Main Laboratory','Clean Room','Analysis Lab','Specimen Storage','Control Centre','Medical Bay','Server Room','Observation Gallery','Secure Archive']},
+{id:'underground-complex',name:'Underground Complex',theme:'bunker',buildingType:'underground-complex',roomSet:['Entry Checkpoint','Central Control','Communications Hub','Power Station','Reactor Chamber','Medical Bay','Barracks','Armoury','Secure Storage','Maintenance Tunnel']},
+{id:'interconnected-offices',name:'Interconnected Office Buildings',theme:'workplace',buildingType:'connected-buildings',roomSet:['Main Reception','North Office','South Office','Boardroom','Records Department','Executive Suite','IT Operations','Staff Lounge','Security Office','Skybridge Corridor']}
+];
 const operationNames=[
 'Quiet Signal','Midnight Cipher','Crimson Shadow','Vanishing Point','Silent Witness',
 'Phantom Key','Broken Alibi','Glass Butterfly','Black Lantern','Final Footprint',
@@ -88,5 +100,5 @@ function generate(layoutId){
  return {id:'MG-'+Math.random().toString(36).slice(2,8).toUpperCase(),title:nextOperationName(),rows:6,columns:6,layout,people:peopleWithPositions,targetId:target.id,spyId:spy.id,rooms:layout.rooms.map(x=>x.name),objects,clues:locationClues,solutionCount:1};
 }
 function validatePlacements(game,placements,guessTargetId,guessSpyId){const ids=Object.keys(placements);if(ids.length!==6)return {ok:false,reason:'Place all six people on the grid first.'};if(new Set(Object.values(placements).map(p=>p.row)).size!==6||new Set(Object.values(placements).map(p=>p.col)).size!==6)return {ok:false,reason:'Each person must occupy a different row and column.'};if(!guessTargetId||!guessSpyId)return {ok:false,reason:'Select who you believe is the Target and who you believe is the Spy.'};if(guessTargetId===guessSpyId)return {ok:false,reason:'The Target and Spy must be two different people.'};const layoutCorrect=game.people.every(p=>placements[p.id]&&placements[p.id].row===p.solution.row&&placements[p.id].col===p.solution.col);return {ok:true,layoutCorrect,targetCorrect:guessTargetId===game.targetId,spyCorrect:guessSpyId===game.spyId,correct:layoutCorrect&&guessTargetId===game.targetId&&guessSpyId===game.spyId,targetId:game.targetId,spyId:game.spyId}}
-root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms:layouts[0].rooms.map(x=>x.name),layouts,operationNames:Object.freeze(operationNames.slice()),version:'3.2.0'});
+root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms:layouts[0].rooms.map(x=>x.name),layouts,operationNames:Object.freeze(operationNames.slice()),difficultyProfiles:Object.freeze(difficultyProfiles),advancedBuildings:Object.freeze(advancedBuildings),version:'3.3.0'});
 })(window);
