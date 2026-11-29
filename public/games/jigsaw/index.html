@@ -49,7 +49,7 @@ body{background-color:#080714;background-image:url('/assets/images/backgrounds/j
 #tray{background:rgba(9,7,17,.48)}
 
 
-.game-controls select{min-height:42px}
+.game-status{margin:8px 0 12px;padding:8px 10px;border:1px solid #8a5ba0;border-radius:9px;background:rgba(15,8,24,.72);color:#f4dffb;font-size:12px;font-weight:800;overflow-wrap:anywhere}.game-controls select{min-height:42px}
 .game-controls button{min-height:42px}
 .side{background:rgb(22 13 35 / 68%)}
 
@@ -72,12 +72,13 @@ body{background-color:#080714;background-image:url('/assets/images/backgrounds/j
 <main class="wrap">
 <section class="toolbar library-state" aria-label="Puzzle status">
 <select id="libraryPuzzle" aria-label="Puzzle library selection" tabindex="-1"><option value="">Loading puzzle library…</option></select>
-<span class="status" id="status">Loading puzzles…</span>
+
 </section>
 <div class="layout">
 <section class="board-panel"><div class="board-head"><h2>Assembly table</h2><span id="count">0 / 0 placed</span></div><div id="playfield"><div id="tray"></div></div></section>
 <aside class="side"><img id="preview" class="preview" alt="Puzzle reference preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237c3ca3'/%3E%3Cstop offset='1' stop-color='%23ed75bb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g)'/%3E%3Ctext x='150' y='135' fill='white' text-anchor='middle' font-size='24' font-family='sans-serif'%3EYour image%3C/text%3E%3Ctext x='150' y='170' fill='white' text-anchor='middle' font-size='18' font-family='sans-serif'%3Egoes here%3C/text%3E%3C/svg%3E">
 <div><h2>Puzzle progress</h2><div class="row"><span>Completed</span><span id="percent">0%</span></div><div class="progress"><span id="bar"></span></div>
+<p class="game-status" id="status" role="status" aria-live="polite">Connecting to the puzzle library…</p>
 <div class="game-controls"><label for="difficulty">Difficulty</label><select id="difficulty"><option value="48">Easy · 48 pieces</option><option value="96">Standard · 96 pieces</option><option value="192">Hard · 192 pieces</option><option value="300">Expert · 300 pieces</option></select>
 <button id="start">Create puzzle</button><button id="shuffle" class="secondary" disabled>Shuffle Pieces</button></div>
 <p>Drag pieces into place. Right-click any loose piece to rotate it. You can also press <b>R</b> to rotate the selected piece.</p></div></aside>
@@ -93,12 +94,12 @@ async function loadGameLibrary(){
  try{
   const [settingsResponse,libraryResponse]=await Promise.all([fetch('/api/jigsaw/settings'),fetch('/api/jigsaw/puzzles')]);
   const settingsData=await settingsResponse.json(),libraryData=await libraryResponse.json();
-  if(!settingsResponse.ok)throw new Error(settingsData.error||'Could not load puzzle settings.');
-  if(!libraryResponse.ok)throw new Error(libraryData.error||'Could not load puzzle library.');
-  gameSettings={...gameSettings,...settingsData.settings};
-  library=(libraryData.puzzles||[]).filter(p=>p.status==='published'&&p.in_rotation===1);
+  if(!settingsResponse.ok)throw new Error('Settings API: '+(settingsData.error||settingsResponse.status));
+  if(!libraryResponse.ok)throw new Error('Puzzle library API: '+(libraryData.error||libraryResponse.status));
+  gameSettings={...gameSettings,...(settingsData.settings||{})};
+  library=(libraryData.puzzles||[]).filter(p=>p.status==='published'&&(Number(p.in_rotation)===1||p.in_rotation===true));
   librarySelect.innerHTML='';
-  if(!library.length){librarySelect.innerHTML='<option value="">No puzzles available yet</option>';document.getElementById('start').disabled=true;setStatus('No prepared puzzles are available yet.');return;}
+  if(!library.length){librarySelect.innerHTML='<option value="">No puzzles available yet</option>';document.getElementById('start').disabled=true;setStatus('The library API responded, but it returned no active puzzles.');return;}
   for(const puzzle of library){const option=document.createElement('option');option.value=puzzle.id;option.textContent=puzzle.title;librarySelect.append(option);}
   const prepared=library.filter(p=>(p.versions||[]).some(v=>Number(v.piece_count)===Number(difficulty.value)));
   if(gameSettings.random_selection&&prepared.length){librarySelect.value=prepared[Math.floor(Math.random()*prepared.length)].id;}
@@ -115,8 +116,10 @@ async function loadSelectedPuzzle(){
  if(!puzzle){setStatus('Choose a puzzle from the library.');return;}
  if(!version){setStatus('This image does not have a '+difficulty.value+'-piece version yet.');return;}
  setStatus('Loading '+puzzle.title+'…');
- const im=new Image();im.onload=()=>{source=im;preview.src=puzzle.image_url;document.getElementById('start').disabled=false;setStatus(puzzle.title+' is ready.');};
- im.onerror=()=>setStatus('Could not load the prepared puzzle image.');
+ preview.onerror=()=>setStatus('The original reference image could not be retrieved from R2.');
+ preview.src=puzzle.image_url;
+ const im=new Image();im.onload=()=>{source=im;document.getElementById('start').disabled=false;setStatus(puzzle.title+' is ready · '+difficulty.value+' pieces.');};
+ im.onerror=()=>setStatus('The '+difficulty.value+'-piece version could not be retrieved. Check the Worker version-image route and R2 binding.');
  im.src=version.image_url;
 }
 librarySelect.addEventListener('change',loadSelectedPuzzle);
