@@ -72,6 +72,16 @@ async function handleJigsaw(request, env, url) {
     return new Response(object.body, { headers });
   }
 
+  if (url.pathname === "/api/jigsaw/settings" && request.method === "GET") {
+    const result = await env.JIGSAW_DB.prepare("SELECT setting_key, setting_value FROM jigsaw_settings").all();
+    const settings = {};
+    for (const row of result.results || []) {
+      try { settings[row.setting_key] = JSON.parse(row.setting_value); }
+      catch { settings[row.setting_key] = row.setting_value; }
+    }
+    return json({ settings }, 200, cors);
+  }
+
   if (url.pathname === "/api/jigsaw/puzzles" && request.method === "GET") {
     const archived = url.searchParams.get("view") === "archived";
     const result = await env.JIGSAW_DB.prepare(
@@ -89,7 +99,7 @@ async function handleJigsaw(request, env, url) {
       puzzles: (result.results || []).map(p => ({
         ...p,
         image_url: "/api/jigsaw/image/" + p.id,
-        versions: versionsByPuzzle.get(p.id) || []
+        versions: (versionsByPuzzle.get(p.id) || []).map(v => ({ ...v, image_url: "/api/jigsaw/version/" + p.id + "/" + v.piece_count }))
       })),
       active_count: count?.count || 0,
       capacity: 40
