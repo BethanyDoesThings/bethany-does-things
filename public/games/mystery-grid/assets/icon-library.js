@@ -1426,7 +1426,7 @@
       "outdoor",
       "outdoor"
     ]
-  }
+  },
   {"id":"spy-binoculars","name":"Binoculars","category":"spy","categoryName":"Spy equipment","glyph":"🔭","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","outdoor"]},
   {"id":"security-camera","name":"Security camera","category":"spy","categoryName":"Spy equipment","glyph":"📹","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","security","structural"]},
   {"id":"listening-device","name":"Listening device","category":"spy","categoryName":"Spy equipment","glyph":"🎙️","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
