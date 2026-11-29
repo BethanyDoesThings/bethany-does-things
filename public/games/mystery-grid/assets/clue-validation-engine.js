@@ -4,7 +4,7 @@ function combinations(values,count,start=0,prefix=[],out=[]){if(prefix.length===
 function permutations(values){if(values.length<2)return [values.slice()];const out=[];values.forEach((value,index)=>permutations(values.filter((_,i)=>i!==index)).forEach(rest=>out.push([value,...rest])));return out;}
 function solve(scene,people,clues,options={}){
  const rooms=(scene.rooms||[]).filter(r=>(scene.cells||[]).some(c=>c.roomId===r.id&&c.kind!=='corridor'));
- const ids=people.map(p=>p.id),limit=options.maxSolutions||2,solutions=[],roomSets=[];
+ const ids=people.map(p=>p.id),limit=options.maxSolutions||2,solutions=[];
  if(ids.length!==6||rooms.length<5)return {solutions,solutionCount:0,unique:false,exhausted:true,nodes:0,reason:'Solver requires six people and at least five usable rooms.'};
  const facts=clues||[];let nodes=0,exhausted=false;
  const targetClues=facts.filter(c=>c.type==='role-target'),spyClues=facts.filter(c=>c.type==='role-spy');
@@ -20,8 +20,8 @@ function solve(scene,people,clues,options={}){
  const maxNodes=options.maxNodes||250000;
  outer: for(const pairRoom of rooms){
   const soloRooms=rooms.filter(r=>r.id!==pairRoom.id);
-  for(const pair of combinations(ids,2)){
-   const [targetId,spyId]=pair;
+  for(const targetId of ids)for(const spyId of ids){
+   if(targetId===spyId)continue;
    for(const soloSet of combinations(soloRooms,4)){
     for(const order of permutations(soloSet)){
      const assignment={};assignment[targetId]=pairRoom.id;assignment[spyId]=pairRoom.id;
