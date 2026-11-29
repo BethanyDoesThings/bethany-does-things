@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:Nunito,system-ui,sans-serif;background:#080714 url('/assets/images/backgrounds/jigsaw-puzzle-background.png') center top / 100% auto repeat-y}
 header{height:72px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;background:#09070df2;border-bottom:1px solid #a84bc4}header a{color:#fff;text-decoration:none;font-weight:900}.wrap{width:min(1440px,96vw);margin:auto;padding:24px 0 48px}
 h1{margin:0;font-size:clamp(28px,4vw,42px)}.intro{color:#e4d2ef;margin:5px 0 20px}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border:1px solid #74438d;border-radius:16px;background:#1c102bdc;margin-bottom:16px}
+.toolbar{display:none!important}.game-controls{display:grid;gap:9px;margin:14px 0 16px}.game-controls label{font-size:13px;font-weight:900;color:#f1dffb}.game-controls select,.game-controls button{width:100%}.game-controls button{white-space:nowrap}
 button,.upload{border:1px solid #bd83d9;border-radius:999px;padding:10px 16px;color:#fff;background:linear-gradient(120deg,#7934a2,#b23b91);font:800 14px Nunito,system-ui;cursor:pointer}
 button.secondary{background:#332142;border-color:#785a8d}button:disabled{opacity:.45;cursor:not-allowed}
 select{padding:10px 13px;border:1px solid #8d66a5;border-radius:999px;background:#241431;color:#fff;font:800 14px Nunito}
@@ -48,6 +48,11 @@ body{background-color:#080714;background-image:url('/assets/images/backgrounds/j
 #playfield{background:linear-gradient(135deg,rgba(39,23,52,.48),rgba(18,11,29,.58));}
 #tray{background:rgba(9,7,17,.48)}
 
+
+.game-controls select{min-height:42px}
+.game-controls button{min-height:42px}
+.side{background:rgb(22 13 35 / 68%)}
+
 </style>
 </head>
 <body>
@@ -65,23 +70,23 @@ body{background-color:#080714;background-image:url('/assets/images/backgrounds/j
 <a class="tiktok-link" href="https://www.tiktok.com/@bethany.does.thing" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♪</span> Watch on TikTok <span aria-hidden="true">↗</span></a>
 </header>
 <main class="wrap">
-<h1>Jigsaw Puzzle Room</h1><p class="intro">Choose an image, set your challenge and piece together the picture.</p>
-<section class="toolbar" aria-label="Puzzle controls">
-<label for="libraryPuzzle">Puzzle image</label><select id="libraryPuzzle" aria-label="Choose a puzzle image"><option value="">Loading puzzle library…</option></select>
-<label for="difficulty">Difficulty</label><select id="difficulty"><option value="48">Easy · 48 pieces</option><option value="96">Standard · 96 pieces</option><option value="192">Hard · 192 pieces</option><option value="300">Expert · 300 pieces</option></select>
-<button id="start">Create puzzle</button><button id="rotate" class="secondary" disabled>↻ Rotate selected</button><button id="shuffle" class="secondary" disabled>Shuffle pieces</button>
-<span class="status" id="status">Choose an image to begin.</span>
+<section class="toolbar library-state" aria-label="Puzzle status">
+<select id="libraryPuzzle" aria-label="Puzzle library selection" tabindex="-1"><option value="">Loading puzzle library…</option></select>
+<span class="status" id="status">Loading puzzles…</span>
 </section>
 <div class="layout">
 <section class="board-panel"><div class="board-head"><h2>Assembly table</h2><span id="count">0 / 0 placed</span></div><div id="playfield"><div id="tray"></div></div></section>
 <aside class="side"><img id="preview" class="preview" alt="Puzzle reference preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237c3ca3'/%3E%3Cstop offset='1' stop-color='%23ed75bb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='300' fill='url(%23g)'/%3E%3Ctext x='150' y='135' fill='white' text-anchor='middle' font-size='24' font-family='sans-serif'%3EYour image%3C/text%3E%3Ctext x='150' y='170' fill='white' text-anchor='middle' font-size='18' font-family='sans-serif'%3Egoes here%3C/text%3E%3C/svg%3E">
-<div><h2>Puzzle progress</h2><div class="row"><span>Completed</span><span id="percent">0%</span></div><div class="progress"><span id="bar"></span></div><p>Pieces have traditional curved tabs and sockets, with a soft raised-board edge. Drag pieces toward the matching position. Rotate pieces with the button or press <b>R</b>.</p><p class="hint">This is an early playable prototype. The image is processed in your browser and is not uploaded or saved.</p></div></aside>
+<div><h2>Puzzle progress</h2><div class="row"><span>Completed</span><span id="percent">0%</span></div><div class="progress"><span id="bar"></span></div>
+<div class="game-controls"><label for="difficulty">Difficulty</label><select id="difficulty"><option value="48">Easy · 48 pieces</option><option value="96">Standard · 96 pieces</option><option value="192">Hard · 192 pieces</option><option value="300">Expert · 300 pieces</option></select>
+<button id="start">Create puzzle</button><button id="shuffle" class="secondary" disabled>Shuffle Pieces</button></div>
+<p>Drag pieces into place. Right-click any loose piece to rotate it. You can also press <b>R</b> to rotate the selected piece.</p></div></aside>
 </div>
 </main>
 <script>
 const difficulty=document.getElementById('difficulty'),field=document.getElementById('playfield'),statusEl=document.getElementById('status'),preview=document.getElementById('preview'),librarySelect=document.getElementById('libraryPuzzle');
 let library=[],gameSettings={piece_rotation_enabled:true,rotation_step_degrees:90,random_selection:true,piece_shape:'traditional-curved',show_reference_preview:true,snap_tolerance:18,shuffle_on_start:true},currentPuzzle=null;
-const rotateBtn=document.getElementById('rotate'),shuffleBtn=document.getElementById('shuffle'),countEl=document.getElementById('count'),bar=document.getElementById('bar'),percent=document.getElementById('percent');
+const shuffleBtn=document.getElementById('shuffle'),countEl=document.getElementById('count'),bar=document.getElementById('bar'),percent=document.getElementById('percent');
 let source=null,sourceUrl=null,pieces=[],selected=null,placed=0,cols=8,rows=6,cell=64,tab=12,board={x:0,y:0,size:0};
 function setStatus(t){statusEl.textContent=t}
 async function loadGameLibrary(){
@@ -125,9 +130,9 @@ function makePiece(r,c,w,h){const canvas=document.createElement('canvas');canvas
 function updateProgress(){countEl.textContent=placed+' / '+pieces.length+' placed';const n=pieces.length?Math.round(placed/pieces.length*100):0;percent.textContent=n+'%';bar.style.width=n+'%';if(n===100)setStatus('Puzzle completed! Every piece is in place.')}
 function shufflePositions(){const rect=field.getBoundingClientRect(),traySize=Math.min(rect.width*.58,520),trayX=(rect.width-traySize)/2,trayY=(rect.height-traySize)/2;pieces.forEach(p=>{if(p.done)return;p.x=Math.random()*(rect.width-p.el.width);p.y=Math.random()*(rect.height-p.el.height);if(p.x>trayX&&p.x<trayX+traySize&&p.y>trayY&&p.y<trayY+traySize){p.x=Math.random()<.5?8:rect.width-p.el.width-8;}p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';});}
 function build(){if(!source){setStatus('Choose a library image with a prepared version first.');return}field.querySelectorAll('.piece').forEach(e=>e.remove());pieces=[];placed=0;selected=null;const total=+difficulty.value;const ratios={48:[8,6],96:[12,8],192:[16,12],300:[20,15]};[cols,rows]=ratios[total];const rect=field.getBoundingClientRect();const square=Math.min(rect.width*.58,520);board={x:(rect.width-square)/2,y:(rect.height-square)/2,size:square};const cw=square/cols,ch=square/rows;tab=Math.max(7,Math.min(13,cw*.2,ch*.2));const scale=Math.max(square/source.width,square/source.height),sw=square/scale,sh=square/scale,sx=(source.width-sw)/2,sy=(source.height-sh)/2;const cropped=document.createElement('canvas');cropped.width=square;cropped.height=square;cropped.getContext('2d').drawImage(source,sx,sy,sw,sh,0,0,square,square);source=cropped;
-for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const el=document.createElement('canvas');const art=makePiece(r,c,cw,ch);el.width=art.width;el.height=art.height;el.className='piece';el.style.width=art.width+'px';el.style.height=art.height+'px';el.getContext('2d').drawImage(art,0,0);const p={r,c,el,x:0,y:0,done:false,angle:0,correctX:board.x+c*cw-tab,correctY:board.y+r*ch-tab};el.addEventListener('pointerdown',e=>pick(e,p));field.appendChild(el);pieces.push(p)}
-if(gameSettings.shuffle_on_start)shufflePositions();rotateBtn.disabled=!gameSettings.piece_rotation_enabled;shuffleBtn.disabled=false;updateProgress();setStatus('Puzzle created — drag pieces into place. Select a piece, then rotate it.')}
-function pick(e,p){if(p.done)return;e.preventDefault();if(selected)selected.el.classList.remove('selected');selected=p;p.el.classList.add('selected');p.el.style.zIndex=10000;const sx=e.clientX-p.x-field.getBoundingClientRect().left,sy=e.clientY-p.y-field.getBoundingClientRect().top;p.el.setPointerCapture(e.pointerId);function move(ev){p.x=ev.clientX-field.getBoundingClientRect().left-sx;p.y=ev.clientY-field.getBoundingClientRect().top-sy;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px'}function up(){p.el.removeEventListener('pointermove',move);p.el.removeEventListener('pointerup',up);const dx=p.x-p.correctX,dy=p.y-p.correctY;if(Math.hypot(dx,dy)<Number(gameSettings.snap_tolerance||18)&&p.angle===0){p.x=p.correctX;p.y=p.correctY;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';p.done=true;p.el.classList.remove('selected');p.el.style.zIndex=1;p.el.style.cursor='default';placed++;selected=null;updateProgress()}else{p.el.classList.remove('selected');p.el.style.zIndex=pieces.indexOf(p)+1}}p.el.addEventListener('pointermove',move);p.el.addEventListener('pointerup',up,{once:true})}
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const el=document.createElement('canvas');const art=makePiece(r,c,cw,ch);el.width=art.width;el.height=art.height;el.className='piece';el.style.width=art.width+'px';el.style.height=art.height+'px';el.getContext('2d').drawImage(art,0,0);const p={r,c,el,x:0,y:0,done:false,angle:0,correctX:board.x+c*cw-tab,correctY:board.y+r*ch-tab};el.addEventListener('pointerdown',e=>pick(e,p));el.addEventListener('contextmenu',e=>{e.preventDefault();rotate(p)});field.appendChild(el);pieces.push(p)}
+if(gameSettings.shuffle_on_start)shufflePositions();shuffleBtn.disabled=false;updateProgress();setStatus('Puzzle created — drag pieces into place. Right-click a loose piece to rotate it.')}
+function pick(e,p){if(p.done||e.button===2)return;e.preventDefault();if(selected)selected.el.classList.remove('selected');selected=p;p.el.classList.add('selected');p.el.style.zIndex=10000;const sx=e.clientX-p.x-field.getBoundingClientRect().left,sy=e.clientY-p.y-field.getBoundingClientRect().top;p.el.setPointerCapture(e.pointerId);function move(ev){p.x=ev.clientX-field.getBoundingClientRect().left-sx;p.y=ev.clientY-field.getBoundingClientRect().top-sy;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px'}function up(){p.el.removeEventListener('pointermove',move);p.el.removeEventListener('pointerup',up);const dx=p.x-p.correctX,dy=p.y-p.correctY;if(Math.hypot(dx,dy)<Number(gameSettings.snap_tolerance||18)&&p.angle===0){p.x=p.correctX;p.y=p.correctY;p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';p.done=true;p.el.classList.remove('selected');p.el.style.zIndex=1;p.el.style.cursor='default';placed++;selected=null;updateProgress()}else{p.el.classList.remove('selected');p.el.style.zIndex=pieces.indexOf(p)+1}}p.el.addEventListener('pointermove',move);p.el.addEventListener('pointerup',up,{once:true})}
 function rotate(){if(!selected||selected.done)return;selected.angle=(selected.angle+Number(gameSettings.rotation_step_degrees||90))%360;selected.el.style.transform='rotate('+selected.angle+'deg)';setStatus('Selected piece rotated '+selected.angle+'°.')}
 document.getElementById('start').addEventListener('click',build);rotateBtn.addEventListener('click',rotate);shuffleBtn.addEventListener('click',shufflePositions);document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')rotate()});
 document.querySelector('.menu-toggle').addEventListener('click',()=>{const nav=document.querySelector('#primary-navigation'),btn=document.querySelector('.menu-toggle'),open=nav.classList.toggle('is-open');btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');btn.querySelector('span').textContent=open?'×':'☰';});
