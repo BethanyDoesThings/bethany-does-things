@@ -1427,9 +1427,19 @@
       "outdoor"
     ]
   }
+  {"id":"spy-binoculars","name":"Binoculars","category":"spy","categoryName":"Spy equipment","glyph":"🔭","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","outdoor"]},
+  {"id":"security-camera","name":"Security camera","category":"spy","categoryName":"Spy equipment","glyph":"📹","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","security","structural"]},
+  {"id":"listening-device","name":"Listening device","category":"spy","categoryName":"Spy equipment","glyph":"🎙️","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
+  {"id":"encrypted-drive","name":"Encrypted USB drive","category":"spy","categoryName":"Spy equipment","glyph":"💾","footprint":"1x1","room":"office","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","office"]},
+  {"id":"spy-briefcase","name":"Spy briefcase","category":"spy","categoryName":"Spy equipment","glyph":"💼","footprint":"1x1","room":"office","rotatable":true,"enabledByDefault":true,"tags":["spy","office"]},
+  {"id":"disguise-kit","name":"Disguise kit","category":"spy","categoryName":"Spy equipment","glyph":"🎭","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
+  {"id":"fingerprint-kit","name":"Fingerprint kit","category":"spy","categoryName":"Spy equipment","glyph":"🖐️","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
+  {"id":"classified-folder","name":"Classified folder","category":"spy","categoryName":"Spy equipment","glyph":"📁","footprint":"1x1","room":"office","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","office"]},
+  {"id":"radio-transmitter","name":"Radio transmitter","category":"spy","categoryName":"Spy equipment","glyph":"📡","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","communications"]},
+  {"id":"security-keypad","name":"Security keypad","category":"spy","categoryName":"Spy equipment","glyph":"🔢","footprint":"1x1","room":"entry","rotatable":true,"enabledByDefault":true,"tags":["spy","security","structural"]},
 ];
-  const categories = [{"id":"furniture","name":"Furniture"},{"id":"household","name":"Household objects"},{"id":"kitchen","name":"Kitchen & dining"},{"id":"bathroom","name":"Bathroom & laundry"},{"id":"decor","name":"Decorative objects"},{"id":"structural","name":"Doors, windows & structural elements"},{"id":"mystery","name":"Mystery & evidence"},{"id":"outdoor","name":"Outdoor objects"}];
-  const palette = {furniture:'#b98bff',household:'#8fc8ff',kitchen:'#ffc77e',bathroom:'#8fe0d0',decor:'#b8df9b',structural:'#ff9acb',mystery:'#ffb2a0',outdoor:'#a5d89b'};
+  const categories = [{"id":"furniture","name":"Furniture"},{"id":"household","name":"Household objects"},{"id":"kitchen","name":"Kitchen & dining"},{"id":"bathroom","name":"Bathroom & laundry"},{"id":"decor","name":"Decorative objects"},{"id":"structural","name":"Doors, windows & structural elements"},{"id":"mystery","name":"Mystery & evidence"},{"id":"outdoor","name":"Outdoor objects"},{"id":"spy","name":"Spy equipment"}];
+  const palette = {furniture:'#b98bff',household:'#8fc8ff',kitchen:'#ffc77e',bathroom:'#8fe0d0',decor:'#b8df9b',structural:'#ff9acb',mystery:'#ffb2a0',outdoor:'#a5d89b',spy:'#ffbd6b'};
   function renderSVG(item, options={}) {
     const size = options.size || 96;
     const color = palette[item.category] || '#b98bff';
