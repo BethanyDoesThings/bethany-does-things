@@ -38,7 +38,11 @@ const menuButton=document.querySelector(".menu-toggle"),navigation=document.quer
 menuButton.addEventListener("click",()=>{const isOpen=navigation.classList.toggle("is-open");menuButton.setAttribute("aria-expanded",String(isOpen));menuButton.setAttribute("aria-label",isOpen?"Close navigation menu":"Open navigation menu");menuButton.querySelector("span").textContent=isOpen?"×":"☰"});
 navigation.addEventListener("click",event=>{if(event.target.closest("a")){navigation.classList.remove("is-open");menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.querySelector("span").textContent="☰"}});
 </script>
-<script src="/games/mystery-grid/assets/case-engine.js"></script><script src="/games/mystery-grid/assets/character-library.js"></script>
+<script>
+window.addEventListener('error',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.message||'A game component failed to load')+'. Please refresh the page. Check the browser console if this continues.'}});
+window.addEventListener('unhandledrejection',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.reason?.message||'A game component failed to load')+'. Please refresh the page.'}});
+</script>
+<script src="/games/mystery-grid/assets/case-engine.js?v=3.2.1"></script><script src="/games/mystery-grid/assets/character-library.js?v=1.0.1"></script>
 <script>
 const Engine=window.MysteryGridEngine,Characters=window.MysteryGridCharacters;
 let game=Engine.generate(),placements={},manualXs=new Set(),selectedPerson=game.people[0].id,selectedCell=null,previewCell=null,guessTargetId=null,guessSpyId=null,holdTimer=null,holdFired=false,activePointer=null;
