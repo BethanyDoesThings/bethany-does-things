@@ -1,6 +1,29 @@
 (function(root){
 'use strict';
 const letters=['A','B','C','D','E','F'];
+const operationNames=[
+'Quiet Signal','Midnight Cipher','Crimson Shadow','Vanishing Point','Silent Witness',
+'Phantom Key','Broken Alibi','Glass Butterfly','Black Lantern','Final Footprint',
+'Velvet Thunder','Hidden Agenda','Paper Moon','Cold Harbour','Echo Chamber',
+'Copper Viper','Fading Light','False Horizon','Silver Lining','Secret Passage',
+'Red Sparrow','Winter Glass','Cobalt Whisper','Ghost Protocol','Emerald Veil',
+'Dark Compass','Lucky Break','Obsidian Mirror','Hollow Crown','Neon Mirage',
+'Forgotten Frequency','Lasting Impression','Scarlet Thread','Blue Hour','Phantom Ledger',
+'Midnight Orchard','Velvet Trap','Silent Current','Shattered Hourglass','The Missing Link',
+'Golden Decoy','Shadow Circuit','Frosted Window','Secret Ingredient','Distant Thunder',
+'Paper Trail','Lunar Static','The Empty Frame','Invisible Hand','Smoke and Mirrors',
+'Crimson Envelope','Borrowed Time','The Quiet Room','Stolen Reflection','Northern Lights',
+'False Identity','One Last Clue','The Vanishing Key','Twilight Exchange','Hidden in Plain Sight'
+];
+const recentOperationNames=[];
+function nextOperationName(){
+ const available=operationNames.filter(name=>!recentOperationNames.includes(name));
+ const pool=available.length?available:operationNames;
+ const name=pool[Math.floor(Math.random()*pool.length)];
+ recentOperationNames.push(name);
+ if(recentOperationNames.length>12)recentOperationNames.shift();
+ return name;
+}
 const people=[
 {id:'librarian',name:'Librarian',emoji:'📚',role:'Keeps the records'},
 {id:'gardener',name:'Gardener',emoji:'🌱',role:'Cares for the grounds'},
@@ -68,8 +91,8 @@ function generate(layoutId){
  while(remaining.length>1){let best=null,bestRemaining=remaining;for(const test of tests.filter(x=>!selected.includes(x))){const filtered=remaining.filter(pair=>matches(pair,test));if(filtered.length<bestRemaining.length){best=test;bestRemaining=filtered}}if(!best)break;selected.push(best);remaining=bestRemaining}
  if(remaining.length!==1||remaining[0].targetId!==target.id||remaining[0].spyId!==spy.id)throw new Error('Could not produce a unique target and spy deduction.');
  const locationClues=peopleWithPositions.map(p=>({id:'location-'+p.id,text:p.name+' was placed at '+letters[p.solution.row]+(p.solution.col+1)+'.',type:'location'}));
- return {id:'MG-'+Math.random().toString(36).slice(2,8).toUpperCase(),title:'Operation: Quiet Signal',rows:6,columns:6,layout,people:peopleWithPositions,targetId:target.id,spyId:spy.id,rooms:layout.rooms.map(x=>x.name),objects,clues:[...locationClues,...selected.map((x,i)=>({id:'role-'+(i+1),text:x.text,type:'role'}))],solutionCount:1};
+ return {id:'MG-'+Math.random().toString(36).slice(2,8).toUpperCase(),title:nextOperationName(),rows:6,columns:6,layout,people:peopleWithPositions,targetId:target.id,spyId:spy.id,rooms:layout.rooms.map(x=>x.name),objects,clues:[...locationClues,...selected.map((x,i)=>({id:'role-'+(i+1),text:x.text,type:'role'}))],solutionCount:1};
 }
 function validatePlacements(game,placements,guessTargetId,guessSpyId){const ids=Object.keys(placements);if(ids.length!==6)return {ok:false,reason:'Place all six people on the grid first.'};if(new Set(Object.values(placements).map(p=>p.row)).size!==6||new Set(Object.values(placements).map(p=>p.col)).size!==6)return {ok:false,reason:'Each person must occupy a different row and column.'};if(!guessTargetId||!guessSpyId)return {ok:false,reason:'Select who you believe is the Target and who you believe is the Spy.'};if(guessTargetId===guessSpyId)return {ok:false,reason:'The Target and Spy must be two different people.'};const layoutCorrect=game.people.every(p=>placements[p.id]&&placements[p.id].row===p.solution.row&&placements[p.id].col===p.solution.col);return {ok:true,layoutCorrect,targetCorrect:guessTargetId===game.targetId,spyCorrect:guessSpyId===game.spyId,correct:layoutCorrect&&guessTargetId===game.targetId&&guessSpyId===game.spyId,targetId:game.targetId,spyId:game.spyId}}
-root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms:layouts[0].rooms.map(x=>x.name),layouts,version:'3.0.0'});
+root.MysteryGridEngine=Object.freeze({generate,validatePlacements,people,letters,rooms:layouts[0].rooms.map(x=>x.name),layouts,operationNames:Object.freeze(operationNames.slice()),version:'3.1.0'});
 })(window);
