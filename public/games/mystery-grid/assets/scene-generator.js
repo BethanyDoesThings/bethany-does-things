@@ -13,11 +13,13 @@ function make(building,theme,iconLibrary,options={}){
   rooms.push({id,name,moduleId:module.id,moduleName:module.name,area:0,objectIds:[]});
  });
  const roomLookup=new Map(rooms.map(room=>[room.id,room]));
+ const floorLibrary=root.MysteryGridFloorTextures;let floorRules=options.floorRules||{};if(!options.floorRules&&root.localStorage){try{floorRules=JSON.parse(root.localStorage.getItem('mysteryGridRules')||'{}').rooms?.floorTextures||{}}catch(e){floorRules={}}}
+ rooms.forEach(room=>{const scope=floorLibrary?floorLibrary.classifyRoom(room.name):'indoor';room.environment=scope;room.floorTextureId=floorLibrary?floorLibrary.choose(room.name,scope,floorRules,random):'stone'});
  const cells=building.cells.map(cell=>{
-  if(cell.kind==='corridor')return {...cell,roomId:'corridor',roomName:'Connecting Corridor',objectId:null};
+  if(cell.kind==='corridor')return {...cell,roomId:'corridor',roomName:'Connecting Corridor',environment:'indoor',floorTextureId:floorLibrary?'stone':'',objectId:null};
   const moduleId=cell.moduleIds[0],roomId=roomByModule.get(moduleId)||'room-unassigned',room=roomLookup.get(roomId);
   if(room)room.area++;
-  return {...cell,roomId,roomName:room?.name||'Unassigned',sharedRoomIds:(cell.moduleIds||[]).slice(1).map(id=>roomByModule.get(id)).filter(Boolean),objectId:null};
+  return {...cell,roomId,roomName:room?.name||'Unassigned',environment:room?.environment||'indoor',floorTextureId:room?.floorTextureId||'stone',sharedRoomIds:(cell.moduleIds||[]).slice(1).map(id=>roomByModule.get(id)).filter(Boolean),objectId:null};
  });
  const byRoom=new Map();cells.filter(c=>c.kind!=='corridor').forEach(c=>{if(!byRoom.has(c.roomId))byRoom.set(c.roomId,[]);byRoom.get(c.roomId).push(c)});
  const enabled=new Set(options.enabledIconIds||[]),all=(iconLibrary?.items||[]).filter(item=>enabled.has(item.id)&&!['structural','spy'].includes(item.category));
