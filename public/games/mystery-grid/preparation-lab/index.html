@@ -22,11 +22,11 @@
 <div class="notice"><strong>Separate workspaces:</strong> These settings are saved independently from your board drafts. The rule profile is stored in this browser under <code>mysteryGridRules</code>. The game generator will be connected to these settings in the next functionality phase.</div>
 <div class="layout"><nav class="tabs" aria-label="Rule sections">
 <button class="tab active" data-tab="core">1 · Core game rules<small>Target, Spy and associates</small></button>
-<button class="tab" data-tab="buildings">2 · Building rules<small>Allowed building types</small></button>
-<button class="tab" data-tab="rooms">3 · Room rules<small>Room categories and capacity</small></button>
-<button class="tab" data-tab="associates">4 · Associate library<small>Available occupations</small></button>
-<button class="tab" data-tab="objects">5 · Object rules & Library<small>Object selection and room suitability</small></button>
-<button class="tab" data-tab="clues">6 · Clue rules<small>Clue types and difficulty</small></button>
+<button class="tab" data-tab="buildings">2 · Buildings &amp; Locations<small>Allowed building types</small></button>
+<button class="tab" data-tab="rooms">3 · Rooms<small>Room categories and capacity</small></button>
+<button class="tab" data-tab="associates">4 · Associates<small>Available occupations</small></button>
+<button class="tab" data-tab="objects">5 · Objects<small>Object selection and room suitability</small></button>
+<button class="tab" data-tab="clues">6 · Clues<small>Clue types and difficulty</small></button>
 <button class="tab" data-tab="validation">7 · Validation<small>Unique solution requirements</small></button>
 </nav><main class="content">
 <section class="section active" id="core"><h2>Core MysteryGrid rules</h2><p>These are the foundational rules for every standard case.</p><div class="rule-list">
@@ -37,7 +37,7 @@
 <div class="rule"><strong>No two associates may share a row or column.</strong> Once an associate’s position has been confirmed, no other associate may be placed in that same row or column. Every confirmed placement therefore eliminates its row and column from the remaining choices.</div>
 <div class="rule"><strong>Every square outside all six exclusion lines must contain an object.</strong> Draw a fictional X through the complete row and column occupied by each character. Every playable square not crossed by any of the six Xs must be filled by a scene object; no uncovered square may remain empty.</div>
 </div></section>
-<section class="section" id="buildings"><h2>Building types</h2><p>The randomizer can choose from the following building archetypes. These are available building designs, not settings to turn on or off. The randomizer determines the final dimensions and room count for each generated puzzle.</p><div class="library-grid" id="buildingTypes">
+<section class="section" id="buildings"><h2>Buildings &amp; Locations</h2><p>The randomizer can choose from the following building archetypes. These are available building designs, not settings to turn on or off. The randomizer determines the final dimensions and room count for each generated puzzle.</p><div class="library-grid" id="buildingTypes">
 <div class="library-item"><span><strong>Multi-Wing Estate</strong><small>Connected wings and shared central spaces</small></span></div>
 <div class="library-item"><span><strong>Research Campus</strong><small>Multiple specialist buildings and corridors</small></span></div>
 <div class="library-item"><span><strong>Underground Complex</strong><small>Layered, irregular underground rooms</small></span></div>
@@ -50,7 +50,7 @@
 <label><input id="allowMultipleWings" type="checkbox" checked> Allow multiple wings or annexes</label>
 <label><input id="allowIrregular" type="checkbox" checked> Allow irregular building footprints</label>
 </div></section>
-<section class="section" id="rooms"><h2>Room rules & floor textures</h2><p>These rules apply to randomly generated buildings and custom boards. Floor textures are drawn procedurally with CSS/SVG patterns, so no separate image files are required.</p><div class="rule-list">
+<section class="section" id="rooms"><h2>Rooms</h2><p>These rules apply to randomly generated buildings and custom boards. Floor textures are drawn procedurally with CSS/SVG patterns, so no separate image files are required.</p><div class="rule-list">
 <div class="rule"><strong>Every room has a defined purpose.</strong> Rooms are classified by function, such as private, common, service, restricted or special.</div>
 <div class="rule"><strong>One associate per occupied room.</strong> The only exception is the single room shared by the Target and Spy.</div>
 <div class="rule"><strong>The Target and Spy share the only two-person room.</strong> They are different people; no other associate may occupy that room.</div>
@@ -61,8 +61,8 @@
 </div><h3 class="subhead">Floor Texture Library</h3><p class="muted">Set where each procedural texture is allowed. Changes save automatically and apply to both random and custom boards.</p><div class="texture-grid" id="floorTextureRules"></div>
 <h3 class="subhead">Preferred room textures</h3><p class="muted">These are starting preferences. The randomizer may vary the flooring while respecting the allowed-location rules.</p><div class="texture-preferences" id="texturePreferences"></div>
 </section>
-<section class="section" id="associates"><h2>Associate and occupation library</h2><p>Choose which occupations may appear in generated cases. At least six must remain enabled. The Target and Spy are selected from this same group.</p><div class="checks"><label><input type="checkbox" id="rolesAll" checked> Select all</label><label><input type="checkbox" id="rolesNone"> Clear all</label></div><div class="role-grid" id="roleLibrary" aria-label="Associate occupation selections"></div><div class="muted" id="roleCount"></div></section>
-<section class="section" id="objects"><h2>Object Rules</h2><h2 class="object-library-title">General Object Rules</h2><div class="rule-list">
+<section class="section" id="associates"><h2>Associates</h2><p>Choose which occupations may appear in generated cases. At least six must remain enabled. The Target and Spy are selected from this same group.</p><div class="checks"><label><input type="checkbox" id="rolesAll" checked> Select all</label><label><input type="checkbox" id="rolesNone"> Clear all</label></div><div class="role-grid" id="roleLibrary" aria-label="Associate occupation selections"></div><div class="muted" id="roleCount"></div></section>
+<section class="section" id="objects"><h2>Objects</h2><h2 class="object-library-title">General Object Rules</h2><div class="rule-list">
 <div class="rule"><strong>Eligible object categories.</strong> The scene generator excludes Structural and Spy Equipment objects from ordinary decoration. Other objects must be enabled in the icon library and match the active theme's categories. Outdoor-category objects are also added to outdoor scene selection.</div>
 <div class="rule"><strong>Room suitability.</strong> An object is selected only when its Room Availability settings allow that room type. Room names and environment determine the room type used for this check; unrecognized room names default to Living room.</div>
 <div class="rule"><strong>Minimum room size.</strong> Automatic decoration skips rooms with fewer than four playable cells.</div>
@@ -74,13 +74,13 @@
 <div class="rule"><strong>Exclusion-line coverage.</strong> After all six characters are placed, every playable cell outside all six characters' rows and columns must contain an object.</div>
 <div class="rule"><strong>Coverage object size and suitability.</strong> Objects added to fill uncovered cells must be 1×1 and permitted in that room. If no suitable object is available for any uncovered cell, case generation is rejected.</div>
 <div class="rule"><strong>Object footprint handling.</strong> The library stores each object's footprint, but the current automatic decoration pass places objects in one grid cell rather than reserving their full multi-cell footprint. Coverage objects are restricted to 1×1.</div>
-</div></div><h2 class="object-library-title">Object Library</h2><div class="object-tools"><input id="objectSearch" type="search" placeholder="Search objects..." aria-label="Search objects"><select id="objectCategoryFilter" aria-label="Filter object category"><option value="all">All categories</option></select></div><div id="objectLibrary" class="object-library" aria-label="Scene object library"></div><h2 class="object-library-title">Placement Behaviour Settings</h2><div class="checks">
+</div><h2 class="object-library-title">Object Library</h2><div class="object-tools"><input id="objectSearch" type="search" placeholder="Search objects..." aria-label="Search objects"><select id="objectCategoryFilter" aria-label="Filter object category"><option value="all">All categories</option></select></div><div id="objectLibrary" class="object-library" aria-label="Scene object library"></div><h2 class="object-library-title">Placement Behaviour Settings</h2><div class="checks">
 <label><input id="objectsOccupy" type="checkbox" checked> Objects occupy grid cells</label>
 <label><input id="objectsBlock" type="checkbox" checked> Objects block character placement</label>
 <label><input id="objectsClues" type="checkbox" checked> Objects may be referenced by clues</label>
 <label><input id="allowLargeObjects" type="checkbox" checked> Allow multi-cell objects</label>
 </div></section>
-<section class="section" id="clues"><h2>Clue generation rules</h2><p>Choose the clue families the generator may use. Spatial clues should be grounded in the actual room and object geometry.</p><div class="checks" id="clueTypes">
+<section class="section" id="clues"><h2>Clues</h2><p>Choose the clue families the generator may use. Spatial clues should be grounded in the actual room and object geometry.</p><div class="checks" id="clueTypes">
 <label><input type="checkbox" value="fixed-room" checked> Named room</label><label><input type="checkbox" value="same-room" checked> Same room as</label><label><input type="checkbox" value="different-room" checked> Different room from</label><label><input type="checkbox" value="adjacent-object" checked> Beside an object</label><label><input type="checkbox" value="adjacent-person" checked> Beside a character</label><label><input type="checkbox" value="directional" checked> North / south / east / west</label><label><input type="checkbox" value="not-room" checked> Not in a room</label><label><input type="checkbox" value="exclusive-room" checked> Only person in a room</label><label><input type="checkbox" value="row-column"> Row / column relationship (disabled by default)</label><label><input type="checkbox" value="role-target" checked> Indirect Target identity</label><label><input type="checkbox" value="role-spy" checked> Indirect Spy identity</label></div>
 <div class="form-grid"><div class="field"><label for="minClues">Minimum clues</label><input id="minClues" type="number" min="3" max="40" value="6"></div><div class="field"><label for="maxClues">Maximum clues</label><input id="maxClues" type="number" min="3" max="40" value="12"></div><div class="field"><label for="clueComplexity">Maximum clue complexity</label><select id="clueComplexity"><option>Single fact</option><option selected>Two linked facts</option><option>Multi-step deduction</option></select></div><div class="field"><label for="hintCount">Optional hints</label><input id="hintCount" type="number" min="0" max="5" value="3"></div></div></section>
 <section class="section" id="validation"><h2>Solution and validation rules</h2><p>A case must be logically solvable before it can be used in the game.</p><div class="checks">
