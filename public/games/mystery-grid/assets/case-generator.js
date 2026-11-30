@@ -3,7 +3,7 @@
 function hashSeed(value){let h=2166136261;for(const c of String(value||'case')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function randomFor(value){let a=hashSeed(value);return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function pick(list,random){return list[Math.floor(random()*list.length)]}
-function generate(scene,characterLibrary,options={}){
+function roomTypeForCell(cell){const n=String(cell.roomName||'').toLowerCase();if(cell.environment==='outdoor'||/garden|courtyard|terrace|orchard|poolside|pavilion|woodland|park|outdoor|patio/.test(n))return 'outdoor';if(/bedroom/.test(n))return 'bedroom';if(/kitchen/.test(n))return 'kitchen';if(/dining/.test(n))return 'dining-room';if(/bath|washroom/.test(n))return 'bathroom';if(/office|study|laboratory|research/.test(n))return 'office';if(/library/.test(n))return 'library';if(/corridor|hall|entry|foyer/.test(n))return 'entry';if(/laundry|utility/.test(n))return 'utility';if(/security|restricted|bunker/.test(n))return 'restricted';return 'living-room'}\nfunction generate(scene,characterLibrary,options={}){
  if(!scene||!Array.isArray(scene.cells))throw new Error('A generated scene is required.');
  const roles=characterLibrary?.roles||[];
  if(roles.length<6)throw new Error('The character library needs at least six characters.');
@@ -45,7 +45,7 @@ function generate(scene,characterLibrary,options={}){
  const sceneObjects=[...(scene.objects||[])];let addedCoverageObjects=0;
  uncoveredCells.forEach((cell,index)=>{
   if(cell.objectId)return;
-  const item=pick(objectPool,random),object={id:'coverage-object-'+(sceneObjects.length+1),iconId:item.iconId,name:item.name,glyph:item.glyph,category:item.category,roomId:cell.roomId,roomName:cell.roomName,row:cell.row,column:cell.column,footprint:'1x1',purpose:'row-column-coverage'};
+  const allowed=objectPool.filter(item=>!Array.isArray(item.allowedRoomTypes)||item.allowedRoomTypes.includes(roomTypeForCell(cell)));if(!allowed.length)throw new Error('No enabled 1x1 object is permitted in '+(cell.roomName||'this room')+'. Update its Room Availability settings or enable another suitable object.');const item=pick(allowed,random),object={id:'coverage-object-'+(sceneObjects.length+1),iconId:item.iconId,name:item.name,glyph:item.glyph,category:item.category,roomId:cell.roomId,roomName:cell.roomName,row:cell.row,column:cell.column,footprint:'1x1',purpose:'row-column-coverage'};
   cell.objectId=object.id;sceneObjects.push(object);addedCoverageObjects++;
   const room=scene.rooms.find(room=>room.id===cell.roomId);if(room){room.objectIds=room.objectIds||[];room.objectIds.push(object.id)}
  });
@@ -61,5 +61,5 @@ function generate(scene,characterLibrary,options={}){
  if(!valid)throw new Error('Generated case failed the Target/Spy room occupancy rules.');
  return {schemaVersion:1,id:'MG-'+hashSeed((scene.buildingSeed||'scene')+':'+(options.seed||'case')).toString(36).toUpperCase(),title:options.title||'Generated Mystery',difficulty:options.difficulty||'Extra Hard',buildingArchetype:scene.buildingArchetype,buildingSeed:scene.buildingSeed,themeId:scene.themeId,themeName:scene.themeName,rows:scene.rows,columns:scene.columns,people,targetId:target.id,spyId:spy.id,rooms:scene.rooms.map(r=>({id:r.id,name:r.name})),objects:sceneObjects,clues,validation:{sixCharacters:true,rowColumnExclusionForAllSix:true,allRowsDistinct:new Set(people.map(person=>person.row)).size===6,allColumnsDistinct:new Set(people.map(person=>person.column)).size===6,allUncrossedCellsContainObjects:coverageValid,coverageObjectsAdded:addedCoverageObjects,distinctTargetAndSpy:target.id!==spy.id,oneSharedRoom:true,fourSingleOccupantRooms:true,allPositionsWalkable:people.every(p=>scene.cells.some(c=>c.row===p.row&&c.column===p.column&&c.kind!=='corridor'&&!c.objectId)),uniqueExactPositionSolution:clueResult.validation.unique,solutionCount:clueResult.validation.solutionCount,solverNodes:clueResult.validation.nodes,solverScope:clueResult.scope,exactPositionSolutionCount:clueResult.validation.solutionCount},solutionValidation:clueResult.validation,summary:{characterCount:6,occupiedRooms:roomCounts.size,pairedRoom:target.roomName,pairedCharacters:[target.title,spy.title],soloRooms:4}};
 }
-root.MysteryGridCaseGenerator=Object.freeze({generate,version:'1.3.0'});
+root.MysteryGridCaseGenerator=Object.freeze({generate,version:'1.4.0'});
 })(window);
