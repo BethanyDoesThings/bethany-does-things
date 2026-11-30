@@ -37,9 +37,7 @@ function make(building,theme,iconLibrary,options={}){
  const pool=[...new Map([...eligible,...all.filter(item=>item.category==='outdoor')].map(item=>[item.id,item])).values()];
  const roomPools=new Map(rooms.map(room=>[room.id,pool.filter(item=>allowedInRoom(item,room))]));
  const objectPool=pool.map(item=>({iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,footprint:item.footprint||'1x1',allowedRoomTypes:roomEligibility[item.id]||defaultRoomTypes(item)}));
- const featured=new Set(theme.featured||[]),eligible=all.filter(item=>theme.categories?.includes(item.category));
- const pool=[...new Map([...eligible,...all.filter(item=>item.category==='outdoor')].map(item=>[item.id,item])).values()];
- const objectPool=pool.map(item=>({iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,footprint:item.footprint||'1x1'}));
+
  const objects=[];
  for(const room of rooms){
   const spaces=byRoom.get(room.id)||[],availablePool=roomPools.get(room.id)||[];if(spaces.length<4||!availablePool.length)continue;
