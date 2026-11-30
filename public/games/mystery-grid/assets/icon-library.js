@@ -935,21 +935,7 @@
       "wall"
     ]
   },
-  {
-    "id": "wall-opening",
-    "name": "Wall opening",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "⌑",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
+
   {
     "id": "archway",
     "name": "Archway",
@@ -1455,17 +1441,17 @@
   // Top-down, floor-plan-friendly artwork. Each drawing is authored in a 100×76 viewBox.
   const topDownArt = {
     "door": '<rect x="19" y="12" width="62" height="76" rx="3" fill="#754323" stroke="#e8b978" stroke-width="5"/><rect x="26" y="18" width="48" height="64" rx="2" fill="#b9783d" stroke="#f4ce91" stroke-width="2"/><path d="M32 24H68V76H32Z" fill="#c98b4d" stroke="#8d552e" stroke-width="2"/><circle cx="65" cy="51" r="4" fill="#ffe18a" stroke="#9a642f" stroke-width="2"/><path d="M24 15H76" stroke="#ffe0a6" stroke-width="3"/>',
-    "double-door": '<rect x="7" y="12" width="86" height="76" rx="3" fill="#754323" stroke="#e8b978" stroke-width="5"/><rect x="13" y="18" width="42" height="64" fill="#b9783d" stroke="#f4ce91" stroke-width="2"/><rect x="57" y="18" width="50" height="64" fill="#b9783d" stroke="#f4ce91" stroke-width="2"/><path d="M19 25H49V75H19ZM63 25H87V75H63Z" fill="#c98b4d" stroke="#8d552e" stroke-width="2"/><circle cx="48" cy="51" r="3" fill="#ffe18a"/><circle cx="58" cy="51" r="3" fill="#ffe18a"/><path d="M56 17V83" stroke="#6b3d25" stroke-width="3"/>',
+    "double-door": '<rect x="18" y="15" width="64" height="70" rx="3" fill="#754323" stroke="#e8b978" stroke-width="4"/><rect x="23" y="20" width="27" height="60" fill="#b9783d" stroke="#f4ce91" stroke-width="2"/><rect x="51" y="20" width="26" height="60" fill="#b9783d" stroke="#f4ce91" stroke-width="2"/><path d="M28 26H45V74H28ZM56 26H72V74H56Z" fill="#c98b4d" stroke="#8d552e" stroke-width="2"/><circle cx="46" cy="50" r="2.5" fill="#ffe18a"/><circle cx="54" cy="50" r="2.5" fill="#ffe18a"/>',
     "window": '<rect x="9" y="18" width="82" height="64" rx="4" fill="#754323" stroke="#e8b978" stroke-width="5"/><rect x="17" y="25" width="66" height="50" fill="#8dd5f1" stroke="#f4e0b8" stroke-width="3"/><path d="M50 25V75M17 50H83" stroke="#fff4dc" stroke-width="5"/><path d="M22 30L43 30M56 30H77" stroke="#dff8ff" stroke-width="3"/>',
     "locked-door": '<rect x="19" y="12" width="62" height="76" rx="3" fill="#754323" stroke="#e8b978" stroke-width="5"/><rect x="26" y="18" width="48" height="64" fill="#a96137" stroke="#f4ce91" stroke-width="2"/><path d="M32 24H68V76H32Z" fill="#c07b48" stroke="#8d552e" stroke-width="2"/><rect x="56" y="43" width="18" height="25" rx="3" fill="#f3c84f" stroke="#fff0ad" stroke-width="2"/><circle cx="65" cy="51" r="4" fill="#513a2e"/><path d="M65 54V61" stroke="#513a2e" stroke-width="3"/>',
     "secret-door": '<rect x="15" y="12" width="70" height="76" rx="3" fill="#634a38" stroke="#d6b58d" stroke-width="5"/><rect x="23" y="20" width="54" height="60" fill="#8a6b50" stroke="#d8bd9b" stroke-width="2" stroke-dasharray="4 3"/><path d="M29 27H71V73H29Z" fill="#9b7b5e" stroke="#d8bd9b" stroke-width="2"/><path d="M34 32H66V68H34Z" fill="none" stroke="#d8bd9b" stroke-width="2"/><circle cx="70" cy="51" r="2.5" fill="#e9d5b4"/>',
     "open-doorway": '<path d="M17 88V14H83V88" fill="none" stroke="#7b4a2a" stroke-width="9"/><path d="M24 82V20H77" fill="none" stroke="#e5b878" stroke-width="4"/><path d="M24 20L57 30V82H24Z" fill="#b9783d" stroke="#f4ce91" stroke-width="3"/><path d="M57 30A30 30 0 0 1 87 60" fill="none" stroke="#d9c4f5" stroke-width="3" stroke-dasharray="4 3"/><path d="M78 57L88 60L82 69" fill="none" stroke="#d9c4f5" stroke-width="3"/>',
     "staircase": '<rect x="13" y="9" width="74" height="82" rx="5" fill="#74472e" stroke="#e6bb83" stroke-width="4"/><path d="M20 18H80V29H20ZM20 31H80V42H20ZM20 44H80V55H20ZM20 57H80V68H20ZM20 70H80V82H20Z" fill="#b77a4c" stroke="#f0c995" stroke-width="2"/><path d="M50 76V25M41 35L50 24L59 35" fill="none" stroke="#f2d5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
-    "interior-wall": '<rect x="8" y="34" width="84" height="52" rx="3" fill="#d5b58d" stroke="#7e5136" stroke-width="4"/><rect x="8" y="24" width="84" height="13" rx="2" fill="#895a39" stroke="#e5bd8c" stroke-width="3"/><rect x="8" y="83" width="84" height="9" fill="#895a39"/><path d="M17 48H83M17 61H83M17 74H83" stroke="#eddbbf" stroke-width="2"/>',
-    "exterior-wall": '<rect x="8" y="30" width="84" height="58" rx="3" fill="#82717b" stroke="#d8c7d8" stroke-width="4"/><path d="M10 46H90M10 64H90M29 31V46M62 31V46M20 47V64M50 47V64M78 47V64M34 65V87M66 65V87" stroke="#4e4055" stroke-width="4"/><path d="M10 30H90V40H10Z" fill="#b8a8b8" stroke="#e5dce5" stroke-width="2"/><path d="M10 79H90V88H10Z" fill="#675866"/>',
+    "interior-wall": '<path d="M8 60H92" stroke="#08070b" stroke-width="15" stroke-linecap="square"/><path d="M8 56H92" stroke="#51445b" stroke-width="2"/>',
+    "exterior-wall": '<rect x="9" y="35" width="82" height="50" rx="2" fill="#806b70" stroke="#211723" stroke-width="5"/><path d="M10 50H90M10 67H90M29 36V50M58 36V50M18 51V67M45 51V67M75 51V67M32 68V84M62 68V84" stroke="#342833" stroke-width="3"/><path d="M11 37H28V48H11ZM31 37H56V48H31ZM59 37H88V48H59ZM20 52H43V65H20ZM47 52H73V65H47ZM77 52H89V65H77ZM11 69H29V82H11ZM33 69H59V82H33ZM63 69H88V82H63Z" fill="#b58b83" stroke="#e0b9a8" stroke-width="1.5"/>',
     "wall-opening": '<rect x="8" y="27" width="84" height="12" rx="2" fill="#895a39" stroke="#e5bd8c" stroke-width="3"/><rect x="8" y="78" width="84" height="12" rx="2" fill="#895a39" stroke="#e5bd8c" stroke-width="3"/><rect x="8" y="27" width="13" height="63" fill="#d5b58d" stroke="#7e5136" stroke-width="3"/><rect x="79" y="27" width="13" height="63" fill="#d5b58d" stroke="#7e5136" stroke-width="3"/><path d="M24 58H75" stroke="#b7a4d4" stroke-width="3" stroke-dasharray="4 4"/>',
     "archway": '<path d="M10 88V48A40 40 0 0 1 90 48V88H73V49A23 23 0 0 0 27 49V88Z" fill="#9a8a9d" stroke="#e3d7e7" stroke-width="4"/><path d="M27 88V49A23 23 0 0 1 73 49V88" fill="#2a1a38" stroke="#66556c" stroke-width="3"/><path d="M10 82H27M73 82H90" stroke="#d9c8dd" stroke-width="5"/>',
-    "pillar": '<rect x="17" y="17" width="66" height="66" rx="5" fill="#82717b" stroke="#e2d5e5" stroke-width="5"/><rect x="25" y="25" width="50" height="50" rx="3" fill="#b8a8b8" stroke="#594b61" stroke-width="3"/><path d="M25 25L75 75M75 25L25 75" stroke="#dcd0df" stroke-width="3"/><rect x="11" y="11" width="78" height="9" rx="2" fill="#d0c1d1" stroke="#675866" stroke-width="3"/><rect x="11" y="80" width="78" height="9" rx="2" fill="#d0c1d1" stroke="#675866" stroke-width="3"/>',
+    "pillar": '<ellipse cx="50" cy="23" rx="24" ry="11" fill="#d6c8d7" stroke="#594b61" stroke-width="3"/><path d="M26 23V78Q50 92 74 78V23Q50 35 26 23Z" fill="#a99bab" stroke="#594b61" stroke-width="3"/><path d="M33 28V76M67 28V76" stroke="#e6dce8" stroke-width="3"/><ellipse cx="50" cy="78" rx="25" ry="11" fill="#82717b" stroke="#594b61" stroke-width="3"/><path d="M23 20H77L81 28H19Z" fill="#d0c1d1" stroke="#675866" stroke-width="3"/><path d="M19 77H81L85 86H15Z" fill="#d0c1d1" stroke="#675866" stroke-width="3"/>',
     "fireplace-chimney": '<rect x="8" y="20" width="84" height="68" rx="3" fill="#d5b58d" stroke="#805337" stroke-width="4"/><rect x="16" y="28" width="68" height="52" fill="#8b5a3b" stroke="#f0c995" stroke-width="3"/><rect x="25" y="42" width="50" height="38" rx="4" fill="#2d1c2b" stroke="#d8b58a" stroke-width="3"/><path d="M50 72Q30 59 48 42Q47 55 59 52Q70 66 50 72Z" fill="#ff9d32" stroke="#ffd36c" stroke-width="2"/><path d="M50 70Q43 60 51 53Q57 62 50 70Z" fill="#fff0a3"/><rect x="4" y="13" width="92" height="12" rx="3" fill="#805337" stroke="#f0c995" stroke-width="3"/>'
   };
   function renderSVG(item, options={}) {
