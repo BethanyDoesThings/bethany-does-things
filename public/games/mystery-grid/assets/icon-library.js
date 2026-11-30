@@ -1393,10 +1393,10 @@
     const color = palette[item.category] || '#b98bff';
     const [w,h] = String(item.footprint || '1x1').split('x').map(Number);
     const label = String(item.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const art = topDownArt[item.id] || '<circle cx="50" cy="38" r="25" fill="'+color+'" fill-opacity=".25" stroke="'+color+'" stroke-width="3"/><text x="50" y="49" text-anchor="middle" font-size="29" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">'+String(item.glyph || '◆').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</text>';
+    const art = topDownArt[item.id] || '<text x="50" y="58" text-anchor="middle" font-size="42" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">'+String(item.glyph || '◆').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</text>';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="'+size+'" height="'+size+'" role="img" aria-label="'+label+'"><defs><filter id="s"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#090611" flood-opacity=".35"/></filter></defs><rect x="5" y="5" width="110" height="110" rx="14" fill="#21162f" stroke="'+color+'" stroke-width="2"/><rect x="13" y="13" width="94" height="94" rx="9" fill="#30213f" stroke="#ffffff" stroke-opacity=".13"/><path d="M13 36H107M13 60H107M13 84H107M36 13V107M60 13V107M84 13V107" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/><g filter="url(#s)" transform="translate(10 12)">'+art+'</g><text x="101" y="23" text-anchor="end" font-size="7" fill="#ffffffb8" font-family="system-ui,sans-serif">'+w+'×'+h+'</text></svg>';
   }
   function get(id) { return items.find(item => item.id === id) || null; }
   function byCategory(id) { return items.filter(item => item.category === id); }
-  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.6'});
+  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.7'});
 })(window);
