@@ -26,6 +26,20 @@ function generate(scene,characterLibrary,options={}){
  freeIndices.forEach((index,i)=>{const room=soloRooms[i];assignments[index]={room,cell:pick(room.availableCells,random),relationship:'Associate'}});
  const people=selectedRoles.map((role,index)=>({id:role.id,title:role.title,name:role.title,description:role.description||'',emoji:role.emoji||'•',role:assignments[index].relationship,roomId:assignments[index].room.id,roomName:assignments[index].room.name,row:assignments[index].cell.row,column:assignments[index].cell.column}));
  const target=people[targetIndex],spy=people[spyIndex];
+ // Every playable cell outside all six characters' rows and columns must contain an object.
+ const exclusionRows=new Set(people.map(person=>person.row)),exclusionColumns=new Set(people.map(person=>person.column));
+ const uncoveredCells=scene.cells.filter(cell=>!exclusionRows.has(cell.row)&&!exclusionColumns.has(cell.column));
+ const objectPool=(scene.objectPool||[]).filter(item=>(item.footprint||'1x1')==='1x1');
+ if(uncoveredCells.some(cell=>!cell.objectId)&&!objectPool.length)throw new Error('This board has uncovered squares but no enabled 1x1 scene objects. Enable at least one suitable object in the Preparation Lab.');
+ const sceneObjects=[...(scene.objects||[])];let addedCoverageObjects=0;
+ uncoveredCells.forEach((cell,index)=>{
+  if(cell.objectId)return;
+  const item=pick(objectPool,random),object={id:'coverage-object-'+(sceneObjects.length+1),iconId:item.iconId,name:item.name,glyph:item.glyph,category:item.category,roomId:cell.roomId,roomName:cell.roomName,row:cell.row,column:cell.column,footprint:'1x1',purpose:'row-column-coverage'};
+  cell.objectId=object.id;sceneObjects.push(object);addedCoverageObjects++;
+  const room=scene.rooms.find(room=>room.id===cell.roomId);if(room){room.objectIds=room.objectIds||[];room.objectIds.push(object.id)}
+ });
+ const coverageValid=uncoveredCells.every(cell=>!!cell.objectId);
+ if(!coverageValid)throw new Error('The generated board could not fill every square outside the six character exclusion lines.');
  const clueResult=root.MysteryGridClueEngine?.buildUniqueClues(scene,{people,targetId:target.id,spyId:spy.id});
  if(!clueResult)throw new Error('The clue validation engine is not loaded.');
  if(!clueResult.validation.unique)throw new Error('This case did not produce a unique room-and-role solution. Try generating the case again. '+clueResult.validation.reason);
@@ -34,7 +48,7 @@ function generate(scene,characterLibrary,options={}){
  const roomCounts=new Map();people.forEach(p=>roomCounts.set(p.roomId,(roomCounts.get(p.roomId)||0)+1));
  const valid=pairCount===2&&[...roomCounts.values()].filter(n=>n===1).length===4&&[...roomCounts.values()].filter(n=>n===2).length===1&&people.length===6;
  if(!valid)throw new Error('Generated case failed the Target/Spy room occupancy rules.');
- return {schemaVersion:1,id:'MG-'+hashSeed((scene.buildingSeed||'scene')+':'+(options.seed||'case')).toString(36).toUpperCase(),title:options.title||'Generated Mystery',difficulty:options.difficulty||'Extra Hard',buildingArchetype:scene.buildingArchetype,buildingSeed:scene.buildingSeed,themeId:scene.themeId,themeName:scene.themeName,rows:scene.rows,columns:scene.columns,people,targetId:target.id,spyId:spy.id,rooms:scene.rooms.map(r=>({id:r.id,name:r.name})),objects:scene.objects,clues,validation:{sixCharacters:true,distinctTargetAndSpy:target.id!==spy.id,oneSharedRoom:true,fourSingleOccupantRooms:true,allPositionsWalkable:people.every(p=>scene.cells.some(c=>c.row===p.row&&c.column===p.column&&c.kind!=='corridor'&&!c.objectId)),uniqueExactPositionSolution:clueResult.validation.unique,solutionCount:clueResult.validation.solutionCount,solverNodes:clueResult.validation.nodes,solverScope:clueResult.scope,exactPositionSolutionCount:clueResult.validation.solutionCount},solutionValidation:clueResult.validation,summary:{characterCount:6,occupiedRooms:roomCounts.size,pairedRoom:target.roomName,pairedCharacters:[target.title,spy.title],soloRooms:4}};
+ return {schemaVersion:1,id:'MG-'+hashSeed((scene.buildingSeed||'scene')+':'+(options.seed||'case')).toString(36).toUpperCase(),title:options.title||'Generated Mystery',difficulty:options.difficulty||'Extra Hard',buildingArchetype:scene.buildingArchetype,buildingSeed:scene.buildingSeed,themeId:scene.themeId,themeName:scene.themeName,rows:scene.rows,columns:scene.columns,people,targetId:target.id,spyId:spy.id,rooms:scene.rooms.map(r=>({id:r.id,name:r.name})),objects:sceneObjects,clues,validation:{sixCharacters:true,rowColumnExclusionForAllSix:true,allUncrossedCellsContainObjects:coverageValid,coverageObjectsAdded:addedCoverageObjects,distinctTargetAndSpy:target.id!==spy.id,oneSharedRoom:true,fourSingleOccupantRooms:true,allPositionsWalkable:people.every(p=>scene.cells.some(c=>c.row===p.row&&c.column===p.column&&c.kind!=='corridor'&&!c.objectId)),uniqueExactPositionSolution:clueResult.validation.unique,solutionCount:clueResult.validation.solutionCount,solverNodes:clueResult.validation.nodes,solverScope:clueResult.scope,exactPositionSolutionCount:clueResult.validation.solutionCount},solutionValidation:clueResult.validation,summary:{characterCount:6,occupiedRooms:roomCounts.size,pairedRoom:target.roomName,pairedCharacters:[target.title,spy.title],soloRooms:4}};
 }
-root.MysteryGridCaseGenerator=Object.freeze({generate,version:'1.2.0'});
+root.MysteryGridCaseGenerator=Object.freeze({generate,version:'1.3.0'});
 })(window);
