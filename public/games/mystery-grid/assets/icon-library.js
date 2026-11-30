@@ -368,7 +368,7 @@
     "category": "kitchen",
     "categoryName": "Kitchen & dining",
     "glyph": "🧊",
-    "footprint": "1x2",
+    "footprint": "1x1",
     "room": "kitchen",
     "rotatable": true,
     "enabledByDefault": true,
@@ -376,6 +376,18 @@
       "kitchen",
       "kitchen"
     ]
+  },
+  {
+    "id": "double-refrigerator",
+    "name": "Double-Fridge",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🧊",
+    "footprint": "2x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": ["kitchen", "kitchen"]
   },
   {
     "id": "stove",
@@ -452,21 +464,7 @@
       "kitchen"
     ]
   },
-  {
-    "id": "kitchen-island",
-    "name": "Kitchen island",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "▱",
-    "footprint": "2x2",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
+
   {
     "id": "dining-chair",
     "name": "Dining chair",
@@ -1490,7 +1488,8 @@
     "floor-lamp": '<path d="M50 38V91" stroke="#9b754f" stroke-width="7" stroke-linecap="round"/><path d="M50 40V90" stroke="#e1bd8e" stroke-width="2" stroke-linecap="round"/><path d="M36 91H64" stroke="#9b754f" stroke-width="6" stroke-linecap="round"/><path d="M27 13H73L65 39Q50 47 35 39Z" fill="#f4d68a" stroke="#fff0c3" stroke-width="3"/><path d="M35 19H65L61 35Q50 40 39 35Z" fill="#fff3c9"/><path d="M50 40V43" stroke="#9b754f" stroke-width="5"/>',
     "table-lamp": '<path d="M31 19H69L76 40H24Z" fill="#f6d98c" stroke="#fff0c3" stroke-width="3"/><circle cx="50" cy="49" r="12" fill="#9b83bd" stroke="#eadfff" stroke-width="3"/><circle cx="50" cy="49" r="4" fill="#f6d98c"/>',
     "mirror": '<rect x="23" y="10" width="54" height="60" rx="17" fill="#8bc4d6" stroke="#e4f8ff" stroke-width="4"/><path d="M34 24L62 52M40 17L69 46" stroke="#eaffff" stroke-width="3" opacity=".8"/>',
-    "refrigerator": '<rect x="23" y="8" width="54" height="64" rx="5" fill="#c9d4e2" stroke="#f4f7ff" stroke-width="3"/><path d="M23 37H77" stroke="#7e8da4" stroke-width="3"/><path d="M67 18V30M67 45V60" stroke="#6b7890" stroke-width="3" stroke-linecap="round"/>',
+    "refrigerator": '<rect x="25" y="12" width="50" height="76" rx="6" fill="#c9d4e2" stroke="#f4f7ff" stroke-width="3"/><path d="M25 48H75" stroke="#7e8da4" stroke-width="3"/><path d="M65 20V39M65 57V79" stroke="#6b7890" stroke-width="3" stroke-linecap="round"/>',
+    "double-refrigerator": '<rect x="7" y="23" width="86" height="54" rx="6" fill="#c9d4e2" stroke="#f4f7ff" stroke-width="3"/><path d="M50 24V76" stroke="#7e8da4" stroke-width="3"/><path d="M43 32V66M57 32V66" stroke="#eaf2fb" stroke-width="2" opacity=".8"/><path d="M38 62V71M62 62V71" stroke="#6b7890" stroke-width="4" stroke-linecap="round"/><path d="M13 29H44M56 29H87" stroke="#ffffff" stroke-width="2" opacity=".65"/>',
     "stove": '<rect x="15" y="10" width="70" height="60" rx="5" fill="#aeb8c9" stroke="#edf2fc" stroke-width="3"/><circle cx="34" cy="29" r="11" fill="#353c4e" stroke="#e1e7f5" stroke-width="3"/><circle cx="66" cy="29" r="11" fill="#353c4e" stroke="#e1e7f5" stroke-width="3"/><circle cx="34" cy="53" r="11" fill="#353c4e" stroke="#e1e7f5" stroke-width="3"/><circle cx="66" cy="53" r="11" fill="#353c4e" stroke="#e1e7f5" stroke-width="3"/>',
     "oven": '<rect x="16" y="9" width="68" height="62" rx="5" fill="#aeb8c9" stroke="#edf2fc" stroke-width="3"/><path d="M22 20H78" stroke="#66738b" stroke-width="4"/><rect x="25" y="28" width="50" height="34" rx="3" fill="#31394b" stroke="#e1e7f5" stroke-width="2"/><rect x="31" y="34" width="38" height="22" fill="#6d829c"/>',
     "sink": '<rect x="14" y="15" width="72" height="50" rx="8" fill="#aeb8c9" stroke="#edf2fc" stroke-width="3"/><rect x="28" y="24" width="44" height="32" rx="12" fill="#78b9d0" stroke="#e5faff" stroke-width="3"/><circle cx="50" cy="40" r="3" fill="#426c80"/><path d="M50 18V24" stroke="#59677d" stroke-width="4"/>',
@@ -1499,7 +1498,6 @@
     "food-cupboard": '<rect x="19" y="8" width="62" height="82" rx="4" fill="#8d623f" stroke="#e9c69e" stroke-width="4"/><rect x="24" y="13" width="26" height="70" rx="2" fill="#b98755" stroke="#e9c69e" stroke-width="2"/><rect x="52" y="13" width="24" height="70" rx="2" fill="#b98755" stroke="#e9c69e" stroke-width="2"/><path d="M37 43V54M64 43V54" stroke="#f6dfb2" stroke-width="4" stroke-linecap="round"/><path d="M25 22H49M53 22H75" stroke="#d9b184" stroke-width="2"/>',
     "trash-bin": '<path d="M25 25H75L70 84H30Z" fill="#7f8c9d" stroke="#dce4ef" stroke-width="3"/><path d="M21 20H79M39 14H61" stroke="#dce4ef" stroke-width="5" stroke-linecap="round"/><path d="M37 34V74M50 34V74M63 34V74" stroke="#aeb9c8" stroke-width="3"/><path d="M31 84H69" stroke="#536174" stroke-width="3"/>',
     "fruit-bowl": '<path d="M17 43Q50 53 83 43L75 69Q50 86 25 69Z" fill="#b8794f" stroke="#f0c99e" stroke-width="3"/><ellipse cx="50" cy="43" rx="33" ry="10" fill="#e7b987" stroke="#f0c99e" stroke-width="3"/><path d="M24 42Q28 29 39 32Q47 17 58 29Q72 25 77 42Z" fill="#6f9c59"/><circle cx="37" cy="35" r="9" fill="#d94d52" stroke="#9f3038" stroke-width="2"/><circle cx="55" cy="29" r="10" fill="#e8b84c" stroke="#b9852d" stroke-width="2"/><circle cx="67" cy="38" r="8" fill="#db6845" stroke="#a8442d" stroke-width="2"/><path d="M37 25L40 20M55 19L57 14M67 30L70 25" stroke="#557a43" stroke-width="2" stroke-linecap="round"/>',
-    "kitchen-island": '<rect x="12" y="14" width="76" height="48" rx="5" fill="#9da6b8" stroke="#e8edf8" stroke-width="3"/><rect x="18" y="19" width="64" height="29" rx="3" fill="#d5dde8"/><path d="M18 49H82V69H18Z" fill="#8b96a9" stroke="#e8edf8" stroke-width="3"/><path d="M22 53V65M78 53V65" stroke="#64748b" stroke-width="2"/><rect x="39" y="55" width="16" height="10" rx="2" fill="#aeb8c8"/><path d="M24 25H76" stroke="#f5f8fc" stroke-width="2" opacity=".8"/>',
     "dining-chair": '<rect x="29" y="10" width="42" height="19" rx="5" fill="#a9784c" stroke="#f1d0a7" stroke-width="3"/><rect x="25" y="28" width="50" height="37" rx="7" fill="#c18b5b" stroke="#f1d0a7" stroke-width="3"/><path d="M30 61L25 88M70 61L75 88M31 17L25 7M69 17L75 7" stroke="#87572f" stroke-width="5" stroke-linecap="round"/><path d="M29 68H71" stroke="#e2b783" stroke-width="3"/>',
     "bar-stool": '<ellipse cx="50" cy="34" rx="25" ry="21" fill="#b98755" stroke="#f1d0a7" stroke-width="4"/><ellipse cx="50" cy="34" rx="14" ry="11" fill="#d7a875" opacity=".7"/><path d="M32 49L27 83M68 49L73 83M29 68H71" stroke="#87572f" stroke-width="5" stroke-linecap="round"/><path d="M29 68H71" stroke="#e6c18f" stroke-width="2"/>',
     "bathtub": '<rect x="10" y="18" width="80" height="44" rx="17" fill="#e7f5fb" stroke="#8bc4d6" stroke-width="4"/><rect x="18" y="25" width="64" height="30" rx="13" fill="#9ed7e8"/><circle cx="50" cy="40" r="3" fill="#5b8fa3"/>',
