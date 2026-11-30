@@ -27,17 +27,26 @@ function make(building,theme,iconLibrary,options={}){
   return {...cell,roomId,roomName:room?.name||'Unassigned',environment:room?.environment||'indoor',floorTextureId:room?.floorTextureId||'stone',sharedRoomIds:(cell.moduleIds||[]).slice(1).map(id=>roomByModule.get(id)).filter(Boolean),objectId:null};
  });
  const byRoom=new Map();cells.filter(c=>c.kind!=='corridor').forEach(c=>{if(!byRoom.has(c.roomId))byRoom.set(c.roomId,[]);byRoom.get(c.roomId).push(c)});
- const enabled=new Set(options.enabledIconIds||[]),all=(iconLibrary?.items||[]).filter(item=>enabled.has(item.id)&&!['structural','spy'].includes(item.category));
+ let savedRules={};if(root.localStorage){try{savedRules=JSON.parse(root.localStorage.getItem('mysteryGridRules')||'{}')}catch(e){savedRules={}}}
+ const objectRules=options.objectRules||savedRules.objects||{},roomEligibility=objectRules.roomEligibility||{};
+ const enabled=new Set(options.enabledIconIds||objectRules.enabledObjectIds||[]),all=(iconLibrary?.items||[]).filter(item=>(enabled.size===0?item.enabledByDefault!==false:enabled.has(item.id))&&!['structural','spy'].includes(item.category));
+ function roomType(room){const n=String(room.name||'').toLowerCase();if(room.environment==='outdoor'||/garden|courtyard|terrace|orchard|poolside|pavilion|woodland|park|outdoor|patio/.test(n))return 'outdoor';if(/bedroom/.test(n))return 'bedroom';if(/kitchen/.test(n))return 'kitchen';if(/dining/.test(n))return 'dining-room';if(/bath|washroom/.test(n))return 'bathroom';if(/office|study|laboratory|research/.test(n))return 'office';if(/library/.test(n))return 'library';if(/corridor|hall|entry|foyer/.test(n))return 'entry';if(/laundry|utility/.test(n))return 'utility';if(/security|restricted|bunker/.test(n))return 'restricted';return 'living-room'}
+ function allowedInRoom(item,room){const configured=roomEligibility[item.id];if(Array.isArray(configured))return configured.includes(roomType(room));if(item.room==='any')return true;return defaultRoomTypes(item).includes(roomType(room))}
+ function defaultRoomTypes(item){const r=String(item.room||'any').toLowerCase();const map={'bedroom':['bedroom'],'living-room':['living-room'],'dining-room':['dining-room'],'kitchen':['kitchen'],'bathroom':['bathroom'],'office':['office'],'library':['library'],'entry':['entry'],'outdoor':['outdoor'],'garden':['outdoor'],'courtyard':['outdoor'],'patio':['outdoor'],'laundry':['utility'],'utility':['utility'],'security':['restricted'],'restricted':['restricted']};return map[r]||['bedroom','living-room','dining-room','kitchen','bathroom','office','library','utility','entry','outdoor','restricted']}
+ const featured=new Set(theme.featured||[]),eligible=all.filter(item=>theme.categories?.includes(item.category));
+ const pool=[...new Map([...eligible,...all.filter(item=>item.category==='outdoor')].map(item=>[item.id,item])).values()];
+ const roomPools=new Map(rooms.map(room=>[room.id,pool.filter(item=>allowedInRoom(item,room))]));
+ const objectPool=pool.map(item=>({iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,footprint:item.footprint||'1x1',allowedRoomTypes:roomEligibility[item.id]||defaultRoomTypes(item)}));
  const featured=new Set(theme.featured||[]),eligible=all.filter(item=>theme.categories?.includes(item.category));
  const pool=[...new Map([...eligible,...all.filter(item=>item.category==='outdoor')].map(item=>[item.id,item])).values()];
  const objectPool=pool.map(item=>({iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,footprint:item.footprint||'1x1'}));
  const objects=[];
  for(const room of rooms){
-  const spaces=byRoom.get(room.id)||[];if(spaces.length<4||!pool.length)continue;
+  const spaces=byRoom.get(room.id)||[],availablePool=roomPools.get(room.id)||[];if(spaces.length<4||!availablePool.length)continue;
   const count=Math.min(spaces.length>=20?3:spaces.length>=9?2:1,Math.max(1,Math.floor(spaces.length/5)));
   const used=new Set();
   for(let n=0;n<count;n++){
-   const candidates=spaces.filter(cell=>!cell.objectId),available=pool.filter(item=>!used.has(item.id)),choices=available.length?available:pool;
+   const candidates=spaces.filter(cell=>!cell.objectId),available=availablePool.filter(item=>!used.has(item.id)),choices=available.length?available:availablePool;
    const preferred=choices.filter(item=>featured.has(item.id)),useFeatured=preferred.length>0&&random()<0.35,source=useFeatured?preferred:choices;
    const item=source[Math.floor(random()*source.length)],cell=candidates[Math.floor(random()*candidates.length)];
    if(!item||!cell)continue;
@@ -48,5 +57,5 @@ function make(building,theme,iconLibrary,options={}){
  const cellIndex=new Map(cells.map(c=>[c.row+','+c.column,c]));
  return {schemaVersion:1,objectPool,buildingArchetype:building.archetype,buildingSeed:building.seed,themeId:theme.id,themeName:theme.name,rows:building.rows,columns:building.columns,rooms,cells,objects,summary:{roomCount:rooms.length,corridorCount:cells.filter(c=>c.kind==='corridor').length,sharedCount:cells.filter(c=>c.kind==='shared').length,objectCount:objects.length,occupiedCellCount:cells.filter(c=>c.objectId).length}};
 }
-root.MysteryGridSceneGenerator=Object.freeze({generate:make,version:'1.1.0'});
+root.MysteryGridSceneGenerator=Object.freeze({generate:make,version:'1.2.0'});
 })(window);
