@@ -1398,5 +1398,5 @@
   }
   function get(id) { return items.find(item => item.id === id) || null; }
   function byCategory(id) { return items.filter(item => item.category === id); }
-  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.4'});
+  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.6'});
 })(window);
