@@ -11,13 +11,19 @@ const ARCHETYPES={
  'underground-complex':{label:'Underground Complex',parts:[['core8',0,0],['wing610',-5,1],['wing610',7,1],['annex48',1,-7],['annex48',1,9],['wing46',-5,10]]},
  'interconnected-offices':{label:'Interconnected Office Buildings',parts:[['core6',0,0],['core8',10,1],['core6',2,11],['wing46',-5,1],['wing46',11,10],['annex48',2,-6]]},
  'composite-16':{label:'10 × 10 Core + Four Overlapping 6 × 6 Sections',parts:[['core10',0,0],['wing66',-4,-4],['wing66',8,-4],['wing66',-4,8],['wing66',8,8]]},
- 'branching-complex':{label:'Branching Complex',parts:[['core8',0,0],['wing46',-5,1],['wing46',9,1],['wing610',1,-7],['wing610',1,9],['tower44',-7,-7],['tower44',9,9]]}
+ 'branching-complex':{label:'Branching Complex',parts:[['core8',0,0],['wing46',-5,1],['wing46',9,1],['wing610',1,-7],['wing610',1,9],['tower44',-7,-7],['tower44',9,9]]},
+ 'l-shaped':{label:'L-Shaped Building',parts:[['core8',0,0],['wing610',7,1],['tower44',7,11]]},
+ 't-shaped':{label:'T-Shaped Building',parts:[['core8',0,0],['wing610',-5,1],['wing610',7,1]]},
+ 'u-shaped':{label:'U-Shaped Building',parts:[['core8',0,0],['wing610',-5,1],['wing610',7,1],['wing610',1,7]]},
+ 'cross-shaped':{label:'Cross-Shaped Building',parts:[['core6',0,0],['wing610',-5,0],['wing610',5,0],['wing46',0,-5],['wing46',0,6]]},
+ 'irregular-compound':{label:'Irregular Compound',parts:[['core8',0,0],['lab68',-7,-5],['annex48',8,3],['tower44',-5,9],['wing46',10,-5]]},
+ 'modular-clusters':{label:'Modular Room Clusters',parts:[['core6',0,0],['tower44',-5,1],['tower44',7,1],['annex48',1,-6],['lab68',1,6]]}
 };
 function hashSeed(value){let h=2166136261;for(const c of String(value||'mystery-grid')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=hashSeed(seed);return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function rotatePoint(r,c,rows,cols,turn){if(turn===1)return{r:c,c:rows-1-r};if(turn===2)return{r:rows-1-r,c:cols-1-c};if(turn===3)return{r:cols-1-c,c:r};return{r,c}}
 function build(options={}){
- const random=rng(options.seed??Date.now()),key=options.archetype||'composite-16',base=ARCHETYPES[key]||ARCHETYPES['composite-16'];
+ const random=rng(options.seed??Date.now()),requested=options.archetype||'composite-16',choices=Object.keys(ARCHETYPES),key=requested==='random'?choices[Math.floor(random()*choices.length)]:requested,base=ARCHETYPES[key]||ARCHETYPES['composite-16'];
  const parts=base.parts.map((p,i)=>({moduleId:p[0],r:p[1],c:p[2],turn:options.rotate===false?0:Math.floor(random()*4),id:'module-'+(i+1)}));
  const cells=new Map(),modules=[];
  for(let i=0;i<parts.length;i++){
@@ -44,5 +50,5 @@ function build(options={}){
  return {schemaVersion:1,archetype:key,name:base.label,rows,columns,modules:modules.map(m=>({...m,row:m.r-minRow,column:m.c-minCol})),cells:map,grid,roomCount:new Set(map.flatMap(x=>x.roomIds)).size,sharedCellCount:map.filter(x=>x.kind==='shared').length,corridorCellCount:map.filter(x=>x.kind==='corridor').length,seed:options.seed??null};
 }
 function catalog(){return Object.entries(ARCHETYPES).map(([id,x])=>({id,name:x.label,modules:x.parts.length}))}
-root.MysteryGridBuildingGenerator=Object.freeze({build,catalog,modules:MODULES,version:'1.0.0'});
+root.MysteryGridBuildingGenerator=Object.freeze({build,catalog,modules:MODULES,version:'1.1.0'});
 })(window);
