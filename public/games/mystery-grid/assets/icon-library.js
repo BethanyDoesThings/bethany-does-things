@@ -1087,21 +1087,7 @@
       "any"
     ]
   },
-  {
-    "id": "document",
-    "name": "Document",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "📄",
-    "footprint": "1x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "office"
-    ]
-  },
+
   {
     "id": "photograph",
     "name": "Photograph",
@@ -1121,21 +1107,7 @@
 
 
 
-  {
-    "id": "rope",
-    "name": "Rope",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🪢",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
+
   {
     "id": "knife",
     "name": "Knife",
@@ -1369,10 +1341,10 @@
     "archway": '<path d="M10 88V48A40 40 0 0 1 90 48V88H73V49A23 23 0 0 0 27 49V88Z" fill="#9a8a9d" stroke="#e3d7e7" stroke-width="4"/><path d="M27 88V49A23 23 0 0 1 73 49V88" fill="#2a1a38" stroke="#66556c" stroke-width="3"/><path d="M10 82H27M73 82H90" stroke="#d9c8dd" stroke-width="5"/>',
     "pillar": '<ellipse cx="50" cy="22" rx="22" ry="8" fill="#d6c8d7" stroke="#594b61" stroke-width="3"/><path d="M31 25L36 75Q50 83 64 75L69 25Q50 32 31 25Z" fill="#a99bab" stroke="#594b61" stroke-width="3"/><path d="M39 29L42 73M61 29L58 73" stroke="#e6dce8" stroke-width="2.5"/><ellipse cx="50" cy="76" rx="23" ry="8" fill="#82717b" stroke="#594b61" stroke-width="3"/><path d="M24 18H76L80 25H20Z" fill="#d0c1d1" stroke="#675866" stroke-width="3"/><path d="M20 75H80L84 83H16Z" fill="#d0c1d1" stroke="#675866" stroke-width="3"/>',
     "fireplace-chimney": '<rect x="8" y="20" width="84" height="68" rx="3" fill="#d5b58d" stroke="#805337" stroke-width="4"/><rect x="16" y="28" width="68" height="52" fill="#8b5a3b" stroke="#f0c995" stroke-width="3"/><rect x="25" y="42" width="50" height="38" rx="4" fill="#2d1c2b" stroke="#d8b58a" stroke-width="3"/><path d="M50 72Q30 59 48 42Q47 55 59 52Q70 66 50 72Z" fill="#ff9d32" stroke="#ffd36c" stroke-width="2"/><path d="M50 70Q43 60 51 53Q57 62 50 70Z" fill="#fff0a3"/><rect x="4" y="13" width="92" height="12" rx="3" fill="#805337" stroke="#f0c995" stroke-width="3"/>',
-    "key": '<circle cx="35" cy="35" r="10" fill="#f6c85f" stroke="#8d5b22" stroke-width="4"/><circle cx="35" cy="35" r="4" fill="#30213f"/><path d="M43 42L79 78L72 85L64 77L58 83L51 76L57 70L39 52Z" fill="#e8b54b" stroke="#8d5b22" stroke-width="4" stroke-linejoin="round"/><path d="M71 76L79 68" stroke="#fff0ae" stroke-width="3"/>',
+    "key": '<circle cx="31" cy="31" r="13" fill="#e6b64e" stroke="#80501f" stroke-width="4"/><circle cx="31" cy="31" r="6" fill="#30213f" stroke="#f8dc91" stroke-width="2"/><path d="M41 40L79 78L70 87L61 78L54 85L46 77L54 69L36 51Z" fill="#d99b35" stroke="#80501f" stroke-width="4" stroke-linejoin="round"/><path d="M48 48L77 77" stroke="#ffe3a0" stroke-width="3" stroke-linecap="round"/><path d="M64 69L71 62M72 77L79 70" stroke="#80501f" stroke-width="4"/>',
     "briefcase": '<rect x="14" y="32" width="72" height="48" rx="7" fill="#8b542f" stroke="#e5b77b" stroke-width="4"/><path d="M36 32V23Q36 18 42 18H58Q64 18 64 23V32" fill="none" stroke="#e5b77b" stroke-width="6"/><path d="M18 43H82M18 68H82" stroke="#c8894d" stroke-width="3"/><rect x="44" y="43" width="12" height="16" rx="2" fill="#e7bf65" stroke="#704522" stroke-width="2"/><path d="M25 38V75M75 38V75" stroke="#603b28" stroke-width="2"/>',
     "safe": '<rect x="13" y="15" width="74" height="70" rx="7" fill="#687582" stroke="#d4dce3" stroke-width="5"/><rect x="20" y="22" width="60" height="56" rx="4" fill="#9aa6b2" stroke="#46525e" stroke-width="3"/><circle cx="50" cy="50" r="18" fill="#475461" stroke="#d7dfe6" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="#87939e" stroke="#293440" stroke-width="2"/><path d="M50 50L58 40M50 34V38M66 50H62M50 66V62" stroke="#f4d27b" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="31" r="3" fill="#f6d67a"/>',
-    "locked-chest": '<path d="M14 39Q16 20 50 18Q84 20 86 39V78H14Z" fill="#a66a35" stroke="#f0c47c" stroke-width="4"/><path d="M18 40Q50 30 82 40V48H18Z" fill="#d69a50" stroke="#754421" stroke-width="3"/><path d="M20 52H80V77H20Z" fill="#9a5b2e" stroke="#e8b66c" stroke-width="3"/><path d="M31 24Q50 8 69 24" fill="none" stroke="#e9b96d" stroke-width="4"/><rect x="43" y="47" width="14" height="22" rx="4" fill="#f4d05e" stroke="#71431f" stroke-width="2"/><circle cx="50" cy="54" r="3" fill="#68421f"/>',
+    "locked-chest": '<path d="M13 42Q13 17 50 15Q87 17 87 42V80H13Z" fill="#9a5b2d" stroke="#edc17b" stroke-width="4"/><path d="M17 42Q18 22 50 20Q82 22 83 42L78 49H22Z" fill="#c88742" stroke="#75431f" stroke-width="3"/><path d="M20 49H80V77H20Z" fill="#87502b" stroke="#e5b36a" stroke-width="3"/><path d="M27 24Q50 15 73 24M27 24V77M73 24V77" fill="none" stroke="#f0c77e" stroke-width="4"/><path d="M14 43H86M14 74H86" stroke="#5f391f" stroke-width="4"/><rect x="43" y="43" width="14" height="24" rx="4" fill="#f3d16b" stroke="#6d431f" stroke-width="3"/><circle cx="50" cy="51" r="3" fill="#71451f"/><path d="M50 55V61" stroke="#71451f" stroke-width="2"/>',
     "jewellery-box": '<path d="M17 45L27 28H73L83 45V78H17Z" fill="#713c88" stroke="#e2a9f2" stroke-width="4"/><path d="M20 44Q50 52 80 44L74 22Q50 12 26 22Z" fill="#a85ac2" stroke="#f0c6ff" stroke-width="4"/><path d="M25 49H75V73H25Z" fill="#542c70" stroke="#d88de8" stroke-width="3"/><path d="M50 50L58 59L50 68L42 59Z" fill="#58d8e8" stroke="#fff0b8" stroke-width="3"/><circle cx="50" cy="59" r="4" fill="#fff2ad"/>',
     "envelope": '<rect x="14" y="27" width="72" height="48" rx="5" fill="#f2dfb7" stroke="#9b7045" stroke-width="4"/><path d="M17 31L50 56L83 31" fill="none" stroke="#c49a67" stroke-width="4"/><path d="M17 71L42 50M83 71L58 50" stroke="#c49a67" stroke-width="3"/><circle cx="50" cy="55" r="9" fill="#b73e55" stroke="#f1a0a9" stroke-width="2"/><path d="M45 55H55M50 50V60" stroke="#f7d4d1" stroke-width="2"/>',
     "letter": '<path d="M27 14H75L84 24V88H27Z" fill="#f1dfb9" stroke="#a77c4d" stroke-width="4"/><path d="M75 14V25H84" fill="#d2b98e" stroke="#a77c4d" stroke-width="3"/><path d="M37 37H72M37 48H72M37 59H68M37 70H72" stroke="#8e755a" stroke-width="3" stroke-linecap="round"/><path d="M37 27H64" stroke="#c29b6b" stroke-width="2"/>',
@@ -1392,5 +1364,5 @@
   }
   function get(id) { return items.find(item => item.id === id) || null; }
   function byCategory(id) { return items.filter(item => item.category === id); }
-  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.1'});
+  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.2'});
 })(window);
