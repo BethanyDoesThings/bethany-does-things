@@ -17,13 +17,24 @@ function generate(scene,characterLibrary,options={}){
  const selectedRoles=roles.length===6?roles.slice():[...roles].sort(()=>random()-.5).slice(0,6);
  const targetIndex=Math.floor(random()*6),spyIndex=(targetIndex+1+Math.floor(random()*5))%6;
  const assignments=Array(6);
- const targetCell=pick(pairRoom.availableCells,random);
- const remainingPair=pairRoom.availableCells.filter(c=>c!==targetCell);
- const spyCell=pick(remainingPair,random);
- assignments[targetIndex]={room:pairRoom,cell:targetCell,relationship:'Target'};
- assignments[spyIndex]={room:pairRoom,cell:spyCell,relationship:'Spy'};
+ const shuffle=list=>[...list].sort(()=>random()-.5);
  const freeIndices=[0,1,2,3,4,5].filter(i=>i!==targetIndex&&i!==spyIndex);
- freeIndices.forEach((index,i)=>{const room=soloRooms[i];assignments[index]={room,cell:pick(room.availableCells,random),relationship:'Associate'}});
+ let chosen=null;
+ const pairOptions=shuffle(pairRoom.availableCells).flatMap(a=>shuffle(pairRoom.availableCells.filter(b=>b!==a&&b.row!==a.row&&b.column!==a.column)).map(b=>[a,b]));
+ for(const pair of pairOptions){
+  const usedRows=new Set(pair.map(c=>c.row)),usedColumns=new Set(pair.map(c=>c.column)),selected=[pair[0],pair[1]];
+  function placeSingles(index){
+   if(index===4)return true;
+   const room=soloRooms[index],candidates=shuffle(room.availableCells.filter(cell=>!usedRows.has(cell.row)&&!usedColumns.has(cell.column)));
+   for(const cell of candidates){usedRows.add(cell.row);usedColumns.add(cell.column);selected.push(cell);if(placeSingles(index+1))return true;selected.pop();usedRows.delete(cell.row);usedColumns.delete(cell.column)}
+   return false;
+  }
+  if(placeSingles(0)){chosen=selected;break}
+ }
+ if(!chosen)throw new Error('This building cannot fit six people without sharing any row or column. Generate another board or use a larger building.');
+ assignments[targetIndex]={room:pairRoom,cell:chosen[0],relationship:'Target'};
+ assignments[spyIndex]={room:pairRoom,cell:chosen[1],relationship:'Spy'};
+ freeIndices.forEach((index,i)=>{assignments[index]={room:soloRooms[i],cell:chosen[i+2],relationship:'Associate'}});
  const people=selectedRoles.map((role,index)=>({id:role.id,title:role.title,name:role.title,description:role.description||'',emoji:role.emoji||'•',role:assignments[index].relationship,roomId:assignments[index].room.id,roomName:assignments[index].room.name,row:assignments[index].cell.row,column:assignments[index].cell.column}));
  const target=people[targetIndex],spy=people[spyIndex];
  // Every playable cell outside all six characters' rows and columns must contain an object.
