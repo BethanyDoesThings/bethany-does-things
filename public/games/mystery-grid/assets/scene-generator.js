@@ -7,10 +7,15 @@ function make(building,theme,iconLibrary,options={}){
  if(!theme)throw new Error('A theme definition is required.');
  const random=randomFor(options.seed||building.seed||building.archetype),names=theme.rooms||['Room'],modules=building.modules||[];
  const roomByModule=new Map(),rooms=[];
+ const outdoorNames=['Garden','Courtyard','Rose Garden','Sculpture Garden','Terrace','Orchard','Greenhouse Grounds','Poolside','Outdoor Pavilion','Woodland Clearing','Park Grounds'];
+ const outdoorModules=new Set();
  modules.forEach((module,index)=>{
-  const name=names[index%names.length]||('Room '+(index+1)),id='room-'+module.id;
+  const makeOutdoor=modules.length>=4&&random()<0.28;
+  const outdoor=makeOutdoor;
+  const name=outdoor?outdoorNames[Math.floor(random()*outdoorNames.length)]:(names[index%names.length]||('Room '+(index+1))),id='room-'+module.id;
+  if(outdoor)outdoorModules.add(module.id);
   roomByModule.set(module.id,id);
-  rooms.push({id,name,moduleId:module.id,moduleName:module.name,area:0,objectIds:[]});
+  rooms.push({id,name,moduleId:module.id,moduleName:module.name,area:0,objectIds:[],environment:outdoor?'outdoor':'indoor'});
  });
  const roomLookup=new Map(rooms.map(room=>[room.id,room]));
  const floorLibrary=root.MysteryGridFloorTextures;let floorRules=options.floorRules||{};if(!options.floorRules&&root.localStorage){try{floorRules=JSON.parse(root.localStorage.getItem('mysteryGridRules')||'{}').rooms?.floorTextures||{}}catch(e){floorRules={}}}
@@ -24,7 +29,7 @@ function make(building,theme,iconLibrary,options={}){
  const byRoom=new Map();cells.filter(c=>c.kind!=='corridor').forEach(c=>{if(!byRoom.has(c.roomId))byRoom.set(c.roomId,[]);byRoom.get(c.roomId).push(c)});
  const enabled=new Set(options.enabledIconIds||[]),all=(iconLibrary?.items||[]).filter(item=>enabled.has(item.id)&&!['structural','spy'].includes(item.category));
  const featured=new Set(theme.featured||[]),eligible=all.filter(item=>theme.categories?.includes(item.category));
- const pool=eligible.length?eligible:all;
+ const pool=[...new Map([...eligible,...all.filter(item=>item.category==='outdoor')].map(item=>[item.id,item])).values()];
  const objectPool=pool.map(item=>({iconId:item.id,name:item.name,glyph:item.glyph,category:item.category,footprint:item.footprint||'1x1'}));
  const objects=[];
  for(const room of rooms){
@@ -43,5 +48,5 @@ function make(building,theme,iconLibrary,options={}){
  const cellIndex=new Map(cells.map(c=>[c.row+','+c.column,c]));
  return {schemaVersion:1,objectPool,buildingArchetype:building.archetype,buildingSeed:building.seed,themeId:theme.id,themeName:theme.name,rows:building.rows,columns:building.columns,rooms,cells,objects,summary:{roomCount:rooms.length,corridorCount:cells.filter(c=>c.kind==='corridor').length,sharedCount:cells.filter(c=>c.kind==='shared').length,objectCount:objects.length,occupiedCellCount:cells.filter(c=>c.objectId).length}};
 }
-root.MysteryGridSceneGenerator=Object.freeze({generate:make,version:'1.0.0'});
+root.MysteryGridSceneGenerator=Object.freeze({generate:make,version:'1.1.0'});
 })(window);
