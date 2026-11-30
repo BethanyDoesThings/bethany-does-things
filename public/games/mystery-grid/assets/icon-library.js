@@ -996,21 +996,7 @@
       "any"
     ]
   },
-  {
-    "id": "keyring",
-    "name": "Keyring",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🔑",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
+
   {
     "id": "briefcase",
     "name": "Briefcase",
@@ -1131,66 +1117,10 @@
       "any"
     ]
   },
-  {
-    "id": "magnifying-glass",
-    "name": "Magnifying glass",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🔎",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-  {
-    "id": "footprints",
-    "name": "Footprints",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "👣",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": false,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-  {
-    "id": "bloodstain",
-    "name": "Bloodstain",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🩸",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": false,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-  {
-    "id": "broken-glass",
-    "name": "Broken glass",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "💔",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
+
+
+
+
   {
     "id": "rope",
     "name": "Rope",
@@ -1236,21 +1166,7 @@
       "any"
     ]
   },
-  {
-    "id": "hidden-compartment",
-    "name": "Hidden compartment",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "▣",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
+
   {
     "id": "tree",
     "name": "Tree",
@@ -1452,7 +1368,19 @@
     "wall-opening": '<rect x="8" y="27" width="84" height="12" rx="2" fill="#895a39" stroke="#e5bd8c" stroke-width="3"/><rect x="8" y="78" width="84" height="12" rx="2" fill="#895a39" stroke="#e5bd8c" stroke-width="3"/><rect x="8" y="27" width="13" height="63" fill="#d5b58d" stroke="#7e5136" stroke-width="3"/><rect x="79" y="27" width="13" height="63" fill="#d5b58d" stroke="#7e5136" stroke-width="3"/><path d="M24 58H75" stroke="#b7a4d4" stroke-width="3" stroke-dasharray="4 4"/>',
     "archway": '<path d="M10 88V48A40 40 0 0 1 90 48V88H73V49A23 23 0 0 0 27 49V88Z" fill="#9a8a9d" stroke="#e3d7e7" stroke-width="4"/><path d="M27 88V49A23 23 0 0 1 73 49V88" fill="#2a1a38" stroke="#66556c" stroke-width="3"/><path d="M10 82H27M73 82H90" stroke="#d9c8dd" stroke-width="5"/>',
     "pillar": '<ellipse cx="50" cy="22" rx="22" ry="8" fill="#d6c8d7" stroke="#594b61" stroke-width="3"/><path d="M31 25L36 75Q50 83 64 75L69 25Q50 32 31 25Z" fill="#a99bab" stroke="#594b61" stroke-width="3"/><path d="M39 29L42 73M61 29L58 73" stroke="#e6dce8" stroke-width="2.5"/><ellipse cx="50" cy="76" rx="23" ry="8" fill="#82717b" stroke="#594b61" stroke-width="3"/><path d="M24 18H76L80 25H20Z" fill="#d0c1d1" stroke="#675866" stroke-width="3"/><path d="M20 75H80L84 83H16Z" fill="#d0c1d1" stroke="#675866" stroke-width="3"/>',
-    "fireplace-chimney": '<rect x="8" y="20" width="84" height="68" rx="3" fill="#d5b58d" stroke="#805337" stroke-width="4"/><rect x="16" y="28" width="68" height="52" fill="#8b5a3b" stroke="#f0c995" stroke-width="3"/><rect x="25" y="42" width="50" height="38" rx="4" fill="#2d1c2b" stroke="#d8b58a" stroke-width="3"/><path d="M50 72Q30 59 48 42Q47 55 59 52Q70 66 50 72Z" fill="#ff9d32" stroke="#ffd36c" stroke-width="2"/><path d="M50 70Q43 60 51 53Q57 62 50 70Z" fill="#fff0a3"/><rect x="4" y="13" width="92" height="12" rx="3" fill="#805337" stroke="#f0c995" stroke-width="3"/>'
+    "fireplace-chimney": '<rect x="8" y="20" width="84" height="68" rx="3" fill="#d5b58d" stroke="#805337" stroke-width="4"/><rect x="16" y="28" width="68" height="52" fill="#8b5a3b" stroke="#f0c995" stroke-width="3"/><rect x="25" y="42" width="50" height="38" rx="4" fill="#2d1c2b" stroke="#d8b58a" stroke-width="3"/><path d="M50 72Q30 59 48 42Q47 55 59 52Q70 66 50 72Z" fill="#ff9d32" stroke="#ffd36c" stroke-width="2"/><path d="M50 70Q43 60 51 53Q57 62 50 70Z" fill="#fff0a3"/><rect x="4" y="13" width="92" height="12" rx="3" fill="#805337" stroke="#f0c995" stroke-width="3"/>',
+    "key": '<circle cx="35" cy="35" r="10" fill="#f6c85f" stroke="#8d5b22" stroke-width="4"/><circle cx="35" cy="35" r="4" fill="#30213f"/><path d="M43 42L79 78L72 85L64 77L58 83L51 76L57 70L39 52Z" fill="#e8b54b" stroke="#8d5b22" stroke-width="4" stroke-linejoin="round"/><path d="M71 76L79 68" stroke="#fff0ae" stroke-width="3"/>',
+    "briefcase": '<rect x="14" y="32" width="72" height="48" rx="7" fill="#8b542f" stroke="#e5b77b" stroke-width="4"/><path d="M36 32V23Q36 18 42 18H58Q64 18 64 23V32" fill="none" stroke="#e5b77b" stroke-width="6"/><path d="M18 43H82M18 68H82" stroke="#c8894d" stroke-width="3"/><rect x="44" y="43" width="12" height="16" rx="2" fill="#e7bf65" stroke="#704522" stroke-width="2"/><path d="M25 38V75M75 38V75" stroke="#603b28" stroke-width="2"/>',
+    "safe": '<rect x="13" y="15" width="74" height="70" rx="7" fill="#687582" stroke="#d4dce3" stroke-width="5"/><rect x="20" y="22" width="60" height="56" rx="4" fill="#9aa6b2" stroke="#46525e" stroke-width="3"/><circle cx="50" cy="50" r="18" fill="#475461" stroke="#d7dfe6" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="#87939e" stroke="#293440" stroke-width="2"/><path d="M50 50L58 40M50 34V38M66 50H62M50 66V62" stroke="#f4d27b" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="31" r="3" fill="#f6d67a"/>',
+    "locked-chest": '<path d="M14 39Q16 20 50 18Q84 20 86 39V78H14Z" fill="#a66a35" stroke="#f0c47c" stroke-width="4"/><path d="M18 40Q50 30 82 40V48H18Z" fill="#d69a50" stroke="#754421" stroke-width="3"/><path d="M20 52H80V77H20Z" fill="#9a5b2e" stroke="#e8b66c" stroke-width="3"/><path d="M31 24Q50 8 69 24" fill="none" stroke="#e9b96d" stroke-width="4"/><rect x="43" y="47" width="14" height="22" rx="4" fill="#f4d05e" stroke="#71431f" stroke-width="2"/><circle cx="50" cy="54" r="3" fill="#68421f"/>',
+    "jewellery-box": '<path d="M17 45L27 28H73L83 45V78H17Z" fill="#713c88" stroke="#e2a9f2" stroke-width="4"/><path d="M20 44Q50 52 80 44L74 22Q50 12 26 22Z" fill="#a85ac2" stroke="#f0c6ff" stroke-width="4"/><path d="M25 49H75V73H25Z" fill="#542c70" stroke="#d88de8" stroke-width="3"/><path d="M50 50L58 59L50 68L42 59Z" fill="#58d8e8" stroke="#fff0b8" stroke-width="3"/><circle cx="50" cy="59" r="4" fill="#fff2ad"/>',
+    "envelope": '<rect x="14" y="27" width="72" height="48" rx="5" fill="#f2dfb7" stroke="#9b7045" stroke-width="4"/><path d="M17 31L50 56L83 31" fill="none" stroke="#c49a67" stroke-width="4"/><path d="M17 71L42 50M83 71L58 50" stroke="#c49a67" stroke-width="3"/><circle cx="50" cy="55" r="9" fill="#b73e55" stroke="#f1a0a9" stroke-width="2"/><path d="M45 55H55M50 50V60" stroke="#f7d4d1" stroke-width="2"/>',
+    "letter": '<path d="M27 14H75L84 24V88H27Z" fill="#f1dfb9" stroke="#a77c4d" stroke-width="4"/><path d="M75 14V25H84" fill="#d2b98e" stroke="#a77c4d" stroke-width="3"/><path d="M37 37H72M37 48H72M37 59H68M37 70H72" stroke="#8e755a" stroke-width="3" stroke-linecap="round"/><path d="M37 27H64" stroke="#c29b6b" stroke-width="2"/>',
+    "document": '<rect x="26" y="13" width="58" height="75" rx="3" fill="#eee6d6" stroke="#8d8172" stroke-width="4"/><rect x="35" y="20" width="40" height="8" rx="2" fill="#aab5c0"/><path d="M36 40H74M36 50H74M36 60H74M36 70H67" stroke="#6d7782" stroke-width="3"/><rect x="44" y="10" width="22" height="13" rx="3" fill="#66717c" stroke="#dce1e7" stroke-width="2"/><circle cx="55" cy="16" r="2" fill="#f5d17a"/>',
+    "photograph": '<g transform="rotate(-7 50 50)"><rect x="14" y="18" width="72" height="64" rx="3" fill="#f4eee0" stroke="#b8a58c" stroke-width="4"/><rect x="21" y="25" width="58" height="43" fill="#78b9d0" stroke="#fff9ed" stroke-width="3"/><circle cx="63" cy="36" r="7" fill="#f8df8d"/><path d="M23 63L40 44L51 55L61 46L78 65V68H23Z" fill="#568f68"/><path d="M23 25H78" stroke="#fff" stroke-width="2" opacity=".8"/></g>',
+    "rope": '<path d="M29 72C8 57 24 24 48 29C70 33 83 54 67 68C53 81 32 64 43 49C53 36 71 46 64 57C59 66 49 60 54 53" fill="none" stroke="#8a542f" stroke-width="12" stroke-linecap="round"/><path d="M29 72C8 57 24 24 48 29C70 33 83 54 67 68C53 81 32 64 43 49C53 36 71 46 64 57C59 66 49 60 54 53" fill="none" stroke="#d9a66d" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 3"/><path d="M29 72L18 83M54 53L63 43" stroke="#e5c08b" stroke-width="4" stroke-linecap="round"/>',
+    "knife": '<path d="M20 74L66 27Q80 16 87 18Q88 35 73 48L31 87Z" fill="#cbd5df" stroke="#65717d" stroke-width="3"/><path d="M22 73L48 48" stroke="#f7fbff" stroke-width="4"/><path d="M17 76L33 92L47 78L31 62Z" fill="#8a4f2e" stroke="#e2b07a" stroke-width="3"/><path d="M25 71L37 83" stroke="#d6a16e" stroke-width="3"/><circle cx="30" cy="77" r="2" fill="#f2d6aa"/>',
+    "candle": '<ellipse cx="50" cy="82" rx="28" ry="8" fill="#a77b3e" stroke="#f0c56d" stroke-width="3"/><path d="M30 39Q50 34 70 39V78Q50 85 30 78Z" fill="#f0e0b5" stroke="#b79a67" stroke-width="3"/><path d="M35 47V70M65 46V70" stroke="#fff8dc" stroke-width="3"/><path d="M50 37Q37 25 49 12Q52 24 59 19Q66 32 50 37Z" fill="#ff9e36" stroke="#ffd36b" stroke-width="2"/><path d="M50 34Q45 25 51 20Q55 29 50 34Z" fill="#fff2a1"/><path d="M50 39V44" stroke="#57402b" stroke-width="3"/>'
   };
   function renderSVG(item, options={}) {
     const size = options.size || 96;
@@ -1464,5 +1392,5 @@
   }
   function get(id) { return items.find(item => item.id === id) || null; }
   function byCategory(id) { return items.filter(item => item.category === id); }
-  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.0'});
+  root.MysteryGridIcons = Object.freeze({items, categories, renderSVG, get, byCategory, version:'1.0.1'});
 })(window);
