@@ -72,6 +72,11 @@
 <div class="rule"><strong>Exclusion-line coverage.</strong> After character placement, every playable cell outside all six characters' rows and columns must contain an object.</div>
 <div class="rule"><strong>Coverage object size.</strong> Objects used to fill those uncovered cells must be 1×1 and permitted in that room. If none are available, case generation is rejected.</div>
 <div class="rule"><strong>Object placement and character occupancy.</strong> The per-object associate-occupancy option is saved in the library, but character placement has not yet been connected to that setting.</div>
+</div><h2 class="object-library-title">Placement Behaviour Settings</h2><div class="checks">
+<label><input id="objectsOccupy" type="checkbox" checked> Objects occupy grid cells</label>
+<label><input id="objectsBlock" type="checkbox" checked> Objects block character placement</label>
+<label><input id="objectsClues" type="checkbox" checked> Objects may be referenced by clues</label>
+<label><input id="allowLargeObjects" type="checkbox" checked> Allow multi-cell objects</label>
 </div></section>
 <section class="section" id="clues"><h2>Clue generation rules</h2><p>Choose the clue families the generator may use. Spatial clues should be grounded in the actual room and object geometry.</p><div class="checks" id="clueTypes">
 <label><input type="checkbox" value="fixed-room" checked> Named room</label><label><input type="checkbox" value="same-room" checked> Same room as</label><label><input type="checkbox" value="different-room" checked> Different room from</label><label><input type="checkbox" value="adjacent-object" checked> Beside an object</label><label><input type="checkbox" value="adjacent-person" checked> Beside a character</label><label><input type="checkbox" value="directional" checked> North / south / east / west</label><label><input type="checkbox" value="not-room" checked> Not in a room</label><label><input type="checkbox" value="exclusive-room" checked> Only person in a room</label><label><input type="checkbox" value="row-column"> Row / column relationship (disabled by default)</label><label><input type="checkbox" value="role-target" checked> Indirect Target identity</label><label><input type="checkbox" value="role-spy" checked> Indirect Spy identity</label></div>
