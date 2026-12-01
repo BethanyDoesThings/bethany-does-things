@@ -3,49 +3,38 @@
   'use strict';
   const items = [
   {
-    "id": "single-bed",
-    "name": "Single bed",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🛏️",
-    "footprint": "1x2",
-    "room": "bedroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "double-bed",
-    "name": "Double bed",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🛏️",
-    "footprint": "2x2",
-    "room": "bedroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "sofa",
-    "name": "Sofa",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🛋️",
+    "id": "aquarium",
+    "name": "Aquarium",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "🐠",
     "footprint": "2x1",
     "room": "living-room",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "furniture",
+      "decor",
       "living-room"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/aquarium.webp",
+    "imageFile": "aquarium.webp"
+  },
+  {
+    "id": "archway",
+    "name": "Archway",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "⌒",
+    "footprint": "1x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/archway.webp",
+    "imageFile": "archway.webp"
   },
   {
     "id": "armchair",
@@ -60,425 +49,26 @@
     "tags": [
       "furniture",
       "living-room"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/armchair.webp",
+    "imageFile": "armchair.webp"
   },
   {
-    "id": "dining-table",
-    "name": "Dining table",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🍽️",
-    "footprint": "2x2",
-    "room": "dining-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "dining-room"
-    ]
-  },
-  {
-    "id": "desk",
-    "name": "Desk",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🖥️",
-    "footprint": "2x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "office"
-    ]
-  },
-  {
-    "id": "wardrobe",
-    "name": "Wardrobe",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🚪",
-    "footprint": "2x1",
-    "room": "bedroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "bookshelf",
-    "name": "Bookshelf",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "📚",
-    "footprint": "1x2",
-    "room": "library",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "library"
-    ]
-  },
-  {
-    "id": "dresser",
-    "name": "Dresser",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🗄️",
+    "id": "banister-rail",
+    "name": "Banister Rail",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "◆",
     "footprint": "1x1",
-    "room": "bedroom",
+    "room": "wall",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "furniture",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "nightstand",
-    "name": "Nightstand",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "🗃️",
-    "footprint": "1x1",
-    "room": "bedroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "kitchen-counter",
-    "name": "Kitchen counter",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "▤",
-    "footprint": "2x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "coffee-table",
-    "name": "Coffee table",
-    "category": "furniture",
-    "categoryName": "Furniture",
-    "glyph": "▱",
-    "footprint": "2x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "furniture",
-      "living-room"
-    ]
-  },
-  {
-    "id": "television",
-    "name": "Television",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "📺",
-    "footprint": "1x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "living-room"
-    ]
-  },
-  {
-    "id": "desktop-computer",
-    "name": "Computer",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🖥️",
-    "footprint": "1x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "office"
-    ]
-  },
-  {
-    "id": "laptop",
-    "name": "Laptop",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "💻",
-    "footprint": "1x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "office"
-    ]
-  },
-  {
-    "id": "telephone",
-    "name": "Telephone",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "☎️",
-    "footprint": "1x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "office"
-    ]
-  },
-  {
-    "id": "radio",
-    "name": "Radio",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "📻",
-    "footprint": "1x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "living-room"
-    ]
-  },
-  {
-    "id": "wall-clock",
-    "name": "Wall clock",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🕒",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "any"
-    ]
-  },
-  {
-    "id": "floor-lamp",
-    "name": "Floor lamp",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "💡",
-    "footprint": "1x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "living-room"
-    ]
-  },
-  {
-    "id": "table-lamp",
-    "name": "Table lamp",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🛋️",
-    "footprint": "1x1",
-    "room": "bedroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "mirror",
-    "name": "Mirror",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🪞",
-    "footprint": "1x1",
-    "room": "bedroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "bedroom"
-    ]
-  },
-  {
-    "id": "picture-frame",
-    "name": "Painting / picture frame",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🖼️",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "any"
-    ]
-  },
-  {
-    "id": "tv-cabinet",
-    "name": "TV cabinet",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🗄️",
-    "footprint": "2x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "living-room"
-    ]
-  },
-  {
-    "id": "fireplace",
-    "name": "Fireplace",
-    "category": "household",
-    "categoryName": "Household objects",
-    "glyph": "🔥",
-    "footprint": "2x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "household",
-      "living-room"
-    ]
-  },
-  {
-    "id": "refrigerator",
-    "name": "Refrigerator",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🧊",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "double-refrigerator",
-    "name": "Double-Fridge",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🧊",
-    "footprint": "2x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": ["kitchen", "kitchen"]
-  },
-  {
-    "id": "stove",
-    "name": "Stove",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "♨️",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "oven",
-    "name": "Oven",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "▣",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "sink",
-    "name": "Sink",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🚰",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "dishwasher",
-    "name": "Dishwasher",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🍽️",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "microwave",
-    "name": "Microwave",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "▤",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-
-  {
-    "id": "dining-chair",
-    "name": "Dining chair",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🪑",
-    "footprint": "1x1",
-    "room": "dining-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "dining-room"
-    ]
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/banister-rail.webp",
+    "imageFile": "banister-rail.webp"
   },
   {
     "id": "bar-stool",
@@ -493,59 +83,16 @@
     "tags": [
       "kitchen",
       "kitchen"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bar-stool.webp",
+    "imageFile": "bar-stool.webp"
   },
   {
-    "id": "food-cupboard",
-    "name": "Food cupboard",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🥫",
-    "footprint": "1x2",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "trash-bin",
-    "name": "Trash bin",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🗑️",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "fruit-bowl",
-    "name": "Fruit bowl",
-    "category": "kitchen",
-    "categoryName": "Kitchen & dining",
-    "glyph": "🍎",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "kitchen",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "bathtub",
-    "name": "Bathtub",
+    "id": "bathroom-vanity",
+    "name": "Bathroom Vanity",
     "category": "bathroom",
     "categoryName": "Bathroom & laundry",
-    "glyph": "🛁",
+    "glyph": "◆",
     "footprint": "2x1",
     "room": "bathroom",
     "rotatable": true,
@@ -553,37 +100,9 @@
     "tags": [
       "bathroom",
       "bathroom"
-    ]
-  },
-  {
-    "id": "shower",
-    "name": "Shower",
-    "category": "bathroom",
-    "categoryName": "Bathroom & laundry",
-    "glyph": "🚿",
-    "footprint": "1x1",
-    "room": "bathroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "bathroom",
-      "bathroom"
-    ]
-  },
-  {
-    "id": "toilet",
-    "name": "Toilet",
-    "category": "bathroom",
-    "categoryName": "Bathroom & laundry",
-    "glyph": "🚽",
-    "footprint": "1x1",
-    "room": "bathroom",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "bathroom",
-      "bathroom"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bathroom-vanity.png",
+    "imageFile": "bathroom-vanity.png"
   },
   {
     "id": "bathroom-sink",
@@ -598,591 +117,78 @@
     "tags": [
       "bathroom",
       "bathroom"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bathrrom-sink.png",
+    "imageFile": "bathrrom-sink.png"
   },
   {
-    "id": "bathroom-cabinet",
-    "name": "Bathroom cabinet",
+    "id": "bathtub",
+    "name": "Bathtub",
     "category": "bathroom",
     "categoryName": "Bathroom & laundry",
-    "glyph": "🗄️",
-    "footprint": "1x1",
+    "glyph": "🛁",
+    "footprint": "2x1",
     "room": "bathroom",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
       "bathroom",
       "bathroom"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bathtub.webp",
+    "imageFile": "bathtub.webp"
   },
   {
-    "id": "laundry-basket",
-    "name": "Laundry basket",
-    "category": "bathroom",
-    "categoryName": "Bathroom & laundry",
-    "glyph": "🧺",
-    "footprint": "1x1",
-    "room": "laundry",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "bathroom",
-      "laundry"
-    ]
-  },
-  {
-    "id": "washing-machine",
-    "name": "Washing machine",
-    "category": "bathroom",
-    "categoryName": "Bathroom & laundry",
-    "glyph": "🫧",
-    "footprint": "1x1",
-    "room": "laundry",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "bathroom",
-      "laundry"
-    ]
-  },
-  {
-    "id": "dryer",
-    "name": "Dryer",
-    "category": "bathroom",
-    "categoryName": "Bathroom & laundry",
+    "id": "bbq-grill",
+    "name": "Barbecue grill",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
     "glyph": "♨️",
     "footprint": "1x1",
-    "room": "laundry",
+    "room": "outdoor",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "bathroom",
-      "laundry"
-    ]
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bbq.webp",
+    "imageFile": "bbq.webp"
   },
   {
-    "id": "potted-plant",
-    "name": "Potted plant",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "🪴",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "any"
-    ]
-  },
-  {
-    "id": "large-indoor-plant",
-    "name": "Large indoor plant",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "🌿",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "any"
-    ]
-  },
-  {
-    "id": "flower-vase",
-    "name": "Flower vase",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "💐",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "any"
-    ]
-  },
-  {
-    "id": "rug",
-    "name": "Rug",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "▧",
-    "footprint": "1x2",
-    "footprintOptions": ["1x2", "1x3", "1x4", "2x2", "L"],
-    "supportsCustomFootprint": true,
-    "supportsLShapedFootprint": true,
-    "allowsAssociateOccupancy": true,
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "living-room"
-    ]
-  },
-  {
-    "id": "floor-mat",
-    "name": "Floor mat",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "▱",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "any"
-    ]
-  },
-  {
-    "id": "statue",
-    "name": "Statue",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "🗿",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "any"
-    ]
-  },
-  {
-    "id": "aquarium",
-    "name": "Aquarium",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "🐠",
-    "footprint": "2x1",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "living-room"
-    ]
-  },
-  {
-    "id": "grandfather-clock",
-    "name": "Grandfather clock",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "🕰️",
-    "footprint": "1x2",
-    "room": "living-room",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "living-room"
-    ]
-  },
-
-  {
-    "id": "coat-rack",
-    "name": "Coat rack",
-    "category": "decor",
-    "categoryName": "Decorative objects",
-    "glyph": "🧥",
-    "footprint": "1x1",
-    "room": "hallway",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "decor",
-      "hallway"
-    ]
-  },
-  {
-    "id": "door",
-    "name": "Door",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "🚪",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "double-door",
-    "name": "Double door",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "🚪",
-    "footprint": "2x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "window",
-    "name": "Window",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "▥",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "locked-door",
-    "name": "Locked door",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "🔒",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "secret-door",
-    "name": "Secret door",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "🚪",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "open-doorway",
-    "name": "Open doorway",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "↔️",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "staircase",
-    "name": "Staircase",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "🪜",
-    "footprint": "2x1",
-    "room": "hallway",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "hallway"
-    ]
-  },
-  {
-    "id": "interior-wall",
-    "name": "Interior wall",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "━",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "exterior-wall",
-    "name": "Exterior wall",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "▰",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-
-  {
-    "id": "archway",
-    "name": "Archway",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "⌒",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "pillar",
-    "name": "Pillar",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "▥",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "any"
-    ]
-  },
-  {
-    "id": "fireplace-chimney",
-    "name": "Fireplace chimney",
-    "category": "structural",
-    "categoryName": "Doors, windows & structural elements",
-    "glyph": "♨️",
-    "footprint": "1x1",
-    "room": "wall",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "structural",
-      "wall"
-    ]
-  },
-  {
-    "id": "key",
-    "name": "Key",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🗝️",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-
-  {
-    "id": "briefcase",
-    "name": "Briefcase",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "💼",
-    "footprint": "1x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "office"
-    ]
-  },
-  {
-    "id": "safe",
-    "name": "Safe",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🔐",
-    "footprint": "1x1",
-    "room": "office",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "office"
-    ]
-  },
-  {
-    "id": "locked-chest",
-    "name": "Locked chest",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🧰",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-  {
-    "id": "jewellery-box",
-    "name": "Jewellery box",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "💍",
-    "footprint": "1x1",
+    "id": "double-bed",
+    "name": "Double bed",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🛏️",
+    "footprint": "2x2",
     "room": "bedroom",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "mystery",
+      "furniture",
       "bedroom"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bed-double.webp",
+    "imageFile": "bed-double.webp"
   },
   {
-    "id": "envelope",
-    "name": "Envelope",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "✉️",
-    "footprint": "1x1",
-    "room": "any",
+    "id": "single-bed",
+    "name": "Single bed",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🛏️",
+    "footprint": "1x2",
+    "room": "bedroom",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-  {
-    "id": "letter",
-    "name": "Letter",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "📜",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-
-  {
-    "id": "photograph",
-    "name": "Photograph",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "📷",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-
-
-
-
-
-  {
-    "id": "knife",
-    "name": "Knife",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🔪",
-    "footprint": "1x1",
-    "room": "kitchen",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "kitchen"
-    ]
-  },
-  {
-    "id": "candle",
-    "name": "Candle",
-    "category": "mystery",
-    "categoryName": "Mystery & evidence",
-    "glyph": "🕯️",
-    "footprint": "1x1",
-    "room": "any",
-    "rotatable": true,
-    "enabledByDefault": true,
-    "tags": [
-      "mystery",
-      "any"
-    ]
-  },
-
-  {
-    "id": "tree",
-    "name": "Tree",
-    "category": "outdoor",
-    "categoryName": "Outdoor objects",
-    "glyph": "🌳",
-    "footprint": "2x2",
-    "room": "outdoor",
-    "rotatable": false,
-    "enabledByDefault": true,
-    "tags": [
-      "outdoor",
-      "outdoor"
-    ]
-  },
-  {
-    "id": "bush",
-    "name": "Bush",
-    "category": "outdoor",
-    "categoryName": "Outdoor objects",
-    "glyph": "🌳",
-    "footprint": "1x1",
-    "room": "outdoor",
-    "rotatable": false,
-    "enabledByDefault": true,
-    "tags": [
-      "outdoor",
-      "outdoor"
-    ]
-  },
-  {
-    "id": "flower-bed",
-    "name": "Flower bed",
-    "category": "outdoor",
-    "categoryName": "Outdoor objects",
-    "glyph": "🌷",
-    "footprint": "2x1",
-    "room": "outdoor",
-    "rotatable": false,
-    "enabledByDefault": true,
-    "tags": [
-      "outdoor",
-      "outdoor"
-    ]
+      "furniture",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bed-single.webp",
+    "imageFile": "bed-single.webp"
   },
   {
     "id": "garden-bench",
@@ -1197,22 +203,9 @@
     "tags": [
       "outdoor",
       "outdoor"
-    ]
-  },
-  {
-    "id": "fountain",
-    "name": "Fountain",
-    "category": "outdoor",
-    "categoryName": "Outdoor objects",
-    "glyph": "⛲",
-    "footprint": "2x2",
-    "room": "outdoor",
-    "rotatable": false,
-    "enabledByDefault": true,
-    "tags": [
-      "outdoor",
-      "outdoor"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bench.webp",
+    "imageFile": "bench.webp"
   },
   {
     "id": "birdbath",
@@ -1227,22 +220,1118 @@
     "tags": [
       "outdoor",
       "outdoor"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bird-bath.png",
+    "imageFile": "bird-bath.png"
   },
   {
-    "id": "garden-shed",
-    "name": "Garden shed",
+    "id": "birdhouse",
+    "name": "Birdhouse",
     "category": "outdoor",
     "categoryName": "Outdoor objects",
-    "glyph": "🏠",
+    "glyph": "🐦",
+    "footprint": "1x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bird-house.webp",
+    "imageFile": "bird-house.webp"
+  },
+  {
+    "id": "books",
+    "name": "Books",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/books.webp",
+    "imageFile": "books.webp"
+  },
+  {
+    "id": "bookshelf",
+    "name": "Bookshelf",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "📚",
+    "footprint": "1x2",
+    "room": "library",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "library"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/bookshelf.webp",
+    "imageFile": "bookshelf.webp"
+  },
+  {
+    "id": "bathroom-cabinet",
+    "name": "Bathroom cabinet",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "🗄️",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/cabinet-bathroom.webp",
+    "imageFile": "cabinet-bathroom.webp"
+  },
+  {
+    "id": "camera",
+    "name": "Camera",
+    "category": "spy",
+    "categoryName": "Spy equipment",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "spy",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/camera.webp",
+    "imageFile": "camera.webp"
+  },
+  {
+    "id": "candle",
+    "name": "Candle",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "🕯️",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/candlle.webp",
+    "imageFile": "candlle.webp"
+  },
+  {
+    "id": "clothes-basket",
+    "name": "Clothes Basket",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/clothes-basket.webp",
+    "imageFile": "clothes-basket.webp"
+  },
+  {
+    "id": "coat-rack",
+    "name": "Coat rack",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "🧥",
+    "footprint": "1x1",
+    "room": "hallway",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "hallway"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/coat-rack.webp",
+    "imageFile": "coat-rack.webp"
+  },
+  {
+    "id": "coffee-table",
+    "name": "Coffee table",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "▱",
+    "footprint": "2x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/coffee-table.webp",
+    "imageFile": "coffee-table.webp"
+  },
+  {
+    "id": "pillar",
+    "name": "Pillar",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "▥",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/column.webp",
+    "imageFile": "column.webp"
+  },
+  {
+    "id": "cupboard",
+    "name": "Cupboard",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/cupboard.webp",
+    "imageFile": "cupboard.webp"
+  },
+  {
+    "id": "desk",
+    "name": "Desk",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🖥️",
+    "footprint": "2x1",
+    "room": "office",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "office"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/desk.webp",
+    "imageFile": "desk.webp"
+  },
+  {
+    "id": "dining-chair",
+    "name": "Dining chair",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🪑",
+    "footprint": "1x1",
+    "room": "dining-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "dining-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/dining-chair.webp",
+    "imageFile": "dining-chair.webp"
+  },
+  {
+    "id": "dining-table",
+    "name": "Dining table",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🍽️",
     "footprint": "2x2",
+    "room": "dining-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "dining-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/dining-table.webp",
+    "imageFile": "dining-table.webp"
+  },
+  {
+    "id": "dishwasher",
+    "name": "Dishwasher",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🍽️",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/dishwasher.webp",
+    "imageFile": "dishwasher.webp"
+  },
+  {
+    "id": "dog-house",
+    "name": "Dog house",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/dog-house.png",
+    "imageFile": "dog-house.png"
+  },
+  {
+    "id": "door",
+    "name": "Door",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "🚪",
+    "footprint": "1x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/door-inside.webp",
+    "imageFile": "door-inside.webp"
+  },
+  {
+    "id": "door-outside",
+    "name": "Door Outside",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/door-outside.webp",
+    "imageFile": "door-outside.webp"
+  },
+  {
+    "id": "double-door",
+    "name": "Double door",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "🚪",
+    "footprint": "2x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/doors-double.webp",
+    "imageFile": "doors-double.webp"
+  },
+  {
+    "id": "doors-sliding",
+    "name": "Doors Sliding",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/doors-sliding.webp",
+    "imageFile": "doors-sliding.webp"
+  },
+  {
+    "id": "double-refrigerator",
+    "name": "Double-Fridge",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🧊",
+    "footprint": "2x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/double-refrigerator.webp",
+    "imageFile": "double-refrigerator.webp"
+  },
+  {
+    "id": "dresser",
+    "name": "Dresser",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🗄️",
+    "footprint": "1x1",
+    "room": "bedroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/dresser.webp",
+    "imageFile": "dresser.webp"
+  },
+  {
+    "id": "dryer",
+    "name": "Dryer",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "♨️",
+    "footprint": "1x1",
+    "room": "laundry",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "laundry"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/drying-machine.webp",
+    "imageFile": "drying-machine.webp"
+  },
+  {
+    "id": "envelope",
+    "name": "Envelope",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "✉️",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/envelope.webp",
+    "imageFile": "envelope.webp"
+  },
+  {
+    "id": "evidence-bag-vase",
+    "name": "Evidence bag – vase",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-bag%20-%20vase.webp",
+    "imageFile": "evidence-bag - vase.webp"
+  },
+  {
+    "id": "key",
+    "name": "Key",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "🗝️",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-bag-key.webp",
+    "imageFile": "evidence-bag-key.webp"
+  },
+  {
+    "id": "evidence-fingerprints",
+    "name": "Evidence Fingerprints",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-fingerprints.webp",
+    "imageFile": "evidence-fingerprints.webp"
+  },
+  {
+    "id": "classified-folder",
+    "name": "Classified folder",
+    "category": "spy",
+    "categoryName": "Spy equipment",
+    "glyph": "📁",
+    "footprint": "1x1",
+    "room": "office",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "spy",
+      "evidence",
+      "office"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-folder.webp",
+    "imageFile": "evidence-folder.webp"
+  },
+  {
+    "id": "knife",
+    "name": "Knife",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "🔪",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-knife.webp",
+    "imageFile": "evidence-knife.webp"
+  },
+  {
+    "id": "evidence-marker",
+    "name": "Evidence Marker",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-marker.webp",
+    "imageFile": "evidence-marker.webp"
+  },
+  {
+    "id": "letter",
+    "name": "Letter",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "📜",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/evidence-note.webp",
+    "imageFile": "evidence-note.webp"
+  },
+  {
+    "id": "fireplace",
+    "name": "Fireplace",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "🔥",
+    "footprint": "2x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/fireplace.webp",
+    "imageFile": "fireplace.webp"
+  },
+  {
+    "id": "flashlight",
+    "name": "Flashlight",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/flashlight.webp",
+    "imageFile": "flashlight.webp"
+  },
+  {
+    "id": "floor-lamp",
+    "name": "Floor lamp",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "💡",
+    "footprint": "1x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/floor-lamp.webp",
+    "imageFile": "floor-lamp.webp"
+  },
+  {
+    "id": "floral-arch",
+    "name": "Floral Arch",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "◆",
+    "footprint": "2x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/floral-arch.webp",
+    "imageFile": "floral-arch.webp"
+  },
+  {
+    "id": "flower-pot-large",
+    "name": "Flower Pot Large",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/flower-pot-large.webp",
+    "imageFile": "flower-pot-large.webp"
+  },
+  {
+    "id": "flower-vase",
+    "name": "Flower vase",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "💐",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/flowers-vase.webp",
+    "imageFile": "flowers-vase.webp"
+  },
+  {
+    "id": "flowers",
+    "name": "Flowers",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/flowers.webp",
+    "imageFile": "flowers.webp"
+  },
+  {
+    "id": "fountain",
+    "name": "Fountain",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "⛲",
+    "footprint": "2x2",
+    "room": "outdoor",
+    "rotatable": false,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "outdoor"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/fountain.webp",
+    "imageFile": "fountain.webp"
+  },
+  {
+    "id": "picture-frame",
+    "name": "Painting / picture frame",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "🖼️",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/framed-picture.webp",
+    "imageFile": "framed-picture.webp"
+  },
+  {
+    "id": "fruit-bowl",
+    "name": "Fruit bowl",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🍎",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/fruit-bowl.webp",
+    "imageFile": "fruit-bowl.webp"
+  },
+  {
+    "id": "tree",
+    "name": "Tree",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "🌳",
+    "footprint": "2x2",
+    "room": "outdoor",
+    "rotatable": false,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "outdoor"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/garden-tree-large.webp",
+    "imageFile": "garden-tree-large.webp"
+  },
+  {
+    "id": "globe",
+    "name": "Globe",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/globe.webp",
+    "imageFile": "globe.webp"
+  },
+  {
+    "id": "gnome",
+    "name": "Gnome",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "◆",
+    "footprint": "1x1",
     "room": "outdoor",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
       "outdoor",
       "outdoor"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/gnome.webp",
+    "imageFile": "gnome.webp"
+  },
+  {
+    "id": "grandfather-clock",
+    "name": "Grandfather clock",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "🕰️",
+    "footprint": "1x2",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/grandfather-clock.webp",
+    "imageFile": "grandfather-clock.webp"
+  },
+  {
+    "id": "hat",
+    "name": "Hat",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/hat.webp",
+    "imageFile": "hat.webp"
+  },
+  {
+    "id": "ironing-board",
+    "name": "Ironing Board",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/ironing-board.webp",
+    "imageFile": "ironing-board.webp"
+  },
+  {
+    "id": "jewellery-box",
+    "name": "Jewellery box",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "💍",
+    "footprint": "1x1",
+    "room": "bedroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/jewelary-box.webp",
+    "imageFile": "jewelary-box.webp"
+  },
+  {
+    "id": "kitchen-counter",
+    "name": "Kitchen counter",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "▤",
+    "footprint": "2x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/kitchen-counter.webp",
+    "imageFile": "kitchen-counter.webp"
+  },
+  {
+    "id": "kitchen-island",
+    "name": "Kitchen Island",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "◆",
+    "footprint": "2x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/kitchen-island.webp",
+    "imageFile": "kitchen-island.webp"
+  },
+  {
+    "id": "street-lamp",
+    "name": "Outdoor lamp",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "💡",
+    "footprint": "1x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/lamp-post.webp",
+    "imageFile": "lamp-post.webp"
+  },
+  {
+    "id": "laptop",
+    "name": "Laptop",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "💻",
+    "footprint": "1x1",
+    "room": "office",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "office"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/laptop.webp",
+    "imageFile": "laptop.webp"
+  },
+  {
+    "id": "laundry-basket",
+    "name": "Laundry basket",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "🧺",
+    "footprint": "1x1",
+    "room": "laundry",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "laundry"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/laundry-basket.webp",
+    "imageFile": "laundry-basket.webp"
+  },
+  {
+    "id": "laundry-detergent",
+    "name": "Laundry Detergent",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/laundry-detergent.webp",
+    "imageFile": "laundry-detergent.webp"
+  },
+  {
+    "id": "laundry-hanger",
+    "name": "Laundry Hanger",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/laundry-hanger.webp",
+    "imageFile": "laundry-hanger.webp"
+  },
+  {
+    "id": "locked-chest",
+    "name": "Locked chest",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "🧰",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/locked-chest.webp",
+    "imageFile": "locked-chest.webp"
+  },
+  {
+    "id": "magnifying-glass",
+    "name": "Magnifying Glass",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/magnifying-glass.webp",
+    "imageFile": "magnifying-glass.webp"
+  },
+  {
+    "id": "mailbox",
+    "name": "Mailbox",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "📫",
+    "footprint": "1x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/mailbox.webp",
+    "imageFile": "mailbox.webp"
+  },
+  {
+    "id": "floor-mat",
+    "name": "Floor mat",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "▱",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/mat.webp",
+    "imageFile": "mat.webp"
+  },
+  {
+    "id": "microwave",
+    "name": "Microwave",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "▤",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/microwave-cart.webp",
+    "imageFile": "microwave-cart.webp"
+  },
+  {
+    "id": "mirror",
+    "name": "Mirror",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "🪞",
+    "footprint": "1x1",
+    "room": "bedroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/mirror.webp",
+    "imageFile": "mirror.webp"
+  },
+  {
+    "id": "nightstand",
+    "name": "Nightstand",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🗃️",
+    "footprint": "1x1",
+    "room": "bedroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/night-stand.webp",
+    "imageFile": "night-stand.webp"
+  },
+  {
+    "id": "notepad",
+    "name": "Notepad",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/notepad.webp",
+    "imageFile": "notepad.webp"
+  },
+  {
+    "id": "oven",
+    "name": "Oven",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "▣",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/oven.webp",
+    "imageFile": "oven.webp"
+  },
+  {
+    "id": "food-cupboard",
+    "name": "Food cupboard",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🥫",
+    "footprint": "1x2",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/pantry.webp",
+    "imageFile": "pantry.webp"
   },
   {
     "id": "patio-table",
@@ -1257,14 +1346,34 @@
     "tags": [
       "outdoor",
       "outdoor"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/patio-table.webp",
+    "imageFile": "patio-table.webp"
   },
   {
-    "id": "outdoor-chair",
-    "name": "Outdoor chair",
+    "id": "fence",
+    "name": "Fence section",
     "category": "outdoor",
     "categoryName": "Outdoor objects",
-    "glyph": "🪑",
+    "glyph": "🪵",
+    "footprint": "2x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/picket-fence.webp",
+    "imageFile": "picket-fence.webp"
+  },
+  {
+    "id": "planter-box-flowers",
+    "name": "Planter Box Flowers",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "◆",
     "footprint": "1x1",
     "room": "outdoor",
     "rotatable": true,
@@ -1272,57 +1381,522 @@
     "tags": [
       "outdoor",
       "outdoor"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/planter-box-flowers.webp",
+    "imageFile": "planter-box-flowers.webp"
   },
   {
-    "id": "swimming-pool",
-    "name": "Swimming pool",
+    "id": "portable-heater",
+    "name": "Portable Heater",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/portable-heater.webp",
+    "imageFile": "portable-heater.webp"
+  },
+  {
+    "id": "potted-pant-large",
+    "name": "Large potted plant",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/potted-pant-large.webp",
+    "imageFile": "potted-pant-large.webp"
+  },
+  {
+    "id": "potted-plant",
+    "name": "Potted plant",
+    "category": "decor",
+    "categoryName": "Decorative objects",
+    "glyph": "🪴",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "decor",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/potted-plant-small.webp",
+    "imageFile": "potted-plant-small.webp"
+  },
+  {
+    "id": "radio",
+    "name": "Radio",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "📻",
+    "footprint": "1x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/radio.webp",
+    "imageFile": "radio.webp"
+  },
+  {
+    "id": "recycling-bin",
+    "name": "Recycling Bin",
     "category": "outdoor",
     "categoryName": "Outdoor objects",
-    "glyph": "🏊",
-    "footprint": "3x2",
+    "glyph": "◆",
+    "footprint": "1x1",
     "room": "outdoor",
-    "rotatable": false,
+    "rotatable": true,
     "enabledByDefault": true,
     "tags": [
       "outdoor",
       "outdoor"
-    ]
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/recycling-bin.webp",
+    "imageFile": "recycling-bin.webp"
   },
-  {"id":"garden-gate","name":"Garden gate","category":"outdoor","categoryName":"Outdoor objects","glyph":"🚪","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"stone-path","name":"Stone pathway","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪨","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"pond","name":"Garden pond","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪷","footprint":"2x2","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"hedge","name":"Hedge","category":"outdoor","categoryName":"Outdoor objects","glyph":"🌳","footprint":"2x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"statue","name":"Garden statue","category":"outdoor","categoryName":"Outdoor objects","glyph":"🗿","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"gazebo","name":"Gazebo","category":"outdoor","categoryName":"Outdoor objects","glyph":"🏡","footprint":"2x2","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"mailbox","name":"Mailbox","category":"outdoor","categoryName":"Outdoor objects","glyph":"📫","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"birdhouse","name":"Birdhouse","category":"outdoor","categoryName":"Outdoor objects","glyph":"🐦","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"picnic-table","name":"Picnic table","category":"outdoor","categoryName":"Outdoor objects","glyph":"🧺","footprint":"2x2","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"bbq-grill","name":"Barbecue grill","category":"outdoor","categoryName":"Outdoor objects","glyph":"♨️","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"compost-bin","name":"Compost bin","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪣","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"watering-can","name":"Watering can","category":"outdoor","categoryName":"Outdoor objects","glyph":"🚿","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"wheelbarrow","name":"Wheelbarrow","category":"outdoor","categoryName":"Outdoor objects","glyph":"🛒","footprint":"2x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"garden-hose","name":"Garden hose","category":"outdoor","categoryName":"Outdoor objects","glyph":"〰️","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"lawn-mower","name":"Lawn mower","category":"outdoor","categoryName":"Outdoor objects","glyph":"🚜","footprint":"2x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"park-sign","name":"Park sign","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪧","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"street-lamp","name":"Outdoor lamp","category":"outdoor","categoryName":"Outdoor objects","glyph":"💡","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"picnic-blanket","name":"Picnic blanket","category":"outdoor","categoryName":"Outdoor objects","glyph":"🧺","footprint":"2x2","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"rock","name":"Large rock","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪨","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"log","name":"Fallen log","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪵","footprint":"2x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"campfire","name":"Campfire","category":"outdoor","categoryName":"Outdoor objects","glyph":"🔥","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"tent","name":"Tent","category":"outdoor","categoryName":"Outdoor objects","glyph":"⛺","footprint":"2x2","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"trail-marker","name":"Trail marker","category":"outdoor","categoryName":"Outdoor objects","glyph":"🚩","footprint":"1x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"fence","name":"Fence section","category":"outdoor","categoryName":"Outdoor objects","glyph":"🪵","footprint":"2x1","room":"outdoor","rotatable":true,"enabledByDefault":true,"tags":["outdoor","garden","grounds"]},
-  {"id":"spy-binoculars","name":"Binoculars","category":"spy","categoryName":"Spy equipment","glyph":"🔭","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","outdoor"]},
-  {"id":"security-camera","name":"Security camera","category":"spy","categoryName":"Spy equipment","glyph":"📹","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","security","structural"]},
-  {"id":"listening-device","name":"Listening device","category":"spy","categoryName":"Spy equipment","glyph":"🎙️","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
-  {"id":"encrypted-drive","name":"Encrypted USB drive","category":"spy","categoryName":"Spy equipment","glyph":"💾","footprint":"1x1","room":"office","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","office"]},
-  {"id":"spy-briefcase","name":"Spy briefcase","category":"spy","categoryName":"Spy equipment","glyph":"💼","footprint":"1x1","room":"office","rotatable":true,"enabledByDefault":true,"tags":["spy","office"]},
-  {"id":"disguise-kit","name":"Disguise kit","category":"spy","categoryName":"Spy equipment","glyph":"🎭","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
-  {"id":"fingerprint-kit","name":"Fingerprint kit","category":"spy","categoryName":"Spy equipment","glyph":"🖐️","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence"]},
-  {"id":"classified-folder","name":"Classified folder","category":"spy","categoryName":"Spy equipment","glyph":"📁","footprint":"1x1","room":"office","rotatable":true,"enabledByDefault":true,"tags":["spy","evidence","office"]},
-  {"id":"radio-transmitter","name":"Radio transmitter","category":"spy","categoryName":"Spy equipment","glyph":"📡","footprint":"1x1","room":"any","rotatable":true,"enabledByDefault":true,"tags":["spy","communications"]},
-  {"id":"security-keypad","name":"Security keypad","category":"spy","categoryName":"Spy equipment","glyph":"🔢","footprint":"1x1","room":"entry","rotatable":true,"enabledByDefault":true,"tags":["spy","security","structural"]},
+  {
+    "id": "refrigerator",
+    "name": "Refrigerator",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🧊",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/refrigerator.webp",
+    "imageFile": "refrigerator.webp"
+  },
+  {
+    "id": "rug-n2s",
+    "name": "Rug (north–south)",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/rug-n2s.webp",
+    "imageFile": "rug-n2s.webp"
+  },
+  {
+    "id": "rug-w2e",
+    "name": "Rug (west–east)",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/rug-w2e.png",
+    "imageFile": "rug-w2e.png"
+  },
+  {
+    "id": "safe",
+    "name": "Safe",
+    "category": "mystery",
+    "categoryName": "Mystery & evidence",
+    "glyph": "🔐",
+    "footprint": "1x1",
+    "room": "office",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "mystery",
+      "office"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/safe.webp",
+    "imageFile": "safe.webp"
+  },
+  {
+    "id": "shower",
+    "name": "Shower",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "🚿",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/shower.webp",
+    "imageFile": "shower.webp"
+  },
+  {
+    "id": "sofa",
+    "name": "Sofa",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🛋️",
+    "footprint": "2x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/sofa.webp",
+    "imageFile": "sofa.webp"
+  },
+  {
+    "id": "staircase",
+    "name": "Staircase",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "🪜",
+    "footprint": "2x1",
+    "room": "hallway",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "hallway"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/staircase.webp",
+    "imageFile": "staircase.webp"
+  },
+  {
+    "id": "statue",
+    "name": "Garden statue",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "🗿",
+    "footprint": "1x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/statue.webp",
+    "imageFile": "statue.webp"
+  },
+  {
+    "id": "stepping-stone",
+    "name": "Stepping Stone",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "outdoor"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/stepping-stone.webp",
+    "imageFile": "stepping-stone.webp"
+  },
+  {
+    "id": "table-fan",
+    "name": "Table Fan",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/table-fan.webp",
+    "imageFile": "table-fan.webp"
+  },
+  {
+    "id": "table-lamp",
+    "name": "Table lamp",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "🛋️",
+    "footprint": "1x1",
+    "room": "bedroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/table-lamp.webp",
+    "imageFile": "table-lamp.webp"
+  },
+  {
+    "id": "telephone",
+    "name": "Telephone",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "☎️",
+    "footprint": "1x1",
+    "room": "office",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "office"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/telephone.webp",
+    "imageFile": "telephone.webp"
+  },
+  {
+    "id": "television",
+    "name": "Television",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "📺",
+    "footprint": "1x1",
+    "room": "living-room",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "living-room"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/television.webp",
+    "imageFile": "television.webp"
+  },
+  {
+    "id": "toilet",
+    "name": "Toilet",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "🚽",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/toilet.webp",
+    "imageFile": "toilet.webp"
+  },
+  {
+    "id": "towel-rack",
+    "name": "Towel Rack",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "bathroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "bathroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/towel-rack.webp",
+    "imageFile": "towel-rack.webp"
+  },
+  {
+    "id": "trash-bin",
+    "name": "Trash bin",
+    "category": "kitchen",
+    "categoryName": "Kitchen & dining",
+    "glyph": "🗑️",
+    "footprint": "1x1",
+    "room": "kitchen",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "kitchen",
+      "kitchen"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/trash-can-kitchen.webp",
+    "imageFile": "trash-can-kitchen.webp"
+  },
+  {
+    "id": "trash-can-outside",
+    "name": "Outdoor trash can",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "outdoor"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/trash-can-outside.webp",
+    "imageFile": "trash-can-outside.webp"
+  },
+  {
+    "id": "vacuum-cleaner",
+    "name": "Vacuum Cleaner",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/vacuum-cleaner.webp",
+    "imageFile": "vacuum-cleaner.webp"
+  },
+  {
+    "id": "wall-clock",
+    "name": "Wall clock",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "🕒",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/wall-clock.webp",
+    "imageFile": "wall-clock.webp"
+  },
+  {
+    "id": "wardrobe",
+    "name": "Wardrobe",
+    "category": "furniture",
+    "categoryName": "Furniture",
+    "glyph": "🚪",
+    "footprint": "2x1",
+    "room": "bedroom",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "furniture",
+      "bedroom"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/wardrobe.webp",
+    "imageFile": "wardrobe.webp"
+  },
+  {
+    "id": "washing-machine",
+    "name": "Washing machine",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
+    "glyph": "🫧",
+    "footprint": "1x1",
+    "room": "laundry",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "bathroom",
+      "laundry"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/washing-machine.webp",
+    "imageFile": "washing-machine.webp"
+  },
+  {
+    "id": "wheelbarrow",
+    "name": "Wheelbarrow",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
+    "glyph": "🛒",
+    "footprint": "2x1",
+    "room": "outdoor",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "outdoor",
+      "garden",
+      "grounds"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/wheelbarrow.webp",
+    "imageFile": "wheelbarrow.webp"
+  },
+  {
+    "id": "wicker-basket",
+    "name": "Wicker Basket",
+    "category": "household",
+    "categoryName": "Household objects",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "any",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "household",
+      "any"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/wicker-basket.webp",
+    "imageFile": "wicker-basket.webp"
+  },
+  {
+    "id": "window-arched",
+    "name": "Arched window",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "◆",
+    "footprint": "1x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/window-arched.webp",
+    "imageFile": "window-arched.webp"
+  },
+  {
+    "id": "window",
+    "name": "Window",
+    "category": "structural",
+    "categoryName": "Doors, windows & structural elements",
+    "glyph": "▥",
+    "footprint": "1x1",
+    "room": "wall",
+    "rotatable": true,
+    "enabledByDefault": true,
+    "tags": [
+      "structural",
+      "wall"
+    ],
+    "image": "/assets/images/mystery-grid/icon-images/window.webp",
+    "imageFile": "window.webp"
+  }
 ];
   const categories = [{"id":"furniture","name":"Furniture"},{"id":"household","name":"Household objects"},{"id":"kitchen","name":"Kitchen & dining"},{"id":"bathroom","name":"Bathroom & laundry"},{"id":"decor","name":"Decorative objects"},{"id":"structural","name":"Doors, windows & structural elements"},{"id":"mystery","name":"Mystery & evidence"},{"id":"outdoor","name":"Outdoor objects"},{"id":"spy","name":"Spy equipment"}];
   const palette = {furniture:'#b98bff',household:'#8fc8ff',kitchen:'#ffc77e',bathroom:'#8fe0d0',decor:'#b8df9b',structural:'#ff9acb',mystery:'#ffb2a0',outdoor:'#a5d89b',spy:'#ffbd6b'};
