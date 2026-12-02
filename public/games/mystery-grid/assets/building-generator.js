@@ -83,14 +83,12 @@ function buildForDifficulty(difficulty,seed){
   const available=frontiers.map((set,i)=>({i,set,score:sizes[i]/target+random()*.22})).filter(x=>x.set.size).sort((a,b)=>a.score-b.score);
   if(!available.length)throw new Error('Could not complete a connected room layout.');
   const chosen=available[0],frontier=[...chosen.set],coord=frontier[Math.floor(random()*frontier.length)];
-  chosen.set.delete(coord);
+  // A neighbouring room may already have claimed this frontier square.
+  if(assigned.has(coord)){frontiers.forEach(set=>set.delete(coord));continue;}
   const [r,c]=coord.split(',').map(Number);
+  assigned.set(coord,chosen.i);sizes[chosen.i]++;
+  frontiers.forEach(set=>set.delete(coord));
   for(const [rr,cc] of neighbours(r,c)){const k=rr+','+cc;if(!assigned.has(k))chosen.set.add(k)}
-  const next=neighbours(r,c).map(([rr,cc])=>rr+','+cc).filter(k=>!assigned.has(k));
-  if(!next.length)continue;
-  const k=next[Math.floor(random()*next.length)], [nr,nc]=k.split(',').map(Number);
-  assigned.set(k,chosen.i);sizes[chosen.i]++;
-  for(const [rr,cc] of neighbours(nr,nc)){const nk=rr+','+cc;if(!assigned.has(nk))chosen.set.add(nk)}
  }
  const modules=ids.map((id,i)=>({id,name:profile.names[i]||('Room '+(i+1)),rows:0,columns:0,row:anchors[i].row,column:anchors[i].column,turn:0,moduleId:'organic-room'}));
  const cells=[];
