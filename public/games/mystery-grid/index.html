@@ -134,12 +134,16 @@ function renderBoard(){
   const planCell=cells.get(key(r,c)),cell=document.createElement(planCell?'button':'div');
   if(!planCell){cell.className='void-cell';cell.style.width=cellSize+'px';cell.style.height=cellSize+'px';board.append(cell);continue;}
   cell.type='button';cell.className='cell room-'+(colors.get(planCell.roomId)||'a');cell.style.width=cellSize+'px';cell.style.height=cellSize+'px';cell.dataset.index=String(r*game.columns+c);if(window.MysteryGridFloorTextures&&planCell.floorTextureId)Object.assign(cell.style,window.MysteryGridFloorTextures.style(planCell.floorTextureId,r,c));
-  const edgeStyle='3px solid #39283a';
+  // Fine grid lines borrow a quiet mid-tone from the room's floor palette.
+  // Room boundaries retain the stronger 3px outline for clear room separation.
+  const lineTone=window.MysteryGridFloorTextures?.gridLineColor(planCell.floorTextureId)||'#898782';
+  const softGridLine='1px solid '+lineTone,roomBoundary='3px solid #665665';
+  cell.style.border=softGridLine;
   const sameRoom=(rr,cc)=>cells.get(key(rr,cc))?.roomId===planCell.roomId;
-  if(!sameRoom(r-1,c))cell.style.borderTop=edgeStyle;
-  if(!sameRoom(r+1,c))cell.style.borderBottom=edgeStyle;
-  if(!sameRoom(r,c-1))cell.style.borderLeft=edgeStyle;
-  if(!sameRoom(r,c+1))cell.style.borderRight=edgeStyle;
+  if(!sameRoom(r-1,c))cell.style.borderTop=roomBoundary;
+  if(!sameRoom(r+1,c))cell.style.borderBottom=roomBoundary;
+  if(!sameRoom(r,c-1))cell.style.borderLeft=roomBoundary;
+  if(!sameRoom(r,c+1))cell.style.borderRight=roomBoundary;
   const who=lockedAt(r,c),object=objectAt(r,c),isCorridor=planCell.kind==='corridor';
   if(isCorridor){cell.classList.add('locked');cell.disabled=true;cell.textContent='↔';cell.title='Connecting corridor';}
   else if(object){cell.classList.add('object-occupied');cell.disabled=true;if(object.image){const art=document.createElement('img');art.className='scene-object-image';art.alt=object.name;art.loading='lazy';art.decoding='async';art.onerror=()=>{const fallback=document.createElement('span');fallback.className='scene-object';fallback.textContent=object.emoji||'•';art.replaceWith(fallback)};art.src=object.image;cell.append(art)}else{const art=document.createElement('span');art.className='scene-object';art.textContent=object.emoji;cell.append(art)}cell.title=object.name;}
