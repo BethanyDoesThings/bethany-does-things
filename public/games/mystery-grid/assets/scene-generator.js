@@ -42,7 +42,7 @@ function make(building,theme,iconLibrary,options={}){
  const objects=[];
  for(const room of rooms){
   const spaces=byRoom.get(room.id)||[],availablePool=roomPools.get(room.id)||[];if(spaces.length<4||!availablePool.length)continue;
-  const count=Math.min(spaces.length>=20?3:spaces.length>=9?2:1,Math.max(1,Math.floor(spaces.length/5)));
+  const density=roomTypeRules[room.roomType]?.objectDensity||'normal',baseCount=spaces.length>=20?3:spaces.length>=9?2:1,count=Math.min(3,Math.max(0,baseCount+(density==='busy'?1:density==='sparse'?-1:0)));
   const used=new Set();
   for(let n=0;n<count;n++){
    const candidates=spaces.filter(cell=>!cell.objectId),available=availablePool.filter(item=>!used.has(item.id)),choices=available.length?available:availablePool;
