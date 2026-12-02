@@ -9,7 +9,7 @@ function generate(scene,characterLibrary,options={}){
  const roles=characterLibrary?.roles||[];
  if(roles.length<6)throw new Error('The character library needs at least six characters.');
  const random=randomFor(options.seed||scene.buildingSeed||scene.themeId),occupied=new Set(scene.cells.filter(c=>c.objectId).map(c=>c.row+','+c.column));
- const rooms=scene.rooms.map(room=>({...room,availableCells:scene.cells.filter(c=>c.roomId===room.id&&!occupied.has(c.row+','+c.column))})).filter(room=>room.availableCells.length>0);
+ const rooms=scene.rooms.map(room=>({...room,availableCells:scene.cells.filter(c=>c.roomId===room.id&&!c.labelReserved&&!occupied.has(c.row+','+c.column))})).filter(room=>room.availableCells.length>0);
  const pairRooms=rooms.filter(room=>room.availableCells.some(a=>room.availableCells.some(b=>b.row!==a.row&&b.column!==a.column)));
  if(!pairRooms.length)throw new Error('The scene needs at least one room with two free character positions.');
  if(rooms.length<5)throw new Error('The scene needs five usable rooms: one shared by the Target and Spy, plus four separate rooms.');
@@ -40,7 +40,7 @@ function generate(scene,characterLibrary,options={}){
  const target=people[targetIndex],spy=people[spyIndex];
  // Every playable cell outside all six characters' rows and columns must contain an object.
  const exclusionRows=new Set(people.map(person=>person.row)),exclusionColumns=new Set(people.map(person=>person.column));
- const uncoveredCells=scene.cells.filter(cell=>!exclusionRows.has(cell.row)&&!exclusionColumns.has(cell.column));
+ const uncoveredCells=scene.cells.filter(cell=>!cell.labelReserved&&!exclusionRows.has(cell.row)&&!exclusionColumns.has(cell.column));
  const objectPool=(scene.objectPool||[]).filter(item=>(item.footprint||'1x1')==='1x1');
  if(uncoveredCells.some(cell=>!cell.objectId)&&!objectPool.length)throw new Error('This board has uncovered squares but no enabled 1x1 scene objects. Enable at least one suitable object in the Preparation Lab.');
  const sceneObjects=[...(scene.objects||[])];let addedCoverageObjects=0;
