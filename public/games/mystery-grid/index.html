@@ -162,6 +162,8 @@ function generateDifficultyPuzzle(difficulty,announce=true){
    const floorRules=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').rooms?.floorTextures||{}}catch(e){return {}}})();
    const enabledIconIds=saved.iconLibrary?.enabledIds||[];
    const scenePlan=window.MysteryGridSceneGenerator.generate(building,theme,window.MysteryGridIcons,{seed,enabledIconIds,floorRules});
+   // Let the case generator place objects only after character exclusion rows and columns are known.
+   scenePlan.objects=[];scenePlan.rooms.forEach(room=>{room.objectIds=[]});scenePlan.cells.forEach(cell=>{cell.objectId=null});
    const fresh=window.MysteryGridCaseGenerator.generate(scenePlan,Characters,{seed,title:'New Operation',difficulty:difficulty==='extra-hard'?'Extra Hard':difficulty[0].toUpperCase()+difficulty.slice(1)});
    if(!fresh.validation?.uniqueExactPositionSolution)throw new Error('The generated clues did not pass uniqueness validation.');
    generated={building,scenePlan,fresh};
