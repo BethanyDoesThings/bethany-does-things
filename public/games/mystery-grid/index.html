@@ -83,7 +83,7 @@ navigation.addEventListener("click",event=>{if(event.target.closest("a")){naviga
 window.addEventListener('error',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.message||'A game component failed to load')+'. Please refresh the page. Check the browser console if this continues.'}});
 window.addEventListener('unhandledrejection',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.reason?.message||'A game component failed to load')+'. Please refresh the page.'}});
 </script>
-<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.2"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.7.0"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=2.4.0"></script><script src="/games/mystery-grid/assets/building-generator.js?v=1.5.0"></script><script src="/games/mystery-grid/assets/theme-library.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/scene-generator.js?v=1.7.0"></script>
+<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.2"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.8.0"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=2.4.0"></script><script src="/games/mystery-grid/assets/building-generator.js?v=1.5.0"></script><script src="/games/mystery-grid/assets/theme-library.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/scene-generator.js?v=1.7.0"></script>
 <script>
 const Characters=window.MysteryGridCharacters;
 const board=document.querySelector('#board'),suspects=document.querySelector('#suspects'),status=document.querySelector('#status'),clues=document.querySelector('.clues');
@@ -96,7 +96,7 @@ function buildGameModel(data,plan){
  const roomMap=new Map(rooms.map(r=>[r.id,r]));
  const map=Array.from({length:plan.rows},(_,r)=>Array.from({length:plan.columns},(_,c)=>{const cell=plan.cells.find(x=>x.row===r&&x.column===c);return cell&&cell.kind!=='corridor'?cell.roomId:null}));
  const people=data.people.map(p=>({...p,name:p.title,emoji:p.emoji||'•',solution:{row:p.row,col:p.column},room:p.roomName}));
- const objects=(plan.objects||[]).map(o=>({...o,emoji:o.glyph||'•',image:window.MysteryGridIcons?.get(o.iconId)?.image||null,cells:o.cells||[[o.row,o.column]]}));
+ const objects=(data.objects?.length?data.objects:(plan.objects||[])).map(o=>({...o,emoji:o.glyph||'•',image:window.MysteryGridIcons?.get(o.iconId)?.image||null,cells:o.cells||[[o.row,o.column]]}));
  return {id:data.id,title:data.title||'MysteryGrid Operation',rows:plan.rows,columns:plan.columns,layout:{name:plan.themeName,rooms,map},people,targetId:data.targetId,spyId:data.spyId,objects,clues:data.clues||[]};
 }
 function updateOperationTitle(){document.querySelector('#operation-name').innerHTML='<span class="operation-prefix">Operation:</span> <span class="operation-title">“'+(game?.title||'MysteryGrid')+'”</span>';}
