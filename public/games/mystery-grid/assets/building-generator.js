@@ -49,6 +49,15 @@ function build(options={}){
  const rows=maxRow-minRow+1,columns=maxCol-minCol+1,grid=Array.from({length:rows},(_,r)=>Array.from({length:columns},(_,c)=>byCoord.get(r+','+c)||null));
  return {schemaVersion:1,archetype:key,name:base.label,rows,columns,modules:modules.map(m=>({...m,row:m.r-minRow,column:m.c-minCol})),cells:map,grid,roomCount:new Set(map.flatMap(x=>x.roomIds)).size,sharedCellCount:map.filter(x=>x.kind==='shared').length,corridorCellCount:map.filter(x=>x.kind==='corridor').length,seed:options.seed??null};
 }
+
+function buildForDifficulty(difficulty,seed){
+ const profiles={easy:{rows:6,columns:6,bandRows:[2,1,1,1,1]},standard:{rows:10,columns:10,bandRows:[2,2,2,2,2]},hard:{rows:14,columns:14,bandRows:[2,3,3,3,3]},'extra-hard':{rows:30,columns:30,bandRows:[2,7,7,7,7]}};
+ const profile=profiles[String(difficulty||'standard').toLowerCase()]||profiles.standard;
+ const labels=['Central Room','North Wing','East Wing','South Wing','West Wing'];
+ const modules=[],cells=[];let row=0;
+ profile.bandRows.forEach((height,index)=>{const id='difficulty-room-'+(index+1);modules.push({id,name:labels[index],rows:height,columns:profile.columns,row,column:0,turn:0,moduleId:'custom-'+height+'x'+profile.columns});for(let r=row;r<row+height;r++)for(let c=0;c<profile.columns;c++)cells.push({row:r,column:c,kind:'room',moduleIds:[id],roomIds:[id]});row+=height;});
+ return {schemaVersion:1,archetype:'difficulty-'+String(difficulty||'standard').toLowerCase(),name:(String(difficulty||'Standard').replace('-',' ')+' MysteryGrid Layout'),rows:profile.rows,columns:profile.columns,modules,cells,grid:Array.from({length:profile.rows},(_,r)=>Array.from({length:profile.columns},(_,c)=>cells.find(x=>x.row===r&&x.column===c)||null)),roomCount:modules.length,sharedCellCount:0,corridorCellCount:0,seed:seed??null};
+}
 function catalog(){return Object.entries(ARCHETYPES).map(([id,x])=>({id,name:x.label,modules:x.parts.length}))}
-root.MysteryGridBuildingGenerator=Object.freeze({build,catalog,modules:MODULES,version:'1.1.0'});
+root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.2.0'});
 })(window);
