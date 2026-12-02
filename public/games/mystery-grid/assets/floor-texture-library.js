@@ -48,5 +48,5 @@ function gridLineColor(id){
  return tones[id]||tones.concrete;
 }
 function renderSample(id){const t=get(id)||get('concrete');const image=t.image?'url(&quot;'+t.image+'&quot;)':t.background;return '<div aria-label="'+t.name+'" style="width:100%;height:42px;border-radius:7px;background-color:'+t.color+';background-image:'+image+';background-size:'+(t.image?'100% 100%':(t.size||'auto'))+';background-repeat:no-repeat;background-position:center;border:1px solid #ffffff35"></div>'}
-root.MysteryGridFloorTextures=Object.freeze({textures,defaults,get,classifyRoom,allowed,choose,style,renderSample,gridLineColor,wallTextures,wallDefaults,getWall,chooseWall,wallStyle,version:'2.2.0'});
+root.MysteryGridFloorTextures=Object.freeze({textures,defaults,get,classifyRoom,allowed,choose,style,renderSample,gridLineColor,wallTextures,wallDefaults,getWall,chooseWall,wallStyle,version:'2.3.0'});
 })(window);
