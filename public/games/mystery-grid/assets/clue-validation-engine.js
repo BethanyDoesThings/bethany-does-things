@@ -4,7 +4,7 @@ const key=c=>c.row+','+c.column;
 const manhattan=(a,b)=>Math.abs(a.row-b.row)+Math.abs(a.column-b.column);
 function direction(a,b){const dr=a.row-b.row,dc=a.column-b.column;if(dr===0&&dc===0)return 'same';if(Math.abs(dr)>Math.abs(dc))return dr<0?'north':'south';return dc<0?'west':'east';}
 function solve(scene,people,clues,options={}){
- const cells=(scene.cells||[]).filter(c=>c.kind!=='corridor'&&!c.objectId&&c.roomId),rooms=(scene.rooms||[]).filter(r=>cells.some(c=>c.roomId===r.id)),objects=scene.objects||[],ids=people.map(p=>p.id),limit=options.maxSolutions||2,maxNodes=options.maxNodes||500000,solutions=[];
+ const cells=(scene.cells||[]).filter(c=>c.kind!=='corridor'&&!c.labelReserved&&!c.objectId&&c.roomId),rooms=(scene.rooms||[]).filter(r=>cells.some(c=>c.roomId===r.id)),objects=scene.objects||[],ids=people.map(p=>p.id),limit=options.maxSolutions||2,maxNodes=options.maxNodes||500000,solutions=[];
  if(ids.length!==6||rooms.length<5||cells.length<6)return {solutions,solutionCount:0,unique:false,exhausted:true,nodes:0,reason:'Solver requires six people, five usable rooms and six free walkable cells.'};
  const objectById=new Map(objects.map(o=>[o.id,o])),facts=clues||[],targetFacts=facts.filter(c=>c.type==='role-target'),spyFacts=facts.filter(c=>c.type==='role-spy'),relational=facts.filter(c=>['adjacent-person','direction-person'].includes(c.type)),perPerson=new Map(ids.map(id=>[id,[]]));
  for(const clue of facts)if(perPerson.has(clue.personId)&&['person-room','person-cell','adjacent-object','distance-object'].includes(clue.type))perPerson.get(clue.personId).push(clue);
