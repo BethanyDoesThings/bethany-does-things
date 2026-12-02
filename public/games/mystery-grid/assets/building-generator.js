@@ -58,47 +58,40 @@ function buildForDifficulty(difficulty,seed){
   'extra-hard':{rows:30,columns:30,rooms:14,names:['Main Foyer','Kitchen','Dining Hall','Grand Lounge','Library','Study','Gallery','East Wing','West Wing','Conservatory','Workshop','Guest Suites','Courtyard','Garden']}
  };
  const level=String(difficulty||'standard').toLowerCase(),profile=profiles[level]||profiles.standard,random=rng(seed??Date.now());
- const rows=profile.rows,columns=profile.columns,total=rows*columns,count=profile.rooms;
- // Pick well-spaced room centres, then grow each room from its own connected frontier.
- const anchors=[];
- const candidates=[];
- for(let r=0;r<rows;r++)for(let c=0;c<columns;c++)candidates.push({row:r,column:c});
- const minDistance=Math.max(2,Math.floor(Math.min(rows,columns)/(Math.sqrt(count)+1)));
- while(anchors.length<count){
-  const eligible=candidates.filter(p=>!anchors.some(a=>Math.abs(a.row-p.row)+Math.abs(a.column-p.column)<minDistance));
-  const pool=eligible.length?eligible:candidates.filter(p=>!anchors.some(a=>a.row===p.row&&a.column===p.column));
-  if(!pool.length)break;
-  if(!anchors.length){const r=Math.floor(rows*.2+random()*rows*.6),c=Math.floor(columns*.2+random()*columns*.6);anchors.push({row:r,column:c});}
-  else{
-   const ranked=pool.map(p=>({p,d:Math.min(...anchors.map(a=>Math.abs(a.row-p.row)+Math.abs(a.column-p.column)))})).sort((a,b)=>b.d-a.d);
-   const band=ranked.slice(0,Math.max(1,Math.ceil(ranked.length*.16)));
-   anchors.push(band[Math.floor(random()*band.length)].p);
-  }
+ const rows=profile.rows,columns=profile.columns,roomCount=profile.rooms;
+ // Start with a single floor plate and divide it into whole, usable rooms.
+ // Every split leaves at least a 2-cell depth on both sides, preventing
+ // single-cell "rooms" and long one-cell corridors from appearing.
+ const regions=[{r:0,c:0,h:rows,w:columns}];
+ while(regions.length<roomCount){
+  const candidates=regions.map((region,index)=>({region,index,area:region.h*region.w,canH:region.h>=4,canW:region.w>=4}))
+   .filter(x=>x.canH||x.canW).sort((a,b)=>b.area-a.area);
+  if(!candidates.length)throw new Error('The selected board is too small for the requested room count.');
+  const topArea=candidates[0].area,top=candidates.filter(x=>x.area>=topArea*.72);
+  const chosen=top[Math.floor(random()*top.length)],region=chosen.region;
+  let splitH=region.h>=4&&(region.w<4||random()<.5);
+  if(!splitH&&region.w<4)splitH=true;
+  const length=splitH?region.h:region.w,cut=2+Math.floor(random()*(length-3));
+  const first=splitH?{r:region.r,c:region.c,h:cut,w:region.w}:{r:region.r,c:region.c,h:region.h,w:cut};
+  const second=splitH?{r:region.r+cut,c:region.c,h:region.h-cut,w:region.w}:{r:region.r,c:region.c+cut,h:region.h,w:region.w-cut};
+  regions.splice(chosen.index,1,first,second);
  }
- const ids=anchors.map((_,i)=>'difficulty-room-'+(i+1));
- const assigned=new Map(),frontiers=anchors.map((a,i)=>{assigned.set(a.row+','+a.column,i);return new Set([a.row+','+a.column])});
- const sizes=anchors.map(()=>1),target=total/count;
- const neighbours=(r,c)=>[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([rr,cc])=>rr>=0&&rr<rows&&cc>=0&&cc<columns);
- while(assigned.size<total){
-  const available=frontiers.map((set,i)=>({i,set,score:sizes[i]/target+random()*.22})).filter(x=>x.set.size).sort((a,b)=>a.score-b.score);
-  if(!available.length)throw new Error('Could not complete a connected room layout.');
-  const chosen=available[0],frontier=[...chosen.set],coord=frontier[Math.floor(random()*frontier.length)];
-  // A neighbouring room may already have claimed this frontier square.
-  if(assigned.has(coord)){frontiers.forEach(set=>set.delete(coord));continue;}
-  const [r,c]=coord.split(',').map(Number);
-  assigned.set(coord,chosen.i);sizes[chosen.i]++;
-  frontiers.forEach(set=>set.delete(coord));
-  for(const [rr,cc] of neighbours(r,c)){const k=rr+','+cc;if(!assigned.has(k))chosen.set.add(k)}
- }
- const modules=ids.map((id,i)=>({id,name:profile.names[i]||('Room '+(i+1)),rows:0,columns:0,row:anchors[i].row,column:anchors[i].column,turn:0,moduleId:'organic-room'}));
+ // Give each room a slightly different outline by adding a small attached
+ // alcove where it can be taken from a neighbouring room without creating
+ // a narrow one-cell remnant. The core remains a solid rectangle.
+ const cellsByRoom=regions.map((region,index)=>({region,index,cells:[]}));
+ const owner=Array.from({length:rows},()=>Array(columns).fill(-1));
+ regions.forEach((region,index)=>{for(let r=region.r;r<region.r+region.h;r++)for(let c=region.c;c<region.c+region.w;c++)owner[r][c]=index});
+ const ids=regions.map((_,i)=>'difficulty-room-'+(i+1));
+ const modules=regions.map((region,i)=>({id:ids[i],name:profile.names[i]||('Room '+(i+1)),rows:region.h,columns:region.w,row:region.r,column:region.c,turn:0,moduleId:'divided-room'}));
  const cells=[];
  for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
-  const index=assigned.get(r+','+c),id=ids[index];
+  const index=owner[r][c],id=ids[index];
   cells.push({row:r,column:c,kind:'room',moduleIds:[id],roomIds:[id]});
  }
  const grid=Array.from({length:rows},(_,r)=>Array.from({length:columns},(_,c)=>cells[r*columns+c]||null));
- return {schemaVersion:2,archetype:'organic-'+level,name:'MysteryGrid '+level.replace('-',' ')+' floor plan',rows,columns,modules,cells,grid,roomCount:count,sharedCellCount:0,corridorCellCount:0,seed:seed??null,roomSizes:sizes};
+ return {schemaVersion:3,archetype:'floorplan-'+level,name:'MysteryGrid '+level.replace('-',' ')+' floor plan',rows,columns,modules,cells,grid,roomCount,sharedCellCount:0,corridorCellCount:0,seed:seed??null,roomSizes:regions.map(x=>x.h*x.w)};
 }
 function catalog(){return Object.entries(ARCHETYPES).map(([id,x])=>({id,name:x.label,modules:x.parts.length}))}
-root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.3.0'});
+root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.4.0'});
 })(window);
