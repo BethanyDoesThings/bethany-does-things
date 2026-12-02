@@ -1216,17 +1216,17 @@
   },
   {
     "id": "floor-mat",
-    "name": "Floor mat",
-    "category": "decor",
-    "categoryName": "Decorative objects",
+    "name": "Bath Mat",
+    "category": "bathroom",
+    "categoryName": "Bathroom & laundry",
     "glyph": "▱",
     "footprint": "1x1",
-    "room": "any",
+    "room": "bathroom",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "decor",
-      "any"
+      "bathroom",
+      "laundry"
     ],
     "image": "/assets/images/mystery-grid/icon-images/mat.webp",
     "imageFile": "mat.webp"
