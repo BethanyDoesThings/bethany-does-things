@@ -139,8 +139,8 @@ function renderBoard(){
   // Room boundaries retain the stronger 3px outline for clear room separation.
   const lineTone=window.MysteryGridFloorTextures?.gridLineColor(planCell.floorTextureId)||'#898782';
   let roomGridStyle='soft';try{const room=scene.rooms.find(x=>x.id===planCell.roomId);roomGridStyle=JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').rooms?.roomTypes?.[room?.roomType]?.gridStyle||'soft'}catch(e){}
-  const softGridLine=roomGridStyle==='minimal'?'1px solid transparent':roomGridStyle==='tile'?'1px solid '+lineTone:roomGridStyle==='plank'?'1px solid '+lineTone:'1px solid '+lineTone,roomBoundary='3px solid #665665';
-  cell.style.border=softGridLine;
+  const softGridLine=roomGridStyle==='minimal'||roomGridStyle==='plank'?'1px solid transparent':roomGridStyle==='tile'?'1px solid #817985':'1px solid '+lineTone,roomBoundary='3px solid #665665';
+  cell.style.border=softGridLine;if(roomGridStyle==='plank')cell.style.borderBottom='1px solid '+lineTone;
   const sameRoom=(rr,cc)=>cells.get(key(rr,cc))?.roomId===planCell.roomId;
   if(!sameRoom(r-1,c))cell.style.borderTop=roomBoundary;
   if(!sameRoom(r+1,c))cell.style.borderBottom=roomBoundary;
