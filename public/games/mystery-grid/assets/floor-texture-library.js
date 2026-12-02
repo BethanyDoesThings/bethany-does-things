@@ -26,7 +26,23 @@ function wallStyle(id){const t=getWall(id);return t?{backgroundImage:'url(\"'+t.
 function classifyRoom(name,explicit){if(explicit&&['indoor','outdoor','covered'].includes(explicit))return explicit;const n=String(name||'').toLowerCase();if(/garden|lawn|park|grounds|yard|beach|dune|desert|forest|trail|driveway|outdoor|courtyard/.test(n))return 'outdoor';if(/porch|patio|deck|balcony|covered/.test(n))return 'covered';return 'indoor'}
 function allowed(texture,scope,rules){const override=rules?.scopeOverrides?.[texture.id];return (override||texture.scope).includes(scope)}
 function choose(roomName,scope,rules,random){const pref=rules?.preferredByRoom?.[roomName]||defaults.preferredByRoom[roomName];const eligible=textures.filter(t=>allowed(t,scope,rules));const preferred=eligible.find(t=>t.id===pref);if(preferred&&random()<.78)return preferred.id;if(!eligible.length)return 'concrete';return eligible[Math.floor(random()*eligible.length)].id}
-function style(id,row=0,column=0){const t=get(id)||get('concrete');const imagePosition=(Math.abs(column)%2*100)+'% '+(Math.abs(row)%2*100)+'%';return {backgroundImage:t.image?'url("'+t.image+'"),'+(t.background||'none'):t.background,backgroundColor:t.color,backgroundSize:t.image?'200% 200%, '+(t.size||'auto'):(t.size||'auto'),backgroundRepeat:t.image?'no-repeat, repeat':'repeat',backgroundPosition:t.image?imagePosition+', center':'center'}}
+function style(id,row=0,column=0){
+ const palettes={
+  wood:{color:'#b5a18a',image:'repeating-linear-gradient(0deg,transparent 0 30px,rgba(74,57,43,.17) 31px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 48px)'},
+  stone:{color:'#aaa8a3',image:'linear-gradient(135deg,rgba(255,255,255,.08),transparent 55%),repeating-linear-gradient(0deg,transparent 0 38px,rgba(61,59,59,.18) 39px 40px),repeating-linear-gradient(90deg,transparent 0 38px,rgba(61,59,59,.18) 39px 40px)'},
+  carpet:{color:'#a99eaa',image:'radial-gradient(circle at 3px 3px,rgba(74,64,79,.13) 1px,transparent 1.5px)'},
+  concrete:{color:'#a9aaa6',image:'radial-gradient(ellipse at 25% 30%,rgba(255,255,255,.10),transparent 42%),radial-gradient(ellipse at 75% 70%,rgba(55,55,55,.08),transparent 45%)'},
+  marble:{color:'#b9b5b6',image:'repeating-linear-gradient(125deg,transparent 0 35px,rgba(91,86,92,.08) 36px 38px,transparent 39px 70px)'},
+  ceramic:{color:'#b5bfbe',image:'repeating-linear-gradient(0deg,transparent 0 34px,rgba(66,78,80,.19) 35px 36px),repeating-linear-gradient(90deg,transparent 0 34px,rgba(66,78,80,.19) 35px 36px)'},
+  grass:{color:'#9eaa91',image:'radial-gradient(ellipse at 20% 30%,rgba(58,91,55,.16) 0 1px,transparent 2px),radial-gradient(ellipse at 70% 65%,rgba(58,91,55,.13) 0 1px,transparent 2px)'},
+  sand:{color:'#c0b49b',image:'radial-gradient(circle at 20% 30%,rgba(112,91,62,.13) 1px,transparent 2px),radial-gradient(circle at 70% 70%,rgba(255,255,255,.16) 1px,transparent 2px)'},
+  dirt:{color:'#a99883',image:'radial-gradient(circle at 25% 25%,rgba(73,53,38,.15) 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(73,53,38,.11) 1px,transparent 2px)'},
+  gravel:{color:'#aaa69d',image:'radial-gradient(ellipse at 3px 4px,rgba(70,68,64,.16) 0 2px,transparent 3px),radial-gradient(ellipse at 9px 8px,rgba(255,255,255,.12) 0 2px,transparent 3px)'},
+  decking:{color:'#b2a08b',image:'repeating-linear-gradient(0deg,transparent 0 22px,rgba(72,54,39,.19) 23px 24px),repeating-linear-gradient(90deg,transparent 0 68px,rgba(72,54,39,.12) 69px 70px)'}
+ };
+ const selected=palettes[id]||palettes.concrete;
+ return {backgroundColor:selected.color,backgroundImage:selected.image,backgroundSize:id==='carpet'||id==='grass'||id==='sand'||id==='dirt'||id==='gravel'?'12px 12px':'auto',backgroundRepeat:'repeat',backgroundPosition:'center'};
+}
 function renderSample(id){const t=get(id)||get('concrete');const image=t.image?'url(&quot;'+t.image+'&quot;)':t.background;return '<div aria-label="'+t.name+'" style="width:100%;height:42px;border-radius:7px;background-color:'+t.color+';background-image:'+image+';background-size:'+(t.image?'100% 100%':(t.size||'auto'))+';background-repeat:no-repeat;background-position:center;border:1px solid #ffffff35"></div>'}
-root.MysteryGridFloorTextures=Object.freeze({textures,defaults,get,classifyRoom,allowed,choose,style,renderSample,wallTextures,wallDefaults,getWall,chooseWall,wallStyle,version:'2.1.0'});
+root.MysteryGridFloorTextures=Object.freeze({textures,defaults,get,classifyRoom,allowed,choose,style,renderSample,wallTextures,wallDefaults,getWall,chooseWall,wallStyle,version:'2.2.0'});
 })(window);
