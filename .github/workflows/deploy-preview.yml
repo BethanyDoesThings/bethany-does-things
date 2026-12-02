@@ -20,5 +20,5 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: 020f8f0dbac2f6a6f4fb2e775280e7d1
           command: deploy --config wrangler.jsonc --name homepage-development-bethany-does-things
