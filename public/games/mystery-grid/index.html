@@ -107,14 +107,19 @@ function objectAt(r,c){return game.objects.find(o=>o.row===r&&o.column===c);}
 function ghostAt(index){const out=[];for(const [id,set] of ghostMarkers)if(set.has(index))out.push(id);return out;}
 function renderBoard(){
  board.innerHTML='';
- const wrap=board.closest('.board-wrap');
- const available=Math.max(240,(wrap?.clientWidth||690)-26);
- const cellSize=Math.max(22,Math.min(42,Math.floor(available/game.columns)));
- board.style.gridTemplateColumns='repeat('+game.columns+','+cellSize+'px)';
- board.style.gridAutoRows=cellSize+'px';
- board.style.width=(game.columns*cellSize)+'px';
- board.style.maxWidth='none';board.style.aspectRatio='auto';board.style.gap='1px';
- board.style.setProperty('--mg-cell-font',Math.max(10,Math.min(18,Math.floor(cellSize*.43)))+'px');
+ const wrap=board.closest('.board-wrap'),shell=board.closest('.grid-shell');
+ // Keep the Scene Map footprint identical at every difficulty. Only the
+ // number of grid divisions changes, so higher difficulties use smaller tiles.
+ const available=Math.max(240,Math.min(690,(wrap?.clientWidth||716)-50));
+ const gap=1,cellSize=(available-(game.columns-1)*gap)/game.columns;
+ if(shell){shell.style.display='block';shell.style.width=available+'px';shell.style.maxWidth='100%';}
+ board.style.display='grid';
+ board.style.gridTemplateColumns='repeat('+game.columns+',minmax(0,1fr))';
+ board.style.gridTemplateRows='repeat('+game.rows+',minmax(0,1fr))';
+ board.style.gridAutoRows='unset';
+ board.style.width=available+'px';board.style.height=available+'px';
+ board.style.maxWidth='none';board.style.aspectRatio='1';board.style.gap=gap+'px';
+ board.style.setProperty('--mg-cell-font',Math.max(9,Math.min(22,Math.floor(cellSize*.28)))+'px');
  const cells=new Map(scene.cells.map(c=>[key(c.row,c.column),c]));
  const roomLabelData=scene.rooms.map(room=>{
   const roomCells=scene.cells.filter(c=>c.roomId===room.id),reserved=roomCells.filter(c=>c.labelReserved);
