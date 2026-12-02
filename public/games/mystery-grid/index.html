@@ -154,7 +154,7 @@ function renderBoard(){
   const plaque=document.createElement('span');plaque.className='room-plaque';plaque.textContent=room.name;
   const spanCols=Math.max(2,Math.min(4,room.maxC-room.minC+1));
   const spanRows=Math.max(1,Math.min(2,room.maxR-room.minR+1));
-  plaque.style.position='absolute';plaque.style.left=((room.centerC+.5)*(cellSize+1))+'px';plaque.style.top=((room.centerR+.5)*(cellSize+1))+'px';
+  plaque.style.position='absolute';plaque.style.pointerEvents='none';plaque.style.left=((room.centerC+.5)*(cellSize+1))+'px';plaque.style.top=((room.centerR+.5)*(cellSize+1))+'px';
   plaque.style.transform='translate(-50%,-50%)';plaque.style.width=(spanCols*cellSize*.88)+'px';plaque.style.minHeight=(spanRows*cellSize*.48)+'px';
   plaque.style.maxWidth=((room.maxC-room.minC+1)*cellSize*.92)+'px';plaque.style.zIndex='8';plaque.style.display='flex';plaque.style.alignItems='center';plaque.style.justifyContent='center';plaque.style.padding='3px 6px';plaque.style.fontSize=Math.max(9,Math.min(13,cellSize*.29))+'px';plaque.style.lineHeight='1.05';plaque.style.whiteSpace='normal';
   board.append(plaque);
