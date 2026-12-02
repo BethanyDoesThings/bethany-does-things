@@ -28,7 +28,7 @@ function allowed(texture,scope,rules){const override=rules?.scopeOverrides?.[tex
 function choose(roomName,scope,rules,random){const pref=rules?.preferredByRoom?.[roomName]||defaults.preferredByRoom[roomName];const eligible=textures.filter(t=>allowed(t,scope,rules));const preferred=eligible.find(t=>t.id===pref);if(preferred&&random()<.78)return preferred.id;if(!eligible.length)return 'concrete';return eligible[Math.floor(random()*eligible.length)].id}
 function style(id,row=0,column=0){
  const palettes={
-  wood:{color:'#b5a18a',image:'repeating-linear-gradient(0deg,transparent 0 30px,rgba(74,57,43,.17) 31px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 48px)'},
+  wood:{color:'#b5a18a',image:'wood-planks'},
   stone:{color:'#aaa8a3',image:'linear-gradient(135deg,rgba(255,255,255,.08),transparent 55%),repeating-linear-gradient(0deg,transparent 0 38px,rgba(61,59,59,.18) 39px 40px),repeating-linear-gradient(90deg,transparent 0 38px,rgba(61,59,59,.18) 39px 40px)'},
   carpet:{color:'#a99eaa',image:'radial-gradient(circle at 3px 3px,rgba(74,64,79,.13) 1px,transparent 1.5px)'},
   concrete:{color:'#a9aaa6',image:'radial-gradient(ellipse at 25% 30%,rgba(255,255,255,.10),transparent 42%),radial-gradient(ellipse at 75% 70%,rgba(55,55,55,.08),transparent 45%)'},
@@ -41,6 +41,10 @@ function style(id,row=0,column=0){
   decking:{color:'#b2a08b',image:'repeating-linear-gradient(0deg,transparent 0 22px,rgba(72,54,39,.19) 23px 24px),repeating-linear-gradient(90deg,transparent 0 68px,rgba(72,54,39,.12) 69px 70px)'}
  };
  const selected=palettes[id]||palettes.concrete;
+ if(id==='wood'){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100"><rect width="240" height="100" fill="#b5a18a"/><rect x="0" y="0" width="240" height="49" fill="#bda98f"/><rect x="0" y="51" width="240" height="49" fill="#ad987f"/><path d="M0 1H240 M0 49H240 M0 51H240 M0 99H240" stroke="#6e5945" stroke-opacity=".48" stroke-width="1.5"/><path d="M78 1V49 M181 51V99" stroke="#6e5945" stroke-opacity=".52" stroke-width="1.5"/><path d="M0 5H78 M82 5H174 M8 12Q30 8 52 12T76 12 M91 18Q122 14 151 18T177 18 M4 27Q24 23 43 27T75 27 M96 34Q122 30 148 34T175 34 M12 42Q35 39 61 42 M84 57Q108 54 132 57T175 57 M187 64Q210 60 235 64 M6 73Q31 69 54 73T76 73 M90 82Q119 78 148 82T176 82 M184 92Q208 88 232 92" fill="none" stroke="#745b43" stroke-opacity=".28" stroke-width=".8"/><path d="M12 9q13-4 25 0m66 13q15-4 29 0m-92 13q11-3 22 0m76 23q14-4 27 0m-56 20q12-3 23 0m-77 9q11-3 22 0" fill="none" stroke="#e2c8a6" stroke-opacity=".45" stroke-width="1"/><ellipse cx="45" cy="29" rx="9" ry="3" fill="none" stroke="#765d45" stroke-opacity=".38" stroke-width="1"/><ellipse cx="143" cy="79" rx="11" ry="3.5" fill="none" stroke="#765d45" stroke-opacity=".34" stroke-width="1"/><path d="M42 29q3-2 6 0m91 50q4-2 8 0" fill="none" stroke="#765d45" stroke-opacity=".32" stroke-width=".7"/></svg>';
+  return {backgroundColor:selected.color,backgroundImage:'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")',backgroundSize:'240px 100px',backgroundRepeat:'repeat',backgroundPosition:'center'};
+ }
  return {backgroundColor:selected.color,backgroundImage:selected.image,backgroundSize:id==='carpet'||id==='grass'||id==='sand'||id==='dirt'||id==='gravel'?'12px 12px':'auto',backgroundRepeat:'repeat',backgroundPosition:'center'};
 }
 function gridLineColor(id){
@@ -48,5 +52,5 @@ function gridLineColor(id){
  return tones[id]||tones.concrete;
 }
 function renderSample(id){const t=get(id)||get('concrete');const image=t.image?'url(&quot;'+t.image+'&quot;)':t.background;return '<div aria-label="'+t.name+'" style="width:100%;height:42px;border-radius:7px;background-color:'+t.color+';background-image:'+image+';background-size:'+(t.image?'100% 100%':(t.size||'auto'))+';background-repeat:no-repeat;background-position:center;border:1px solid #ffffff35"></div>'}
-root.MysteryGridFloorTextures=Object.freeze({textures,defaults,get,classifyRoom,allowed,choose,style,renderSample,gridLineColor,wallTextures,wallDefaults,getWall,chooseWall,wallStyle,version:'2.3.0'});
+root.MysteryGridFloorTextures=Object.freeze({textures,defaults,get,classifyRoom,allowed,choose,style,renderSample,gridLineColor,wallTextures,wallDefaults,getWall,chooseWall,wallStyle,version:'2.4.0'});
 })(window);
