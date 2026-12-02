@@ -83,7 +83,7 @@ navigation.addEventListener("click",event=>{if(event.target.closest("a")){naviga
 window.addEventListener('error',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.message||'A game component failed to load')+'. Please refresh the page. Check the browser console if this continues.'}});
 window.addEventListener('unhandledrejection',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.reason?.message||'A game component failed to load')+'. Please refresh the page.'}});
 </script>
-<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.2"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.4.1"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=2.1.2"></script><script src="/games/mystery-grid/assets/building-generator.js?v=1.4.0"></script><script src="/games/mystery-grid/assets/theme-library.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/scene-generator.js?v=1.2.0"></script>
+<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.2"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.4.1"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=2.1.2"></script><script src="/games/mystery-grid/assets/building-generator.js?v=1.5.0"></script><script src="/games/mystery-grid/assets/theme-library.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/scene-generator.js?v=1.2.0"></script>
 <script>
 const Characters=window.MysteryGridCharacters;
 const board=document.querySelector('#board'),suspects=document.querySelector('#suspects'),status=document.querySelector('#status'),clues=document.querySelector('.clues');
@@ -117,11 +117,11 @@ function renderBoard(){
  board.style.setProperty('--mg-cell-font',Math.max(10,Math.min(18,Math.floor(cellSize*.43)))+'px');
  const cells=new Map(scene.cells.map(c=>[key(c.row,c.column),c]));
  const roomLabelData=scene.rooms.map(room=>{
-  const roomCells=scene.cells.filter(c=>c.roomId===room.id);
-  if(!roomCells.length)return null;
-  const minR=Math.min(...roomCells.map(c=>c.row)),maxR=Math.max(...roomCells.map(c=>c.row));
-  const minC=Math.min(...roomCells.map(c=>c.column)),maxC=Math.max(...roomCells.map(c=>c.column));
-  return {name:room.name,minR,maxR,minC,maxC,centerR:(minR+maxR)/2,centerC:(minC+maxC)/2,area:roomCells.length};
+  const roomCells=scene.cells.filter(c=>c.roomId===room.id),reserved=roomCells.filter(c=>c.labelReserved);
+  if(!roomCells.length||!reserved.length)return null;
+  const minR=Math.min(...reserved.map(c=>c.row)),maxR=Math.max(...reserved.map(c=>c.row));
+  const minC=Math.min(...reserved.map(c=>c.column)),maxC=Math.max(...reserved.map(c=>c.column));
+  return {name:room.name,minR,maxR,minC,maxC,centerR:(minR+maxR)/2,centerC:(minC+maxC)/2,area:reserved.length};
  }).filter(Boolean);
  const wallLibrary=window.MysteryGridFloorTextures;let wallRules={};try{wallRules=JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').buildings?.exteriorWallTextures||{}}catch(e){}
  const buildingSeed=String(scene.buildingSeed||'mystery-grid');const colors=new Map(game.layout.rooms.map(r=>[r.id,r.color]));
@@ -186,6 +186,18 @@ function generateDifficultyPuzzle(difficulty,announce=true){
    const floorRules=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').rooms?.floorTextures||{}}catch(e){return {}}})();
    const enabledIconIds=saved.iconLibrary?.enabledIds||[];
    const scenePlan=window.MysteryGridSceneGenerator.generate(building,theme,window.MysteryGridIcons,{seed,enabledIconIds,floorRules});
+   // Reserve a small pair of tiles for each room plaque. These remain visible
+   // as floor, but are not legal associate positions or object-coverage cells.
+   scenePlan.rooms.forEach(room=>{
+    const roomCells=scenePlan.cells.filter(cell=>cell.roomId===room.id);
+    const candidates=roomCells.filter(cell=>roomCells.some(other=>other.row===cell.row&&other.column===cell.column+1));
+    if(candidates.length){
+     const first=candidates.sort((a,b)=>a.row-b.row||a.column-b.column)[0];
+     first.labelReserved=true;
+     const second=roomCells.find(cell=>cell.row===first.row&&cell.column===first.column+1);
+     if(second)second.labelReserved=true;
+    }
+   });
    // Let the case generator place objects only after character exclusion rows and columns are known.
    scenePlan.objects=[];scenePlan.rooms.forEach(room=>{room.objectIds=[]});scenePlan.cells.forEach(cell=>{cell.objectId=null});
    const fresh=window.MysteryGridCaseGenerator.generate(scenePlan,Characters,{seed,title:'New Operation',difficulty:difficulty==='extra-hard'?'Extra Hard':difficulty[0].toUpperCase()+difficulty.slice(1)});
