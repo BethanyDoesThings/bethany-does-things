@@ -83,7 +83,7 @@ navigation.addEventListener("click",event=>{if(event.target.closest("a")){naviga
 window.addEventListener('error',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.message||'A game component failed to load')+'. Please refresh the page. Check the browser console if this continues.'}});
 window.addEventListener('unhandledrejection',event=>{const status=document.querySelector('#status');if(status){status.className='status warn';status.textContent='The case could not finish loading: '+(event.reason?.message||'A game component failed to load')+'. Please refresh the page.'}});
 </script>
-<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.2"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.4.1"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=2.1.2"></script><script src="/games/mystery-grid/assets/building-generator.js?v=1.3.0"></script><script src="/games/mystery-grid/assets/theme-library.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/scene-generator.js?v=1.2.0"></script>
+<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.2"></script><script src="/games/mystery-grid/assets/clue-validation-engine.js?v=2.0.0"></script><script src="/games/mystery-grid/assets/case-generator.js?v=1.4.1"></script><script src="/games/mystery-grid/assets/floor-texture-library.js?v=2.1.2"></script><script src="/games/mystery-grid/assets/building-generator.js?v=1.4.0"></script><script src="/games/mystery-grid/assets/theme-library.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/scene-generator.js?v=1.2.0"></script>
 <script>
 const Characters=window.MysteryGridCharacters;
 const board=document.querySelector('#board'),suspects=document.querySelector('#suspects'),status=document.querySelector('#status'),clues=document.querySelector('.clues');
@@ -116,8 +116,13 @@ function renderBoard(){
  board.style.maxWidth='none';board.style.aspectRatio='auto';board.style.gap='1px';
  board.style.setProperty('--mg-cell-font',Math.max(10,Math.min(18,Math.floor(cellSize*.43)))+'px');
  const cells=new Map(scene.cells.map(c=>[key(c.row,c.column),c]));
- const roomLabelCells=new Map();
- scene.rooms.forEach(room=>{const first=scene.cells.filter(c=>c.roomId===room.id).sort((a,b)=>a.row-b.row||a.column-b.column)[0];if(first)roomLabelCells.set(key(first.row,first.column),room.name)});
+ const roomLabelData=scene.rooms.map(room=>{
+  const roomCells=scene.cells.filter(c=>c.roomId===room.id);
+  if(!roomCells.length)return null;
+  const minR=Math.min(...roomCells.map(c=>c.row)),maxR=Math.max(...roomCells.map(c=>c.row));
+  const minC=Math.min(...roomCells.map(c=>c.column)),maxC=Math.max(...roomCells.map(c=>c.column));
+  return {name:room.name,minR,maxR,minC,maxC,centerR:(minR+maxR)/2,centerC:(minC+maxC)/2,area:roomCells.length};
+ }).filter(Boolean);
  const wallLibrary=window.MysteryGridFloorTextures;let wallRules={};try{wallRules=JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').buildings?.exteriorWallTextures||{}}catch(e){}
  const buildingSeed=String(scene.buildingSeed||'mystery-grid');const colors=new Map(game.layout.rooms.map(r=>[r.id,r.color]));
  for(let r=0;r<game.rows;r++)for(let c=0;c<game.columns;c++){
@@ -130,7 +135,6 @@ function renderBoard(){
   if(!sameRoom(r+1,c))cell.style.borderBottom=edgeStyle;
   if(!sameRoom(r,c-1))cell.style.borderLeft=edgeStyle;
   if(!sameRoom(r,c+1))cell.style.borderRight=edgeStyle;
-  if(roomLabelCells.has(key(r,c))){const plaque=document.createElement('span');plaque.className='room-plaque';plaque.textContent=roomLabelCells.get(key(r,c));cell.append(plaque);}
   const who=lockedAt(r,c),object=objectAt(r,c),isCorridor=planCell.kind==='corridor';
   if(isCorridor){cell.classList.add('locked');cell.disabled=true;cell.textContent='↔';cell.title='Connecting corridor';}
   else if(object){cell.classList.add('object-occupied');cell.disabled=true;if(object.image){const art=document.createElement('img');art.className='scene-object-image';art.alt=object.name;art.loading='lazy';art.decoding='async';art.onerror=()=>{const fallback=document.createElement('span');fallback.className='scene-object';fallback.textContent=object.emoji||'•';art.replaceWith(fallback)};art.src=object.image;cell.append(art)}else{const art=document.createElement('span');art.className='scene-object';art.textContent=object.emoji;cell.append(art)}cell.title=object.name;}
@@ -144,6 +148,17 @@ function renderBoard(){
   cell.addEventListener('contextmenu',e=>{e.preventDefault();if(who||object||isCorridor)return;const index=r*game.columns+c;manualXs.has(index)?manualXs.delete(index):manualXs.add(index);draw();});
   board.append(cell);
  }
+ // Place each room title as a floating plaque spanning several floor tiles,
+ // rather than shrinking it into a single square.
+ roomLabelData.forEach(room=>{
+  const plaque=document.createElement('span');plaque.className='room-plaque';plaque.textContent=room.name;
+  const spanCols=Math.max(2,Math.min(4,room.maxC-room.minC+1));
+  const spanRows=Math.max(1,Math.min(2,room.maxR-room.minR+1));
+  plaque.style.position='absolute';plaque.style.left=((room.centerC+.5)*(cellSize+1))+'px';plaque.style.top=((room.centerR+.5)*(cellSize+1))+'px';
+  plaque.style.transform='translate(-50%,-50%)';plaque.style.width=(spanCols*cellSize*.88)+'px';plaque.style.minHeight=(spanRows*cellSize*.48)+'px';
+  plaque.style.maxWidth=((room.maxC-room.minC+1)*cellSize*.92)+'px';plaque.style.zIndex='8';plaque.style.display='flex';plaque.style.alignItems='center';plaque.style.justifyContent='center';plaque.style.padding='3px 6px';plaque.style.fontSize=Math.max(9,Math.min(13,cellSize*.29))+'px';plaque.style.lineHeight='1.05';plaque.style.whiteSpace='normal';
+  board.append(plaque);
+ });
  document.querySelector('#count').textContent=Object.keys(placements).length+' / 6 locked';
 }
 function autoBlocked(r,c){return false;}
