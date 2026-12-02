@@ -10,7 +10,7 @@ function generate(scene,characterLibrary,options={}){
  if(roles.length<6)throw new Error('The character library needs at least six characters.');
  const random=randomFor(options.seed||scene.buildingSeed||scene.themeId),occupied=new Set(scene.cells.filter(c=>c.objectId).map(c=>c.row+','+c.column));
  const rooms=scene.rooms.map(room=>({...room,availableCells:scene.cells.filter(c=>c.roomId===room.id&&!occupied.has(c.row+','+c.column))})).filter(room=>room.availableCells.length>0);
- const pairRooms=rooms.filter(room=>room.availableCells.length>=2);
+ const pairRooms=rooms.filter(room=>room.availableCells.some(a=>room.availableCells.some(b=>b.row!==a.row&&b.column!==a.column)));
  if(!pairRooms.length)throw new Error('The scene needs at least one room with two free character positions.');
  if(rooms.length<5)throw new Error('The scene needs five usable rooms: one shared by the Target and Spy, plus four separate rooms.');
  const pairRoom=pick(pairRooms,random),otherRooms=rooms.filter(room=>room.id!==pairRoom.id);
