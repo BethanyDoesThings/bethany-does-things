@@ -82,6 +82,30 @@ function buildForDifficulty(difficulty,seed){
  const owner=Array.from({length:rows},()=>Array(columns).fill(-1));
  regions.forEach((region,index)=>{for(let r=region.r;r<region.r+region.h;r++)for(let c=region.c;c<region.c+region.w;c++)owner[r][c]=index});
  const ids=regions.map((_,i)=>'difficulty-room-'+(i+1));
+ // Nibble selected corners from larger rooms and hand those cells to
+ // their neighbour. This creates broad L-shaped/stepped outlines while
+ // keeping every room connected and avoiding isolated one-cell rooms.
+ function connectedAfterRemoval(roomIndex,removeKey){
+  const points=[];for(let r=0;r<rows;r++)for(let c=0;c<columns;c++)if(owner[r][c]===roomIndex&&r+','+c!==removeKey)points.push([r,c]);
+  if(points.length<4)return false;
+  const seen=new Set(),queue=[points[0]],pointSet=new Set(points.map(([r,c])=>r+','+c));
+  while(queue.length){const [r,c]=queue.pop(),k=r+','+c;if(seen.has(k))continue;seen.add(k);for(const [rr,cc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]])if(pointSet.has(rr+','+cc)&&!seen.has(rr+','+cc))queue.push([rr,cc]);}
+  return seen.size===points.length;
+ }
+ const cornerOrder=[[0,0],[0,1],[1,0],[1,1]];
+ for(let i=0;i<regions.length;i++){
+  const region=regions[i];if(region.h<3||region.w<3||random()>.72)continue;
+  const corners=cornerOrder.map(([vr,vc])=>({r:vr?region.r+region.h-1:region.r,c:vc?region.c+region.w-1:region.c})).sort(()=>random()-.5);
+  let cuts=0;
+  for(const point of corners){
+   if(cuts>=2)break;
+   const k=point.r+','+point.c,recipient=[[point.r-1,point.c],[point.r+1,point.c],[point.r,point.c-1],[point.r,point.c+1]]
+    .filter(([rr,cc])=>rr>=0&&rr<rows&&cc>=0&&cc<columns&&owner[rr][cc]!==i)
+    .map(([rr,cc])=>owner[rr][cc]).find(x=>x>=0);
+   if(recipient===undefined||!connectedAfterRemoval(i,k))continue;
+   owner[point.r][point.c]=recipient;cuts++;
+  }
+ }
  const modules=regions.map((region,i)=>({id:ids[i],name:profile.names[i]||('Room '+(i+1)),rows:region.h,columns:region.w,row:region.r,column:region.c,turn:0,moduleId:'divided-room'}));
  const cells=[];
  for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
@@ -92,5 +116,5 @@ function buildForDifficulty(difficulty,seed){
  return {schemaVersion:3,archetype:'floorplan-'+level,name:'MysteryGrid '+level.replace('-',' ')+' floor plan',rows,columns,modules,cells,grid,roomCount,sharedCellCount:0,corridorCellCount:0,seed:seed??null,roomSizes:regions.map(x=>x.h*x.w)};
 }
 function catalog(){return Object.entries(ARCHETYPES).map(([id,x])=>({id,name:x.label,modules:x.parts.length}))}
-root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.4.0'});
+root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.5.0'});
 })(window);
