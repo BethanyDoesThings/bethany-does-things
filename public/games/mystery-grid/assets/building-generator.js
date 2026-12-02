@@ -51,13 +51,56 @@ function build(options={}){
 }
 
 function buildForDifficulty(difficulty,seed){
- const profiles={easy:{rows:6,columns:6,bandRows:[2,1,1,1,1]},standard:{rows:10,columns:10,bandRows:[2,2,2,2,2]},hard:{rows:14,columns:14,bandRows:[2,3,3,3,3]},'extra-hard':{rows:30,columns:30,bandRows:[2,7,7,7,7]}};
- const profile=profiles[String(difficulty||'standard').toLowerCase()]||profiles.standard;
- const labels=['Central Room','North Wing','East Wing','South Wing','West Wing'];
- const modules=[],cells=[];let row=0;
- profile.bandRows.forEach((height,index)=>{const id='difficulty-room-'+(index+1);modules.push({id,name:labels[index],rows:height,columns:profile.columns,row,column:0,turn:0,moduleId:'custom-'+height+'x'+profile.columns});for(let r=row;r<row+height;r++)for(let c=0;c<profile.columns;c++)cells.push({row:r,column:c,kind:'room',moduleIds:[id],roomIds:[id]});row+=height;});
- return {schemaVersion:1,archetype:'difficulty-'+String(difficulty||'standard').toLowerCase(),name:(String(difficulty||'Standard').replace('-',' ')+' MysteryGrid Layout'),rows:profile.rows,columns:profile.columns,modules,cells,grid:Array.from({length:profile.rows},(_,r)=>Array.from({length:profile.columns},(_,c)=>cells.find(x=>x.row===r&&x.column===c)||null)),roomCount:modules.length,sharedCellCount:0,corridorCellCount:0,seed:seed??null};
+ const profiles={
+  easy:{rows:6,columns:6,rooms:5,names:['Entry Hall','Kitchen','Lounge','Study','Garden']},
+  standard:{rows:10,columns:10,rooms:7,names:['Entrance','Kitchen','Dining Room','Lounge','Library','Bedroom','Garden']},
+  hard:{rows:14,columns:14,rooms:9,names:['Grand Entrance','Kitchen','Dining Hall','Library','Gallery','Study','Bedrooms','Conservatory','Courtyard']},
+  'extra-hard':{rows:30,columns:30,rooms:14,names:['Main Foyer','Kitchen','Dining Hall','Grand Lounge','Library','Study','Gallery','East Wing','West Wing','Conservatory','Workshop','Guest Suites','Courtyard','Garden']}
+ };
+ const level=String(difficulty||'standard').toLowerCase(),profile=profiles[level]||profiles.standard,random=rng(seed??Date.now());
+ const rows=profile.rows,columns=profile.columns,total=rows*columns,count=profile.rooms;
+ // Pick well-spaced room centres, then grow each room from its own connected frontier.
+ const anchors=[];
+ const candidates=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<columns;c++)candidates.push({row:r,column:c});
+ const minDistance=Math.max(2,Math.floor(Math.min(rows,columns)/(Math.sqrt(count)+1)));
+ while(anchors.length<count){
+  const eligible=candidates.filter(p=>!anchors.some(a=>Math.abs(a.row-p.row)+Math.abs(a.column-p.column)<minDistance));
+  const pool=eligible.length?eligible:candidates.filter(p=>!anchors.some(a=>a.row===p.row&&a.column===p.column));
+  if(!pool.length)break;
+  if(!anchors.length){const r=Math.floor(rows*.2+random()*rows*.6),c=Math.floor(columns*.2+random()*columns*.6);anchors.push({row:r,column:c});}
+  else{
+   const ranked=pool.map(p=>({p,d:Math.min(...anchors.map(a=>Math.abs(a.row-p.row)+Math.abs(a.column-p.column)))})).sort((a,b)=>b.d-a.d);
+   const band=ranked.slice(0,Math.max(1,Math.ceil(ranked.length*.16)));
+   anchors.push(band[Math.floor(random()*band.length)].p);
+  }
+ }
+ const ids=anchors.map((_,i)=>'difficulty-room-'+(i+1));
+ const assigned=new Map(),frontiers=anchors.map((a,i)=>{assigned.set(a.row+','+a.column,i);return new Set([a.row+','+a.column])});
+ const sizes=anchors.map(()=>1),target=total/count;
+ const neighbours=(r,c)=>[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([rr,cc])=>rr>=0&&rr<rows&&cc>=0&&cc<columns);
+ while(assigned.size<total){
+  const available=frontiers.map((set,i)=>({i,set,score:sizes[i]/target+random()*.22})).filter(x=>x.set.size).sort((a,b)=>a.score-b.score);
+  if(!available.length)throw new Error('Could not complete a connected room layout.');
+  const chosen=available[0],frontier=[...chosen.set],coord=frontier[Math.floor(random()*frontier.length)];
+  chosen.set.delete(coord);
+  const [r,c]=coord.split(',').map(Number);
+  for(const [rr,cc] of neighbours(r,c)){const k=rr+','+cc;if(!assigned.has(k))chosen.set.add(k)}
+  const next=neighbours(r,c).map(([rr,cc])=>rr+','+cc).filter(k=>!assigned.has(k));
+  if(!next.length)continue;
+  const k=next[Math.floor(random()*next.length)], [nr,nc]=k.split(',').map(Number);
+  assigned.set(k,chosen.i);sizes[chosen.i]++;
+  for(const [rr,cc] of neighbours(nr,nc)){const nk=rr+','+cc;if(!assigned.has(nk))chosen.set.add(nk)}
+ }
+ const modules=ids.map((id,i)=>({id,name:profile.names[i]||('Room '+(i+1)),rows:0,columns:0,row:anchors[i].row,column:anchors[i].column,turn:0,moduleId:'organic-room'}));
+ const cells=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
+  const index=assigned.get(r+','+c),id=ids[index];
+  cells.push({row:r,column:c,kind:'room',moduleIds:[id],roomIds:[id]});
+ }
+ const grid=Array.from({length:rows},(_,r)=>Array.from({length:columns},(_,c)=>cells[r*columns+c]||null));
+ return {schemaVersion:2,archetype:'organic-'+level,name:'MysteryGrid '+level.replace('-',' ')+' floor plan',rows,columns,modules,cells,grid,roomCount:count,sharedCellCount:0,corridorCellCount:0,seed:seed??null,roomSizes:sizes};
 }
 function catalog(){return Object.entries(ARCHETYPES).map(([id,x])=>({id,name:x.label,modules:x.parts.length}))}
-root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.2.0'});
+root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.3.0'});
 })(window);
