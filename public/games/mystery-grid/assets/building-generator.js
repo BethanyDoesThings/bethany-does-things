@@ -76,9 +76,8 @@ function buildForDifficulty(difficulty,seed){
   const second=splitH?{r:region.r+cut,c:region.c,h:region.h-cut,w:region.w}:{r:region.r,c:region.c+cut,h:region.h,w:region.w-cut};
   regions.splice(chosen.index,1,first,second);
  }
- // Give each room a slightly different outline by adding a small attached
- // alcove where it can be taken from a neighbouring room without creating
- // a narrow one-cell remnant. The core remains a solid rectangle.
+ // Keep every room as a solid, connected footprint with at least two cells
+ // in each dimension; this avoids isolated texture tiles and thin corridors.
  const cellsByRoom=regions.map((region,index)=>({region,index,cells:[]}));
  const owner=Array.from({length:rows},()=>Array(columns).fill(-1));
  regions.forEach((region,index)=>{for(let r=region.r;r<region.r+region.h;r++)for(let c=region.c;c<region.c+region.w;c++)owner[r][c]=index});
