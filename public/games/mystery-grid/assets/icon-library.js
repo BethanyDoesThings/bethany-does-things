@@ -824,16 +824,15 @@
   {
     "id": "flower-pot-large",
     "name": "Flower Pot Large",
-    "category": "decor",
-    "categoryName": "Decorative objects",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
     "glyph": "◆",
     "footprint": "1x1",
-    "room": "any",
+    "room": "outdoor",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "decor",
-      "any"
+      "outdoor"
     ],
     "image": "/assets/images/mystery-grid/icon-images/flower-pot-large.webp",
     "imageFile": "flower-pot-large.webp"
@@ -858,16 +857,15 @@
   {
     "id": "flowers",
     "name": "Flowers",
-    "category": "decor",
-    "categoryName": "Decorative objects",
+    "category": "outdoor",
+    "categoryName": "Outdoor objects",
     "glyph": "◆",
     "footprint": "1x1",
-    "room": "any",
+    "room": "outdoor",
     "rotatable": true,
     "enabledByDefault": true,
     "tags": [
-      "decor",
-      "any"
+      "outdoor"
     ],
     "image": "/assets/images/mystery-grid/icon-images/flowers.webp",
     "imageFile": "flowers.webp"
