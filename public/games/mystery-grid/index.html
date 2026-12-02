@@ -108,11 +108,12 @@ function ghostAt(index){const out=[];for(const [id,set] of ghostMarkers)if(set.h
 function renderBoard(){
  board.innerHTML='';
  const wrap=board.closest('.board-wrap'),shell=board.closest('.grid-shell');
- // Keep the Scene Map footprint identical at every difficulty. Only the
- // number of grid divisions changes, so higher difficulties use smaller tiles.
- const available=Math.max(240,Math.min(690,(wrap?.clientWidth||716)-50));
+ // Extra Hard gets a 2x Scene Map; the board wrapper provides scrolling
+ // so the larger tiles remain usable without changing other difficulties.
+ const available=selectedDifficulty==='extra-hard'?1380:Math.max(240,Math.min(690,(wrap?.clientWidth||716)-50));
+ if(wrap){wrap.style.maxHeight=selectedDifficulty==='extra-hard'?'760px':'';wrap.style.overflow='auto';}
  const gap=1,cellSize=(available-(game.columns-1)*gap)/game.columns;
- if(shell){shell.style.display='block';shell.style.width=available+'px';shell.style.maxWidth='100%';}
+ if(shell){shell.style.display='block';shell.style.width=available+'px';shell.style.maxWidth=selectedDifficulty==='extra-hard'?'none':'100%';}
  board.style.display='grid';
  board.style.gridTemplateColumns='repeat('+game.columns+',minmax(0,1fr))';
  board.style.gridTemplateRows='repeat('+game.rows+',minmax(0,1fr))';
