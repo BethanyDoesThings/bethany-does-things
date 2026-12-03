@@ -15,24 +15,28 @@ function generate(scene,characterLibrary,options={}){
  const pairRooms=rooms.filter(room=>room.availableCells.some(a=>room.availableCells.some(b=>b.row!==a.row&&b.column!==a.column)));
  if(!pairRooms.length)throw new Error('The scene needs at least one room with two free character positions.');
  if(rooms.length<5)throw new Error('The scene needs five usable rooms: one shared by the Target and Spy, plus four separate rooms.');
- const pairRoom=pick(pairRooms,random),otherRooms=rooms.filter(room=>room.id!==pairRoom.id);
- const soloRooms=[];while(soloRooms.length<4){const next=pick(otherRooms.filter(room=>!soloRooms.includes(room)),random);if(!next)throw new Error('Not enough separate rooms for all six associates.');soloRooms.push(next)}
- const selectedRoles=roles.length===6?roles.slice():[...roles].sort(()=>random()-.5).slice(0,6);
- const targetIndex=Math.floor(random()*6),spyIndex=(targetIndex+1+Math.floor(random()*5))%6;
- const assignments=Array(6);
+ let pairRoom=null,soloRooms=[],chosen=null;
  const shuffle=list=>[...list].sort(()=>random()-.5);
- const freeIndices=[0,1,2,3,4,5].filter(i=>i!==targetIndex&&i!==spyIndex);
- let chosen=null;
- const pairOptions=shuffle(pairRoom.availableCells).flatMap(a=>shuffle(pairRoom.availableCells.filter(b=>b!==a&&b.row!==a.row&&b.column!==a.column)).map(b=>[a,b]));
- for(const pair of pairOptions){
-  const usedRows=new Set(pair.map(c=>c.row)),usedColumns=new Set(pair.map(c=>c.column)),selected=[pair[0],pair[1]];
-  function placeSingles(index){
-   if(index===4)return true;
-   const room=soloRooms[index],candidates=shuffle(room.availableCells.filter(cell=>!usedRows.has(cell.row)&&!usedColumns.has(cell.column)));
-   for(const cell of candidates){usedRows.add(cell.row);usedColumns.add(cell.column);selected.push(cell);if(placeSingles(index+1))return true;selected.pop();usedRows.delete(cell.row);usedColumns.delete(cell.column)}
-   return false;
+ for(const candidatePairRoom of shuffle(pairRooms)){
+  const otherRooms=shuffle(rooms.filter(room=>room.id!==candidatePairRoom.id));
+  const pairOptions=shuffle(candidatePairRoom.availableCells).flatMap(a=>shuffle(candidatePairRoom.availableCells.filter(b=>b!==a&&b.row!==a.row&&b.column!==a.column)).map(b=>[a,b]));
+  for(const pair of pairOptions){
+   const usedRows=new Set(pair.map(c=>c.row)),usedColumns=new Set(pair.map(c=>c.column)),selected=[pair[0],pair[1]],selectedSoloRooms=[];
+   function placeSingles(index,availableRooms){
+    if(index===4)return true;
+    for(const room of shuffle(availableRooms)){
+     const candidates=shuffle(room.availableCells.filter(cell=>!usedRows.has(cell.row)&&!usedColumns.has(cell.column)));
+     for(const cell of candidates){
+      usedRows.add(cell.row);usedColumns.add(cell.column);selected.push(cell);selectedSoloRooms.push(room);
+      if(placeSingles(index+1,availableRooms.filter(candidate=>candidate.id!==room.id)))return true;
+      selectedSoloRooms.pop();selected.pop();usedRows.delete(cell.row);usedColumns.delete(cell.column);
+     }
+    }
+    return false;
+   }
+   if(placeSingles(0,otherRooms)){pairRoom=candidatePairRoom;soloRooms=selectedSoloRooms;chosen=selected;break;}
   }
-  if(placeSingles(0)){chosen=selected;break}
+  if(chosen)break;
  }
  if(!chosen)throw new Error('This building cannot fit six people without sharing any row or column. Generate another board or use a larger building.');
  assignments[targetIndex]={room:pairRoom,cell:chosen[0],relationship:'Target'};
