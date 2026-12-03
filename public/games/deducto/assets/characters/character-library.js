@@ -95,15 +95,17 @@
       (!options.gender||person.gender===options.gender)&&!excluded.has(person.id)
     );
     if(!pool.length)return null;
-    return pool[Math.floor(Math.random()*pool.length)];
+    const random=typeof options.random==='function'?options.random:Math.random;
+    return pool[Math.floor(random()*pool.length)];
   }
   function getRandomSet(count,options={}){
     const excluded=new Set(options.exclude||[]);
     const pool=getAll().filter(person=>
       (!options.gender||person.gender===options.gender)&&!excluded.has(person.id)
     );
+    const random=typeof options.random==='function'?options.random:Math.random;
     for(let i=pool.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
+      const j=Math.floor(random()*(i+1));
       [pool[i],pool[j]]=[pool[j],pool[i]];
     }
     return pool.slice(0,Math.max(0,count));
