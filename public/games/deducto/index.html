@@ -105,7 +105,7 @@ function renderCharacters(){
  document.querySelector('#check').disabled=Object.keys(engine.state.confirmed).length!==chars.length;
 }
 function renderBoard(){
- board.innerHTML='';
+ board.innerHTML='';renderBoard.seenRooms=new Set();
  cells.forEach((cell,index)=>{
   const el=document.createElement('button');el.type='button';el.className='cell';el.dataset.room=cell.roomId;el.dataset.index=index;
   if(!renderBoard.seenRooms.has(cell.roomId)){renderBoard.seenRooms.add(cell.roomId);const roomLabel=document.createElement('span');roomLabel.className='room-label';roomLabel.textContent=roomNames[cell.roomId];el.append(roomLabel);}
