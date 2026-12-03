@@ -35,5 +35,5 @@ function buildUniqueClues(scene,caseData,options={}){const people=caseData.peopl
  return {clues:candidates.map(c=>({...c,text:clueText(c,people,rooms,objects)})),validation,solution:{targetId:caseData.targetId,spyId:caseData.spyId,positions:Object.fromEntries(people.map(p=>[p.id,{row:p.row,column:p.column,roomId:p.roomId}]))},scope:'unique-character-role-room-and-exact-cell-placement'};
 }
 function validate(scene,caseData,clues,options){return solve(scene,caseData.people,clues,options);}
-root.MysteryGridClueEngine=Object.freeze({solve,buildUniqueClues,validate,version:'2.0.0'});
+root.MysteryGridClueEngine=Object.freeze({solve,buildUniqueClues,validate,version:'2.1.0'});
 })(window);
