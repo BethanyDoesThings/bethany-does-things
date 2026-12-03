@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17102b">
+<title>Deducto — Board Prototype | Bethany Does Things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#21152f;--panel:#281a38;--line:#76558c;--paper:#fffdf8;--muted:#d4c1e2;--pink:#f16bc8;--purple:#8a55bb;--green:#65d6a2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#56316f 0,transparent 35%),radial-gradient(ellipse at 90% 28%,#3b255d 0,transparent 34%),#100a1d;color:#fff;font:15px/1.5 Nunito,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:18px clamp(16px,3vw,42px);background:#08070b;border-bottom:1px solid #70458a}
+.brand{font-size:clamp(24px,3vw,34px);font-weight:1000;letter-spacing:.04em;color:#fff;text-decoration:none}.brand span{color:#62e5ff}
+header small{color:#d6c2e3;font-weight:800}
+main{width:min(1500px,96vw);margin:24px auto 50px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}.intro h1{margin:0;font-size:clamp(24px,3vw,36px)}.intro p{margin:4px 0 0;color:var(--muted)}.tag{padding:6px 11px;border:1px solid #b46bd0;border-radius:999px;color:#f5d8ff;font-size:12px;font-weight:900;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.8fr);gap:16px;align-items:start}
+.panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#261737f2,#170f25f5);box-shadow:0 12px 28px #05020b77}
+.panel h2{margin:0 0 10px;font-size:19px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:12px}
+.board-shell{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:26px auto;max-width:760px;margin:auto}
+.axis-x{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(6,1fr);text-align:center;color:#eee0fa;font-weight:900}.axis-y{grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(6,1fr);align-items:center;text-align:center;color:#eee0fa;font-weight:900}
+.board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));aspect-ratio:1;gap:2px;padding:2px;border:2px solid #120a1c;border-radius:8px;background:#100a19;touch-action:pan-y}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border:1px solid #7c7186;color:#2c1c37;font-size:clamp(18px,3vw,32px);font-weight:1000;cursor:pointer;user-select:none}
+.cell[data-room="library"]{background:#e8d6b6}.cell[data-room="study"]{background:#d9d1f1}.cell[data-room="conservatory"]{background:#c7e1d0}.cell[data-room="ballroom"]{background:#e6c7d9}.cell[data-room="dining"]{background:#d7d0b7}.cell[data-room="kitchen"]{background:#c8dce8}
+.cell:hover{outline:3px solid #fff;z-index:2}.cell .room-label{position:absolute;left:3px;top:2px;font-size:clamp(6px,.8vw,9px);font-weight:900;opacity:.62;pointer-events:none}
+.cell .portrait{width:82%;height:82%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #fff)}
+.cell .preview{opacity:.52}.cell .mark{font:bold clamp(20px,3vw,34px)/1 Arial;pointer-events:none}.cell .mark.auto{color:#c72e43;text-shadow:0 1px #fff}.cell .mark.manual{color:#38313e;text-shadow:0 1px #fff}.cell .multi{position:absolute;right:2px;bottom:0;font-size:9px;font-weight:900;color:#54266c}
+.cell.confirmed{outline:3px solid #3d986f;outline-offset:-4px;z-index:1}.cell.possible{outline:2px dashed #a447c6;outline-offset:-5px;z-index:1}.cell.holding{box-shadow:inset 0 0 0 4px #fff,0 0 14px #fff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:#e7d8ef;font-size:12px}.legend b{display:inline-flex;align-items:center;gap:5px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.side{display:grid;gap:14px}.character-list{display:grid;gap:8px}.character{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px;border:1px solid #624778;border-radius:12px;background:#21152f}.character.active{border-color:#f16bc8;box-shadow:0 0 0 2px #f16bc833}.character.placed{border-color:#4d9b79}.character img{width:50px;height:58px;object-fit:contain}.character strong{display:block;font-size:13px}.character small{display:block;color:#c9b7d7;font-size:11px}.character button{padding:7px 9px;border:1px solid #9b69b5;border-radius:8px;background:#392448;color:#fff;font:800 11px Nunito;cursor:pointer}.character button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{padding:10px 15px;border:1px solid #d27edc;border-radius:999px;background:linear-gradient(120deg,#8a42b4,#d43c9e);color:#fff;font:900 13px Nunito;cursor:pointer}.btn.secondary{background:#332343;border-color:#805a99}.btn:disabled{opacity:.4;cursor:not-allowed}
+.status{margin-top:12px;min-height:48px;padding:11px 13px;border:1px solid #63457b;border-radius:11px;background:#21152f;color:#eadcf2;font-weight:800}.status.good{border-color:#4aab83;background:#153126;color:#c8ffe4}.status.warn{border-color:#d89b4d;background:#362515;color:#ffe4bd}
+.help{margin-top:10px;color:#cdbbdc;font-size:12px}.help strong{color:#fff}.room-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}.room-key span{display:flex;align-items:center;gap:7px;color:#e8d9f1;font-size:11px}.swatch{width:13px;height:13px;border-radius:3px;border:1px solid #ffffff70}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.intro{align-items:flex-start;flex-direction:column}.tag{white-space:normal}}
+@media(max-width:520px){main{width:96vw;margin-top:14px}.panel{padding:10px}.character{grid-template-columns:44px minmax(0,1fr);}.character img{width:42px;height:50px}.character button{grid-column:2;justify-self:start}.cell .room-label{font-size:6px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">BETHANY <span>DOES THINGS</span></a><small>DEDUCTO · DEVELOPMENT PROTOTYPE</small></header>
+<main>
+  <div class="intro"><div><h1>Deducto — Board Prototype</h1><p>Stage 1: test character placement, confirmation and elimination rules.</p></div><span class="tag">FIXED TEST BOARD · NOT A LIVE CASE</span></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2>Investigation Board</h2><span class="muted">6 × 6 · Single floor</span></div>
+      <div class="board-shell"><div class="axis-x" id="axis-x"></div><div class="axis-y" id="axis-y"></div><div class="board" id="board" aria-label="Deducto test board"></div></div>
+      <div class="legend"><b><i style="background:#c7e1d0"></i> Room regions</b><b><i style="background:#fff;outline:2px dashed #a447c6"></i> Possible marker</b><b><i style="background:#c72e43"></i> Automatic red X</b><b><i style="background:#38313e"></i> Player X</b></div>
+      <div class="room-key" id="room-key"></div>
+      <p class="help"><strong>How to test:</strong> Select a character. Click cells to add/remove possible positions. Hold the left mouse button on a cell for 850 ms to confirm that position. Right-click a cell to toggle a player X. Use Unconfirm to move a confirmed character.</p>
+    </section>
+    <aside class="side">
+      <section class="panel"><h2>Characters</h2><p class="muted">Select one character to mark possible positions.</p><div class="character-list" id="characters"></div></section>
+      <section class="panel"><h2>Test Controls</h2><div class="actions"><button class="btn" id="check" disabled>Check Placements</button><button class="btn secondary" id="reset">Reset Board</button></div><div class="status" id="status" role="status" aria-live="polite">Select a character to begin placing possible positions.</div><p class="help">This prototype tests board interactions only. Clues, evidence, final victim reveal, culprit selection, timer and scoring will be added in later stages.</p></section>
+    </aside>
+  </div>
+</main>
+<script src="/games/mystery-grid/assets/character-library.js?v=1.0.2"></script>
+<script src="/games/deducto/board-engine.js?v=0.1.0"></script>
+<script>
+const chars=[
+{id:'poppy-wren',name:'Professor Poppy Wren',role:'Inventor',portrait:'inventor'},
+{id:'security-specialist',name:'Security Specialist',role:'Security',portrait:'security-specialist'},
+{id:'scientist',name:'Scientist',role:'Research',portrait:'scientist'},
+{id:'gardener',name:'Gardener',role:'Grounds',portrait:'gardener'},
+{id:'archivist',name:'Archivist',role:'Records',portrait:'archivist'},
+{id:'chef',name:'Chef',role:'Kitchen',portrait:'chef'}
+];
+const roomMap=[
+['library','library','library','study','study','study'],
+['library','library','library','study','study','study'],
+['conservatory','conservatory','conservatory','ballroom','ballroom','study'],
+['conservatory','conservatory','conservatory','ballroom','ballroom','ballroom'],
+['dining','dining','dining','dining','dining','kitchen'],
+['dining','dining','dining','dining','kitchen','kitchen']
+];
+const roomNames={library:'Library',study:'Study',conservatory:'Conservatory',ballroom:'Ballroom',dining:'Dining Room',kitchen:'Kitchen'};
+const solution={
+'poppy-wren':{row:0,column:0},
+'security-specialist':{row:1,column:1},
+'scientist':{row:2,column:2},
+'gardener':{row:3,column:3},
+'archivist':{row:4,column:4},
+'chef':{row:5,column:5}
+};
+const cells=roomMap.flatMap((row,r)=>row.map((roomId,c)=>({row:r,column:c,roomId,blocked:false})));
+const engine=window.DeductoBoardEngine.createEngine({rows:6,columns:6,cells,people:chars});
+let selectedId=chars[0].id,holdTimer=null,holdFired=false,holdingIndex=null;
+const board=document.querySelector('#board'),characterHost=document.querySelector('#characters'),status=document.querySelector('#status');
+const portrait=id=>{const img=document.createElement('img');img.alt=chars.find(p=>p.id===id)?.name||'Character';img.draggable=false;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(window.MysteryGridCharacters.renderSVG(chars.find(p=>p.id===id)?.portrait||id,{size:96}));return img;};
+function say(message,kind=''){status.className='status'+(kind?' '+kind:'');status.textContent=message;}
+function renderCharacters(){
+ characterHost.innerHTML='';
+ chars.forEach(person=>{
+  const card=document.createElement('div');card.className='character'+(selectedId===person.id?' active':'')+(engine.state.confirmed[person.id]?' placed':'');
+  card.append(portrait(person.id));
+  const info=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small');
+  name.textContent=person.name;
+  const placed=engine.state.confirmed[person.id];
+  meta.textContent=placed?'Confirmed at '+String.fromCharCode(65+placed.column)+(placed.row+1):(engine.state.possible[person.id]?.size||0)+' possible position(s)';
+  info.append(name,meta);card.append(info);
+  if(placed){const unconfirm=document.createElement('button');unconfirm.type='button';unconfirm.textContent='Unconfirm';unconfirm.addEventListener('click',()=>{engine.unconfirm(person.id);render();say(person.name+' is unconfirmed. Their automatic X exclusions have been recalculated.');});card.append(unconfirm);}
+  else{const select=document.createElement('button');select.type='button';select.textContent=selectedId===person.id?'Selected':'Select';select.addEventListener('click',()=>{selectedId=person.id;render();say('Selected '+person.name+'. Mark possible positions or hold a cell to confirm.');});card.append(select);}
+  characterHost.append(card);
+ });
+ document.querySelector('#check').disabled=Object.keys(engine.state.confirmed).length!==chars.length;
+}
+function renderBoard(){
+ board.innerHTML='';
+ cells.forEach((cell,index)=>{
+  const el=document.createElement('button');el.type='button';el.className='cell';el.dataset.room=cell.roomId;el.dataset.index=index;
+  const roomLabel=document.createElement('span');roomLabel.className='room-label';roomLabel.textContent=roomNames[cell.roomId];el.append(roomLabel);
+  const state=engine.status(index);
+  if(state.kind==='confirmed'){el.classList.add('confirmed');el.append(portrait(state.personId));}
+  else if(state.kind==='automatic-x'){const mark=document.createElement('span');mark.className='mark auto';mark.textContent='×';el.append(mark);}
+  else if(state.kind==='manual-x'){const mark=document.createElement('span');mark.className='mark manual';mark.textContent='×';el.append(mark);}
+  else if(state.kind==='possible'){el.classList.add('possible');const stack=document.createElement('span');stack.className='multi';stack.textContent=state.personIds.length>1?state.personIds.length+' marks':'';el.append(stack);}
+  el.addEventListener('pointerdown',event=>beginHold(event,index,el));
+  el.addEventListener('pointerup',event=>endHold(event,index));
+  el.addEventListener('pointerleave',cancelHold);
+  el.addEventListener('pointercancel',cancelHold);
+  el.addEventListener('contextmenu',event=>{event.preventDefault();const result=engine.toggleManualX(index);render();say(result.ok?'Player X updated.':'That cell is already occupied or automatically excluded.');});
+  board.append(el);
+ });
+}
+function render(){renderBoard();renderCharacters();}
+function beginHold(event,index,el){
+ if(event.button!==0||engine.state.confirmed[selectedId])return;
+ clearTimeout(holdTimer);holdFired=false;holdingIndex=index;el.classList.add('holding');
+ holdTimer=setTimeout(()=>{holdFired=true;const result=engine.confirm(selectedId,index);if(result.ok){render();say(chars.find(p=>p.id===selectedId).name+' confirmed. Other possible markers were cleared and automatic row/column Xs added.','good');}else{render();say(result.reason,'warn');}},850);
+}
+function endHold(event,index){
+ if(event.button!==0)return;clearTimeout(holdTimer);holdTimer=null;
+ if(!holdFired){const result=engine.togglePossible(selectedId,index);render();say(result.ok?'Possible position toggled.':'That cell is occupied or excluded by a confirmed character.',result.ok?'':'warn');}
+ holdingIndex=null;
+}
+function cancelHold(){if(holdTimer&&!holdFired){clearTimeout(holdTimer);holdTimer=null;holdingIndex=null;renderBoard();}}
+document.querySelector('#check').addEventListener('click',()=>{const result=engine.check(solution);say(result.message,result.ok?'good':'warn');});
+document.querySelector('#reset').addEventListener('click',()=>{engine.reset();selectedId=chars[0].id;render();say('Board reset. All placements and player X notes have been cleared.');});
+document.querySelector('#axis-x').innerHTML=['A','B','C','D','E','F'].map(x=>'<span>'+x+'</span>').join('');
+document.querySelector('#axis-y').innerHTML=[1,2,3,4,5,6].map(x=>'<span>'+x+'</span>').join('');
+document.querySelector('#room-key').innerHTML=Object.entries(roomNames).map(([id,name])=>'<span><i class="swatch" style="background:'+getComputedStyle(document.body).getPropertyValue('--room-'+id)+'"></i>'+name+'</span>').join('');
+render();
+</script>
+</body>
+</html>
