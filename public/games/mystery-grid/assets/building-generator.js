@@ -145,5 +145,5 @@ function buildForDifficulty(difficulty,seed){
  return {schemaVersion:3,archetype:'floorplan-'+level,name:'MysteryGrid '+level.replace('-',' ')+' floor plan',rows,columns,modules,cells,grid,roomCount,sharedCellCount:0,corridorCellCount:0,seed:seed??null,roomSizes:regions.map(x=>x.h*x.w)};
 }
 function catalog(){return Object.entries(ARCHETYPES).map(([id,x])=>({id,name:x.label,modules:x.parts.length}))}
-root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.5.0'});
+root.MysteryGridBuildingGenerator=Object.freeze({build,buildForDifficulty,catalog,modules:MODULES,version:'1.6.0'});
 })(window);
