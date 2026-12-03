@@ -15,6 +15,8 @@ function generate(scene,characterLibrary,options={}){
  const pairRooms=rooms.filter(room=>room.availableCells.some(a=>room.availableCells.some(b=>b.row!==a.row&&b.column!==a.column)));
  if(!pairRooms.length)throw new Error('The scene needs at least one room with two free character positions.');
  if(rooms.length<5)throw new Error('The scene needs five usable rooms: one shared by the Target and Spy, plus four separate rooms.');
+ const selectedRoles=roles.length===6?roles.slice():[...roles].sort(()=>random()-.5).slice(0,6);
+ const targetIndex=Math.floor(random()*6),spyIndex=(targetIndex+1+Math.floor(random()*5))%6,assignments=Array(6),freeIndices=[0,1,2,3,4,5].filter(i=>i!==targetIndex&&i!==spyIndex);
  let pairRoom=null,soloRooms=[],chosen=null;
  const shuffle=list=>[...list].sort(()=>random()-.5);
  for(const candidatePairRoom of shuffle(pairRooms)){
