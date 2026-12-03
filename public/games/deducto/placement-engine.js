@@ -16,10 +16,10 @@ function create(config){
  function rotateObject(id){
   const obj=objects.get(id);if(!obj)return {ok:false,reason:'Object not found.'};
   if(!obj.rotatable)return {ok:false,reason:'This object is fixed and cannot rotate.'};
-  const old=obj.cells.slice();old.forEach(i=>objectCells.delete(i));
-  const w=obj.width;obj.width=obj.height;obj.height=w;obj.rotation=(obj.rotation+90)%180;
+  const old=obj.cells.slice(),oldWidth=obj.width,oldHeight=obj.height,oldRotation=obj.rotation;old.forEach(i=>objectCells.delete(i));
+  obj.width=oldHeight;obj.height=oldWidth;obj.rotation=(oldRotation+90)%180;
   const next=footprintCells(obj);
-  if(!next||next.some(i=>objectCells.has(i))){obj.width=obj.height===obj.width?obj.width:obj.width;const h=obj.width;obj.width=obj.height;obj.height=h;obj.rotation=(obj.rotation+90)%180;old.forEach(i=>objectCells.set(i,id));obj.cells=old;return {ok:false,reason:'The rotated footprint does not fit in this room.'};}
+  if(!next||next.some(i=>objectCells.has(i))){obj.width=oldWidth;obj.height=oldHeight;obj.rotation=oldRotation;old.forEach(i=>objectCells.set(i,id));obj.cells=old;return {ok:false,reason:'The rotated footprint does not fit in this room.'};}
   obj.cells=next;next.forEach(i=>objectCells.set(i,id));return {ok:true,object:obj};
  }
  function occupantAt(i,except){return Object.entries(state.confirmed).find(([id,p])=>id!==except&&p.index===i);}
