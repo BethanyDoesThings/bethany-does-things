@@ -18,9 +18,9 @@ main{width:min(1500px,96vw);margin:24px auto 50px}
 .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.8fr);gap:16px;align-items:start}
 .panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#261737f2,#170f25f5);box-shadow:0 12px 28px #05020b77}
 .panel h2{margin:0 0 10px;font-size:19px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted);font-size:12px}
-.board-shell{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:26px auto;max-width:760px;margin:auto}
-.axis-x{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(6,1fr);text-align:center;color:#eee0fa;font-weight:900}.axis-y{grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(6,1fr);align-items:center;text-align:center;color:#eee0fa;font-weight:900}
-.board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));aspect-ratio:1;gap:2px;padding:2px;border:2px solid #120a1c;border-radius:8px;background:#100a19;touch-action:pan-y}
+.board-shell{display:block;max-width:760px;margin:auto}
+
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));aspect-ratio:1;gap:2px;padding:2px;border:2px solid #120a1c;border-radius:8px;background:#100a19;touch-action:pan-y}
 .cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border:1px solid #7c7186;color:#2c1c37;font-size:clamp(18px,3vw,32px);font-weight:1000;cursor:pointer;user-select:none}
 .cell[data-room="library"]{background:#e8d6b6}.cell[data-room="study"]{background:#d9d1f1}.cell[data-room="conservatory"]{background:#c7e1d0}.cell[data-room="ballroom"]{background:#e6c7d9}.cell[data-room="dining"]{background:#d7d0b7}.cell[data-room="kitchen"]{background:#c8dce8}
 .cell:hover{outline:3px solid #fff;z-index:2}.cell .room-label{position:absolute;left:3px;top:2px;font-size:clamp(6px,.8vw,9px);font-weight:900;opacity:.62;pointer-events:none}
@@ -43,7 +43,7 @@ main{width:min(1500px,96vw);margin:24px auto 50px}
   <div class="layout">
     <section class="panel">
       <div class="panel-head"><h2>Investigation Board</h2><span class="muted">6 × 6 · Single floor</span></div>
-      <div class="board-shell"><div class="axis-x" id="axis-x"></div><div class="axis-y" id="axis-y"></div><div class="board" id="board" aria-label="Deducto test board"></div></div>
+      <div class="board-shell"><div class="board" id="board" aria-label="Deducto test board"></div></div>
       <div class="legend"><b><i style="background:#c7e1d0"></i> Room regions</b><b><i style="background:#fff;outline:2px dashed #a447c6"></i> Possible marker</b><b><i style="background:#c72e43"></i> Automatic red X</b><b><i style="background:#38313e"></i> Player X</b></div>
       <div class="room-key" id="room-key"></div>
       <p class="help"><strong>How to test:</strong> Select a character. Click cells to add/remove possible positions. Hold the left mouse button on a cell for 850 ms to confirm that position. Right-click a cell to toggle a player X. Use Unconfirm to move a confirmed character.</p>
@@ -136,8 +136,6 @@ function endHold(event,index){
 function cancelHold(){if(holdTimer&&!holdFired){clearTimeout(holdTimer);holdTimer=null;holdingIndex=null;renderBoard();}}
 document.querySelector('#check').addEventListener('click',()=>{const result=engine.check(solution);say(result.message,result.ok?'good':'warn');});
 document.querySelector('#reset').addEventListener('click',()=>{engine.reset();selectedId=chars[0].id;render();say('Board reset. All placements and player X notes have been cleared.');});
-document.querySelector('#axis-x').innerHTML=['A','B','C','D','E','F'].map(x=>'<span>'+x+'</span>').join('');
-document.querySelector('#axis-y').innerHTML=[1,2,3,4,5,6].map(x=>'<span>'+x+'</span>').join('');
 const roomPalette={library:'#e8d6b6',study:'#d9d1f1',conservatory:'#c7e1d0',ballroom:'#e6c7d9',dining:'#d7d0b7',kitchen:'#c8dce8'};document.querySelector('#room-key').innerHTML=Object.entries(roomNames).map(([id,name])=>'<span><i class="swatch" style="background:'+roomPalette[id]+'"></i>'+name+'</span>').join('');
 render();
 </script>
