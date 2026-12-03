@@ -44,9 +44,38 @@ function build(options={}){
   }
  }
  const values=[...cells.values()],minRow=Math.min(...values.map(x=>x.row)),minCol=Math.min(...values.map(x=>x.column)),maxRow=Math.max(...values.map(x=>x.row)),maxCol=Math.max(...values.map(x=>x.column));
- const map=values.map(x=>({...x,row:x.row-minRow,column:x.column-minCol}));
+ let map=values.map(x=>({...x,row:x.row-minRow,column:x.column-minCol}));
+ const rows=maxRow-minRow+1,columns=maxCol-minCol+1;
+ // Blank cells are permitted only where the building footprint meets the
+ // exterior. Flood-fill empty cells from the board edge; any empty pocket
+ // that cannot reach the exterior is an enclosed internal void and must be
+ // converted into usable corridor space.
+ const occupied=new Set(map.map(cell=>cell.row+','+cell.column)),exterior=new Set(),queue=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
+  if(r!==0&&c!==0&&r!==rows-1&&c!==columns-1)continue;
+  const key=r+','+c;if(!occupied.has(key)&&!exterior.has(key)){exterior.add(key);queue.push([r,c])}
+ }
+ while(queue.length){
+  const [r,c]=queue.shift();
+  for(const [rr,cc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
+   const key=rr+','+cc;
+   if(rr>=0&&rr<rows&&cc>=0&&cc<columns&&!occupied.has(key)&&!exterior.has(key)){
+    exterior.add(key);queue.push([rr,cc]);
+   }
+  }
+ }
+ const internalVoids=[];
+ for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
+  const key=r+','+c;if(occupied.has(key)||exterior.has(key))continue;
+  const neighbours=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]
+   .map(([rr,cc])=>map.find(cell=>cell.row===rr&&cell.column===cc)).filter(Boolean);
+  const roomIds=[...new Set(neighbours.flatMap(cell=>cell.roomIds||[]))];
+  const moduleIds=[...new Set(neighbours.flatMap(cell=>cell.moduleIds||[]))];
+  internalVoids.push({row:r,column:c,kind:'corridor',moduleIds,roomIds:roomIds.length?roomIds:['internal-corridor']});
+ }
+ map=map.concat(internalVoids);
  const byCoord=new Map(map.map(x=>[x.row+','+x.column,x]));
- const rows=maxRow-minRow+1,columns=maxCol-minCol+1,grid=Array.from({length:rows},(_,r)=>Array.from({length:columns},(_,c)=>byCoord.get(r+','+c)||null));
+ const grid=Array.from({length:rows},(_,r)=>Array.from({length:columns},(_,c)=>byCoord.get(r+','+c)||null));
  return {schemaVersion:1,archetype:key,name:base.label,rows,columns,modules:modules.map(m=>({...m,row:m.r-minRow,column:m.c-minCol})),cells:map,grid,roomCount:new Set(map.flatMap(x=>x.roomIds)).size,sharedCellCount:map.filter(x=>x.kind==='shared').length,corridorCellCount:map.filter(x=>x.kind==='corridor').length,seed:options.seed??null};
 }
 
