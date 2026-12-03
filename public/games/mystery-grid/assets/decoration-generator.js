@@ -22,7 +22,7 @@ function generate(scene,theme,iconLibrary,options={}){
   if(spaces.length<4||!choices.length)continue;
   const density=roomTypeRules[room.roomType]?.objectDensity||'normal',base=spaces.length>=20?3:spaces.length>=9?2:1,count=Math.min(3,Math.max(0,base+(density==='busy'?1:density==='sparse'?-1:0))),used=new Set();
   for(let n=0;n<count;n++){
-   const available=choices.filter(item=>!used.has(item.id)),variety=available.length?available:choices,featuredChoices=variety.filter(item=>featured.has(item.id)),source=featuredChoices.length&&random()<.35?featuredChoices:variety,item=source[Math.floor(random()*source.length)];
+   const available=choices.filter(item=>!used.has(item.id)),variety=available.length?available:choices,featuredChoices=variety.filter(item=>featured.has(item.id)),occupiableChoices=variety.filter(item=>objectPool.find(entry=>entry.iconId===item.id)?.associateCanOccupy),singleOccupants=occupiableChoices.filter(item=>(footprintRules[item.id]||item.footprint||'1x1')==='1x1'),preferredOccupants=singleOccupants.length?singleOccupants:occupiableChoices,source=!decorations.some(object=>object.associateCanOccupy)&&preferredOccupants.length?preferredOccupants:(featuredChoices.length&&random()<.35?featuredChoices:variety),item=source[Math.floor(random()*source.length)];
    const dims=(footprintRules[item.id]||item.footprint||'1x1').split('x').map(Number),w0=allowMultiCell?Math.max(1,Math.min(4,dims[0]||1)):1,h0=allowMultiCell?Math.max(1,Math.min(4,dims[1]||1)):1,shapes=w0===h0?[[w0,h0]]:[[w0,h0],[h0,w0]],candidates=[];
    for(const anchor of spaces)for(const [w,h] of shapes){const covered=[];for(let dr=0;dr<h;dr++)for(let dc=0;dc<w;dc++){const cell=cellMap.get((anchor.row+dr)+','+(anchor.column+dc));if(!cell||cell.roomId!==room.id||cell.kind==='corridor'||cell.labelReserved||cell.objectId){covered.length=0;break}covered.push(cell)}if(covered.length===w*h)candidates.push({anchor,w,h,covered})}
    const fit=candidates.length?candidates[Math.floor(random()*candidates.length)]:null;if(!fit)continue;used.add(item.id);
@@ -32,5 +32,5 @@ function generate(scene,theme,iconLibrary,options={}){
  }
  scene.objectPool=objectPool;scene.decorations=decorations;scene.logicBlockers=[];scene.objects=decorations.slice();scene.summary={...(scene.summary||{}),objectCount:decorations.length,decorationCount:decorations.length,occupiedCellCount:scene.cells.filter(cell=>cell.decorationId).length};return scene;
 }
-root.MysteryGridDecorationGenerator=Object.freeze({generate,version:'1.0.0'});
+root.MysteryGridDecorationGenerator=Object.freeze({generate,version:'1.1.0'});
 })(window);
