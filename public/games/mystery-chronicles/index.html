@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17102b">
+<meta name="description" content="Mystery Chronicles — a collection of mysteries waiting to be solved.">
+<title>Mystery Chronicles | Bethany Does Things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#30234a;--purple:#6d42a0;--pink:#e94cae;--muted:#cdbbdc;--panel:#21152f;--line:#70458a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:15px/1.5 Nunito,system-ui,sans-serif;background:radial-gradient(ellipse at 10% 0%,#56316f 0,transparent 34%),radial-gradient(ellipse at 90% 28%,#3b255d 0,transparent 34%),#100a1d}
+.site-header{position:sticky;z-index:20;top:0;display:flex;align-items:center;justify-content:flex-start;gap:clamp(.6rem,1vw,1.25rem);height:92px;min-height:92px;padding:0 clamp(1rem,2.5vw,2.75rem);color:#fff;background:#08070b;border-bottom:1px solid rgb(225 75 255 / 22%);box-shadow:0 4px 22px rgb(0 0 0 / 28%)}
+.brand-link{position:absolute;z-index:3;top:0;left:clamp(1rem,2.5vw,2.75rem);display:inline-flex;align-items:flex-start;width:clamp(142.5px,10.5vw,180px);height:135px;text-decoration:none}
+.brand-logo{display:block;width:100%;max-height:135px;object-fit:contain;object-position:left center}
+.primary-nav{display:flex;flex:1 1 auto;align-items:center;justify-content:space-evenly;gap:0;min-width:0;margin-left:clamp(230px,15.5vw,260px)}
+.nav-link{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:84px;padding:0 .12rem;color:#f8f5fb;font-size:clamp(.88rem,.95vw,1.05rem);font-weight:800;text-decoration:none;white-space:nowrap;transition:color .18s ease}
+.nav-link:hover,.nav-link:focus-visible{color:#ff59c7}
+.nav-icon{font-size:1.4em;line-height:1}
+.tiktok-link{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:.65rem;min-height:62px;margin-left:auto;padding:.65rem .9rem;border:1px solid #ff83d8;border-radius:999px;color:#fff;background:linear-gradient(135deg,#ff65c5,#e6008e);box-shadow:0 3px 15px rgb(255 36 169 / 28%),inset 0 1px 0 rgb(255 255 255 / 35%);font-size:.92rem;font-weight:850;text-decoration:none;white-space:nowrap}
+.menu-toggle{display:none;width:64px;height:64px;padding:0;border:1px solid #8b3e9d;border-radius:14px;color:#fff;background:#21112b;font-size:2rem;cursor:pointer}
+main{width:min(1600px,96vw);margin:24px auto 60px}
+.operation-panel,.toolbar,.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#261737f2,#170f25f5);box-shadow:0 10px 28px #05020b66}
+.operation-panel{display:flex;align-items:center;min-height:86px;padding:16px 20px;margin-bottom:16px}
+.operation-label{display:flex;align-items:baseline;flex-wrap:wrap;gap:.42em;margin:0;color:#fff;font-size:clamp(22px,2.1vw,30px);font-weight:900;letter-spacing:.025em;line-height:1.2}
+.operation-title{color:#54e7ff;font-size:1.22em;font-weight:1000;text-shadow:0 0 10px #00cfff88,0 2px 2px #16051d}
+.toolbar{padding:14px;margin-bottom:16px}
+.action-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.btn{min-height:44px;padding:10px 14px;border:1px solid #c37bd5;border-radius:999px;color:#fff;background:linear-gradient(120deg,#8a42b4,#d43c9e);font:900 13px Nunito,system-ui,sans-serif;cursor:pointer}
+.btn.secondary{background:#332343;border-color:#805a99}
+.btn.test{border-color:#d9ad58;background:linear-gradient(120deg,#80602c,#b78636)}
+.btn:focus-visible,.difficulty-option:focus-visible,.scene-cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.preferences{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:13px;margin-top:13px;border-top:1px solid var(--line)}
+.preferences-label{min-width:170px;margin-right:auto}
+.preferences-label strong{display:block;font-size:13px}
+.preferences-label small{color:var(--muted)}
+.difficulty-options{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:8px;flex:1}
+.difficulty-option{min-height:40px;padding:8px 10px;border:1px solid #70458a;border-radius:10px;color:#f6eafa;background:linear-gradient(145deg,#382348,#241630);font:900 13px Nunito,system-ui,sans-serif;cursor:pointer}
+.difficulty-option.is-active{color:#fff;border-color:#ed70d0;background:linear-gradient(145deg,#873b91,#54265f);box-shadow:0 0 9px #d94bc544}
+.panel{padding:17px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.panel-head h2{font-size:19px;margin:0}
+.small{font-size:12px;color:#d4c1e2}
+.scene-frame{display:grid;place-items:center;min-height:420px;padding:20px;border:1px solid #63457b;border-radius:15px;background:#100a19}
+.scene-map{display:grid;grid-template-columns:repeat(6,minmax(44px,76px));width:min(100%,456px);aspect-ratio:1;border:2px solid #b8afbd}
+.scene-cell{display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid #766c7c;background:#c9c2ce;color:#342342;font-size:clamp(16px,2vw,24px);cursor:pointer}
+.scene-cell:nth-child(6n+1),.scene-cell:nth-child(6n+2),.scene-cell:nth-child(6n+3){background:#bcbac0}
+.scene-cell.selected{background:#a75ac8;color:#fff;box-shadow:inset 0 0 0 3px #fff}
+.status{min-height:48px;margin-top:14px;padding:12px 14px;border:1px solid #63457b;border-radius:12px;background:#21152f;color:#e9d9f2;font-weight:800}
+.status.good{border-color:#4aab83;color:#c8ffe4;background:#153126}
+.status.warn{border-color:#d89b4d;color:#ffe4bd;background:#362515}
+.prototype-note{margin:14px 2px 0;color:#cdbbdc;font-size:12px}
+@media(max-width:1450px){.site-header{height:auto;min-height:150px;gap:1rem;padding:8px 1.25rem}.brand-link{position:static;width:clamp(225px,22.5vw,322.5px);height:auto}.brand-logo{max-height:102px}.menu-toggle{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;margin-left:auto}.primary-nav{position:absolute;top:calc(100% + 1px);right:0;left:0;display:none;align-items:stretch;gap:0;padding:.6rem 1.25rem 1.25rem;margin:0;background:#08070b;border-bottom:1px solid #9135a6;box-shadow:0 14px 22px #0005}.primary-nav.is-open{display:flex;flex-direction:column}.nav-link{justify-content:flex-start;min-height:66px;padding:.5rem .8rem;font-size:1.25rem;gap:.75rem}.tiktok-link{min-height:58px;padding-inline:1.2rem;font-size:1.05rem}}
+@media(max-width:820px){.site-header{min-height:124px;padding:7px .9rem;gap:.65rem}.brand-link{width:min(34.5vw,225px)}.brand-logo{max-height:82.5px}.menu-toggle{width:56px;height:56px;font-size:1.8rem}.tiktok-link{min-height:50px;padding:.65rem .85rem;font-size:.88rem;gap:.35rem}.action-row{grid-template-columns:repeat(2,minmax(0,1fr))}.action-row .btn:last-child{grid-column:1/-1}}
+@media(max-width:600px){main{width:94vw;margin-top:17px}.panel{padding:12px}.scene-frame{min-height:300px;padding:10px}.preferences{align-items:stretch}.preferences-label{width:100%}.difficulty-options{grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:100%}}
+@media(max-width:480px){.site-header{min-height:104px;gap:.45rem;padding-inline:.65rem}.brand-link{width:min(32.25vw,180px)}.brand-logo{max-height:69px}.menu-toggle{width:48px;height:48px;font-size:1.55rem}.tiktok-link{min-height:44px;padding:.55rem .6rem;font-size:.72rem}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="brand-link" href="/" aria-label="Bethany Does Things home"><img class="brand-logo" src="/assets/images/branding/website-logo.png" alt="Bethany Does Things"></a>
+<button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><span aria-hidden="true">☰</span></button>
+<nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+<a class="nav-link" href="/"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
+<a class="nav-link" href="/#puzzle-room"><span class="nav-icon" aria-hidden="true">🧩</span>Puzzle Map</a>
+<a class="nav-link" href="/#challenge-board"><span class="nav-icon" aria-hidden="true">🏆</span>Challenge Board</a>
+<a class="nav-link" href="/#meet-bethany"><span class="nav-icon" aria-hidden="true">👤</span>Meet Bethany</a>
+<a class="nav-link" href="/#latest-things"><span class="nav-icon" aria-hidden="true">🎬</span>Latest Things</a>
+<a class="nav-link" href="/#get-in-touch"><span class="nav-icon" aria-hidden="true">✉</span>Get in Touch</a>
+</nav>
+<a class="tiktok-link" href="https://www.tiktok.com/@bethany.does.thing" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♪</span> Watch on TikTok <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+<section class="operation-panel" aria-live="polite"><h1 class="operation-label"><span>Operation:</span><span class="operation-title" id="operation-title">“New Operation”</span></h1></section>
+<section class="toolbar" aria-label="Game controls">
+<div class="action-row">
+<button class="btn" id="new-puzzle" type="button">New Puzzle</button>
+<button class="btn secondary" id="reset-puzzle" type="button">Reset Puzzle</button>
+<button class="btn secondary" id="clear-selections" type="button">Clear Selections</button>
+<button class="btn" id="check-puzzle" type="button">Check Puzzle</button>
+<button class="btn test" id="test-winner" type="button">Test Winner</button>
+</div>
+<div class="preferences">
+<div class="preferences-label"><strong>⚙ Game Preferences</strong><small>Choose your challenge</small></div>
+<div class="difficulty-options" role="group" aria-label="Difficulty">
+<button class="difficulty-option is-active" data-difficulty="easy" type="button" aria-pressed="true">Easy</button>
+<button class="difficulty-option" data-difficulty="standard" type="button" aria-pressed="false">Standard</button>
+<button class="difficulty-option" data-difficulty="hard" type="button" aria-pressed="false">Hard</button>
+<button class="difficulty-option" data-difficulty="extra-hard" type="button" aria-pressed="false">Extra Hard</button>
+</div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Scene Map</h2><span class="small" id="scene-instructions">Select a square to test the new page controls</span></div>
+<div class="scene-frame"><div class="scene-map" id="scene-map" aria-label="Prototype scene map"></div></div>
+<div class="status" id="game-status" role="status" aria-live="polite">Mystery Chronicles development page is ready. The game engine will be built independently from the original MysteryGrid.</div>
+<p class="prototype-note">Development prototype: this temporary scene map verifies page controls and state handling. Puzzle rules, clues, scene generation and solution checking will be implemented as separate systems.</p>
+</section>
+</main>
+<script src="./assets/operation-generator.js"></script>
+<script src="./assets/game-controller.js"></script>
+</body>
+</html>
