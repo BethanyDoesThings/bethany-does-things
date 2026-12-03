@@ -36,10 +36,10 @@ const roomRows=[
 ['library','library','library','library','study','study','study','study'],
 ['library','library','library','library','study','study','study','study'],
 ['hall','hall','hall','hall','hall','hall','hall','hall'],
-['garden','garden','garden','garden','hall','hall','hall','hall'],
-['garden','garden','garden','garden','hall','hall','hall','hall'],
-['garden','garden','garden','garden','study','study','study','study'],
-['garden','garden','garden','garden','study','study','study','study']
+['garden','garden','garden','garden','dining','dining','dining','dining'],
+['garden','garden','garden','garden','dining','dining','dining','dining'],
+['garden','garden','garden','garden','conservatory','conservatory','conservatory','conservatory'],
+['garden','garden','garden','garden','conservatory','conservatory','conservatory','conservatory']
 ];
 const cells=roomRows.flatMap((r,row)=>r.map((roomId,column)=>({row,column,roomId,floor:0})));
 const settings=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').objects||{}}catch{return {}}})();
@@ -51,7 +51,7 @@ const definitions=[
 {id:'double-bed',label:'Double bed',base:'2x2',row:0,column:0,roomId:'library',rotatable:true,defaultOccupy:true},
 {id:'sofa',label:'Sofa',base:'2x1',row:0,column:5,roomId:'study',rotatable:true,defaultOccupy:true},
 {id:'bookcase',label:'Bookcase',base:'1x2',row:4,column:0,roomId:'garden',rotatable:false,defaultOccupy:false},
-{id:'dining-table',label:'Dining table',base:'2x2',row:4,column:5,roomId:'hall',rotatable:false,defaultOccupy:false}
+{id:'dining-table',label:'Dining table',base:'2x2',row:4,column:5,roomId:'dining',rotatable:false,defaultOccupy:false}
 ];
 const engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
 const objectMeta={};
