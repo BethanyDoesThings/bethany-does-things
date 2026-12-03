@@ -22,7 +22,7 @@ main{width:min(1500px,96vw);margin:24px auto 50px}
 
 .board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));aspect-ratio:1;gap:2px;padding:2px;border:2px solid #120a1c;border-radius:8px;background:#100a19;touch-action:pan-y}
 .cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border:1px solid #7c7186;color:#2c1c37;font-size:clamp(18px,3vw,32px);font-weight:1000;cursor:pointer;user-select:none}
-.cell[data-room="library"]{background:#e8d6b6}.cell[data-room="study"]{background:#d9d1f1}.cell[data-room="conservatory"]{background:#c7e1d0}.cell[data-room="ballroom"]{background:#e6c7d9}.cell[data-room="dining"]{background:#d7d0b7}.cell[data-room="kitchen"]{background:#c8dce8}
+.cell[data-room="library"]{background:#e8d6b6}.cell[data-room="study"]{background:#d9d1f1}.cell[data-room="conservatory"]{background:#c7e1d0}.cell[data-room="ballroom"]{background:#e6c7d9}.cell[data-room="dining"]{background:#d7d0b7}.cell[data-room="kitchen"]{background:#c8dce8}.cell.room-edge-right{border-right:4px solid #30203e}.cell.room-edge-bottom{border-bottom:4px solid #30203e}
 .cell:hover{outline:3px solid #fff;z-index:2}.cell .room-label{position:absolute;left:3px;top:2px;font-size:clamp(6px,.8vw,9px);font-weight:900;opacity:.62;pointer-events:none}
 .cell .portrait{width:82%;height:82%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #fff)}
 .cell .preview{opacity:.52}.cell .mark{font:bold clamp(20px,3vw,34px)/1 Arial;pointer-events:none}.cell .mark.auto{color:#c72e43;text-shadow:0 1px #fff}.cell .mark.manual{color:#38313e;text-shadow:0 1px #fff}.cell .multi{position:absolute;right:2px;bottom:0;font-size:9px;font-weight:900;color:#54266c}.ghost-stack{display:flex;align-items:center;justify-content:center;width:100%;height:100%;pointer-events:none}.ghost-stack img{width:47%;height:72%;object-fit:contain;opacity:.58;margin:0 -8%;filter:drop-shadow(0 1px 2px #fff)}
@@ -108,6 +108,9 @@ function renderBoard(){
  board.innerHTML='';renderBoard.seenRooms=new Set();
  cells.forEach((cell,index)=>{
   const el=document.createElement('button');el.type='button';el.className='cell';el.dataset.room=cell.roomId;el.dataset.index=index;
+  const rightCell=cells[index+1],belowCell=cells[index+columns];
+  if(cell.column<columns-1&&rightCell&&rightCell.roomId!==cell.roomId)el.classList.add('room-edge-right');
+  if(cell.row<rows-1&&belowCell&&belowCell.roomId!==cell.roomId)el.classList.add('room-edge-bottom');
   if(!renderBoard.seenRooms.has(cell.roomId)){renderBoard.seenRooms.add(cell.roomId);const roomLabel=document.createElement('span');roomLabel.className='room-label';roomLabel.textContent=roomNames[cell.roomId];el.append(roomLabel);}
   const state=engine.status(index);
   if(state.kind==='confirmed'){el.classList.add('confirmed');el.append(portrait(state.personId));}
