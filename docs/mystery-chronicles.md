@@ -139,9 +139,19 @@ Keep the initial workflow portable and avoid requiring paid backend services for
 | 3 Dec 2026 | Both modes share the same underlying game engine, case format and validation system. |
 | 3 Dec 2026 | Use five separate libraries: Characters, Locations, Objects, Scenarios and Clues. |
 | 3 Dec 2026 | Character generation starts with a reusable character library plus randomized compatible attributes and backstories. Fully generated characters may be added later. |
-| 3 Dec 2026 | Operation: The Missing Microchip is the first reference investigation concept. |
+| 3 Dec 2026 | Operation: The Missing Microchip is the first reference investigation concept. |\n| 3 Dec 2026 | Mystery Grid Program – Design Specification v1.0 is the starting technical/gameplay reference; player-facing rules will be developed and tested separately. |\n| 3 Dec 2026 | Maintain a separate working draft of the Mystery Chronicles Official Playing Instructions and promote only agreed, playtested rules to the final guide. |
 
-## 9. Open design work
+
+
+## 10. Gameplay rules and official playing instructions
+
+The existing **Mystery Grid Program – Design Specification v1.0 (2 December 2026)** is the starting technical and gameplay reference for Mystery Chronicles. It provides the underlying scene, character, object, constraint, clue, solver and validation concepts. It is a design/technical specification, not a finished player instruction manual.
+
+A separate living draft is being developed at [Mystery Chronicles — Official Playing Instructions](mystery-chronicles-playing-instructions.md). We will use the specification as a foundation, discuss and adjust the player-facing rules during design, and playtest them with the first reference investigation. Only agreed and tested rules should be promoted to the final official instructions. The draft must clearly distinguish confirmed rules from open questions.
+
+The initial gameplay foundations include scene-based deduction, valid grid cells and named regions, explicit character placement and object occupancy rules, character attributes and eligibility, clues that map to formal constraints, and a unique provable answer for standard single-answer cases. The player interaction details remain to be designed.
+
+## 11. Open design work
 
 These items are intentionally undecided and should be filled in as the project develops.
 
