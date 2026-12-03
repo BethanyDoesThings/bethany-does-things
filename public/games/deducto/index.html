@@ -108,9 +108,9 @@ function renderBoard(){
  board.innerHTML='';renderBoard.seenRooms=new Set();
  cells.forEach((cell,index)=>{
   const el=document.createElement('button');el.type='button';el.className='cell';el.dataset.room=cell.roomId;el.dataset.index=index;
-  const rightCell=cells[index+1],belowCell=cells[index+columns];
-  if(cell.column<columns-1&&rightCell&&rightCell.roomId!==cell.roomId)el.classList.add('room-edge-right');
-  if(cell.row<rows-1&&belowCell&&belowCell.roomId!==cell.roomId)el.classList.add('room-edge-bottom');
+  const rightCell=cells[index+1],belowCell=cells[index+roomMap[0].length];
+  if(cell.column<roomMap[0].length-1&&rightCell&&rightCell.roomId!==cell.roomId)el.classList.add('room-edge-right');
+  if(cell.row<roomMap.length-1&&belowCell&&belowCell.roomId!==cell.roomId)el.classList.add('room-edge-bottom');
   if(!renderBoard.seenRooms.has(cell.roomId)){renderBoard.seenRooms.add(cell.roomId);const roomLabel=document.createElement('span');roomLabel.className='room-label';roomLabel.textContent=roomNames[cell.roomId];el.append(roomLabel);}
   const state=engine.status(index);
   if(state.kind==='confirmed'){el.classList.add('confirmed');el.append(portrait(state.personId));}
