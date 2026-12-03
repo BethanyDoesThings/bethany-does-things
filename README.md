@@ -18,7 +18,7 @@ public/
 │       ├── brand/
 │       ├── bethany/
 │       ├── dogs/ (auggie/, rucca/)
-│       ├── puzzles/ (train-track/, murdoku/, mini-jigsaws/, diamond-art/, crime-puzzle-books/)
+│       ├── puzzles/ (train-track/, mystery-chronicles/, mini-jigsaws/, diamond-art/, crime-puzzle-books/)
 │       ├── galleries/
 │       ├── events/
 │       └── blog/
@@ -31,7 +31,7 @@ docs/                      # Architecture, design decisions and operating notes
 ## Puzzle categories
 
 1. Train Track
-2. Murdoku
+2. Mystery Chronicles
 3. Mini Jigsaws
 4. Diamond Art
 5. Crime Puzzle Books
