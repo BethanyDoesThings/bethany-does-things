@@ -185,7 +185,7 @@ function fillCoverageCells(){
   const result=engine.placeObject(spec);
   if(result.ok){objectMeta[id]={...spec,cells:result.object.cells,image:item.image,valid:true};usedIds.add(item.id);filled++;}
  }
- const remaining=cells.filter((cell,index)=>!engine.objectCells.has(index)&&engine.status(index).kind==='empty').length;
+ const remaining=cells.filter((cell,index)=>!reserved.has(index)&&!engine.objectCells.has(index)&&engine.status(index).kind==='empty').length;
  return {filled,remaining,pending:false};
 }
 function updateCoverageAfterPlacement(){
