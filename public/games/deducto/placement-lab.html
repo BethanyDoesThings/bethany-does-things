@@ -55,6 +55,7 @@ const definitions=[
 ];
 let engine;
 let objectMeta={};
+let puzzleLayoutSnapshot=[];
 const instantWinnerSolution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];
 function buildPuzzle(randomize=false){
  engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
@@ -85,6 +86,19 @@ function buildPuzzle(randomize=false){
  });
  fillStartingSceneProps(randomize);
 }
+function capturePuzzleLayout(){
+ puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
+}
+function restorePuzzleLayout(){
+ engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
+ objectMeta={};
+ puzzleLayoutSnapshot.forEach(saved=>{
+  const spec={id:saved.id,label:saved.label,row:saved.row,column:saved.column,width:saved.width,height:saved.height,roomId:saved.roomId,rotation:saved.rotation||0,occupiable:!!saved.occupiable,rotatable:!!saved.rotatable};
+  const result=engine.placeObject(spec);
+  if(result.ok)objectMeta[saved.id]={...saved,cells:result.object.cells};
+  else console.error('Could not restore puzzle object:',saved.id,result.reason);
+ });
+}
 let selected=people[0].id,hold=null,fired=false,solutionRevealed=false;
 const $=s=>document.querySelector(s),status=$('#status');
 function say(t){status.textContent=t}
@@ -112,8 +126,8 @@ function fillStartingSceneProps(randomize=false){
 }
 $('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. The non-occupiable scene props were present from the start.');};
 function generateCharacterProfiles(){const profiles=window.DeductoCharacterProfiles.generateSet(people.length,window.DeductoCharacters);people.forEach((person,index)=>{const profile=profiles[index];person.name=profile.name;person.occupation=profile.occupation;person.gender=profile.gender;person.spriteId=profile.spriteId;});}
-$('#newPuzzle').onclick=()=>{engine.reset();buildPuzzle(true);solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with six new character identities, occupations and portraits. Furniture and blocking scene objects have also been repositioned.');};
-$('#resetPuzzle').onclick=()=>{engine.reset();buildPuzzle(false);solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: original test-board layout and starting object positions restored.');};
+$('#newPuzzle').onclick=()=>{buildPuzzle(true);capturePuzzleLayout();solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with six new character identities, occupations and portraits. Furniture and blocking scene objects have also been repositioned.');};
+$('#resetPuzzle').onclick=()=>{restorePuzzleLayout();solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: all character markers and Xs cleared. The same characters, object positions and orientations have been restored.');};
 $('#showLabels').onchange=renderBoard;
-window.DeductoCharacters.ready.then(()=>{buildPuzzle(false);generateCharacterProfiles();render();say('Character library ready: six unique character identities, occupations and portraits generated. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
+window.DeductoCharacters.ready.then(()=>{buildPuzzle(false);capturePuzzleLayout();generateCharacterProfiles();render();say('Character library ready: six unique character identities, occupations and portraits generated. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
 </script></body></html>
