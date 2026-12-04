@@ -121,7 +121,14 @@ function buildPuzzle(randomize=false){
  definitions=randomize?randomDefinitions():defaultDefinitions;
  engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
  objectMeta={};
- const reserved=new Set(instantWinnerSolution.map(([,index])=>index));
+ // Reserve each character's solution cell AND its complete row/column exclusion lines.
+ // Those cells become the fictional automatic-X marks during play, so objects must never occupy them.
+ const reserved=new Set();
+ instantWinnerSolution.forEach(([,index])=>{
+  const solutionCell=cells[index];
+  if(!solutionCell)return;
+  cells.forEach((cell,i)=>{if(i===index||cell.row===solutionCell.row||cell.column===solutionCell.column)reserved.add(i)});
+ });
  definitions.forEach(d=>{
   const sourceId=d.sourceId||d.id,meta=icon(d.iconId||(d.id==='bookcase'?'bookshelf':d.id))||{},size=dims(sourceId,d.base);
   const occupiable=Object.prototype.hasOwnProperty.call(occupancy,sourceId)?!!occupancy[sourceId]:d.defaultOccupy;
