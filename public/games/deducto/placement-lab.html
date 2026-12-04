@@ -138,9 +138,9 @@ function buildPuzzle(randomize=false){
    const chosen=candidates.find(p=>{for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++)if(engine.objectCells.has((p.row+y)*8+p.column+x))return false;return true;});
    if(chosen){row=chosen.row;column=chosen.column;}else{return;}
   }
-  const spec={...d,row,column,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};
+  const spec={...d,row,column,...size,rotation:0,occupiable,rotatable:meta.rotatable??d.rotatable};
   const result=engine.placeObject(spec);
-  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??(['single-bed','stepping-stone','bookshelf','bookcase'].includes(sourceId)?90:size.height>size.width?90:(result.object?.rotation||0)),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
+  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??0,cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
  fillStartingSceneProps(randomize);
 }
