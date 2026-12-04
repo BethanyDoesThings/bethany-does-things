@@ -60,7 +60,7 @@ function generateRoomLayout(){
 }
 const settings=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').objects||{}}catch{return {}}})();
 const occupancy=settings.associateOccupancy||{};
-const footprint={...(settings.footprints||{}),'stepping-stone':'1x2','bookshelf':'2x1','bookcase':'2x1'};settings.footprints=footprint;
+const footprint={...(settings.footprints||{}),'single-bed':'1x2','stepping-stone':'1x2','bookshelf':'1x2','bookcase':'1x2'};settings.footprints=footprint;
 const icon=(id)=>window.DeductoIcons?.get?.(id)||window.DeductoIcons?.items?.find(x=>x.id===id);
 function dims(id,base){const v=footprint[id]||base;const [w,h]=String(v).split('x').map(Number);return{width:w||1,height:h||1}}
 const defaultDefinitions=[
