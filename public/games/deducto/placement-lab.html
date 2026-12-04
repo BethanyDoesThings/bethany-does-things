@@ -55,7 +55,7 @@ const definitions=[
 ];
 const engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
 const objectMeta={};
-definitions.forEach(d=>{const meta=icon(d.id==='bookcase'?'bookshelf':d.id)||{};const size=dims(d.id,d.base);const occupiable=Object.prototype.hasOwnProperty.call(occupancy,d.id)?!!occupancy[d.id]:d.defaultOccupy;const spec={...d,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};const result=engine.placeObject(spec);objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.id==='bookcase'?180:(result.object?.rotation||0),cells:result.object?.cells||[],image:meta.image,valid:result.ok};});
+definitions.forEach(d=>{const meta=icon(d.id==='bookcase'?'bookshelf':d.id)||{};const size=dims(d.id,d.base);const occupiable=Object.prototype.hasOwnProperty.call(occupancy,d.id)?!!occupancy[d.id]:d.defaultOccupy;const spec={...d,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};const result=engine.placeObject(spec);objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.id==='bookcase'?270:(result.object?.rotation||0),cells:result.object?.cells||[],image:meta.image,valid:result.ok};});
 let selected=people[0].id,hold=null,fired=false,solutionRevealed=false;
 const $=s=>document.querySelector(s),status=$('#status');
 function say(t){status.textContent=t}
