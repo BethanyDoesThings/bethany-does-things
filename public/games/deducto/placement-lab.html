@@ -21,7 +21,7 @@ header{padding:16px 3vw;background:#08070b;border-bottom:1px solid var(--line);f
 <section class="panel"><h2>Furniture & scene objects</h2><div id="objects" class="list"></div><div class="muted">Object settings are loaded from the existing Preparation Lab rules when available. The test fixture displays representative furniture footprints.</div></section>
 <section class="panel"><h2>Test controls</h2><div class="actions"><button id="validate">Validate room rule</button><button id="reset" class="secondary">Reset placements</button></div><div id="status" class="status" role="status">Select a character, then click a cell to mark a possibility or hold for 850 ms to confirm.</div><div class="settings"><label><input id="showLabels" type="checkbox" checked> Show room labels</label></div></section>
 </aside></div></main>
-<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.0"></script><script src="/games/deducto/placement-engine.js?v=0.1.1"></script><script src="/games/deducto/room-generator.js?v=1.0.0"></script>
+<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/icon-library.js?v=1.0.0"></script><script src="/games/deducto/placement-engine.js?v=0.1.1"></script><script src="/games/deducto/room-generator.js?v=1.0.0"></script>
 <script>
 const people=[
 {id:'poppy',name:'Professor Poppy Wren',spriteId:null},
@@ -61,7 +61,7 @@ function generateRoomLayout(){
 const settings=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').objects||{}}catch{return {}}})();
 const occupancy=settings.associateOccupancy||{};
 const footprint={...(settings.footprints||{}),'stepping-stone':'1x2','bookshelf':'2x1','bookcase':'2x1'};settings.footprints=footprint;
-const icon=(id)=>window.MysteryGridIcons?.get?.(id)||window.MysteryGridIcons?.items?.find(x=>x.id===id);
+const icon=(id)=>window.DeductoIcons?.get?.(id)||window.DeductoIcons?.items?.find(x=>x.id===id);
 function dims(id,base){const v=footprint[id]||base;const [w,h]=String(v).split('x').map(Number);return{width:w||1,height:h||1}}
 const defaultDefinitions=[
 {id:'double-bed',label:'Double bed',base:'2x2',row:0,column:0,roomId:'library',rotatable:true,defaultOccupy:true},
@@ -86,7 +86,7 @@ function defaultAllowedRoomTypes(item){
  const match=known.find(id=>(id+' '+id.replaceAll('-',' ')).includes(value)&&value);return match?[match]:known;
 }
 function randomDefinitions(){
- const library=window.MysteryGridIcons?.items||[];
+ const library=window.DeductoIcons?.items||[];
  const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
  const roomGroups=new Map();cells.forEach((cell,i)=>{if(!roomGroups.has(cell.roomId))roomGroups.set(cell.roomId,[]);roomGroups.get(cell.roomId).push(i)});
  const chosen=[],usedGlobal=new Set();
@@ -188,7 +188,7 @@ function clearCoverageFillers(){Object.keys(objectMeta).filter(id=>id.startsWith
 function fillCoverageCells(){
  clearCoverageFillers();
  const reserved=new Set(instantWinnerSolution.map(([,index])=>index));
- const library=window.MysteryGridIcons?.items||[];
+ const library=window.DeductoIcons?.items||[];
  const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
  const usedIds=new Set(Object.values(objectMeta).map(o=>o.sourceId||o.iconId||o.id));
  let filled=0;
