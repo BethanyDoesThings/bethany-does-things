@@ -65,26 +65,26 @@ function renderObjects(){const host=$('#objects');host.innerHTML='';definitions.
 function renderBoard(){const host=$('#board');host.innerHTML='';const labelledRooms=new Set();cells.forEach((c,i)=>{const b=document.createElement('button');b.className='cell';b.dataset.room=c.roomId;const row=Math.floor(i/8),col=i%8;if(row===0||cells[i-8]?.roomId!==c.roomId)b.classList.add('room-top');if(col===0||cells[i-1]?.roomId!==c.roomId)b.classList.add('room-left');const oid=engine.objectCells.get(i),obj=oid&&objectMeta[oid];if(obj)b.classList.add('object');const state=engine.status(i);if(state.kind==='confirmed'){b.classList.add('confirmed');b.append(portrait(state.personId))}else if(state.kind==='automatic-x'){b.innerHTML='<span class="mark auto">×</span>'}else if(state.kind==='manual-x'){b.innerHTML='<span class="mark manual">×</span>'}else if(state.kind==='possible'){b.classList.add('possible');const stack=document.createElement('span');stack.className='possible-stack';state.personIds.forEach(personId=>{const marker=portrait(personId);marker.className='possible-marker';stack.append(marker)});b.append(stack)}if($('#showLabels').checked&&!labelledRooms.has(c.roomId)&&!engine.objectCells.has(i)){labelledRooms.add(c.roomId);const small=document.createElement('span');small.className='small';small.textContent=c.roomId.toUpperCase();b.append(small)}b.oncontextmenu=e=>{e.preventDefault();const r=engine.toggleManualX(i);say(r.ok?'Player X toggled.':r.reason)};b.onpointerdown=e=>{if(e.button!==0||engine.state.confirmed[selected])return;fired=false;hold=setTimeout(()=>{fired=true;const r=engine.confirm(selected,i);say(r.ok?'Character confirmed.':r.reason);render()},850)};b.onpointerup=e=>{if(e.button!==0)return;clearTimeout(hold);if(!fired){const r=engine.togglePossible(selected,i);say(r.ok?'Possible position toggled.':r.reason);render()}};b.onpointerleave=()=>clearTimeout(hold);host.append(b)});const overlay=document.createElement('div');overlay.className='object-overlay';Object.values(objectMeta).forEach(obj=>{if(!obj?.cells?.length||!obj.image)return;const indexes=obj.cells;const rows=indexes.map(i=>Math.floor(i/8)),cols=indexes.map(i=>i%8);const top=Math.min(...rows),left=Math.min(...cols),height=Math.max(...rows)-top+1,width=Math.max(...cols)-left+1;const art=document.createElement('div');art.className='object-art'+(obj.rotation===90?' rotated':'');art.style.gridRow=(top+1)+' / span '+height;art.style.gridColumn=(left+1)+' / span '+width;if(obj.rotation===90){art.style.setProperty('--rotated-image-width',(height/width*100)+'%');art.style.setProperty('--rotated-image-height',(width/height*100)+'%')}const img=document.createElement('img');img.alt=obj.label;img.src=obj.image;art.append(img);overlay.append(art)});host.append(overlay)}
 function render(){renderBoard();renderPeople();renderObjects()}
 $('#validate').onclick=()=>{const r=engine.validateFinal();say(r.reason)};
-$('#reset').onclick=()=>{clearSceneFillers();engine.reset();solutionRevealed=false;render();say('All character placements and temporary scene fillers cleared.')};
+$('#reset').onclick=()=>{engine.reset();solutionRevealed=false;render();say('Character placements cleared. Scene props remain in place.')};
 function clearSceneFillers(){Object.keys(objectMeta).filter(id=>id.startsWith('scene-')).forEach(id=>{engine.removeObject(id);delete objectMeta[id];});}
-function fillRemainingSquaresWithProps(){
- const propIds=['potted-plant','flower-vase','globe','wall-clock','books','magnifying-glass','candle','flashlight'];
- let propIndex=0,filled=0;
- cells.forEach((cell,index)=>{
-  if(engine.objectCells.has(index)||engine.status(index).kind!=='empty')return;
-  let meta=null,id=null;
-  for(let tries=0;tries<propIds.length;tries++){
-   const candidate=propIds[propIndex++%propIds.length];
-   meta=icon(candidate);if(meta){id=candidate;break;}
-  }
-  if(!id||!meta)return;
+function fillStartingSceneProps(){
+ const props=[
+  {id:'potted-plant',index:24},
+  {id:'flower-vase',index:30},
+  {id:'globe',index:56},
+  {id:'wall-clock',index:62}
+ ];
+ let filled=0;
+ props.forEach(({id,index})=>{
+  if(engine.objectCells.has(index))return;
+  const cell=cells[index],meta=icon(id);if(!cell||!meta)return;
   const spec={id:'scene-'+id+'-'+index,label:meta.name||id,width:1,height:1,row:cell.row,column:cell.column,roomId:cell.roomId,rotatable:false,occupiable:false};
   const result=engine.placeObject(spec);
   if(result.ok){objectMeta[spec.id]={...spec,cells:result.object.cells,image:meta.image,rotation:0,valid:true};filled++;}
  });
  return filled;
 }
-$('#instantWinner').onclick=()=>{clearSceneFillers();engine.reset();solutionRevealed=false;const solution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];for(const [personId,index] of solution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}const filled=fillRemainingSquaresWithProps();selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. '+filled+' remaining empty squares filled with non-occupiable scene objects.');};
+$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;const solution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];for(const [personId,index] of solution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. The non-occupiable scene props were present from the start.');};
 $('#showLabels').onchange=renderBoard;
-window.DeductoCharacters.ready.then(()=>{const sprites=window.DeductoCharacters.getRandomSet(people.length);people.forEach((person,index)=>{person.spriteId=sprites[index]?.id||null});render();say('Character library ready: 50 sprites loaded. Six unique characters selected for this placement test. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
+window.DeductoCharacters.ready.then(()=>{fillStartingSceneProps();const sprites=window.DeductoCharacters.getRandomSet(people.length);people.forEach((person,index)=>{person.spriteId=sprites[index]?.id||null});render();say('Character library ready: 50 sprites loaded. Six unique characters selected for this placement test. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
 </script></body></html>
