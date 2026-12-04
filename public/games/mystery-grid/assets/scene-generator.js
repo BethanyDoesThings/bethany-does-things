@@ -12,7 +12,13 @@ function make(building,theme,iconLibrary,options={}){
  modules.forEach((module,index)=>{
   const makeOutdoor=modules.length>=4&&random()<0.28;
   const outdoor=makeOutdoor;
-  const name=outdoor?outdoorNames[Math.floor(random()*outdoorNames.length)]:(names[index%names.length]||('Room '+(index+1))),id='room-'+module.id;
+  let name=outdoor?outdoorNames[Math.floor(random()*outdoorNames.length)]:(names[index%names.length]||('Room '+(index+1)));
+  if(rooms.some(room=>room.name===name)){
+   const base=name,suffixes=['Annex','Extension','Wing','Suite'];
+   const suffix=suffixes.find(value=>!rooms.some(room=>room.name===base+' '+value));
+   name=suffix?base+' '+suffix:base+' '+(index+1);
+  }
+  const id='room-'+module.id;
   if(outdoor)outdoorModules.add(module.id);
   roomByModule.set(module.id,id);
   rooms.push({id,name,moduleId:module.id,moduleName:module.name,area:0,objectIds:[],environment:outdoor?'outdoor':'indoor'});
