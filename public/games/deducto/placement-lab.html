@@ -60,6 +60,7 @@ let puzzleLayoutSnapshot=[];
 const instantWinnerSolution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const ROOM_TYPE_BY_ID={library:'library',study:'study',hall:'entry',garden:'garden',dining:'dining-room',conservatory:'conservatory'};
+function itemCanBeOccupied(item){return Object.prototype.hasOwnProperty.call(occupancy,item.id)?!!occupancy[item.id]:/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase());}
 function defaultAllowedRoomTypes(item){
  const value=String(item.room||'').toLowerCase();
  const known=['study','bedroom','museum','library','kitchen','living-room','dining-room','bathroom','gallery','entry','utility','warehouse','garden','courtyard','conservatory','corridor','outdoor-areas'];
@@ -78,11 +79,11 @@ function randomDefinitions(){
    if(!item?.id||!item.image||usedGlobal.has(item.id)||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
    const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
    if(!eligible.includes(roomType))return false;
-   if(occupancy[item.id]===true||/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase()))return false;
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
    if(settings.allowMultiCell===false&&(w>1||h>1))return false;
    return indices.length>=w*h;
   }));
+  pool.sort((a,b)=>Number(itemCanBeOccupied(b))-Number(itemCanBeOccupied(a)));
   let added=0;
   for(const item of pool){
    if(added>=count)break;
@@ -90,7 +91,7 @@ function randomDefinitions(){
    const canFit=indices.some(index=>{const row=Math.floor(index/8),col=index%8;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const rr=row+y,cc=col+x;if(rr>=8||cc>=8||cells[rr*8+cc]?.roomId!==roomId)return false;}return true;});
    if(!canFit)continue;
    added++;usedGlobal.add(item.id);
-   chosen.push({id:'object-'+roomId+'-'+item.id,label:item.name,sourceId:item.id,iconId:item.id,base:item.footprint||'1x1',row:0,column:0,roomId,rotatable:!!item.rotatable,defaultOccupy:/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase())});
+   chosen.push({id:'object-'+roomId+'-'+item.id,label:item.name,sourceId:item.id,iconId:item.id,base:item.footprint||'1x1',row:0,column:0,roomId,rotatable:!!item.rotatable,defaultOccupy:itemCanBeOccupied(item)});
   }
  }
  return chosen;
