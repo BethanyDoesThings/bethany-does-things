@@ -103,7 +103,7 @@ if(r.roomTypes)renderRoomTypeRules(r.roomTypes);if(b.exteriorWallTextures)render
 ['allowOverlaps','requireCorridors','allowMultipleWings','allowIrregular'].forEach(id=>tick(id,b[id]));
 
 if(a.enabledRoles)renderRoleLibrary(a.enabledRoles);
-if(o.roomTypeEligibility)objectRoomTypeRules=o.roomTypeEligibility;if(o.footprints)objectFootprintRules=o.footprints;if(o.associateOccupancy)objectOccupancyRules=o.associateOccupancy;renderObjectLibrary();[['objectsOccupy','occupyCells'],['objectsBlock','blockCharacterPlacement'],['objectsClues','allowClueReferences'],['allowLargeObjects','allowMultiCell']].forEach(([id,k])=>tick(id,o[k]));
+if(o.roomTypeEligibility)objectRoomTypeRules=o.roomTypeEligibility;if(o.footprints)objectFootprintRules={...o.footprints,bookshelf:'2x1','stepping-stone':'1x2'};else objectFootprintRules={bookshelf:'2x1','stepping-stone':'1x2'};if(o.associateOccupancy)objectOccupancyRules=o.associateOccupancy;renderObjectLibrary();[['objectsOccupy','occupyCells'],['objectsBlock','blockCharacterPlacement'],['objectsClues','allowClueReferences'],['allowLargeObjects','allowMultiCell']].forEach(([id,k])=>tick(id,o[k]));
 if(cl.enabledTypes)$('clueTypes').querySelectorAll('input').forEach(x=>x.checked=cl.enabledTypes.includes(x.value));set('clueComplexity',cl.complexity);set('hintCount',cl.hints);
 [['requireUnique','requireUniqueSolution'],['validateTargetSpy','validateTargetSpyIndependently'],['validateRoomPair','validateSharedRoom'],['validateClues','verifyClues'],['rejectDirectAnswers','rejectDirectAnswerClues']].forEach(([id,k])=>tick(id,v[k]));countRoles();}
 
@@ -111,5 +111,5 @@ $('objectSearch').addEventListener('input',renderObjectLibrary);$('objectCategor
 function saveRulesAutomatically(){const c=config();if(c.associates.enabledRoles.length<6){$('status').textContent='At least six occupations must remain enabled.';return}localStorage.setItem('mysteryGridRules',JSON.stringify(c));$('status').textContent='Changes saved automatically in this browser.'}
 document.querySelector('.content').addEventListener('change',e=>{if(e.target.matches('input,select,textarea'))saveRulesAutomatically()});
 document.querySelector('.content').addEventListener('input',e=>{if(e.target.matches('input[type="number"],textarea'))saveRulesAutomatically()});
-defaults();renderObjectLibrary();renderExteriorWallRules(window.MysteryGridFloorTextures.wallDefaults);try{const saved=JSON.parse(localStorage.getItem('mysteryGridRules')||'null');if(saved)apply(saved)}catch(e){$('status').textContent='Saved rules could not be loaded: '+e.message}
+defaults();renderObjectLibrary();renderExteriorWallRules(window.MysteryGridFloorTextures.wallDefaults);try{const saved=JSON.parse(localStorage.getItem('mysteryGridRules')||'null');if(saved){apply(saved);saveRulesAutomatically()}}catch(e){$('status').textContent='Saved rules could not be loaded: '+e.message}
 </script></body></html>
