@@ -196,20 +196,27 @@ function fillCoverageCells(){
  const library=window.DeductoIcons?.items||[];
  const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
  const usedIds=new Set(Object.values(objectMeta).map(o=>o.sourceId||o.iconId||o.id));
+ const roomGroups=new Map();
+ cells.forEach((cell,index)=>{if(!roomGroups.has(cell.roomId))roomGroups.set(cell.roomId,[]);roomGroups.get(cell.roomId).push(index)});
  let filled=0;
- const emptyCells=cells.map((cell,index)=>index).filter(index=>!reserved.has(index)&&!engine.objectCells.has(index)&&engine.status(index).kind==='empty');
- for(const index of shuffle(emptyCells)){
-  const cell=cells[index],roomType=cell.roomType||ROOM_TYPE_BY_ID[cell.roomId]||cell.roomId;
+ for(const [roomId,indices] of roomGroups){
+  const existing=Object.values(objectMeta).filter(o=>o.roomId===roomId).length;
+  // Keep scenes readable: no more than two objects in any room, including starting props.
+  if(existing>=2)continue;
+  const roomType=cells[indices[0]]?.roomType||ROOM_TYPE_BY_ID[roomId]||roomId;
+  const candidates=shuffle(indices.filter(index=>!reserved.has(index)&&!engine.objectCells.has(index)&&engine.status(index).kind==='empty'));
   const pool=shuffle(library.filter(item=>{
-   if(!item?.id||!item.image||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
+   if(!item?.id||!item.image||usedIds.has(item.id)||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
+   if(item.id==='bookshelf'&&roomType!=='library')return false;
    const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
    if(!eligible.includes(roomType))return false;
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
    return w===1&&h===1;
   }));
-  const item=pool.find(x=>!usedIds.has(x.id))||pool[0]||shuffle(library.filter(item=>item?.id&&item.image&&allowedCategories.has(item.category)&&!['mystery','spy','structural'].includes(item.category)&&occupancy[item.id]!==true&&!/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase())&&String(settings.footprints?.[item.id]||item.footprint||'1x1')==='1x1'))[0];
-  if(!item)continue;
-  const id='coverage-'+index,spec={id,label:item.name,sourceId:item.id,iconId:item.id,width:1,height:1,row:cell.row,column:cell.column,roomId:cell.roomId,rotation:0,rotatable:!!item.rotatable,occupiable:false};
+  const item=pool.find(x=>!usedIds.has(x.id));
+  if(!item||!candidates.length)continue;
+  const index=candidates[0],cell=cells[index],id='coverage-'+index;
+  const spec={id,label:item.name,sourceId:item.id,iconId:item.id,width:1,height:1,row:cell.row,column:cell.column,roomId,rotation:0,rotatable:!!item.rotatable,occupiable:false};
   const result=engine.placeObject(spec);
   if(result.ok){objectMeta[id]={...spec,cells:result.object.cells,image:item.image,valid:true};usedIds.add(item.id);filled++;}
  }
