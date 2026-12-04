@@ -95,13 +95,16 @@ function randomDefinitions(){
   const count=maxCount===1?1:1+Math.floor(Math.random()*maxCount);
   const pool=shuffle(library.filter(item=>{
    if(!item?.id||!item.image||usedGlobal.has(item.id)||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
+   // The bookshelf is exclusive to library rooms, regardless of broader fallback eligibility.
+   if(item.id==='bookshelf'&&roomType!=='library')return false;
    const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
    if(!eligible.includes(roomType))return false;
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
    if(settings.allowMultiCell===false&&(w>1||h>1))return false;
    return indices.length>=w*h;
   }));
-  pool.sort((a,b)=>Number(itemCanBeOccupied(b))-Number(itemCanBeOccupied(a)));
+  // Prefer the bookshelf in a library so it is reliably represented when space permits.
+  pool.sort((a,b)=>(roomType==='library'?Number(b.id==='bookshelf')-Number(a.id==='bookshelf'):0)||Number(itemCanBeOccupied(b))-Number(itemCanBeOccupied(a)));
   let added=0;
   for(const item of pool){
    if(added>=count)break;
