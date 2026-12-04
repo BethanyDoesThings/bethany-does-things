@@ -21,7 +21,7 @@ header{padding:16px 3vw;background:#08070b;border-bottom:1px solid var(--line);f
 <section class="panel"><h2>Furniture & scene objects</h2><div id="objects" class="list"></div><div class="muted">Object settings are loaded from the existing Preparation Lab rules when available. The test fixture displays representative furniture footprints.</div></section>
 <section class="panel"><h2>Test controls</h2><div class="actions"><button id="validate">Validate room rule</button><button id="reset" class="secondary">Reset placements</button></div><div id="status" class="status" role="status">Select a character, then click a cell to mark a possibility or hold for 850 ms to confirm.</div><div class="settings"><label><input id="showLabels" type="checkbox" checked> Show room labels</label></div></section>
 </aside></div></main>
-<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.0"></script><script src="/games/deducto/placement-engine.js?v=0.1.1"></script>
+<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/mystery-grid/assets/icon-library.js?v=3.0.0"></script><script src="/games/deducto/placement-engine.js?v=0.1.1"></script><script src="/games/deducto/room-generator.js?v=1.0.0"></script>
 <script>
 const people=[
 {id:'poppy',name:'Professor Poppy Wren',spriteId:null},
@@ -41,7 +41,32 @@ const roomRows=[
 ['garden','garden','garden','garden','conservatory','conservatory','conservatory','conservatory'],
 ['garden','garden','garden','garden','conservatory','conservatory','conservatory','conservatory']
 ];
-const cells=roomRows.flatMap((r,row)=>r.map((roomId,column)=>({row,column,roomId,floor:0})));
+let cells=[];
+let roomNames={};
+const ROOM_TYPE_BY_ID={};
+let instantWinnerSolution=[];
+function buildInstantWinnerSolution(){
+ const groups=new Map();cells.forEach((cell,index)=>{if(!groups.has(cell.roomId))groups.set(cell.roomId,[]);groups.get(cell.roomId).push(index)});
+ const roomIds=shuffle([...groups.keys()]);
+ for(const pairRoom of roomIds){
+  const pairCells=shuffle(groups.get(pairRoom));
+  for(let a=0;a<pairCells.length;a++)for(let b=a+1;b<pairCells.length;b++){
+   const ia=pairCells[a],ib=pairCells[b],ca=cells[ia],cb=cells[ib];if(ca.row===cb.row||ca.column===cb.column)continue;
+   const otherRooms=shuffle(roomIds.filter(id=>id!==pairRoom)).slice(0,4);if(otherRooms.length<4)continue;
+   const usedRows=new Set([ca.row,cb.row]),usedCols=new Set([ca.column,cb.column]);
+   const chosen=[['security',ia],['chef',ib]];
+   function placeNext(n){if(n===otherRooms.length)return true;const candidates=shuffle(groups.get(otherRooms[n]));for(const index of candidates){const cell=cells[index];if(usedRows.has(cell.row)||usedCols.has(cell.column))continue;usedRows.add(cell.row);usedCols.add(cell.column);chosen.push([['poppy','scientist','gardener','archivist'][n],index]);if(placeNext(n+1))return true;chosen.pop();usedRows.delete(cell.row);usedCols.delete(cell.column);}return false;}
+   if(placeNext(0))return chosen;
+  }
+ }
+ return null;
+}
+function generateRoomLayout(){
+ let result=null,solution=null;
+ for(let attempt=0;attempt<30&&!solution;attempt++){result=DeductoRoomGenerator.generate({rows:8,columns:8,seed:Date.now()+attempt*7919});cells=result.cells;roomNames={};Object.keys(ROOM_TYPE_BY_ID).forEach(key=>delete ROOM_TYPE_BY_ID[key]);result.rooms.forEach(room=>{roomNames[room.id]=room.name;ROOM_TYPE_BY_ID[room.id]=room.roomType});solution=buildInstantWinnerSolution();}
+ if(!solution)throw new Error('Could not generate a valid character solution for this room layout.');
+ instantWinnerSolution=solution;return result;
+}
 const settings=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').objects||{}}catch{return {}}})();
 const occupancy=settings.associateOccupancy||{};
 const footprint=settings.footprints||{};
@@ -57,9 +82,11 @@ let definitions=defaultDefinitions;
 let engine;
 let objectMeta={};
 let puzzleLayoutSnapshot=[];
+let puzzleRoomSnapshot=[];
+let puzzleSolutionSnapshot=[];
 const instantWinnerSolution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-const ROOM_TYPE_BY_ID={library:'library',study:'study',hall:'entry',garden:'garden',dining:'dining-room',conservatory:'conservatory'};
+
 function itemCanBeOccupied(item){return Object.prototype.hasOwnProperty.call(occupancy,item.id)?!!occupancy[item.id]:/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase());}
 function defaultAllowedRoomTypes(item){
  const value=String(item.room||'').toLowerCase();
@@ -73,7 +100,7 @@ function randomDefinitions(){
  const roomGroups=new Map();cells.forEach((cell,i)=>{if(!roomGroups.has(cell.roomId))roomGroups.set(cell.roomId,[]);roomGroups.get(cell.roomId).push(i)});
  const chosen=[],usedGlobal=new Set();
  for(const [roomId,indices] of roomGroups){
-  const roomType=ROOM_TYPE_BY_ID[roomId]||roomId,maxCount=indices.length>=20?3:indices.length>=10?2:1;
+  const roomType=cells[indices[0]]?.roomType||ROOM_TYPE_BY_ID[roomId]||roomId,maxCount=indices.length>=20?3:indices.length>=10?2:1;
   const count=maxCount===1?1:1+Math.floor(Math.random()*maxCount);
   const pool=shuffle(library.filter(item=>{
    if(!item?.id||!item.image||usedGlobal.has(item.id)||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
@@ -128,8 +155,10 @@ function buildPuzzle(randomize=false){
 }
 function capturePuzzleLayout(){
  puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
+ puzzleRoomSnapshot=cells.map(cell=>({...cell}));puzzleSolutionSnapshot=instantWinnerSolution.map(entry=>[...entry]);
 }
 function restorePuzzleLayout(){
+ cells=puzzleRoomSnapshot.map(cell=>({...cell}));roomNames={};Object.keys(ROOM_TYPE_BY_ID).forEach(key=>delete ROOM_TYPE_BY_ID[key]);cells.forEach(cell=>{roomNames[cell.roomId]=cell.roomName;ROOM_TYPE_BY_ID[cell.roomId]=cell.roomType});instantWinnerSolution=puzzleSolutionSnapshot.map(entry=>[...entry]);
  engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
  objectMeta={};
  puzzleLayoutSnapshot.forEach(saved=>{
@@ -156,7 +185,7 @@ function renderBoard(){const host=$('#board');host.innerHTML='';
   const fallback=indices.filter(i=>!engine.objectCells.has(i));
   const chosen=candidates[0]??fallback[0];if(chosen!==undefined)roomLabelCells.set(roomId,chosen);
  });
- cells.forEach((c,i)=>{const b=document.createElement('button');b.className='cell';b.dataset.room=c.roomId;const row=Math.floor(i/8),col=i%8;if(row===0||cells[i-8]?.roomId!==c.roomId)b.classList.add('room-top');if(col===0||cells[i-1]?.roomId!==c.roomId)b.classList.add('room-left');const oid=engine.objectCells.get(i),obj=oid&&objectMeta[oid];if(obj)b.classList.add('object');const state=engine.status(i);if(state.kind==='confirmed'){b.classList.add('confirmed');b.append(portrait(state.personId))}else if(state.kind==='automatic-x'){b.innerHTML='<span class="mark auto">×</span>'}else if(state.kind==='manual-x'){b.innerHTML='<span class="mark manual">×</span>'}else if(state.kind==='possible'){b.classList.add('possible');const stack=document.createElement('span');stack.className='possible-stack';state.personIds.forEach(personId=>{const marker=portrait(personId);marker.className='possible-marker';stack.append(marker)});b.append(stack)}if($('#showLabels').checked&&roomLabelCells.get(c.roomId)===i){const small=document.createElement('span');small.className='small';small.textContent=c.roomId.toUpperCase();b.append(small)}b.oncontextmenu=e=>{e.preventDefault();const r=engine.toggleManualX(i);say(r.ok?'Player X toggled.':r.reason)};b.onpointerdown=e=>{if(e.button!==0||engine.state.confirmed[selected])return;fired=false;hold=setTimeout(()=>{fired=true;const r=engine.confirm(selected,i);if(r.ok&&Object.keys(engine.state.confirmed).length===people.length){const coverage=fillCoverageCells();say(coverage.remaining===0?'Character confirmed. Board coverage complete.': 'Character confirmed. '+coverage.filled+' coverage objects added; '+coverage.remaining+' empty squares remain.')}else say(r.ok?'Character confirmed.':r.reason);render()},850)};b.onpointerup=e=>{if(e.button!==0)return;clearTimeout(hold);if(!fired){const r=engine.togglePossible(selected,i);say(r.ok?'Possible position toggled.':r.reason);render()}};b.onpointerleave=()=>clearTimeout(hold);host.append(b)});const overlay=document.createElement('div');overlay.className='object-overlay';Object.values(objectMeta).forEach(obj=>{if(!obj?.cells?.length||!obj.image)return;const indexes=obj.cells;const rows=indexes.map(i=>Math.floor(i/8)),cols=indexes.map(i=>i%8);const top=Math.min(...rows),left=Math.min(...cols),height=Math.max(...rows)-top+1,width=Math.max(...cols)-left+1;const art=document.createElement('div');art.className='object-art';art.style.gridRow=(top+1)+' / span '+height;art.style.gridColumn=(left+1)+' / span '+width;if(obj.rotation===90){art.style.setProperty('--rotated-image-width',(height/width*100)+'%');art.style.setProperty('--rotated-image-height',(width/height*100)+'%')}const img=document.createElement('img');img.alt=obj.label;img.src=obj.image;img.style.transform='rotate('+(obj.artRotation??obj.rotation??0)+'deg)';art.append(img);overlay.append(art)});host.append(overlay)}
+ cells.forEach((c,i)=>{const b=document.createElement('button');b.className='cell';b.dataset.room=c.roomId;b.style.backgroundColor=c.roomColor||'#e8d6b6';b.style.setProperty('--grid-line',c.gridLine||'#b7a98d');const row=Math.floor(i/8),col=i%8;if(row===0||cells[i-8]?.roomId!==c.roomId)b.classList.add('room-top');if(col===0||cells[i-1]?.roomId!==c.roomId)b.classList.add('room-left');const oid=engine.objectCells.get(i),obj=oid&&objectMeta[oid];if(obj)b.classList.add('object');const state=engine.status(i);if(state.kind==='confirmed'){b.classList.add('confirmed');b.append(portrait(state.personId))}else if(state.kind==='automatic-x'){b.innerHTML='<span class="mark auto">×</span>'}else if(state.kind==='manual-x'){b.innerHTML='<span class="mark manual">×</span>'}else if(state.kind==='possible'){b.classList.add('possible');const stack=document.createElement('span');stack.className='possible-stack';state.personIds.forEach(personId=>{const marker=portrait(personId);marker.className='possible-marker';stack.append(marker)});b.append(stack)}if($('#showLabels').checked&&roomLabelCells.get(c.roomId)===i){const small=document.createElement('span');small.className='small';small.textContent=(c.roomName||roomNames[c.roomId]||c.roomId).toUpperCase();b.append(small)}b.oncontextmenu=e=>{e.preventDefault();const r=engine.toggleManualX(i);say(r.ok?'Player X toggled.':r.reason)};b.onpointerdown=e=>{if(e.button!==0||engine.state.confirmed[selected])return;fired=false;hold=setTimeout(()=>{fired=true;const r=engine.confirm(selected,i);if(r.ok&&Object.keys(engine.state.confirmed).length===people.length){const coverage=fillCoverageCells();say(coverage.remaining===0?'Character confirmed. Board coverage complete.': 'Character confirmed. '+coverage.filled+' coverage objects added; '+coverage.remaining+' empty squares remain.')}else say(r.ok?'Character confirmed.':r.reason);render()},850)};b.onpointerup=e=>{if(e.button!==0)return;clearTimeout(hold);if(!fired){const r=engine.togglePossible(selected,i);say(r.ok?'Possible position toggled.':r.reason);render()}};b.onpointerleave=()=>clearTimeout(hold);host.append(b)});const overlay=document.createElement('div');overlay.className='object-overlay';Object.values(objectMeta).forEach(obj=>{if(!obj?.cells?.length||!obj.image)return;const indexes=obj.cells;const rows=indexes.map(i=>Math.floor(i/8)),cols=indexes.map(i=>i%8);const top=Math.min(...rows),left=Math.min(...cols),height=Math.max(...rows)-top+1,width=Math.max(...cols)-left+1;const art=document.createElement('div');art.className='object-art';art.style.gridRow=(top+1)+' / span '+height;art.style.gridColumn=(left+1)+' / span '+width;if(obj.rotation===90){art.style.setProperty('--rotated-image-width',(height/width*100)+'%');art.style.setProperty('--rotated-image-height',(width/height*100)+'%')}const img=document.createElement('img');img.alt=obj.label;img.src=obj.image;img.style.transform='rotate('+(obj.artRotation??obj.rotation??0)+'deg)';art.append(img);overlay.append(art)});host.append(overlay)}
 function render(){renderBoard();renderPeople();renderObjects()}
 $('#validate').onclick=()=>{const r=engine.validateFinal();say(r.reason)};
 $('#reset').onclick=()=>{engine.reset();clearCoverageFillers();solutionRevealed=false;render();say('Character placements cleared. Scene props remain in place.')};
@@ -171,7 +200,7 @@ function fillCoverageCells(){
  let filled=0;
  const emptyCells=cells.map((cell,index)=>index).filter(index=>!reserved.has(index)&&!engine.objectCells.has(index)&&engine.status(index).kind==='empty');
  for(const index of shuffle(emptyCells)){
-  const cell=cells[index],roomType=ROOM_TYPE_BY_ID[cell.roomId]||cell.roomId;
+  const cell=cells[index],roomType=cell.roomType||ROOM_TYPE_BY_ID[cell.roomId]||cell.roomId;
   const pool=shuffle(library.filter(item=>{
    if(!item?.id||!item.image||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
    const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
@@ -210,8 +239,8 @@ function fillStartingSceneProps(randomize=false){
 }
 $('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;const coverage=fillCoverageCells();render();say('INSTANT WINNER — All six character locations are confirmed. '+coverage.filled+' remaining squares were filled with blocking objects.');};
 function generateCharacterProfiles(){const profiles=window.DeductoCharacterProfiles.generateSet(people.length,window.DeductoCharacters);people.forEach((person,index)=>{const profile=profiles[index];person.name=profile.name;person.occupation=profile.occupation;person.gender=profile.gender;person.spriteId=profile.spriteId;});}
-$('#newPuzzle').onclick=()=>{buildPuzzle(true);capturePuzzleLayout();solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with six new character identities, occupations and portraits. Furniture and blocking scene objects have also been repositioned.');};
+$('#newPuzzle').onclick=()=>{generateRoomLayout();buildPuzzle(true);capturePuzzleLayout();solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with a randomized floor plan, room types, six new character identities and newly placed furniture and scene objects.');};
 $('#resetPuzzle').onclick=()=>{restorePuzzleLayout();solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: all character markers and Xs cleared. The same characters, object positions and orientations have been restored.');};
 $('#showLabels').onchange=renderBoard;
-window.DeductoCharacters.ready.then(()=>{buildPuzzle(false);capturePuzzleLayout();generateCharacterProfiles();render();say('Character library ready: six unique character identities, occupations and portraits generated. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
+window.DeductoCharacters.ready.then(()=>{generateRoomLayout();buildPuzzle(true);capturePuzzleLayout();generateCharacterProfiles();render();say('Character library ready: randomized 8 × 8 floor plan generated with '+new Set(cells.map(cell=>cell.roomId)).size+' rooms. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
 </script></body></html>
