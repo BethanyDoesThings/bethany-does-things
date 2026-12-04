@@ -70,12 +70,12 @@ function randomDefinitions(){
  const library=window.MysteryGridIcons?.items||[];
  const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
  const roomGroups=new Map();cells.forEach((cell,i)=>{if(!roomGroups.has(cell.roomId))roomGroups.set(cell.roomId,[]);roomGroups.get(cell.roomId).push(i)});
- const chosen=[];
+ const chosen=[],usedGlobal=new Set();
  for(const [roomId,indices] of roomGroups){
   const roomType=ROOM_TYPE_BY_ID[roomId]||roomId,maxCount=indices.length>=20?3:indices.length>=10?2:1;
   const count=maxCount===1?1:1+Math.floor(Math.random()*maxCount);
   const pool=shuffle(library.filter(item=>{
-   if(!item?.id||!item.image||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
+   if(!item?.id||!item.image||usedGlobal.has(item.id)||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
    const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
    if(!eligible.includes(roomType))return false;
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
@@ -88,7 +88,7 @@ function randomDefinitions(){
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
    const canFit=indices.some(index=>{const row=Math.floor(index/8),col=index%8;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const rr=row+y,cc=col+x;if(rr>=8||cc>=8||cells[rr*8+cc]?.roomId!==roomId)return false;}return true;});
    if(!canFit)continue;
-   added++;
+   added++;usedGlobal.add(item.id);
    chosen.push({id:'object-'+roomId+'-'+item.id,label:item.name,sourceId:item.id,iconId:item.id,base:item.footprint||'1x1',row:0,column:0,roomId,rotatable:!!item.rotatable,defaultOccupy:/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase())});
   }
  }
