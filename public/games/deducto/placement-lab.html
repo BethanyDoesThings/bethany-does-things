@@ -124,7 +124,6 @@ function buildPuzzle(randomize=false){
   objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??(d.id==='bookcase'||size.height>size.width?270:(result.object?.rotation||0)),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
  if(!randomize)fillStartingSceneProps(false);
- fillCoverageCells();
 }
 function capturePuzzleLayout(){
  puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
@@ -208,7 +207,7 @@ function fillStartingSceneProps(randomize=false){
  });
  return filled;
 }
-$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. The pre-generated object layout has remained unchanged.');};
+$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;const coverage=fillCoverageCells();render();say('INSTANT WINNER — All six character locations are confirmed. '+coverage.filled+' remaining squares were filled with blocking objects.');};
 function generateCharacterProfiles(){const profiles=window.DeductoCharacterProfiles.generateSet(people.length,window.DeductoCharacters);people.forEach((person,index)=>{const profile=profiles[index];person.name=profile.name;person.occupation=profile.occupation;person.gender=profile.gender;person.spriteId=profile.spriteId;});}
 $('#newPuzzle').onclick=()=>{buildPuzzle(true);capturePuzzleLayout();solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with six new character identities, occupations and portraits. Furniture and blocking scene objects have also been repositioned.');};
 $('#resetPuzzle').onclick=()=>{restorePuzzleLayout();solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: all character markers and Xs cleared. The same characters, object positions and orientations have been restored.');};
