@@ -13,6 +13,10 @@ function create(config){
   if(indices.some(i=>objectCells.has(i)))return {ok:false,reason:'Object footprint overlaps another object.'};
   obj.cells=indices;objects.set(obj.id,obj);indices.forEach(i=>objectCells.set(i,obj.id));return {ok:true,object:obj};
  }
+ function removeObject(id){
+  const obj=objects.get(id);if(!obj)return {ok:false,reason:'Object not found.'};
+  obj.cells.forEach(i=>objectCells.delete(i));objects.delete(id);return {ok:true};
+ }
  function rotateObject(id){
   const obj=objects.get(id);if(!obj)return {ok:false,reason:'Object not found.'};
   if(!obj.rotatable)return {ok:false,reason:'This object is fixed and cannot rotate.'};
@@ -49,7 +53,7 @@ function create(config){
   return {ok:valid,reason:valid?'Room-sharing rule is valid.':'The only shared room must contain the culprit and victim, and no other room may be shared.'};
  }
  function reset(){state.confirmed={};state.possible={};state.manualXs.clear();}
- return Object.freeze({rows,cols,cells,people,objects,state,objectCells,placeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,validateFinal,reset});
+ return Object.freeze({rows,cols,cells,people,objects,state,objectCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,validateFinal,reset});
 }
 root.DeductoPlacementEngine=Object.freeze({create,version:'0.1.0'});
 })(window);
