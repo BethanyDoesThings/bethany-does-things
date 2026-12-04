@@ -5,7 +5,7 @@
 :root{color-scheme:dark;--bg:#100a1d;--panel:#21152f;--line:#76558c;--muted:#d4c1e2;--pink:#f16bc8;--green:#65d6a2}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#56316f 0,transparent 35%),var(--bg);color:#fff;font:15px/1.45 system-ui,sans-serif}
 header{padding:16px 3vw;background:#08070b;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.06em}main{width:min(1450px,96vw);margin:22px auto}.intro{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.intro h1{margin:0}.muted{color:var(--muted);font-size:12px}
-.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:16px}.panel{padding:16px;border:1px solid var(--line);border-radius:15px;background:#21152fee;min-width:0}.panel h2{margin:0 0 10px;font-size:18px}.board-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.board-heading h2{margin:0}.instant-winner{border:1px solid #ffe49a;background:#f4c95d;color:#24152f;border-radius:8px;padding:8px 13px;font-weight:900;cursor:pointer}.instant-winner:hover{filter:brightness(1.07)}
+.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:16px}.panel{padding:16px;border:1px solid var(--line);border-radius:15px;background:#21152fee;min-width:0}.panel h2{margin:0 0 10px;font-size:18px}.board-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}.board-heading h2{margin:0}.board-actions{display:flex;gap:7px;flex-wrap:wrap}.board-actions button{border:1px solid #a56bbd;background:#3b284c;color:#fff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer}.board-actions button:hover{filter:brightness(1.12)}.board-actions .instant-winner{border-color:#ffe49a;background:#f4c95d;color:#24152f}.board-actions .new-puzzle{border-color:#65d6a2;background:#285d4b}.board-actions .reset-puzzle{background:#332343}
 .board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;background:#100a19;padding:3px;border:2px solid #08050e;max-width:760px;margin:auto}
 .cell{position:relative;aspect-ratio:1;min-width:0;border:1px solid #84778d;background:#e8d6b6;color:#24152f;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-weight:900}
 .cell[data-room="study"]{background:#d9d1f1}.cell[data-room="garden"]{background:#c7e1d0}.cell[data-room="hall"]{background:#d7d0b7}.cell.room-top{border-top:4px solid #24152f}.cell.room-left{border-left:4px solid #24152f}
@@ -15,7 +15,7 @@ header{padding:16px 3vw;background:#08070b;border-bottom:1px solid var(--line);f
 </style></head><body>
 <header>BETHANY DOES THINGS · DEDUCTO DEVELOPMENT</header><main>
 <div class="intro"><div><h1>Placement Mechanics Lab</h1><div class="muted">Stage 1 · Furniture footprints, rotation, occupiability and room validation</div></div><span class="muted">DEVELOPMENT ONLY · FIXED TEST SCENARIO</span></div>
-<div class="layout"><section class="panel"><div class="board-heading"><h2>Test Board · 8 × 8</h2><button id="instantWinner" class="instant-winner" type="button">Instant Winner</button></div><div id="board" class="board"></div><div class="key"><span>Furniture cells are tinted purple</span><span>Green outline = confirmed</span><span>Dashed outline = possible</span><span>Red × = automatic exclusion</span></div></section>
+<div class="layout"><section class="panel"><div class="board-heading"><h2>Test Board · 8 × 8</h2><div class="board-actions"><button id="newPuzzle" class="new-puzzle" type="button">New Puzzle</button><button id="resetPuzzle" class="reset-puzzle" type="button">Reset Puzzle</button><button id="instantWinner" class="instant-winner" type="button">Instant Winner</button></div></div><div id="board" class="board"></div><div class="key"><span>Furniture cells are tinted purple</span><span>Green outline = confirmed</span><span>Dashed outline = possible</span><span>Red × = automatic exclusion</span></div></section>
 <aside class="side">
 <section class="panel"><h2>Characters</h2><div id="people" class="list"></div></section>
 <section class="panel"><h2>Furniture & scene objects</h2><div id="objects" class="list"></div><div class="muted">Object settings are loaded from the existing Preparation Lab rules when available. The test fixture displays representative furniture footprints.</div></section>
@@ -53,9 +53,38 @@ const definitions=[
 {id:'bookcase',label:'Bookcase',base:'1x2',row:4,column:0,roomId:'garden',rotatable:true,defaultOccupy:false},
 {id:'dining-table',label:'Dining table',base:'2x2',row:4,column:5,roomId:'dining',rotatable:false,defaultOccupy:false},
 ];
-const engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
-const objectMeta={};
-definitions.forEach(d=>{const meta=icon(d.id==='bookcase'?'bookshelf':d.id)||{};const size=dims(d.id,d.base);const occupiable=Object.prototype.hasOwnProperty.call(occupancy,d.id)?!!occupancy[d.id]:d.defaultOccupy;const spec={...d,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};const result=engine.placeObject(spec);objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.id==='bookcase'?270:(result.object?.rotation||0),cells:result.object?.cells||[],image:meta.image,valid:result.ok};});
+let engine;
+let objectMeta={};
+const instantWinnerSolution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];
+function buildPuzzle(randomize=false){
+ engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
+ objectMeta={};
+ const reserved=new Set(instantWinnerSolution.map(([,index])=>index));
+ definitions.forEach(d=>{
+  const meta=icon(d.id==='bookcase'?'bookshelf':d.id)||{},size=dims(d.id,d.base);
+  const occupiable=Object.prototype.hasOwnProperty.call(occupancy,d.id)?!!occupancy[d.id]:d.defaultOccupy;
+  let row=d.row,column=d.column;
+  if(randomize){
+   const candidates=[];
+   for(let r=0;r<8;r++)for(let col=0;col<8;col++){
+    const indices=[];let valid=true;
+    for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++){
+     const rr=r+y,cc=col+x,index=rr*8+cc;
+     if(rr>=8||cc>=8||cells[index]?.roomId!==d.roomId||reserved.has(index))valid=false;
+     indices.push(index);
+    }
+    if(valid)candidates.push({row:r,column:col});
+   }
+   for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+   const chosen=candidates.find(p=>!engine.objectCells.has(p.row*8+p.column));
+   if(chosen){row=chosen.row;column=chosen.column;}
+  }
+  const spec={...d,row,column,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};
+  const result=engine.placeObject(spec);
+  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.id==='bookcase'?270:(result.object?.rotation||0),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
+ });
+ fillStartingSceneProps(randomize);
+}
 let selected=people[0].id,hold=null,fired=false,solutionRevealed=false;
 const $=s=>document.querySelector(s),status=$('#status');
 function say(t){status.textContent=t}
@@ -67,24 +96,24 @@ function render(){renderBoard();renderPeople();renderObjects()}
 $('#validate').onclick=()=>{const r=engine.validateFinal();say(r.reason)};
 $('#reset').onclick=()=>{engine.reset();solutionRevealed=false;render();say('Character placements cleared. Scene props remain in place.')};
 function clearSceneFillers(){Object.keys(objectMeta).filter(id=>id.startsWith('scene-')).forEach(id=>{engine.removeObject(id);delete objectMeta[id];});}
-function fillStartingSceneProps(){
- const props=[
-  {id:'potted-plant',index:24},
-  {id:'flower-vase',index:30},
-  {id:'globe',index:56},
-  {id:'wall-clock',index:62}
- ];
+function fillStartingSceneProps(randomize=false){
+ const props=[{id:'potted-plant',index:24},{id:'flower-vase',index:30},{id:'globe',index:56},{id:'wall-clock',index:62}];
  let filled=0;
  props.forEach(({id,index})=>{
+  const meta=icon(id);if(!meta)return;
+  if(randomize){const candidates=cells.map((cell,i)=>i).filter(i=>!engine.objectCells.has(i)&&!instantWinnerSolution.some(([,reserved])=>reserved===i));if(candidates.length){index=candidates[Math.floor(Math.random()*candidates.length)];}}
   if(engine.objectCells.has(index))return;
-  const cell=cells[index],meta=icon(id);if(!cell||!meta)return;
+  const cell=cells[index];if(!cell)return;
   const spec={id:'scene-'+id+'-'+index,label:meta.name||id,width:1,height:1,row:cell.row,column:cell.column,roomId:cell.roomId,rotatable:false,occupiable:false};
   const result=engine.placeObject(spec);
   if(result.ok){objectMeta[spec.id]={...spec,cells:result.object.cells,image:meta.image,rotation:0,valid:true};filled++;}
  });
  return filled;
 }
-$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;const solution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];for(const [personId,index] of solution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. The non-occupiable scene props were present from the start.');};
+$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. The non-occupiable scene props were present from the start.');};
+function randomizeCharacterSprites(){const sprites=window.DeductoCharacters.getRandomSet(people.length);people.forEach((person,index)=>{person.spriteId=sprites[index]?.id||null;});}
+$('#newPuzzle').onclick=()=>{engine.reset();buildPuzzle(true);solutionRevealed=false;selected=people[0].id;randomizeCharacterSprites();render();say('New test puzzle generated: furniture and blocking scene objects have been repositioned. The room layout and test rules remain unchanged.');};
+$('#resetPuzzle').onclick=()=>{engine.reset();buildPuzzle(false);solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: original test-board layout and starting object positions restored.');};
 $('#showLabels').onchange=renderBoard;
-window.DeductoCharacters.ready.then(()=>{fillStartingSceneProps();const sprites=window.DeductoCharacters.getRandomSet(people.length);people.forEach((person,index)=>{person.spriteId=sprites[index]?.id||null});render();say('Character library ready: 50 sprites loaded. Six unique characters selected for this placement test. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
+window.DeductoCharacters.ready.then(()=>{buildPuzzle(false);randomizeCharacterSprites();render();say('Character library ready: 50 sprites loaded. Six unique characters selected for this placement test. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
 </script></body></html>
