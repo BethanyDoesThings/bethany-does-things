@@ -47,23 +47,61 @@ const occupancy=settings.associateOccupancy||{};
 const footprint=settings.footprints||{};
 const icon=(id)=>window.MysteryGridIcons?.get?.(id)||window.MysteryGridIcons?.items?.find(x=>x.id===id);
 function dims(id,base){const v=footprint[id]||base;const [w,h]=String(v).split('x').map(Number);return{width:w||1,height:h||1}}
-const definitions=[
+const defaultDefinitions=[
 {id:'double-bed',label:'Double bed',base:'2x2',row:0,column:0,roomId:'library',rotatable:true,defaultOccupy:true},
 {id:'sofa',label:'Sofa',base:'2x1',row:0,column:5,roomId:'study',rotatable:true,defaultOccupy:true},
 {id:'bookcase',label:'Bookcase',base:'1x2',row:4,column:0,roomId:'garden',rotatable:true,defaultOccupy:false},
 {id:'dining-table',label:'Dining table',base:'2x2',row:4,column:5,roomId:'dining',rotatable:false,defaultOccupy:false},
 ];
+let definitions=defaultDefinitions;
 let engine;
 let objectMeta={};
 let puzzleLayoutSnapshot=[];
 const instantWinnerSolution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];
+function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const ROOM_TYPE_BY_ID={library:'library',study:'study',hall:'entry',garden:'garden',dining:'dining-room',conservatory:'conservatory'};
+function defaultAllowedRoomTypes(item){
+ const value=String(item.room||'').toLowerCase();
+ const known=['study','bedroom','museum','library','kitchen','living-room','dining-room','bathroom','gallery','entry','utility','warehouse','garden','courtyard','conservatory','corridor','outdoor-areas'];
+ const exact=known.find(id=>id===value);if(exact)return[exact];
+ const match=known.find(id=>(id+' '+id.replaceAll('-',' ')).includes(value)&&value);return match?[match]:known;
+}
+function randomDefinitions(){
+ const library=window.MysteryGridIcons?.items||[];
+ const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
+ const roomGroups=new Map();cells.forEach((cell,i)=>{if(!roomGroups.has(cell.roomId))roomGroups.set(cell.roomId,[]);roomGroups.get(cell.roomId).push(i)});
+ const chosen=[];
+ for(const [roomId,indices] of roomGroups){
+  const roomType=ROOM_TYPE_BY_ID[roomId]||roomId,maxCount=indices.length>=20?3:indices.length>=10?2:1;
+  const count=maxCount===1?1:1+Math.floor(Math.random()*maxCount);
+  const pool=shuffle(library.filter(item=>{
+   if(!item?.id||!item.image||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
+   const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
+   if(!eligible.includes(roomType))return false;
+   const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
+   if(settings.allowMultiCell===false&&(w>1||h>1))return false;
+   return indices.length>=w*h;
+  }));
+  let added=0;
+  for(const item of pool){
+   if(added>=count)break;
+   const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
+   const canFit=indices.some(index=>{const row=Math.floor(index/8),col=index%8;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const rr=row+y,cc=col+x;if(rr>=8||cc>=8||cells[rr*8+cc]?.roomId!==roomId)return false;}return true;});
+   if(!canFit)continue;
+   added++;
+   chosen.push({id:'object-'+roomId+'-'+item.id,label:item.name,sourceId:item.id,iconId:item.id,base:item.footprint||'1x1',row:0,column:0,roomId,rotatable:!!item.rotatable,defaultOccupy:/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase())});
+  }
+ }
+ return chosen;
+}
 function buildPuzzle(randomize=false){
+ definitions=randomize?randomDefinitions():defaultDefinitions;
  engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
  objectMeta={};
  const reserved=new Set(instantWinnerSolution.map(([,index])=>index));
  definitions.forEach(d=>{
-  const meta=icon(d.id==='bookcase'?'bookshelf':d.id)||{},size=dims(d.id,d.base);
-  const occupiable=Object.prototype.hasOwnProperty.call(occupancy,d.id)?!!occupancy[d.id]:d.defaultOccupy;
+  const sourceId=d.sourceId||d.id,meta=icon(d.iconId||(d.id==='bookcase'?'bookshelf':d.id))||{},size=dims(sourceId,d.base);
+  const occupiable=Object.prototype.hasOwnProperty.call(occupancy,sourceId)?!!occupancy[sourceId]:d.defaultOccupy;
   let row=d.row,column=d.column;
   if(randomize){
    const candidates=[];
@@ -78,13 +116,13 @@ function buildPuzzle(randomize=false){
    }
    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
    const chosen=candidates.find(p=>{for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++)if(engine.objectCells.has((p.row+y)*8+p.column+x))return false;return true;});
-   if(chosen){row=chosen.row;column=chosen.column;}
+   if(chosen){row=chosen.row;column=chosen.column;}else{return;}
   }
   const spec={...d,row,column,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};
   const result=engine.placeObject(spec);
-  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.id==='bookcase'?270:(result.object?.rotation||0),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
+  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??(d.id==='bookcase'||size.height>size.width?270:(result.object?.rotation||0)),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
- fillStartingSceneProps(randomize);
+ if(!randomize)fillStartingSceneProps(false);
 }
 function capturePuzzleLayout(){
  puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
@@ -104,7 +142,7 @@ const $=s=>document.querySelector(s),status=$('#status');
 function say(t){status.textContent=t}
 function portrait(id){const p=people.find(x=>x.id===id);const sprite=p?.spriteId&&window.DeductoCharacters.get(p.spriteId);const img=document.createElement('img');img.alt=p?.name||'Character';img.draggable=false;img.src=sprite?.src||'';return img}
 function renderPeople(){const host=$('#people');host.innerHTML='';people.forEach(p=>{const row=document.createElement('div');row.className='person'+(selected===p.id?' active':'');row.append(portrait(p.id));const label=document.createElement('span');label.textContent=p.name+(p.occupation?' · '+p.occupation:'');row.append(label);const placed=engine.state.confirmed[p.id];if(placed){const b=document.createElement('button');b.textContent='Unconfirm';b.onclick=()=>{engine.unconfirm(p.id);render();say(p.name+' unconfirmed.')};row.append(b)}else{const b=document.createElement('button');b.textContent=selected===p.id?'Selected':'Select';b.onclick=()=>{selected=p.id;render();say('Selected '+p.name)};row.append(b)}host.append(row)})}
-function renderObjects(){const host=$('#objects');host.innerHTML='';definitions.forEach(d=>{const o=objectMeta[d.id],row=document.createElement('div');row.className='obj';const img=document.createElement('img');img.alt=d.label;img.src=o.image||icon(d.id)?.image||'';row.append(img);const text=document.createElement('span');text.innerHTML='<strong>'+d.label+'</strong><small>'+o.width+'×'+o.height+' · '+(o.occupiable?'Occupiable':'Blocking')+' · '+(o.rotatable?'Rotatable':'Fixed')+'</small>';row.append(text);const b=document.createElement('button');b.textContent='Rotate 90°';b.disabled=!o.rotatable;b.onclick=()=>{const r=engine.rotateObject(d.id);if(r.ok){o.width=r.object.width;o.height=r.object.height;o.cells=r.object.cells;o.rotation=r.object.rotation;o.artRotation=((o.artRotation??0)+90)%360;render();say(d.label+' rotated 90 degrees.')}else say(r.reason)};row.append(b);host.append(row)})}
+function renderObjects(){const host=$('#objects');host.innerHTML='';Object.values(objectMeta).forEach(o=>{const row=document.createElement('div');row.className='obj';const img=document.createElement('img');img.alt=d.label;img.src=o.image||icon(d.id)?.image||'';row.append(img);const text=document.createElement('span');text.innerHTML='<strong>'+d.label+'</strong><small>'+o.width+'×'+o.height+' · '+(o.occupiable?'Occupiable':'Blocking')+' · '+(o.rotatable?'Rotatable':'Fixed')+'</small>';row.append(text);const b=document.createElement('button');b.textContent='Rotate 90°';b.disabled=!o.rotatable;b.onclick=()=>{const r=engine.rotateObject(d.id);if(r.ok){o.width=r.object.width;o.height=r.object.height;o.cells=r.object.cells;o.rotation=r.object.rotation;o.artRotation=((o.artRotation??0)+90)%360;render();say(d.label+' rotated 90 degrees.')}else say(r.reason)};row.append(b);host.append(row)})}
 function renderBoard(){const host=$('#board');host.innerHTML='';
  const roomLabelCells=new Map(),roomGroups=new Map();
  cells.forEach((cell,index)=>{if(!roomGroups.has(cell.roomId))roomGroups.set(cell.roomId,[]);roomGroups.get(cell.roomId).push(index)});
