@@ -76,7 +76,7 @@ function buildPuzzle(randomize=false){
     if(valid)candidates.push({row:r,column:col});
    }
    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-   const chosen=candidates.find(p=>!engine.objectCells.has(p.row*8+p.column));
+   const chosen=candidates.find(p=>{for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++)if(engine.objectCells.has((p.row+y)*8+p.column+x))return false;return true;});
    if(chosen){row=chosen.row;column=chosen.column;}
   }
   const spec={...d,row,column,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};
