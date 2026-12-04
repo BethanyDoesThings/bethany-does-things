@@ -199,7 +199,12 @@ function clearSceneFillers(){Object.keys(objectMeta).filter(id=>id.startsWith('s
 function clearCoverageFillers(){Object.keys(objectMeta).filter(id=>id.startsWith('coverage-')).forEach(id=>{engine.removeObject(id);delete objectMeta[id];});}
 function fillCoverageCells(){
  clearCoverageFillers();
- const reserved=new Set(instantWinnerSolution.map(([,index])=>index));
+ const reserved=new Set();
+ instantWinnerSolution.forEach(([,index])=>{
+  const solutionCell=cells[index];
+  if(!solutionCell)return;
+  cells.forEach((cell,i)=>{if(i===index||cell.row===solutionCell.row||cell.column===solutionCell.column)reserved.add(i)});
+ });
  const library=window.DeductoIcons?.items||[];
  const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
  const roomUsed=new Map();
