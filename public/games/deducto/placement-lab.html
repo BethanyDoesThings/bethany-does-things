@@ -78,6 +78,7 @@ function randomDefinitions(){
    if(!item?.id||!item.image||usedGlobal.has(item.id)||!allowedCategories.has(item.category)||['mystery','spy','structural'].includes(item.category))return false;
    const eligible=settings.roomTypeEligibility?.[item.id]||defaultAllowedRoomTypes(item);
    if(!eligible.includes(roomType))return false;
+   if(occupancy[item.id]===true||/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase()))return false;
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
    if(settings.allowMultiCell===false&&(w>1||h>1))return false;
    return indices.length>=w*h;
@@ -123,6 +124,7 @@ function buildPuzzle(randomize=false){
   objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??(d.id==='bookcase'||size.height>size.width?270:(result.object?.rotation||0)),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
  if(!randomize)fillStartingSceneProps(false);
+ fillCoverageCells();
 }
 function capturePuzzleLayout(){
  puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
@@ -141,7 +143,7 @@ let selected=people[0].id,hold=null,fired=false,solutionRevealed=false;
 const $=s=>document.querySelector(s),status=$('#status');
 function say(t){status.textContent=t}
 function portrait(id){const p=people.find(x=>x.id===id);const sprite=p?.spriteId&&window.DeductoCharacters.get(p.spriteId);const img=document.createElement('img');img.alt=p?.name||'Character';img.draggable=false;img.src=sprite?.src||'';return img}
-function renderPeople(){const host=$('#people');host.innerHTML='';people.forEach(p=>{const row=document.createElement('div');row.className='person'+(selected===p.id?' active':'');row.append(portrait(p.id));const label=document.createElement('span');label.textContent=p.name+(p.occupation?' · '+p.occupation:'');row.append(label);const placed=engine.state.confirmed[p.id];if(placed){const b=document.createElement('button');b.textContent='Unconfirm';b.onclick=()=>{engine.unconfirm(p.id);clearCoverageFillers();render();say(p.name+' unconfirmed. Coverage objects will be recalculated when all characters are confirmed.')};row.append(b)}else{const b=document.createElement('button');b.textContent=selected===p.id?'Selected':'Select';b.onclick=()=>{selected=p.id;render();say('Selected '+p.name)};row.append(b)}host.append(row)})}
+function renderPeople(){const host=$('#people');host.innerHTML='';people.forEach(p=>{const row=document.createElement('div');row.className='person'+(selected===p.id?' active':'');row.append(portrait(p.id));const label=document.createElement('span');label.textContent=p.name+(p.occupation?' · '+p.occupation:'');row.append(label);const placed=engine.state.confirmed[p.id];if(placed){const b=document.createElement('button');b.textContent='Unconfirm';b.onclick=()=>{engine.unconfirm(p.id);render();say(p.name+' unconfirmed. The pre-generated scene remains unchanged.')};row.append(b)}else{const b=document.createElement('button');b.textContent=selected===p.id?'Selected':'Select';b.onclick=()=>{selected=p.id;render();say('Selected '+p.name)};row.append(b)}host.append(row)})}
 function renderObjects(){const host=$('#objects');host.innerHTML='';Object.values(objectMeta).forEach(o=>{const row=document.createElement('div');row.className='obj';const img=document.createElement('img');img.alt=o.label;img.src=o.image||icon(o.sourceId||o.id)?.image||'';row.append(img);const text=document.createElement('span');text.innerHTML='<strong>'+o.label+'</strong><small>'+o.width+'×'+o.height+' · '+(o.occupiable?'Occupiable':'Blocking')+' · '+(o.rotatable?'Rotatable':'Fixed')+'</small>';row.append(text);const b=document.createElement('button');b.textContent='Rotate 90°';b.disabled=!o.rotatable;b.onclick=()=>{const r=engine.rotateObject(o.id);if(r.ok){o.width=r.object.width;o.height=r.object.height;o.cells=r.object.cells;o.rotation=r.object.rotation;o.artRotation=((o.artRotation??0)+90)%360;render();say(o.label+' rotated 90 degrees.')}else say(r.reason)};row.append(b);host.append(row)})}
 function renderBoard(){const host=$('#board');host.innerHTML='';
  const roomLabelCells=new Map(),roomGroups=new Map();
@@ -161,13 +163,13 @@ $('#reset').onclick=()=>{engine.reset();clearCoverageFillers();solutionRevealed=
 function clearSceneFillers(){Object.keys(objectMeta).filter(id=>id.startsWith('scene-')).forEach(id=>{engine.removeObject(id);delete objectMeta[id];});}
 function clearCoverageFillers(){Object.keys(objectMeta).filter(id=>id.startsWith('coverage-')).forEach(id=>{engine.removeObject(id);delete objectMeta[id];});}
 function fillCoverageCells(){
- if(Object.keys(engine.state.confirmed).length!==people.length)return {filled:0,remaining:0,pending:true};
  clearCoverageFillers();
+ const reserved=new Set(instantWinnerSolution.map(([,index])=>index));
  const library=window.MysteryGridIcons?.items||[];
  const allowedCategories=new Set((settings.enabledCategories||[]).length?settings.enabledCategories:['furniture','decor','household','kitchen','outdoor','bathroom']);
  const usedIds=new Set(Object.values(objectMeta).map(o=>o.sourceId||o.iconId||o.id));
  let filled=0;
- const emptyCells=cells.map((cell,index)=>index).filter(index=>!engine.objectCells.has(index)&&engine.status(index).kind==='empty');
+ const emptyCells=cells.map((cell,index)=>index).filter(index=>!reserved.has(index)&&!engine.objectCells.has(index)&&engine.status(index).kind==='empty');
  for(const index of shuffle(emptyCells)){
   const cell=cells[index],roomType=ROOM_TYPE_BY_ID[cell.roomId]||cell.roomId;
   const pool=shuffle(library.filter(item=>{
@@ -177,7 +179,7 @@ function fillCoverageCells(){
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
    return w===1&&h===1;
   }));
-  const item=pool.find(x=>!usedIds.has(x.id))||pool[0];
+  const item=pool.find(x=>!usedIds.has(x.id))||pool[0]||shuffle(library.filter(item=>item?.id&&item.image&&allowedCategories.has(item.category)&&!['mystery','spy','structural'].includes(item.category)&&occupancy[item.id]!==true&&!/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase())&&String(settings.footprints?.[item.id]||item.footprint||'1x1')==='1x1'))[0];
   if(!item)continue;
   const id='coverage-'+index,spec={id,label:item.name,sourceId:item.id,iconId:item.id,width:1,height:1,row:cell.row,column:cell.column,roomId:cell.roomId,rotation:0,rotatable:!!item.rotatable,occupiable:false};
   const result=engine.placeObject(spec);
@@ -206,7 +208,7 @@ function fillStartingSceneProps(randomize=false){
  });
  return filled;
 }
-$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;const coverage=fillCoverageCells();render();say('INSTANT WINNER — All six character locations are confirmed. '+(coverage.remaining===0?'Board coverage is complete.':coverage.remaining+' empty squares could not be filled.'));};
+$('#instantWinner').onclick=()=>{engine.reset();solutionRevealed=false;for(const [personId,index] of instantWinnerSolution){const result=engine.confirm(personId,index);if(!result.ok){engine.reset();render();say('Instant Winner could not place '+people.find(p=>p.id===personId)?.name+': '+result.reason);return;}}selected='security';solutionRevealed=true;render();say('INSTANT WINNER — All six character locations are confirmed. The pre-generated object layout has remained unchanged.');};
 function generateCharacterProfiles(){const profiles=window.DeductoCharacterProfiles.generateSet(people.length,window.DeductoCharacters);people.forEach((person,index)=>{const profile=profiles[index];person.name=profile.name;person.occupation=profile.occupation;person.gender=profile.gender;person.spriteId=profile.spriteId;});}
 $('#newPuzzle').onclick=()=>{buildPuzzle(true);capturePuzzleLayout();solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with six new character identities, occupations and portraits. Furniture and blocking scene objects have also been repositioned.');};
 $('#resetPuzzle').onclick=()=>{restorePuzzleLayout();solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: all character markers and Xs cleared. The same characters, object positions and orientations have been restored.');};
