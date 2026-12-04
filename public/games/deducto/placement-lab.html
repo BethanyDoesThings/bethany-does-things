@@ -140,7 +140,7 @@ function buildPuzzle(randomize=false){
   }
   const spec={...d,row,column,...size,rotation:size.height>size.width?90:0,occupiable,rotatable:meta.rotatable??d.rotatable};
   const result=engine.placeObject(spec);
-  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??(d.id==='bookcase'||sourceId==='bookshelf'?0:size.height>size.width?270:(result.object?.rotation||0)),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
+  objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??(sourceId==='stepping-stone'?90:d.id==='bookcase'||sourceId==='bookshelf'?0:size.height>size.width?270:(result.object?.rotation||0)),cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
  if(!randomize)fillStartingSceneProps(false);
 }
