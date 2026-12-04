@@ -84,7 +84,7 @@ let objectMeta={};
 let puzzleLayoutSnapshot=[];
 let puzzleRoomSnapshot=[];
 let puzzleSolutionSnapshot=[];
-const instantWinnerSolution=[['security',10],['chef',19],['poppy',4],['scientist',33],['gardener',47],['archivist',53]];
+
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 function itemCanBeOccupied(item){return Object.prototype.hasOwnProperty.call(occupancy,item.id)?!!occupancy[item.id]:/bed|sofa|couch|chair|bench|stool|seat|armchair/.test((item.id+' '+item.name).toLowerCase());}
