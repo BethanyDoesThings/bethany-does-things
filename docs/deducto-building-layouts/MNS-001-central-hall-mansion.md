@@ -303,6 +303,16 @@ The Ballroom is an optional specialized room reserved for sufficiently large man
 
 The Wine Cellar is an optional specialized room, generally suited to larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
 
+### Servants' Quarters (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 3 cells |
+| Large Servants' Quarters target | 5 × 4 cells or larger |
+
+Servants' Quarters are optional private accommodation for household staff. They may represent one or more sleeping rooms and associated shared facilities, but the room footprint described here is treated as one distinct room space with a single primary purpose. The layout may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings and access.
+
 ### Gallery (optional)
 
 | Measurement | Dimensions |
