@@ -223,6 +223,16 @@ Bathrooms may use different proportions or shapes, provided they have sufficient
 
 The Library is an optional room intended primarily for larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for shelving, reading/furnishing areas and access.
 
+### Study (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 2 × 3 cells |
+| Preferred | 3 × 3 cells |
+| Large Study target | 4 × 4 cells or larger |
+
+The Study is an optional room intended primarily for larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for its furnishings, work area and access.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
