@@ -18,6 +18,7 @@
 
 | Profile | Dimensions | Cells |
 |---|---:|---:|
+| Easy | 6 × 6 | 36 |
 | Standard | 8 × 8 | 64 |
 | Intermediate | 12 × 12 | 144 |
 | Advanced | 16 × 16 | 256 |
@@ -28,9 +29,10 @@ Board profile and difficulty are separate configuration dimensions. The Extra Ha
 
 ## Initial footprint library
 
-- Rectangular masks for all five board sizes.
-- Uppercase T, lowercase t, L and cross-shaped masks for 40 × 40.
+- Rectangular masks for all six board sizes.
+- Uppercase T, lowercase t, L-shaped and cross-shaped masks for all six board sizes.
 - Rotation in 90-degree increments and horizontal mirroring, where allowed.
+- Irregular footprint IDs include their dimensions to prevent cross-size mismatches.
 
 Mask convention: 1 is inside the building footprint and playable at board-generation time; 0 is outside the footprint and not playable. Room walls, furniture blockers and character reservations are assigned by later generators.
 
@@ -52,7 +54,7 @@ Run from the repository root:
 
     node tests/deducto/board-system.test.cjs
 
-The tests cover all board profiles, the four irregular footprints, rotations, mirroring, invalid configurations, disconnected masks and invalid board coordinates.
+The tests cover all six board profiles and all 30 board-size/footprint combinations, plus rotations, mirroring, invalid configurations, disconnected masks and invalid board coordinates.
 
 ## Integration boundary
 
