@@ -283,6 +283,16 @@ The Drawing Room is an optional formal reception space. It may use different pro
 
 The Conservatory is an optional room, generally suited to larger mansions and layouts with appropriate exterior access or exposure. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings, plants and access.
 
+### Ballroom (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 5 × 5 cells |
+| Preferred | 8 × 8 cells |
+| Grand Ballroom target | 10 × 10 cells or larger |
+
+The Ballroom is an optional specialized room reserved for sufficiently large mansions. It may use different proportions or shapes, provided it has sufficient open floor area for dancing, events and circulation. The generator must not include it when doing so would compromise mandatory rooms or overall layout validity.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
