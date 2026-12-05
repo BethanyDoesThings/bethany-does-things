@@ -75,6 +75,8 @@ The Building Layout Generator may select a different supported configuration whe
 
 Optional room selection is driven by mansion size, subtype, floor count, available footprint and the selected layout variant. Optional rooms must never displace mandatory rooms.
 
+Larger mansions may include additional specialized optional rooms such as a Ballroom, Conservatory, Wine Cellar and Entertainment Room. The generator should select these spaces according to the mansion's size, architectural style/subtype and available footprint; they are not required in every large mansion, and multiple combinations should be possible.
+
 ## 4. Architectural organization
 
 ### Central Entrance Hall
