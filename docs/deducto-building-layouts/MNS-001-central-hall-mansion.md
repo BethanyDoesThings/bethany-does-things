@@ -263,6 +263,16 @@ The Laundry Room is an optional service room, generally positioned near the Kitc
 
 The Sitting Room is an optional relaxation or reception space. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings and access. It remains distinct from the mandatory Living Room and must retain its own primary purpose.
 
+### Drawing Room (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Grand Drawing Room target | 5 × 5 cells or larger |
+
+The Drawing Room is an optional formal reception space. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings and access. It remains distinct from the mandatory Living Room and any Sitting Room.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
