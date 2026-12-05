@@ -193,6 +193,16 @@ The Dining Room may use different proportions or shapes, provided it has suffici
 
 The Kitchen may use different proportions or shapes, provided it has sufficient usable space for its fixtures, work areas, storage and access.
 
+### Bedroom
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Master Bedroom target | 5 × 4 cells or larger |
+
+Bedrooms may use different proportions or shapes, provided they have sufficient usable space for their intended furnishings and access. The Master Bedroom should receive the larger target where the footprint permits.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
