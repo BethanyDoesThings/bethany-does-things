@@ -293,6 +293,16 @@ The Conservatory is an optional room, generally suited to larger mansions and la
 
 The Ballroom is an optional specialized room reserved for sufficiently large mansions. It may use different proportions or shapes, provided it has sufficient open floor area for dancing, events and circulation. The generator must not include it when doing so would compromise mandatory rooms or overall layout validity.
 
+### Wine Cellar (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Large Wine Cellar target | 6 × 5 cells or larger |
+
+The Wine Cellar is an optional specialized room, generally suited to larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
