@@ -59,6 +59,7 @@ The Building Layout Generator may select a different supported configuration whe
 - Additional Bathrooms
 - Library
 - Study
+- Dressing Room
 - Pantry
 - Sitting Room
 - Drawing Room
@@ -223,6 +224,16 @@ Bathrooms may use different proportions or shapes, provided they have sufficient
 
 The Library is an optional room intended primarily for larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for shelving, reading/furnishing areas and access.
 
+### Dressing Room (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 2 × 2 cells |
+| Preferred | 3 × 3 cells |
+| Large Dressing Room target | 4 × 4 cells or larger |
+
+The Dressing Room is an optional private space associated with a Bedroom, generally the Master Bedroom. It may use different proportions or shapes, provided it has sufficient usable space for clothing storage, dressing furnishings and access. When associated with a specific Bedroom, it should connect directly to that Bedroom.
+
 ### Study (optional)
 
 | Measurement | Dimensions |
@@ -363,7 +374,7 @@ The Family Room is an optional informal shared living space, distinct from the m
 
 The Entertainment Room is an optional specialized room for larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for its intended entertainment furnishings, activities and circulation. The generator must not include it when doing so would compromise mandatory rooms or overall layout validity.
 
-Room dimensions for the remaining room types will be established during the next design steps.
+The room-dimension standards above cover all currently defined MNS-001 room types. Additional room types introduced in future variants must receive approved dimensions before they are used by the generator.
 
 ## 6. Corridor and connection rules
 
