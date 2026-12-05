@@ -213,6 +213,16 @@ Bedrooms may use different proportions or shapes, provided they have sufficient 
 
 Bathrooms may use different proportions or shapes, provided they have sufficient usable space for their fixtures and access. Ensuite Bathrooms must connect directly to their associated Bedroom.
 
+### Library (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Grand Library target | 6 × 5 cells or larger |
+
+The Library is an optional room intended primarily for larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for shelving, reading/furnishing areas and access.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
