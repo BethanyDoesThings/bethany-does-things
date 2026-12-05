@@ -9,6 +9,7 @@
   });
 
   const BOARD_PROFILES = Object.freeze({
+    easy: Object.freeze({ id: 'easy', width: 6, height: 6, label: 'Easy' }),
     standard: Object.freeze({ id: 'standard', width: 8, height: 8, label: 'Standard' }),
     intermediate: Object.freeze({ id: 'intermediate', width: 12, height: 12, label: 'Intermediate' }),
     advanced: Object.freeze({ id: 'advanced', width: 16, height: 16, label: 'Advanced' }),
