@@ -149,7 +149,23 @@ This is the standard allocation baseline. Other MNS-001 sizes and handcrafted va
 - Shared/general-use Bathrooms are accessed from a hallway or shared circulation space; ensuites are accessed directly from their associated Bedrooms.
 - Bathrooms are separate rooms with their own primary purpose.
 
-## 5. Corridor and connection rules
+## 5. Room dimension standards
+
+Room dimensions are measured in grid cells. Each room type has a minimum size and a preferred size. The Building Layout Generator must never generate a room below its minimum dimensions. Preferred dimensions are targets when the selected footprint provides sufficient space; larger rooms are permitted where appropriate.
+
+### Entrance Hall
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Larger mansion target | 5 × 5 cells or larger |
+
+The Entrance Hall may use different proportions or shapes, provided it has sufficient usable space for the grand staircase, main circulation and access to adjoining areas.
+
+Room dimensions for the remaining room types will be established during the next design steps.
+
+## 6. Corridor and connection rules
 
 - Corridors are actual spaces occupying grid cells, not gaps between rooms.
 - The central hall transitions into narrower corridors.
@@ -161,7 +177,7 @@ This is the standard allocation baseline. Other MNS-001 sizes and handcrafted va
 - Shared walls are generated once; openings are inserted where connections are intended.
 - Exterior walls remain solid except at designated entrances, windows and other explicit openings.
 
-## 6. Entrances, windows and vertical connections
+## 7. Entrances, windows and vertical connections
 
 ### Exterior entrances
 - At least one main entrance is required.
@@ -182,7 +198,7 @@ This is the standard allocation baseline. Other MNS-001 sizes and handcrafted va
 - Staircases are valid occupiable locations when the investigation's location rules permit them.
 - The clue and deduction systems may reason about the floor associated with a character's location without automatically excluding staircases.
 
-## 7. Architectural variations
+## 8. Architectural variations
 
 MNS-001 supports compatible mansion styles while retaining the central-hall organization.
 
@@ -196,7 +212,7 @@ A building-wide architectural style is selected first. Individual rooms inherit 
 
 Building age and condition are separate properties. They influence materials, finishes, furnishing and environmental presentation, not the room's primary purpose.
 
-## 8. Board-size compatibility targets
+## 9. Board-size compatibility targets
 
 The six board profiles are:
 
@@ -211,7 +227,7 @@ The six board profiles are:
 
 These are compatibility targets, not a guarantee that every subtype or floor configuration fits every profile. The template must be validated against the actual footprint and room dimensions. If mandatory spaces cannot fit, the configuration is unsupported; mandatory rooms must not be silently removed or compressed below valid minimum dimensions.
 
-## 9. Size-based room growth
+## 10. Size-based room growth
 
 As the mansion grows, optional rooms may be added in a controlled order, subject to the selected variant and footprint:
 
@@ -224,7 +240,7 @@ As the mansion grows, optional rooms may be added in a controlled order, subject
 
 The order is a generation preference, not a requirement that every mansion contain these rooms. Every room retains one distinct primary purpose.
 
-## 10. Stable IDs and map representation
+## 11. Stable IDs and map representation
 
 - Building ID example: BLDG-001
 - Floor ID examples: FLOOR-01, FLOOR-02, FLOOR-B1
@@ -237,7 +253,7 @@ The order is a generation preference, not a requirement that every mansion conta
 
 IDs remain stable if a room's display name or furnishing style changes.
 
-## 11. Validation requirements
+## 12. Validation requirements
 
 An MNS-001 layout is valid only when:
 
@@ -260,7 +276,7 @@ An MNS-001 layout is valid only when:
 
 If validation fails, attempt targeted repair and validate again. If repair fails, regenerate the affected section or reject the configuration. Record repair attempts for debugging.
 
-## 12. Generator responsibilities
+## 13. Generator responsibilities
 
 | Component | Responsibility for MNS-001 |
 |---|---|
@@ -272,7 +288,7 @@ If validation fails, attempt targeted repair and validate again. If repair fails
 | Investigation Generator | Assigns characters and creates clues that support a unique location solution |
 | Deduction Engine | Treats floors and staircases as part of the location model; the clues provide information and the player does the detective work |
 
-## 13. Remaining design work
+## 14. Remaining design work
 
 MNS-001 establishes the architectural baseline. The following details remain to be finalized before implementation:
 
