@@ -111,9 +111,28 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 - A secondary exterior entrance may be placed where the selected variant and building purpose support it.
 - Rear spaces must connect to the main circulation system.
 
+### Standard two-floor room allocation
+
+**Ground floor — public and reception areas**
+- Entrance Hall with the prominent grand staircase.
+- One Living Room.
+- Dining Room.
+- Kitchen.
+- At least one Bathroom.
+- Optional rooms may be added when the footprint supports them, such as a Library, Study, Pantry, Sitting Room or Laundry Room.
+
+**Upper floor — private accommodation**
+- Exactly three Bedrooms in the standard two-floor configuration.
+- At least one Bathroom.
+- Optional rooms may be added when the footprint supports them, such as additional Bathrooms, a Dressing Room, Sitting Room or Study.
+- No open gallery overlooking the Entrance Hall is included in this standard arrangement.
+
+This is the standard allocation baseline. Other MNS-001 sizes and handcrafted variants may adapt the allocation while preserving all building-wide and per-floor requirements.
+
 ### Bedrooms and bathrooms
 
-- Bedrooms may be located on an upper floor, on the ground floor, or across multiple floors, according to the selected variant.
+- The standard two-floor configuration places three Bedrooms on the upper floor.
+- Other variants may place bedrooms on the ground floor or distribute them across multiple floors.
 - At least one Bedroom must exist in the mansion.
 - Every occupied floor must have at least one Bathroom.
 - Bathrooms are separate rooms with their own primary purpose.
