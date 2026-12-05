@@ -81,7 +81,9 @@ Optional room selection is driven by mansion size, subtype, floor count, availab
 
 - The main entrance opens into a prominent Entrance Hall.
 - The Entrance Hall is the primary architectural focal point.
-- It may contain a staircase when the selected floor configuration includes one.
+- For every multi-floor MNS-001 configuration, a prominent grand staircase is located within the Entrance Hall.
+- The grand staircase is visible from the main entrance and is a defining architectural feature of the mansion.
+- The staircase must be integrated into the Entrance Hall layout without blocking the main circulation routes or room access.
 - It transitions into narrower connecting hallways.
 - It provides access to the main circulation system and selected public rooms.
 
@@ -141,6 +143,8 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 - Windows are visual architectural openings only. They are not walkable character paths.
 
 ### Staircases
+- Every multi-floor MNS-001 configuration uses a prominent grand staircase within the Entrance Hall as its principal vertical connection.
+- The grand staircase is visible from the main entrance and forms part of the Entrance Hall's architectural focal point.
 - Staircases are required wherever a floor needs vertical access to another floor.
 - Each physical staircase has one unique ID (for example, STAIR-001).
 - Its grid representation on connected floors refers to the same physical staircase.
