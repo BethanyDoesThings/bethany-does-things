@@ -303,6 +303,16 @@ The Ballroom is an optional specialized room reserved for sufficiently large man
 
 The Wine Cellar is an optional specialized room, generally suited to larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
 
+### Family Room (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Large Family Room target | 5 × 5 cells or larger |
+
+The Family Room is an optional informal shared living space, distinct from the mandatory Living Room and any optional Sitting Room. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings, activities and access.
+
 ### Entertainment Room (optional)
 
 | Measurement | Dimensions |
