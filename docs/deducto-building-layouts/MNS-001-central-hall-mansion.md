@@ -253,6 +253,16 @@ The Pantry is an optional room, generally positioned near the Kitchen and servic
 
 The Laundry Room is an optional service room, generally positioned near the Kitchen and other service areas. It may use different proportions or shapes, provided it has sufficient usable space for laundry appliances, work areas and access.
 
+### Sitting Room (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 3 cells |
+| Large Sitting Room target | 5 × 4 cells or larger |
+
+The Sitting Room is an optional relaxation or reception space. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings and access. It remains distinct from the mandatory Living Room and must retain its own primary purpose.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
