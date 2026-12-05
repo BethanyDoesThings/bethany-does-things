@@ -1,0 +1,250 @@
+# MNS-001 — Central Hall Mansion
+
+**Template version:** 1.0.0  
+**Building family:** Mansion  
+**Template status:** Architectural baseline approved for further layout design  
+**Branch:** homepage-development  
+**Related specification:** docs/deducto-building-requirements-library.md
+
+---
+
+## 1. Template identity
+
+MNS-001 is a structured, handcrafted mansion layout organized around a prominent central Entrance Hall. The Entrance Hall transitions into narrower connecting hallways that distribute access to the mansion's wings and rear spaces.
+
+The template defines architectural relationships and placement zones. It does not prescribe a single fixed grid arrangement for every board size. The Building Layout Generator selects a compatible footprint and adapts the template while preserving its defining structure.
+
+## 2. Standard floor configuration
+
+The approved standard configuration is:
+
+| Mansion size | Standard floor configuration |
+|---|---|
+| Small | 1 floor |
+| Medium | 2 floors |
+| Large | 2 floors |
+| Expansive | 3 floors, with an optional basement |
+
+The Building Layout Generator may select a different supported configuration when a handcrafted variant or investigation calls for it, but these are the default targets for MNS-001.
+
+### Multi-floor rules
+
+- Every floor has its own room layout and floor identifier.
+- Room IDs are unique across the entire mansion, not restarted on each floor.
+- Every occupied floor must contain at least one Bathroom.
+- The mansion as a whole must contain at least one Bedroom.
+- The mansion as a whole must contain one mandatory Living Room. Additional reception and relaxation spaces are permitted, but they must have distinct primary purposes and names.
+- Every additional floor must connect to the rest of the building through a valid vertical connection.
+- A staircase is one physical occupiable location with one stable ID, represented consistently on each floor it connects. The Deduction Engine treats it as one location.
+- A basement, when present, must have a valid staircase or other defined vertical connection. Basement access must not be assumed to exist merely because a basement is configured.
+- Floor plans should remain architecturally plausible and internally connected.
+
+## 3. Mandatory room requirements
+
+### Building-wide mandatory rooms
+
+- Entrance Hall
+- Living Room — exactly one mandatory Living Room for the entire mansion
+- Dining Room
+- Kitchen
+- At least one Bedroom
+
+### Per-floor mandatory rooms
+
+- At least one Bathroom on every occupied floor
+
+### Optional rooms
+
+- Additional Bedrooms
+- Additional Bathrooms
+- Library
+- Study
+- Pantry
+- Sitting Room
+- Drawing Room
+- Family Room
+- Entertainment Room
+- Sunroom
+- Laundry Room
+- Utility Room
+- Conservatory
+- Wine Cellar
+- Ballroom
+- Gallery
+- Servants' Quarters
+
+Optional room selection is driven by mansion size, subtype, floor count, available footprint and the selected layout variant. Optional rooms must never displace mandatory rooms.
+
+## 4. Architectural organization
+
+### Central Entrance Hall
+
+- The main entrance opens into a prominent Entrance Hall.
+- The Entrance Hall is the primary architectural focal point.
+- It may contain a staircase when the selected floor configuration includes one.
+- It transitions into narrower connecting hallways.
+- It provides access to the main circulation system and selected public rooms.
+
+### Left and right wings
+
+The template uses two principal wings connected to the central hall/corridor system.
+
+**Suggested left-wing functions**
+- Living Room
+- Library
+- Study
+- Sitting Room or Drawing Room
+
+**Suggested right-wing functions**
+- Dining Room
+- Kitchen
+- Pantry
+- Service / Utility spaces
+
+These are preferred zones, not absolute rules. A compatible handcrafted variant may reverse or rearrange wing assignments while preserving the central-hall concept.
+
+### Rear section
+
+- The rear section may contain additional rooms, utility spaces and secondary circulation.
+- A secondary exterior entrance may be placed where the selected variant and building purpose support it.
+- Rear spaces must connect to the main circulation system.
+
+### Bedrooms and bathrooms
+
+- Bedrooms may be located on an upper floor, on the ground floor, or across multiple floors, according to the selected variant.
+- At least one Bedroom must exist in the mansion.
+- Every occupied floor must have at least one Bathroom.
+- Bathrooms are separate rooms with their own primary purpose.
+
+## 5. Corridor and connection rules
+
+- Corridors are actual spaces occupying grid cells, not gaps between rooms.
+- The central hall transitions into narrower corridors.
+- Corridor shapes may include straight, L-shaped, T-junction and four-way connections where appropriate.
+- Corridors connect rooms and other corridors according to the selected template.
+- Avoid unnecessary dead ends.
+- Corridors must remain inside the approved building footprint and must not overlap room cells.
+- Rooms connect through doors or open doorways.
+- Shared walls are generated once; openings are inserted where connections are intended.
+- Exterior walls remain solid except at designated entrances, windows and other explicit openings.
+
+## 6. Entrances, windows and vertical connections
+
+### Exterior entrances
+- At least one main entrance is required.
+- The main entrance is positioned on an exterior wall and connects to the Entrance Hall.
+- Secondary entrances may be included when appropriate to the mansion variant.
+- A basement or detached structure requires its own valid access arrangement.
+
+### Windows
+- Window placement is based on room purpose, available exterior walls, room dimensions and the selected architectural variant.
+- Windows are visual architectural openings only. They are not walkable character paths.
+
+### Staircases
+- Staircases are required wherever a floor needs vertical access to another floor.
+- Each physical staircase has one unique ID (for example, STAIR-001).
+- Its grid representation on connected floors refers to the same physical staircase.
+- Staircases are valid occupiable locations when the investigation's location rules permit them.
+- The clue and deduction systems may reason about the floor associated with a character's location without automatically excluding staircases.
+
+## 7. Architectural variations
+
+MNS-001 supports compatible mansion styles while retaining the central-hall organization.
+
+Potential variants include:
+- Traditional Estate Mansion
+- Country Mansion
+- Urban Mansion
+- Historic Manor
+
+A building-wide architectural style is selected first. Individual rooms inherit that style but may use compatible room-level variations (for example, a modern, traditional, luxury or service-oriented Kitchen).
+
+Building age and condition are separate properties. They influence materials, finishes, furnishing and environmental presentation, not the room's primary purpose.
+
+## 8. Board-size compatibility targets
+
+The six board profiles are:
+
+| Board profile | Dimensions | MNS-001 target |
+|---|---:|---|
+| Easy | 6×6 | Compact one-floor mansion arrangement, only if all mandatory spaces fit |
+| Standard | 8×8 | Small one-floor central-hall arrangement, only if all mandatory spaces fit |
+| Intermediate | 12×12 | Compact two-wing arrangement |
+| Advanced | 16×16 | Expanded two-wing arrangement |
+| Large | 20×20 | Large mansion arrangement with additional room capacity |
+| Extra Hard | 40×40 | Expansive estate arrangement; supports multiple floors and optional detached structures |
+
+These are compatibility targets, not a guarantee that every subtype or floor configuration fits every profile. The template must be validated against the actual footprint and room dimensions. If mandatory spaces cannot fit, the configuration is unsupported; mandatory rooms must not be silently removed or compressed below valid minimum dimensions.
+
+## 9. Size-based room growth
+
+As the mansion grows, optional rooms may be added in a controlled order, subject to the selected variant and footprint:
+
+1. Additional Bedrooms and Bathrooms as required by floor plan and occupancy design.
+2. Library and Study.
+3. Pantry, Laundry Room and Utility Room.
+4. Sitting Room, Drawing Room or Family Room.
+5. Sunroom, Conservatory, Entertainment Room or Gallery.
+6. Larger specialized spaces such as Ballroom or Wine Cellar.
+
+The order is a generation preference, not a requirement that every mansion contain these rooms. Every room retains one distinct primary purpose.
+
+## 10. Stable IDs and map representation
+
+- Building ID example: BLDG-001
+- Floor ID examples: FLOOR-01, FLOOR-02, FLOOR-B1
+- Room IDs: ROOM-001, ROOM-002, etc., unique across the whole mansion
+- Corridor IDs: COR-001, COR-002, etc.
+- Staircase IDs: STAIR-001, STAIR-002, etc.
+- Door IDs: DOOR-001, DOOR-002, etc.
+- Window IDs: WIN-001, WIN-002, etc.
+- Entrance IDs: ENT-001, ENT-002, etc.
+
+IDs remain stable if a room's display name or furnishing style changes.
+
+## 11. Validation requirements
+
+An MNS-001 layout is valid only when:
+
+- All building-wide mandatory rooms exist.
+- Every occupied floor has at least one Bathroom.
+- At least one Bedroom exists in the mansion.
+- Exactly one mandatory Living Room exists; any additional gathering spaces use distinct room purposes.
+- Every room has one primary purpose and a unique stable ID.
+- Every room and corridor lies within the footprint and does not overlap another space.
+- Room cells form connected shapes.
+- The Entrance Hall connects to the main circulation system.
+- Both wings and the rear section, when present, connect according to the template.
+- The main entrance connects to the Entrance Hall.
+- Every occupied floor has valid vertical connections to the rest of the mansion.
+- Staircase representations on connected floors refer to the same physical location.
+- Shared walls, doors, open doorways, windows and exterior openings are consistent.
+- No unintended empty or unusable cells remain.
+- Any optional secret rooms or passages are represented in the actual map and hidden from the initial discovered map.
+- Any mandatory secret discovery is achievable and cannot soft-lock the investigation.
+
+If validation fails, attempt targeted repair and validate again. If repair fails, regenerate the affected section or reject the configuration. Record repair attempts for debugging.
+
+## 12. Generator responsibilities
+
+| Component | Responsibility for MNS-001 |
+|---|---|
+| Building Requirements Library | Supplies mandatory, conditional and optional mansion rooms |
+| Building Layout Library | Stores MNS-001 and its handcrafted variants |
+| Building Layout Generator | Selects size/floor configuration and adapts the central-hall arrangement |
+| Room/Map Generator | Places rooms, corridors, entrances, windows, walls and staircases |
+| Object Placement Generator | Places furniture and objects according to room purpose |
+| Investigation Generator | Assigns characters and creates clues that support a unique location solution |
+| Deduction Engine | Treats floors and staircases as part of the location model; the clues provide information and the player does the detective work |
+
+## 13. Remaining design work
+
+MNS-001 establishes the architectural baseline. The following details remain to be finalized before implementation:
+
+1. Exact minimum room dimensions and preferred size ranges.
+2. Exact room-to-floor allocation for the standard two-floor and three-floor variants.
+3. Whether a basement is a separate optional floor template or an Extra Hard-only feature.
+4. Which handcrafted layout variants are included in the first release.
+5. Exact footprint compatibility after testing against the six board profiles.
+
+The next recommended design task is to define the floor-by-floor room allocation for the standard two-floor mansion.
