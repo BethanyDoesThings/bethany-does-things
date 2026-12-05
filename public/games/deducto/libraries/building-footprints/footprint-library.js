@@ -13,83 +13,62 @@
 
   function createFootprints() {
     const footprints = {};
-    [8, 12, 16, 20, 40].forEach(size => {
-      const id = 'rectangle-' + size + 'x' + size;
-      footprints[id] = {
-        id,
-        name: size + ' × ' + size + ' Rectangle',
-        category: 'geometric',
-        width: size,
-        height: size,
-        maskRows: rectangle(size),
-        rotationAllowed: true,
-        mirrorAllowed: true,
-        minimumRoomCount: 1,
-        tags: ['rectangular', 'standard']
-      };
+    const sizes = [6, 8, 12, 16, 20, 40];
+
+    function span(size, fraction, minimum = 1) {
+      return Math.max(minimum, Math.min(size, Math.round(size * fraction)));
+    }
+
+    sizes.forEach(size => {
+      const tBand = span(size, 0.30);
+      const tStem = span(size, 0.30);
+      const tLeft = Math.floor((size - tStem) / 2);
+      const tRight = tLeft + tStem;
+
+      const lowerCapHeight = span(size, 0.20);
+      const lowerCapWidth = span(size, 0.65);
+      const lowerCapLeft = Math.floor((size - lowerCapWidth) / 2);
+      const lowerCapRight = lowerCapLeft + lowerCapWidth;
+      const lowerStemWidth = span(size, 0.25);
+      const lowerStemLeft = Math.floor((size - lowerStemWidth) / 2);
+      const lowerStemRight = lowerStemLeft + lowerStemWidth;
+
+      const lArm = span(size, 0.30);
+      const crossThickness = span(size, 0.30);
+      const crossStart = Math.floor((size - crossThickness) / 2);
+      const crossEnd = crossStart + crossThickness;
+
+      const definitions = [
+        { id: 'rectangle-' + size + 'x' + size, name: size + ' × ' + size + ' Rectangle', category: 'geometric', includes: () => true, minimumRoomCount: 1, tags: ['rectangular', 'standard'] },
+        { id: 't-shaped', name: 'Uppercase T', category: 'letters', includes: (r, c) => r < tBand || (c >= tLeft && c < tRight), minimumRoomCount: 3, tags: ['irregular', 'letter'] },
+        { id: 'lowercase-t-shaped', name: 'Lowercase t', category: 'letters', includes: (r, c) => (r < lowerCapHeight && c >= lowerCapLeft && c < lowerCapRight) || (r >= lowerCapHeight && c >= lowerStemLeft && c < lowerStemRight), minimumRoomCount: 3, tags: ['irregular', 'letter'] },
+        { id: 'l-shaped', name: 'L-Shaped Building', category: 'geometric', includes: (r, c) => c < lArm || r >= size - lArm, minimumRoomCount: 3, tags: ['irregular'] },
+        { id: 'cross-shaped', name: 'Cross-Shaped Building', category: 'geometric', includes: (r, c) => (r >= crossStart && r < crossEnd) || (c >= crossStart && c < crossEnd), minimumRoomCount: 4, tags: ['irregular'] }
+      ];
+
+      definitions.forEach(definition => {
+        const maskRows = makeMask(size, size, definition.includes);
+        const isRectangle = definition.id.startsWith('rectangle-');
+        const footprintId = isRectangle ? definition.id : definition.id + '-' + size + 'x' + size;
+        footprints[footprintId] = {
+          id: footprintId, name: definition.name, category: definition.category,
+          width: size, height: size, maskRows,
+          rotationAllowed: true, mirrorAllowed: true,
+          minimumRoomCount: definition.minimumRoomCount, tags: definition.tags
+        };
+      });
     });
 
-    const size = 40;
-    footprints['t-shaped'] = {
-      id: 't-shaped',
-      name: 'Uppercase T',
-      category: 'letters',
-      width: size,
-      height: size,
-      maskRows: makeMask(size, size, (r, c) => r < 12 || (c >= 14 && c < 26)),
-      rotationAllowed: true,
-      mirrorAllowed: true,
-      minimumRoomCount: 4,
-      tags: ['extra-hard', 'irregular', 'letter']
-    };
-    footprints['lowercase-t-shaped'] = {
-      id: 'lowercase-t-shaped',
-      name: 'Lowercase t',
-      category: 'letters',
-      width: size,
-      height: size,
-      maskRows: makeMask(size, size, (r, c) => (r < 8 && c >= 7 && c < 33) || (r >= 8 && c >= 15 && c < 25)),
-      rotationAllowed: true,
-      mirrorAllowed: true,
-      minimumRoomCount: 4,
-      tags: ['extra-hard', 'irregular', 'letter']
-    };
-    footprints['l-shaped'] = {
-      id: 'l-shaped',
-      name: 'L-Shaped Building',
-      category: 'geometric',
-      width: size,
-      height: size,
-      maskRows: makeMask(size, size, (r, c) => c < 12 || r >= 28),
-      rotationAllowed: true,
-      mirrorAllowed: true,
-      minimumRoomCount: 3,
-      tags: ['extra-hard', 'irregular']
-    };
-    footprints['cross-shaped'] = {
-      id: 'cross-shaped',
-      name: 'Cross-Shaped Building',
-      category: 'geometric',
-      width: size,
-      height: size,
-      maskRows: makeMask(size, size, (r, c) => (r >= 14 && r < 26) || (c >= 14 && c < 26)),
-      rotationAllowed: true,
-      mirrorAllowed: true,
-      minimumRoomCount: 4,
-      tags: ['extra-hard', 'irregular']
-    };
-
     return Object.freeze(Object.fromEntries(Object.entries(footprints).map(([id, item]) => [id, Object.freeze({
-      ...item,
-      maskRows: Object.freeze(item.maskRows.slice()),
-      tags: Object.freeze(item.tags.slice())
+      ...item, maskRows: Object.freeze(item.maskRows.slice()), tags: Object.freeze(item.tags.slice())
     })])));
   }
 
   const FOOTPRINTS = createFootprints();
 
   function getFootprint(id) {
-    const footprint = FOOTPRINTS[id];
+    const legacyId = ['t-shaped', 'lowercase-t-shaped', 'l-shaped', 'cross-shaped'].includes(id) ? id + '-40x40' : id;
+    const footprint = FOOTPRINTS[id] || FOOTPRINTS[legacyId];
     if (!footprint) throw new Error('Unknown building footprint: ' + id);
     return footprint;
   }
