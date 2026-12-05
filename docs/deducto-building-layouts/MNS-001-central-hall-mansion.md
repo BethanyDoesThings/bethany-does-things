@@ -123,9 +123,12 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 
 **Upper floor — private accommodation**
 - Exactly three Bedrooms in the standard two-floor configuration.
-- At least one Bathroom.
+- The preferred arrangement places the Master Bedroom toward the rear of the upper floor, with the two additional Bedrooms on opposite sides of the upper-floor hallway.
+- At least one Bathroom, accessible from the hallway rather than through a Bedroom.
 - Optional rooms may be added when the footprint supports them, such as additional Bathrooms, a Dressing Room, Sitting Room or Study.
 - No open gallery overlooking the Entrance Hall is included in this standard arrangement.
+
+The preferred bedroom positions are a layout guideline, not fixed coordinates or immutable room assignments. The Building Layout Generator may vary the positions of all three Bedrooms between generated layouts, provided that the upper floor remains architecturally coherent, circulation and room access remain valid, and the required room count and bathroom access rules are preserved.
 
 This is the standard allocation baseline. Other MNS-001 sizes and handcrafted variants may adapt the allocation while preserving all building-wide and per-floor requirements.
 
