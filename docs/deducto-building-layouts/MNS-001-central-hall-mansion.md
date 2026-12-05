@@ -273,6 +273,16 @@ The Sitting Room is an optional relaxation or reception space. It may use differ
 
 The Drawing Room is an optional formal reception space. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings and access. It remains distinct from the mandatory Living Room and any Sitting Room.
 
+### Conservatory (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Grand Conservatory target | 6 × 5 cells or larger |
+
+The Conservatory is an optional room, generally suited to larger mansions and layouts with appropriate exterior access or exposure. It may use different proportions or shapes, provided it has sufficient usable space for its intended furnishings, plants and access.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
