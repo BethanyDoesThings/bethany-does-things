@@ -69,6 +69,7 @@ The following are the initial library defaults. The Mansion requirements reflect
 - Additional Bathrooms
 - Library
 - Study
+- Dressing Room
 - Pantry
 - Sitting Room
 - Drawing Room
