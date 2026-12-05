@@ -118,7 +118,9 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 - One Living Room.
 - Dining Room.
 - Kitchen.
-- At least one Bathroom.
+- A service Bathroom positioned near the Kitchen and other service areas.
+- One or two additional general-use Bathrooms, positioned for convenient access from the main public areas; the number depends on mansion size and available footprint.
+- General-use Bathrooms must be accessible from shared circulation areas rather than through private rooms.
 - Optional rooms may be added when the footprint supports them, such as a Library, Study, Pantry, Sitting Room or Laundry Room.
 
 **Upper floor — private accommodation**
@@ -139,8 +141,9 @@ This is the standard allocation baseline. Other MNS-001 sizes and handcrafted va
 - Other variants may place bedrooms on the ground floor or distribute them across multiple floors.
 - At least one Bedroom must exist in the mansion.
 - Every occupied floor must have at least one Bathroom.
+- On the ground floor, include a service Bathroom near the Kitchen/service areas, plus one or two general-use Bathrooms near the public areas according to mansion size and available footprint.
 - Upper-floor bathroom arrangements may vary by generated layout: one shared Bathroom, or two to three Bathrooms consisting of one shared Bathroom plus one or two ensuites.
-- Shared Bathrooms are accessed from a hallway or shared circulation space; ensuites are accessed directly from their associated Bedrooms.
+- Shared/general-use Bathrooms are accessed from a hallway or shared circulation space; ensuites are accessed directly from their associated Bedrooms.
 - Bathrooms are separate rooms with their own primary purpose.
 
 ## 5. Corridor and connection rules
