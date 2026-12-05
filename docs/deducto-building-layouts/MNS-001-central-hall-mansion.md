@@ -303,6 +303,16 @@ The Ballroom is an optional specialized room reserved for sufficiently large man
 
 The Wine Cellar is an optional specialized room, generally suited to larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
 
+### Gallery (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Large Gallery target | 6 × 5 cells or larger |
+
+The Gallery is an optional display and exhibition space for artwork, sculptures, collections or other featured items. It may use different proportions or shapes, provided it has sufficient usable space for display areas, circulation and access.
+
 ### Utility Room (optional)
 
 | Measurement | Dimensions |
