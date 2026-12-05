@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bethanydoesthings.com/schemas/deducto/board-config.schema.json",
+  "title": "Deducto Board Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "profile", "dimensions", "footprint", "coordinateSystem", "rules"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "profile": { "enum": ["standard", "intermediate", "advanced", "large", "extra-hard"] },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "totalCells"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "totalCells": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rotation", "mirror"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rotation": { "enum": [0, 90, 180, 270] },
+        "mirror": { "type": "boolean" }
+      }
+    },
+    "coordinateSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "xDirection", "yDirection", "indexing"],
+      "properties": {
+        "origin": { "const": "top-left" },
+        "xDirection": { "const": "right" },
+        "yDirection": { "const": "down" },
+        "indexing": { "const": "zero-based" }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["externalEmptyCellsPlayable", "internalEmptyCellsAllowed", "allowMultiCellObjects"],
+      "properties": {
+        "externalEmptyCellsPlayable": { "const": false },
+        "internalEmptyCellsAllowed": { "const": false },
+        "allowMultiCellObjects": { "type": "boolean" }
+      }
+    }
+  }
+}
