@@ -121,7 +121,8 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 - A service Bathroom positioned near the Kitchen and other service areas.
 - One or two additional general-use Bathrooms, positioned for convenient access from the main public areas; the number depends on mansion size and available footprint.
 - General-use Bathrooms must be accessible from shared circulation areas rather than through private rooms.
-- Optional rooms may be added when the footprint supports them, such as a Library, Study, Pantry, Sitting Room or Laundry Room.
+- Library and Study are optional rooms, not standard mandatory inclusions. The Building Layout Generator should consider adding them as mansion size and available footprint increase.
+- Other optional rooms may be added when the footprint supports them, such as Pantry, Sitting Room or Laundry Room.
 
 **Upper floor — private accommodation**
 - Exactly three Bedrooms in the standard two-floor configuration.
