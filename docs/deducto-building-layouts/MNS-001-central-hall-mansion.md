@@ -303,6 +303,16 @@ The Ballroom is an optional specialized room reserved for sufficiently large man
 
 The Wine Cellar is an optional specialized room, generally suited to larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
 
+### Utility Room (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 2 × 2 cells |
+| Preferred | 3 × 2 cells |
+| Large Utility Room target | 3 × 3 cells or larger |
+
+The Utility Room is an optional service space for building systems, maintenance equipment and related supplies. It may use different proportions or shapes, provided it has sufficient usable space for its intended equipment, access and maintenance clearance. Its placement should be compatible with the building's service areas and layout.
+
 ### Sunroom (optional)
 
 | Measurement | Dimensions |
