@@ -8,7 +8,7 @@
   "properties": {
     "schemaVersion": { "const": "1.0" },
     "id": { "type": "string", "minLength": 1 },
-    "profile": { "enum": ["standard", "intermediate", "advanced", "large", "extra-hard"] },
+    "profile": { "enum": ["easy", "standard", "intermediate", "advanced", "large", "extra-hard"] },
     "dimensions": {
       "type": "object",
       "additionalProperties": false,
