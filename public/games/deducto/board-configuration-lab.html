@@ -22,7 +22,7 @@ header{padding:18px clamp(16px,3vw,36px);background:#08070b;border-bottom:1px so
   <div class="layout">
     <section class="panel" aria-labelledby="settings-title">
       <h2 id="settings-title">Board settings</h2>
-      <div class="field"><label for="profile">Board profile</label><select id="profile"><option value="standard">Standard — 8 × 8</option><option value="intermediate">Intermediate — 12 × 12</option><option value="advanced">Advanced — 16 × 16</option><option value="large">Large — 20 × 20</option><option value="extra-hard" selected>Extra Hard — 40 × 40</option></select></div>
+      <div class="field"><label for="profile">Board profile</label><select id="profile"><option value="easy">Easy — 6 × 6</option><option value="standard">Standard — 8 × 8</option><option value="intermediate">Intermediate — 12 × 12</option><option value="advanced">Advanced — 16 × 16</option><option value="large">Large — 20 × 20</option><option value="extra-hard" selected>Extra Hard — 40 × 40</option></select></div>
       <div class="field"><label for="footprint">Building footprint</label><select id="footprint"></select></div>
       <div class="field"><label for="rotation">Rotation</label><select id="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
       <label class="check"><input id="mirror" type="checkbox"> Mirror footprint horizontally</label>
@@ -38,8 +38,8 @@ header{padding:18px clamp(16px,3vw,36px);background:#08070b;border-bottom:1px so
     </section>
   </div>
 </main>
-<script src="/games/deducto/configuration/board-config.js?v=1.0.0"></script>
-<script src="/games/deducto/libraries/building-footprints/footprint-library.js?v=1.0.0"></script>
+<script src="/games/deducto/configuration/board-config.js?v=1.1.0"></script>
+<script src="/games/deducto/libraries/building-footprints/footprint-library.js?v=1.1.0"></script>
 <script src="/games/deducto/validators/board-validator.js?v=1.0.0"></script>
 <script src="/games/deducto/generators/board-generator.js?v=1.0.0"></script>
 <script>
@@ -53,13 +53,7 @@ header{padding:18px clamp(16px,3vw,36px);background:#08070b;border-bottom:1px so
     const items=window.DeductoFootprintLibrary.listFootprints({width:size});
     footprint.replaceChildren();
     items.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;footprint.append(option);});
-    if(selectedProfile==='extra-hard'){
-      ['t-shaped','lowercase-t-shaped','l-shaped','cross-shaped'].forEach(id=>{
-        const item=window.DeductoFootprintLibrary.getFootprint(id),option=document.createElement('option');
-        option.value=id;option.textContent=item.name;footprint.append(option);
-      });
-    }
-    if(selectedProfile==='extra-hard')footprint.value='t-shaped';
+    footprint.value='rectangle-' + size + 'x' + size;
   }
   function render(board){
     boardHost.style.gridTemplateColumns='repeat(' + board.width + ',minmax(0,1fr))';
