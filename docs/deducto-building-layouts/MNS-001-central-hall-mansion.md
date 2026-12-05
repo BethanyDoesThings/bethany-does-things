@@ -124,8 +124,9 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 **Upper floor — private accommodation**
 - Exactly three Bedrooms in the standard two-floor configuration.
 - The preferred arrangement places the Master Bedroom toward the rear of the upper floor, with the two additional Bedrooms on opposite sides of the upper-floor hallway.
-- At least one Bathroom, accessible from the hallway rather than through a Bedroom.
-- Optional rooms may be added when the footprint supports them, such as additional Bathrooms, a Dressing Room, Sitting Room or Study.
+- Bathroom arrangements vary by mansion layout: some have one shared Bathroom serving all three Bedrooms; others have two or three Bathrooms, with one shared Bathroom and one or two Bedroom ensuites.
+- A shared Bathroom must be accessible from the hallway. An ensuite is accessed directly from its associated Bedroom.
+- Optional rooms may be added when the footprint supports them, such as a Dressing Room, Sitting Room or Study.
 - No open gallery overlooking the Entrance Hall is included in this standard arrangement.
 
 The preferred bedroom positions are a layout guideline, not fixed coordinates or immutable room assignments. The Building Layout Generator may vary the positions of all three Bedrooms between generated layouts, provided that the upper floor remains architecturally coherent, circulation and room access remain valid, and the required room count and bathroom access rules are preserved.
@@ -138,6 +139,8 @@ This is the standard allocation baseline. Other MNS-001 sizes and handcrafted va
 - Other variants may place bedrooms on the ground floor or distribute them across multiple floors.
 - At least one Bedroom must exist in the mansion.
 - Every occupied floor must have at least one Bathroom.
+- Upper-floor bathroom arrangements may vary by generated layout: one shared Bathroom, or two to three Bathrooms consisting of one shared Bathroom plus one or two ensuites.
+- Shared Bathrooms are accessed from a hallway or shared circulation space; ensuites are accessed directly from their associated Bedrooms.
 - Bathrooms are separate rooms with their own primary purpose.
 
 ## 5. Corridor and connection rules
