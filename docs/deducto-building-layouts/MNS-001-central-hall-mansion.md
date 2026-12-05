@@ -173,6 +173,16 @@ The Entrance Hall may use different proportions or shapes, provided it has suffi
 
 The Living Room may use different proportions or shapes, provided it remains a distinct, usable room and can accommodate its intended furnishings and access.
 
+### Dining Room
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 3 × 3 cells |
+| Preferred | 4 × 4 cells |
+| Larger mansion target | 5 × 4 cells or larger |
+
+The Dining Room may use different proportions or shapes, provided it has sufficient usable space for its dining furnishings and access.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
