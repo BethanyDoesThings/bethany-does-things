@@ -233,6 +233,16 @@ The Library is an optional room intended primarily for larger mansions. It may u
 
 The Study is an optional room intended primarily for larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for its furnishings, work area and access.
 
+### Pantry (optional)
+
+| Measurement | Dimensions |
+|---|---:|
+| Minimum | 2 × 2 cells |
+| Preferred | 3 × 2 cells |
+| Large Pantry target | 3 × 3 cells or larger |
+
+The Pantry is an optional room, generally positioned near the Kitchen and service areas. It may use different proportions or shapes, provided it has sufficient usable space for storage and access.
+
 Room dimensions for the remaining room types will be established during the next design steps.
 
 ## 6. Corridor and connection rules
