@@ -1,6 +1,6 @@
 # Deducto Building Requirements Library
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Status:** Design baseline — subtype catalog and non-mansion requirements are proposed defaults for review  
 **Branch:** homepage-development  
 **Purpose:** Define the room requirements and architectural features that Building Layout Generator and Room/Map Generator use when creating Deducto locations.
@@ -13,12 +13,13 @@
 2. A building's room plan is assembled from requirements before rooms are placed on the board.
 3. Every room has one distinct primary purpose. Do not combine unrelated purposes into one room (for example, Kitchen + Dining Room or Bedroom + Office).
 4. A room may have architectural or furnishing variations while retaining its primary purpose (for example, a modern, traditional, luxury or industrial Kitchen).
-5. Room requirements are evaluated at building, floor and subtype level.
+5. Room display names are unique within a building by default. **Guest Bathroom is the explicit exception:** multiple separate rooms may use this display name when the selected layout requires them. Every instance must retain its own unique stable room ID. No other repeated room name is permitted unless a separate explicit exception is approved.
+6. Room requirements are evaluated at building, floor and subtype level.
 6. Requirements must be compatible with the selected board profile, footprint, building age/condition, number of floors and difficulty.
 7. The generator must never silently omit a mandatory room. If the chosen footprint cannot support the requirements, it must select a compatible layout, adjust permitted optional rooms, or report that the configuration is invalid.
-8. Room IDs are stable identifiers independent of display names (for example, ROOM-001). IDs are unique across all floors and detached structures within a building.
-9. Corridors, doors, windows, staircases, entrances and secret passages are separate architectural entities with their own stable IDs.
-10. The Building Requirements Library describes what a building needs. Building Layout Templates describe where those spaces go. The Room/Map Generator creates the actual grid layout.
+9. Room IDs are stable identifiers independent of display names (for example, ROOM-001). IDs are unique across all floors and detached structures within a building.
+10. Corridors, doors, windows, staircases, entrances and secret passages are separate architectural entities with their own stable IDs.
+11. The Building Requirements Library describes what a building needs. Building Layout Templates describe where those spaces go. The Room/Map Generator creates the actual grid layout.
 
 ## 2. Requirement levels
 
@@ -66,7 +67,7 @@ The following are the initial library defaults. The Mansion requirements reflect
 
 **Optional**
 - Additional Bedrooms
-- Additional Bathrooms
+- Additional Bathrooms, including repeatable Guest Bathrooms where permitted by the selected template
 - Library
 - Study
 - Dressing Room
@@ -87,6 +88,7 @@ The following are the initial library defaults. The Mansion requirements reflect
 **Additional rules**
 - A grand Entrance Hall may transition into narrower connecting hallways.
 - Larger mansions may contain additional reception and relaxation rooms, but these must have distinct primary purposes and names rather than being duplicate Living Rooms.
+- Guest Bathroom is the sole approved repeated room display name. Multiple Guest Bathrooms may be included when a template or footprint supports them; each remains a separate room with a unique ID.
 - Examples include Sitting Room, Drawing Room, Family Room, Entertainment Room and Sunroom.
 - Mansion layouts may be single-floor or multi-floor. The Building Layout Generator selects the floor count and a compatible template.
 - Every additional floor must have a valid vertical connection, such as a staircase. Staircases are occupiable physical locations represented consistently on the connected floors and are handled by the location-deduction system.
@@ -347,6 +349,7 @@ A generated building is valid only when:
 - Every active conditional requirement is satisfied.
 - Every room has one distinct primary purpose.
 - Every room has a stable unique ID.
+- Room display names are unique within a building, except that multiple Guest Bathrooms are permitted; each Guest Bathroom must have a distinct stable room ID.
 - Every room is placed within the permitted footprint and does not overlap another room.
 - Room cells form a connected room shape.
 - Required rooms and corridors are connected according to the selected template.
