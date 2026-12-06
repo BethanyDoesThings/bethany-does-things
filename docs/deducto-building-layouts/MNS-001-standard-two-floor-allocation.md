@@ -1,8 +1,8 @@
 # MNS-001 — Standard Two-Floor Allocation
 
-**Specification version:** 1.0  
+**Specification version:** 1.1  
 **Approval status:** Approved  
-**Approval date:** December 5, 2026  
+**Approval date:** December 6, 2026  
 **Building family:** Mansion  
 **Template:** MNS-001 — Central Hall Mansion  
 **Branch:** `homepage-development`  
@@ -59,11 +59,11 @@ The standard two-floor allocation does not itself include a basement. A basement
 | Dining Room | Mandatory | Right/reception wing |
 | Kitchen | Mandatory | Right/rear service wing |
 | Service Bathroom | Required in the approved standard arrangement | Near Kitchen and service area |
-| Additional general-use Bathroom | Include at least one whenever mansion size and footprint permit | Accessible from shared circulation |
+| Guest Bathroom | Include one or more whenever mansion size and footprint permit | Public/reception circulation, preferably near the Entrance Hall |
 
-The Service Bathroom and general-use Bathroom serve different purposes and are separate facilities. The Service Bathroom does not replace the additional general-use Bathroom when the building size and footprint permit one.
+The Service Bathroom and Guest Bathroom serve different purposes and are separate facilities. The Service Bathroom does not replace a Guest Bathroom when the building size and footprint permit one.
 
-General-use Bathrooms must be accessible from shared circulation. They must not require passage through a private room.
+Guest Bathrooms are accessible from public/reception or other shared circulation and must not require passage through a private room. Guest Bathroom is an approved exception to the general no-repeated-room-name rule: multiple separate rooms may use the display name Guest Bathroom, provided each has its own unique room ID. A Guest Bathroom does not replace the upper-floor shared Bathroom or any other required Bathroom.
 
 ### 3.2 Entrance Hall and staircase
 
@@ -104,7 +104,7 @@ The Kitchen is preferably located in the right/rear service wing.
 - The Living Room and Dining Room each have their approved direct connection to the Entrance Hall.
 - The Dining Room has convenient Kitchen access without requiring guests to pass through the Kitchen.
 - Rear spaces and service rooms connect to the main circulation system.
-- General-use Bathrooms are reached from shared circulation, not through private rooms.
+- Guest Bathroom(s) are reached from public/reception or other shared circulation, not through private rooms. Multiple Guest Bathrooms may be included when the footprint permits.
 
 ## 4. Upper-floor allocation
 
@@ -314,7 +314,7 @@ A standard two-floor MNS-001 layout is valid only when all applicable checks pas
 
 - The ground floor contains the Entrance Hall, exactly one mandatory Living Room, Dining Room and Kitchen.
 - The approved standard arrangement includes a Service Bathroom near the Kitchen/service area.
-- At least one additional ground-floor general-use Bathroom is included whenever mansion size and footprint permit.
+- At least one ground-floor Guest Bathroom is included whenever mansion size and footprint permit; multiple Guest Bathrooms are permitted when the footprint supports them.
 - The upper floor contains exactly three Bedrooms.
 - The upper floor contains at least one Bathroom.
 - Servants' Quarters, if present, remain a separate optional room and do not count as one of the three Bedrooms.
