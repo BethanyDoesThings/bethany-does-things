@@ -15,8 +15,8 @@
 4. A room may have architectural or furnishing variations while retaining its primary purpose (for example, a modern, traditional, luxury or industrial Kitchen).
 5. Room display names are unique within a building by default. **Guest Bathroom is the explicit exception:** multiple separate rooms may use this display name when the selected layout requires them. Every instance must retain its own unique stable room ID. No other repeated room name is permitted unless a separate explicit exception is approved.
 6. Room requirements are evaluated at building, floor and subtype level.
-6. Requirements must be compatible with the selected board profile, footprint, building age/condition, number of floors and difficulty.
-7. The generator must never silently omit a mandatory room. If the chosen footprint cannot support the requirements, it must select a compatible layout, adjust permitted optional rooms, or report that the configuration is invalid.
+7. Requirements must be compatible with the selected board profile, footprint, building age/condition, number of floors and difficulty.
+8. The generator must never silently omit a mandatory room. If the chosen footprint cannot support the requirements, it must select a compatible layout, adjust permitted optional rooms, or report that the configuration is invalid.
 9. Room IDs are stable identifiers independent of display names (for example, ROOM-001). IDs are unique across all floors and detached structures within a building.
 10. Corridors, doors, windows, staircases, entrances and secret passages are separate architectural entities with their own stable IDs.
 11. The Building Requirements Library describes what a building needs. Building Layout Templates describe where those spaces go. The Room/Map Generator creates the actual grid layout.
