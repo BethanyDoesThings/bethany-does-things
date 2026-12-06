@@ -1,8 +1,8 @@
 # MNS-001 — Standard One-Floor Allocation
 
-**Specification version:** 1.0  
+**Specification version:** 1.1  
 **Approval status:** Approved design baseline  
-**Approval date:** December 5, 2026  
+**Approval date:** December 6, 2026  
 **Building family:** Mansion  
 **Template:** MNS-001 — Central Hall Mansion  
 **Configuration:** Standard one-floor mansion (Small)  
@@ -46,6 +46,7 @@ It contains:
 - One Kitchen.
 - Two standard Bedrooms: one Master Bedroom and one Guest Bedroom.
 - At least one shared Bathroom, accessible from shared circulation.
+- Optional Guest Bathroom(s), accessible from public/reception circulation near the Entrance Hall, when the footprint permits.
 - Optional rooms only when the available footprint and all room-specific requirements permit them.
 
 The standard configuration has:
@@ -80,8 +81,11 @@ A handcrafted or custom mansion variant may use a different supported arrangemen
 | Master Bedroom | Required as part of the standard two-Bedroom arrangement | Rear, preferably in one wing |
 | Guest Bedroom | Required as part of the standard two-Bedroom arrangement | Rear, opposite wing or adjoining private area |
 | Shared Bathroom | At least one mandatory Bathroom | Near/between the Bedrooms, accessible from private hallway |
+| Guest Bathroom | Optional; one or more may be included when the footprint permits | Public/reception circulation, preferably near the Entrance Hall |
 
 The standard one-floor allocation contains exactly two standard Bedrooms. Additional Bedrooms are permitted only as larger-footprint variations and do not change the standard two-Bedroom baseline.
+
+Guest Bathroom is an approved exception to the general no-repeated-room-name rule: a layout may contain multiple separate rooms named Guest Bathroom. Each instance must have its own unique room ID. Guest Bathrooms are public-side facilities and do not replace the mandatory private/shared Bathroom serving the Bedrooms.
 
 ### 3.2 Entrance Hall
 
@@ -161,6 +165,7 @@ The approved standard one-floor arrangement is:
 
 The following additions are permitted when the footprint supports them:
 
+- One or more Guest Bathrooms accessible from public/reception circulation, preferably near the Entrance Hall. Multiple rooms may use the display name Guest Bathroom; each must have a separate unique room ID.
 - One Ensuite directly connected to the Master Bedroom.
 - Additional shared Bathrooms accessible from shared circulation.
 - Additional Ensuites directly connected to their associated Bedrooms.
@@ -449,7 +454,8 @@ A standard one-floor MNS-001 layout is valid only when all applicable checks pas
 - The floor contains an Entrance Hall, exactly one mandatory Living Room, one Dining Room and one Kitchen.
 - The standard allocation contains exactly two Bedrooms: one Master Bedroom and one Guest Bedroom.
 - At least one shared Bathroom is present.
-- The shared Bathroom is accessible from shared circulation and is not accessed only through a Bedroom.
+- The shared Bathroom is accessible from shared/private circulation and is not accessed only through a Bedroom.
+- Guest Bathroom(s), when included, are accessible from public/reception circulation and do not replace the mandatory shared Bathroom. Multiple Guest Bathrooms may share that display name but must have unique room IDs.
 - Every Bedroom has access to a Bathroom.
 - Optional rooms are included only when their requirements and the footprint permit them.
 - A Ballroom is not included in the standard configuration.
