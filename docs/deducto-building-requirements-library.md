@@ -63,7 +63,7 @@ The following are the initial library defaults. The Mansion requirements reflect
 - At least one Bedroom
 
 **Mandatory — per floor**
-- At least one Bathroom on every occupied floor
+- At least one Bathroom on every occupied floor. A Basement used exclusively for non-habitable purposes (such as utility, storage or a Wine Cellar) does not count as an occupied floor for this requirement. If a Basement contains habitable accommodation, it must have at least one Bathroom accessible from shared circulation.
 
 **Optional**
 - Additional Bedrooms
@@ -80,7 +80,7 @@ The following are the initial library defaults. The Mansion requirements reflect
 - Laundry Room
 - Utility Room
 - Conservatory
-- Wine Cellar
+- Wine Cellar (Basement-only; a mansion without a Basement cannot contain a Wine Cellar)
 - Ballroom
 - Gallery
 - Servants' Quarters
@@ -93,6 +93,7 @@ The following are the initial library defaults. The Mansion requirements reflect
 - Mansion layouts may be single-floor or multi-floor. The Building Layout Generator selects the floor count and a compatible template.
 - Every additional floor must have a valid vertical connection, such as a staircase. Staircases are occupiable physical locations represented consistently on the connected floors and are handled by the location-deduction system.
 - A floor's room plan must be connected according to the building's architectural layout.
+- Wine Cellars are permitted only in a Basement; if no Basement is configured, no Wine Cellar may be generated.
 
 ### 4.2 Hospital — HOSPITAL
 
