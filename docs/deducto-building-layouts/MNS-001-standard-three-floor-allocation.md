@@ -67,6 +67,7 @@ The grand staircase is integrated into the Entrance Hall.
 - The grand staircase is visible from the main entrance.
 - The staircase must not obstruct normal circulation.
 - The Entrance Hall distributes access to the left wing, right wing and rear circulation.
+- The 3 × 3 Entrance Hall minimum is a theoretical minimum only. Enlarge the Entrance Hall as necessary to accommodate the grand staircase and unobstructed circulation; a preferred size is 4 × 4 cells or larger.
 
 **Living Room**
 - Exactly one standard Living Room is required.
@@ -138,6 +139,7 @@ At least one Bathroom is mandatory on the Second Floor.
 - At least one shared Bathroom must open onto the shared hallway.
 - Optional Ensuites connect directly to their associated Bedrooms.
 - Additional Bathrooms may be included where the floor plan permits.
+- Bathroom dimensions and fixture capacity must follow the approved MNS-001 room-dimension standards. A 2 × 2 Bathroom may be suitable as a powder room with a toilet and sink, but must not automatically be treated as sufficient for a full Bathroom requiring additional fixtures.
 
 ### 4.5 Noise and room relationships
 
