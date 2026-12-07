@@ -31,7 +31,7 @@ The Building Layout Generator may select a different supported configuration whe
 
 - Every floor has its own room layout and floor identifier.
 - Room IDs are unique across the entire mansion, not restarted on each floor.
-- Every occupied floor must contain at least one Bathroom.
+- Every occupied floor must contain at least one Bathroom. A Basement used exclusively for non-habitable purposes (such as utility, storage or a Wine Cellar) does not count as an occupied floor for this requirement. If the Basement contains habitable accommodation, it must contain at least one Bathroom accessible from shared circulation.
 - The mansion as a whole must contain at least one Bedroom.
 - The mansion as a whole must contain one mandatory Living Room. Additional reception and relaxation spaces are permitted, but they must have distinct primary purposes and names.
 - Every additional floor must connect to the rest of the building through a valid vertical connection.
@@ -122,8 +122,8 @@ These are preferred zones, not absolute rules. A compatible handcrafted variant 
 - Dining Room.
 - Kitchen.
 - A service Bathroom positioned near the Kitchen and other service areas.
-- One or two additional general-use Bathrooms, positioned for convenient access from the main public areas; the number depends on mansion size and available footprint.
-- General-use Bathrooms must be accessible from shared circulation areas rather than through private rooms.
+- One or more Guest Bathrooms, positioned for convenient access from the main public areas whenever mansion size and available footprint permit; multiple Guest Bathrooms are allowed when supported by the layout.
+- Guest Bathrooms must be accessible from shared circulation areas rather than through private rooms. The separate Service Bathroom does not replace a Guest Bathroom.
 - Library and Study are optional rooms, not standard mandatory inclusions. The Building Layout Generator should consider adding them as mansion size and available footprint increase.
 - Other optional rooms may be added when the footprint supports them, such as Pantry, Sitting Room or Laundry Room.
 
@@ -145,7 +145,7 @@ This is the standard allocation baseline. Other MNS-001 sizes and handcrafted va
 - Other variants may place bedrooms on the ground floor or distribute them across multiple floors.
 - At least one Bedroom must exist in the mansion.
 - Every occupied floor must have at least one Bathroom.
-- On the ground floor, include a service Bathroom near the Kitchen/service areas, plus one or two general-use Bathrooms near the public areas according to mansion size and available footprint.
+- On the ground floor, include a Service Bathroom near the Kitchen/service areas, plus one or more Guest Bathrooms near the public areas whenever mansion size and available footprint permit. Multiple Guest Bathrooms are permitted when supported by the layout.
 - Upper-floor bathroom arrangements may vary by generated layout: one shared Bathroom, or two to three Bathrooms consisting of one shared Bathroom plus one or two ensuites.
 - Shared/general-use Bathrooms are accessed from a hallway or shared circulation space; ensuites are accessed directly from their associated Bedrooms.
 - Bathrooms are separate rooms with their own primary purpose.
@@ -312,7 +312,7 @@ The Ballroom is an optional specialized room reserved for sufficiently large man
 | Preferred | 4 × 4 cells |
 | Large Wine Cellar target | 6 × 5 cells or larger |
 
-The Wine Cellar is an optional specialized room, generally suited to larger mansions. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
+The Wine Cellar is an optional specialized room permitted only in a Basement; a mansion without a Basement cannot contain a Wine Cellar. It may use different proportions or shapes, provided it has sufficient usable space for wine storage, shelving and access. Its placement must be supported by the selected floor plan and a valid access route.
 
 ### Servants' Quarters (optional)
 
