@@ -97,6 +97,16 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.3 Room identity, type, and display name
+
+The room's permanent identity, room type, and player-facing display name are separate data fields.
+
+- **Room ID:** A stable unique identifier for the room within the building, such as `ROOM-001`.
+- **Room Type:** The standardized classification of the room, such as `Library`. This identifies what kind of room it is.
+- **Display Name:** The human-readable name shown in the game or development tools, such as `The West Wing Library`.
+
+Multiple rooms may share the same Room Type while retaining distinct Room IDs and Display Names. Display Names do not replace or determine the Room ID or standardized Room Type.
+
 ### 4.4.2 Room purpose
 
 Each room must have exactly one mandatory primary purpose that defines its principal room identity and function. A room may also have zero or more optional secondary purposes where appropriate.
