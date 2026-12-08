@@ -222,6 +222,18 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.7 Corridor-to-corridor connections
+
+Corridors may connect to other corridors through the following arrangements:
+
+- **Direct connection:** Two corridor spaces meet and connect directly.
+- **Junction connection:** Two or more corridors connect through a separately identified Junction record.
+- **Shared circulation connection:** Corridor spaces connect through a larger shared circulation space represented explicitly in the layout.
+
+Every traversable corridor-to-corridor connection must be represented by explicit connection data identifying the connected Corridor IDs and, where applicable, the Junction ID or shared circulation-space ID. The record must identify the connection location and relevant boundary or opening segments.
+
+Direct adjacency alone does not establish a traversable connection. The final schema must define how direct corridor connections and junction/shared-space footprints meet, and how shared cells or boundaries are represented without ambiguous ownership, duplicate connections, or contradictory cell classifications.
+
 ### 4.5.6 Corridor-to-outdoor-area connections
 
 A corridor may connect directly to a playable outdoor area through an explicitly represented connection. Supported connection forms include:
