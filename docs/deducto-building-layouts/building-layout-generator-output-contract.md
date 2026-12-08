@@ -97,6 +97,14 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.9 Room adjacency
+
+The layout output must explicitly identify rooms that physically share a boundary, even when no doorway or traversable opening connects them.
+
+A room-adjacency record must identify both Room IDs and the shared boundary segment or segments. Adjacency is based on shared horizontal or vertical grid edges; diagonal corner contact alone does not constitute room adjacency.
+
+Room adjacency does not imply a traversable connection. Any doorway or open passage must be represented separately by the applicable Entrance and connection records. Shared boundary segments must be referenced consistently so the two room records do not create contradictory duplicate wall or boundary definitions.
+
 ### 4.4.8 Multiple room entrances
 
 A room may have multiple entrances. There is no universal fixed maximum number of entrances per room.
