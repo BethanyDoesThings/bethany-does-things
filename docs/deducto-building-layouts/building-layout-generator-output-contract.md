@@ -222,6 +222,19 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.6 Corridor-to-outdoor-area connections
+
+A corridor may connect directly to a playable outdoor area through an explicitly represented connection. Supported connection forms include:
+
+- A doorway through an exterior wall, with a physical Door record where applicable
+- An open passage without a physical door
+- A gated connection, with a gate represented as an architectural feature
+- A direct transition to a covered outdoor walkway or other playable outdoor circulation space
+
+Each connection must identify the Corridor ID, Outdoor Area ID or other applicable outdoor-space ID, relevant boundary segment or segments, grid position, opening width/footprint, and connection type. Where a physical door or gate exists, the connection must reference its architectural feature record. Open connections have no physical Door entity.
+
+These connections must be explicit; adjacency alone does not establish traversable access. The final schema must define how exterior boundaries are interrupted by entrances and how covered outdoor walkways are identified and related to outdoor-area and corridor records.
+
 ### 4.5.5 Direct corridor-to-room connections
 
 A corridor may connect directly to a room through either:
