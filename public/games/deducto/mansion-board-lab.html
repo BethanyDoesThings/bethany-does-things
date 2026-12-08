@@ -43,14 +43,14 @@ const rooms=[
 {id:'GF-002',name:'Guest Bathroom',type:'Guest facility',x:3,y:12,w:6,h:5,color:'#c7d9d0',purpose:'Guest facilities accessible from shared circulation.',access:'Public cross-corridor'},
 {id:'GF-003',name:'Service Bathroom',type:'Service facility',x:31,y:3,w:6,h:7,color:'#b9d4dc',purpose:'Separate service bathroom close to the Kitchen/service wing.',access:'Service-side corridor'},
 {id:'GF-004',name:'Living Room',type:'Mandatory reception',x:3,y:17,w:10,h:10,color:'#e7c7a9',purpose:'The mansion’s one mandatory Living Room.',access:'Direct doorway to Entrance Hall'},
-{id:'GF-005',name:'Entrance Hall',type:'Mandatory central hall',x:14,y:14,w:12,h:13,color:'#e8dcb5',purpose:'Central architectural focal point. Main entrance and grand staircase are integrated into this space.',access:'Direct doorways to Living Room and Dining Room; connected to north and rear circulation'},
-{id:'GF-006',name:'Dining Room',type:'Mandatory reception',x:27,y:17,w:10,h:10,color:'#e8c6a7',purpose:'Separate formal dining space, with direct access from the Entrance Hall.',access:'Direct doorway to Entrance Hall and Kitchen'},
+{id:'GF-005',name:'Entrance Hall',type:'Mandatory central hall',x:13,y:14,w:13,h:13,color:'#e8dcb5',purpose:'Central architectural focal point. Main entrance and grand staircase are integrated into this space.',access:'Direct doorways to Living Room and Dining Room; connected to north and rear circulation'},
+{id:'GF-006',name:'Dining Room',type:'Mandatory reception',x:26,y:17,w:11,h:10,color:'#e8c6a7',purpose:'Separate formal dining space, with direct access from the Entrance Hall.',access:'Direct doorway to Entrance Hall and Kitchen'},
 {id:'GF-007',name:'Study',type:'Optional private room',x:3,y:29,w:10,h:8,color:'#c9c9e2',purpose:'A separate quiet work and study space in the left/rear wing.',access:'Rear cross-corridor'},
 {id:'GF-008',name:'Kitchen',type:'Mandatory service',x:27,y:27,w:10,h:10,color:'#d7c8a5',purpose:'Main Kitchen in the right/rear service wing.',access:'Direct doorway to Dining Room; secondary service entrance'},
 {id:'GF-009',name:'Pantry',type:'Optional service',x:37,y:29,w:3,h:7,color:'#d9d0b4',purpose:'Food storage directly connected to the Kitchen.',access:'Direct doorway to Kitchen'}
 ];
 const corridors=[
-{id:'COR-001',name:'North Cross-Corridor',x:9,y:11,w:21,h:3},
+{id:'COR-001',name:'North Cross-Corridor',x:9,y:11,w:22,h:3},
 {id:'COR-002',name:'West Rear Corridor',x:13,y:29,w:5,h:5},
 {id:'COR-003',name:'East Rear Corridor',x:22,y:29,w:5,h:5},
 {id:'COR-004',name:'Service Access Corridor',x:31,y:10,w:6,h:2},
@@ -64,6 +64,7 @@ const doors=[
 {a:'COR-001',b:'COR-004',x:31,y:11,axis:'v'},
 {a:'GF-004',b:'GF-005',x:13,y:21,axis:'v'},
 {a:'GF-005',b:'GF-006',x:26,y:21,axis:'v'},
+{a:'COR-001',b:'GF-005',x:20,y:14,axis:'h'},
 {a:'GF-006',b:'GF-008',x:32,y:27,axis:'h'},
 {a:'GF-007',b:'COR-002',x:13,y:31,axis:'v'},
 {a:'COR-003',b:'GF-008',x:27,y:31,axis:'v'},
