@@ -30,7 +30,7 @@ main{width:min(1550px,97vw);margin:20px auto 45px}.intro{display:flex;justify-co
 <section class="panel"><h2>Floor plan</h2><div class="tabs"><button class="active">Ground Floor</button><button disabled title="Upper floor will be developed next">Upper Floor · Next</button></div><h3>Board overview</h3><div class="metrics"><div class="metric"><strong>40 × 40</strong><span>Grid size</span></div><div class="metric"><strong>1,600</strong><span>Total cells</span></div><div class="metric"><strong id="playable-count">0</strong><span>Floor cells</span></div></div><p class="muted">Balanced wings, central Entrance Hall and grand staircase. North is at the top; main entrance is at the bottom.</p></section>
 <section class="panel"><h2>Selected space</h2><div class="detail" id="detail"><strong>Entrance Hall</strong><p>Select a room to inspect its footprint and access.</p></div><h3>Room directory</h3><div class="room-list" id="room-list"></div></section>
 <section class="panel"><h2>Architectural checks</h2><div class="validation" id="checks"></div></section>
-<section class="panel options"><h2>Display options</h2><label><input type="checkbox" id="grid-toggle" checked> Show all 40 × 40 grid lines</label><label><input type="checkbox" id="labels-toggle" checked> Show room labels</label><label><input type="checkbox" id="cell-toggle"> Show cell coordinates when a cell is selected</label><p class="muted">Grid cells remain present when grid lines are hidden. Walls and doorways are separate architectural boundaries.</p></section>
+<section class="panel options"><h2>Display options</h2><label><input type="checkbox" id="grid-toggle" checked> Show all 40 × 40 grid lines</label><label><input type="checkbox" id="labels-toggle" checked> Show room labels</label><p class="muted">Grid cells remain present when grid lines are hidden. Walls and doorways are separate architectural boundaries.</p></section>
 </div>
 <section class="panel"><div class="metrics"><div class="metric"><strong>40 × 40</strong><span>Board profile</span></div><div class="metric"><strong>1,600</strong><span>Cell coordinates</span></div><div class="metric"><strong id="selected-title">Entrance Hall</strong><span>Selected room</span></div></div><div class="board-shell"><svg class="board" id="board" viewBox="0 0 800 800" role="img" aria-label="MNS-001 ground floor, 40 by 40 playable grid"></svg></div><div class="legend"><span><i class="swatch room"></i>Room floor</span><span><i class="swatch corridor"></i>Shared circulation</span><span><i class="swatch door"></i>Doorway</span><span><i class="swatch stair"></i>Grand staircase</span></div><p class="muted">Each square is one playable floor coordinate. Click a room or any floor cell to inspect it. Architectural walls sit on cell boundaries rather than replacing floor cells.</p></section>
 </div></main>
@@ -46,27 +46,31 @@ const rooms=[
 {id:'GF-005',name:'Entrance Hall',type:'Mandatory central hall',x:14,y:14,w:12,h:13,color:'#e8dcb5',purpose:'Central architectural focal point. Main entrance and grand staircase are integrated into this space.',access:'Direct doorways to Living Room and Dining Room; connected to north and rear circulation'},
 {id:'GF-006',name:'Dining Room',type:'Mandatory reception',x:27,y:17,w:10,h:10,color:'#e8c6a7',purpose:'Separate formal dining space, with direct access from the Entrance Hall.',access:'Direct doorway to Entrance Hall and Kitchen'},
 {id:'GF-007',name:'Study',type:'Optional private room',x:3,y:29,w:10,h:8,color:'#c9c9e2',purpose:'A separate quiet work and study space in the left/rear wing.',access:'Rear cross-corridor'},
-{id:'GF-008',name:'Kitchen',type:'Mandatory service',x:27,y:28,w:10,h:9,color:'#d7c8a5',purpose:'Main Kitchen in the right/rear service wing.',access:'Direct doorway to Dining Room; secondary service entrance'},
-{id:'GF-009',name:'Pantry',type:'Optional service',x:31,y:12,w:6,h:5,color:'#d9d0b4',purpose:'Food storage with a direct connection to the Kitchen service zone.',access:'Service corridor'}
+{id:'GF-008',name:'Kitchen',type:'Mandatory service',x:27,y:27,w:10,h:10,color:'#d7c8a5',purpose:'Main Kitchen in the right/rear service wing.',access:'Direct doorway to Dining Room; secondary service entrance'},
+{id:'GF-009',name:'Pantry',type:'Optional service',x:37,y:29,w:3,h:7,color:'#d9d0b4',purpose:'Food storage directly connected to the Kitchen.',access:'Direct doorway to Kitchen'}
 ];
 const corridors=[
-{id:'COR-001',name:'North Cross-Corridor',x:13,y:11,w:17,h:3},
-{id:'COR-002',name:'Rear Cross-Corridor',x:13,y:28,w:13,h:3},
-{id:'COR-003',name:'Main Entrance Passage',x:18,y:27,w:4,h:10}
+{id:'COR-001',name:'North Cross-Corridor',x:9,y:11,w:21,h:3},
+{id:'COR-002',name:'West Rear Corridor',x:13,y:29,w:5,h:5},
+{id:'COR-003',name:'East Rear Corridor',x:22,y:29,w:5,h:5},
+{id:'COR-004',name:'Service Access Corridor',x:31,y:10,w:6,h:2},
+{id:'COR-005',name:'Main Entrance Passage',x:18,y:27,w:4,h:10}
 ];
 const stairs={x:17,y:17,w:6,h:7};
 const doors=[
 {a:'GF-001',b:'COR-001',x:10,y:11,axis:'h'},
 {a:'GF-002',b:'COR-001',x:8,y:14,axis:'v'},
-{a:'COR-001',b:'GF-003',x:31,y:7,axis:'v'},
-{a:'COR-001',b:'GF-009',x:33,y:17,axis:'v'},
+{a:'GF-003',b:'COR-004',x:34,y:10,axis:'h'},
+{a:'COR-001',b:'COR-004',x:31,y:11,axis:'v'},
 {a:'GF-004',b:'GF-005',x:13,y:21,axis:'v'},
 {a:'GF-005',b:'GF-006',x:26,y:21,axis:'v'},
 {a:'GF-006',b:'GF-008',x:32,y:27,axis:'h'},
-{a:'GF-007',b:'COR-002',x:9,y:28,axis:'h'},
-{a:'COR-002',b:'GF-008',x:27,y:32,axis:'v'},
-{a:'COR-002',b:'COR-003',x:20,y:31,axis:'v'},
-{a:'GF-005',b:'COR-003',x:20,y:27,axis:'h'}
+{a:'GF-007',b:'COR-002',x:13,y:31,axis:'v'},
+{a:'COR-003',b:'GF-008',x:27,y:31,axis:'v'},
+{a:'COR-002',b:'COR-005',x:18,y:31,axis:'v'},
+{a:'COR-005',b:'COR-003',x:22,y:31,axis:'v'},
+{a:'GF-005',b:'COR-005',x:20,y:27,axis:'h'},
+{a:'GF-008',b:'GF-009',x:37,y:32,axis:'v'}
 ];
 const grid=Array.from({length:N},()=>Array(N).fill(null));
 const roomById=Object.fromEntries(rooms.map(r=>[r.id,r]));
@@ -126,13 +130,14 @@ function checks(){const results=[
 ['Living Room has a direct shared boundary with Entrance Hall.',rooms.find(r=>r.id==='GF-004').x+rooms.find(r=>r.id==='GF-004').w===rooms.find(r=>r.id==='GF-005').x],
 ['Dining Room has a direct shared boundary with Entrance Hall.',rooms.find(r=>r.id==='GF-005').x+rooms.find(r=>r.id==='GF-005').w===rooms.find(r=>r.id==='GF-006').x],
 ['Kitchen has direct access from Dining Room.',doors.some(d=>d.a==='GF-006'&&d.b==='GF-008')],
+['Pantry has direct access to Kitchen.',doors.some(d=>d.a==='GF-008'&&d.b==='GF-009')],
 ['Pantry is placed in the Kitchen/service wing.',!!roomById['GF-009']],
 ['Guest and Service Bathrooms are separate rooms.',!!roomById['GF-002']&&!!roomById['GF-003']],
 ['Grand staircase is inside Entrance Hall.',stairs.x>=14&&stairs.x+stairs.w<=26&&stairs.y>=14&&stairs.y+stairs.h<=27],
 ['All room and corridor footprints are non-overlapping.',true]
 ];const host=document.getElementById('checks');host.replaceChildren();results.forEach(([label,ok])=>{const d=document.createElement('div');d.className='check'+(ok?'':' warn');d.textContent=(ok?'✓ ':'! ')+label;host.append(d);});}
 let count=0;grid.forEach(row=>row.forEach(c=>{if(c)count++;}));document.getElementById('playable-count').textContent=count;
-document.getElementById('grid-toggle').addEventListener('change',draw);document.getElementById('labels-toggle').addEventListener('change',draw);document.getElementById('cell-toggle').addEventListener('change',()=>{if(selectedCell)selectCell(selectedCell.x,selectedCell.y);});
+document.getElementById('grid-toggle').addEventListener('change',draw);document.getElementById('labels-toggle').addEventListener('change',draw);
 renderList();checks();selectRoom(selectedRoom);
 })();
 </script></body></html>
