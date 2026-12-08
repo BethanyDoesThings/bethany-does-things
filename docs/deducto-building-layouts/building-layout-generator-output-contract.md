@@ -222,6 +222,21 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.3 Supported corridor shapes and arrangements
+
+Corridor footprints may use any connected grid-cell arrangement that satisfies the building profile, mandatory architectural requirements, and validation rules. Supported arrangements include:
+
+- Straight corridors
+- L-shaped and U-shaped corridors
+- T-junctions and cross-junctions
+- Irregular and branching corridors
+- Curved-looking corridors represented by connected grid cells
+- Large open circulation spaces and shared junction areas
+
+The explicit grid-cell footprint is authoritative for the corridor's shape. These forms are supported patterns, not a closed catalogue; additional connected arrangements may be used when architecturally appropriate.
+
+Junctions and branches must be represented clearly in the corridor and connectivity data. The final schema must define whether a junction is part of one Corridor ID or a separately identified circulation space, and how corridor segments and junctions reference one another without ambiguous or duplicate connections.
+
 ### 4.5.2 Variable corridor width
 
 Corridors support variable widths measured in grid cells. Width is derived from the corridor's explicit cell footprint and may vary along a corridor where the layout intentionally changes width.
