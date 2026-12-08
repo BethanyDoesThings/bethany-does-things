@@ -97,6 +97,17 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.4 Room dimensions and area
+
+Each room record must provide both:
+
+- **Bounding dimensions:** The overall width and height of the smallest axis-aligned rectangle containing the room's complete grid-cell footprint.
+- **Actual area:** The total number of grid cells included in the room's footprint.
+
+The explicit list of footprint cells remains authoritative. Bounding dimensions and actual area are derived values and must agree with that footprint.
+
+For irregular rooms, bounding dimensions must not be interpreted as meaning every cell inside the bounding rectangle belongs to the room. For example, an L-shaped room may have a 5-by-5 bounding rectangle while occupying only 18 grid cells.
+
 ### 4.4.3 Room identity, type, and display name
 
 The room's permanent identity, room type, and player-facing display name are separate data fields.
