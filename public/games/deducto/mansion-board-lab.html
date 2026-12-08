@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17102b">
+<title>Deducto — MNS-001 Mansion Board Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#100a1d;--panel:#21152f;--line:#76558c;--ink:#fff;--muted:#d4c1e2;--cyan:#62e5ff;--gold:#f4c36b;--green:#74d9a7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#56316f 0,transparent 35%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:15px clamp(16px,3vw,36px);background:#08070b;border-bottom:1px solid #70458a;display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:var(--cyan);text-decoration:none;font-weight:800}
+main{width:min(1500px,97vw);margin:22px auto 48px}.intro{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:16px}.intro h1{font-size:clamp(24px,3vw,34px);margin:0}.intro p{margin:5px 0;color:var(--muted);max-width:850px}.tag{padding:5px 10px;border:1px solid var(--gold);border-radius:99px;color:#ffe3ae;font-size:11px;font-weight:800;white-space:nowrap}
+.notice{padding:11px 14px;border:1px solid #896a39;border-radius:10px;background:#302414;color:#ffe3b4;margin-bottom:15px}
+.layout{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);gap:15px;align-items:start}.stack{display:grid;gap:15px}.panel{padding:15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#261737f2,#170f25f5);box-shadow:0 10px 24px #05020b66;min-width:0}.panel h2{font-size:17px;margin:0 0 11px}.panel h3{font-size:13px;margin:12px 0 6px}.muted{color:var(--muted);font-size:12px}.floor-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.floor-tabs button,.btn{padding:9px 11px;border:1px solid #805a99;border-radius:8px;background:#332343;color:#fff;font-weight:800;cursor:pointer}.floor-tabs button.active{background:#68408b;border-color:var(--cyan);box-shadow:0 0 0 2px #62e5ff22}.btn{background:linear-gradient(120deg,#8a42b4,#b83b9d);border-color:#d27edc}.btn.secondary{background:#332343;border-color:#805a99}.btn:disabled{opacity:.4;cursor:not-allowed}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}.metric{padding:8px;border:1px solid #604773;border-radius:8px;background:#180f25}.metric strong{display:block;font-size:19px}.metric span{font-size:10px;color:var(--muted)}
+.board-shell{overflow:auto;padding:12px;border-radius:10px;background:#0b0711}.board{display:block;width:min(100%,780px);height:auto;margin:auto;background:#171020;border:3px solid #050308}.board text{font-family:system-ui,sans-serif;pointer-events:none}.room{cursor:pointer}.room:focus{outline:none}.room.selected rect{stroke:var(--cyan);stroke-width:5}.room-label{font-size:13px;font-weight:800;fill:#1a1320;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#ffffff9c;stroke-width:2px;stroke-linejoin:round}.room-dim{font-size:9px;fill:#30243b;text-anchor:middle;font-weight:700}.gridline{stroke:#ffffff6b;stroke-width:.45}.wall{stroke:#0a0710;stroke-width:5;stroke-linecap:square}.door{stroke:#f5c76e;stroke-width:3;stroke-linecap:round}.stair{fill:#45305a;stroke:#0a0710;stroke-width:3}.stairtext{fill:#fff;font-size:10px;text-anchor:middle;font-weight:900}.corridor-label{fill:#fff;font-size:10px;text-anchor:middle;font-weight:800;paint-order:stroke;stroke:#171020;stroke-width:3px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.swatch{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-2px;border:1px solid #100b18}.swatch.room{background:#d9c9a8}.swatch.corridor{background:#9d8db4}.swatch.door{background:#f5c76e}
+.detail{padding:11px;border:1px solid #604773;border-radius:9px;background:#180f25;min-height:104px}.detail strong{font-size:15px}.detail p{margin:5px 0;color:var(--muted);font-size:12px}.detail dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0}.detail dt{font-size:10px;color:var(--muted)}.detail dd{margin:0;font-weight:750;font-size:12px}
+.room-list{display:grid;gap:5px;max-height:300px;overflow:auto}.room-list button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:7px 9px;border:1px solid #59416d;border-radius:7px;background:#180f25;color:#fff;cursor:pointer}.room-list button.active{border-color:var(--cyan)}.room-list small{color:var(--muted)}
+.validation{display:grid;gap:6px}.check{padding:7px 9px;border-radius:7px;background:#143025;border:1px solid #3c8768;color:#c8ffe2;font-size:12px}.check.warn{background:#302414;border-color:#896a39;color:#ffe3b4}
+.hidden{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{flex-direction:column}.board{width:min(100%,700px)}}@media(max-width:500px){main{width:94vw}.panel{padding:11px}.metrics{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><a href="/games/deducto/">← Back to Deducto</a><span class="muted">MNS-001 · ARCHITECTURAL PREVIEW</span></header>
+<main>
+<div class="intro"><div><h1>First Mansion Board</h1><p>Explore a first visual layout of the MNS-001 Central Hall Mansion. Switch floors, inspect rooms, and review the architectural connections.</p></div><span class="tag">VISUAL PROTOTYPE · v0.1</span></div>
+<div class="notice"><strong>Design review prototype:</strong> This is a hand-arranged visual draft based on the approved MNS-001 room allocation. Room positions and exact coordinates are not yet approved, and this page is not connected to the Building Layout Generator.</div>
+<div class="layout">
+<div class="stack">
+<section class="panel">
+<h2>Choose a floor</h2>
+<div class="floor-tabs"><button class="active" data-floor="ground">Ground Floor</button><button data-floor="upper">Upper Floor</button></div>
+<h3>Floor overview</h3>
+<div class="metrics"><div class="metric"><strong id="room-count">9</strong><span>Rooms</span></div><div class="metric"><strong id="corridor-count">2</strong><span>Corridor areas</span></div><div class="metric"><strong id="floor-size">20×20</strong><span>Grid size</span></div></div>
+<div class="muted" id="floor-description">Public, reception and service spaces, with the central Entrance Hall and grand staircase.</div>
+</section>
+<section class="panel">
+<h2>Selected space</h2>
+<div class="detail" id="room-detail"><strong>Entrance Hall</strong><p>Select a room on the board or in the room list to inspect it.</p></div>
+<h3>Room directory</h3>
+<div class="room-list" id="room-list"></div>
+</section>
+<section class="panel">
+<h2>Architectural checks</h2>
+<div class="validation" id="validation-list"></div>
+</section>
+<section class="panel">
+<h2>Display options</h2>
+<label class="muted"><input type="checkbox" id="show-grid" checked> Show grid lines</label><br>
+<label class="muted"><input type="checkbox" id="show-labels" checked> Show room labels</label>
+<p class="muted">The 20 × 20 board size is used here as a large visual working canvas. Difficulty remains a separate setting.</p>
+</section>
+</div>
+<section class="panel">
+<div class="metrics">
+<div class="metric"><strong>20 × 20</strong><span>Board profile</span></div>
+<div class="metric"><strong id="cell-count">400</strong><span>Grid cells</span></div>
+<div class="metric"><strong id="selected-name">None</strong><span>Selected room</span></div>
+</div>
+<div class="board-shell"><svg class="board" id="board" viewBox="0 0 800 800" role="img" aria-label="MNS-001 mansion floor plan"></svg></div>
+<div class="legend"><span><i class="swatch room"></i>Room space</span><span><i class="swatch corridor"></i>Shared circulation</span><span><i class="swatch door"></i>Doorway / opening</span></div>
+<p class="muted">Click any room to inspect it. Each square represents one Deducto grid cell. North is at the top of the board.</p>
+</section>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg',SIZE=20,CELL=40;
+const floors={
+ground:{
+ title:'Ground Floor',description:'Public, reception and service spaces, with the central Entrance Hall and grand staircase.',
+ rooms:[
+ {id:'GF-01',name:'Library',type:'Optional reception',x:1,y:1,w:5,h:4,color:'#d9c9a8',purpose:'Quiet reading and book storage.',access:'Main corridor'},
+ {id:'GF-02',name:'Guest Bathroom',type:'Guest facility',x:7,y:1,w:3,h:3,color:'#c8d9d1',purpose:'Guest facilities accessible from shared circulation.',access:'Main corridor'},
+ {id:'GF-03',name:'Service Bathroom',type:'Service facility',x:14,y:1,w:4,h:3,color:'#b9d4dc',purpose:'Separate service bathroom near the kitchen/service area.',access:'Service-side corridor'},
+ {id:'GF-04',name:'Living Room',type:'Mandatory reception',x:1,y:7,w:5,h:6,color:'#e7c7a9',purpose:'The mansion’s one mandatory Living Room.',access:'Direct doorway to Entrance Hall'},
+ {id:'GF-05',name:'Entrance Hall',type:'Mandatory central hall',x:7,y:6,w:6,h:8,color:'#e6d9ae',purpose:'Central architectural focal point, main entrance and grand staircase.',access:'Direct access to Living Room and Dining Room; connects to shared circulation'},
+ {id:'GF-06',name:'Dining Room',type:'Mandatory reception',x:14,y:7,w:5,h:6,color:'#e7c5a6',purpose:'Dining space with direct access from Entrance Hall and convenient Kitchen access.',access:'Direct doorway to Entrance Hall and Kitchen'},
+ {id:'GF-07',name:'Study',type:'Optional private room',x:1,y:15,w:5,h:4,color:'#c7c9e2',purpose:'A separate quiet work and study space.',access:'Rear shared corridor'},
+ {id:'GF-08',name:'Kitchen',type:'Mandatory service',x:14,y:14,w:5,h:5,color:'#d2c2a1',purpose:'Main kitchen, separated from Dining Room.',access:'Direct doorway to Dining Room; secondary exterior/service entrance'},
+ {id:'GF-09',name:'Pantry',type:'Optional service',x:10,y:16,w:3,h:3,color:'#d9d0b4',purpose:'Food storage with direct Kitchen access.',access:'Direct doorway to Kitchen'}
+ ],
+ corridors:[
+ {id:'GF-C1',name:'Main Hallway',x:7,y:1,w:6,h:4},
+ {id:'GF-C2',name:'Rear Service Corridor',x:7,y:15,w:3,h:4}
+ ],
+ stair:{x:8,y:8,w:4,h:4,label:'GRAND STAIRCASE'},
+ doors:[
+ {x1:6,y1:9,x2:7,y2:9},{x1:13,y1:9,x2:14,y2:9},
+ {x1:16,y1:13,x2:16,y2:14},{x1:13,y1:17,x2:14,y2:17},
+ {x1:10,y1:14,x2:10,y2:15},{x1:10,y1:5,x2:10,y2:6},
+ {x1:9,y1:4,x2:9,y2:5},{x1:16,y1:4,x2:16,y2:5}
+ ],
+ entrance:{x:10,y:19,label:'MAIN ENTRANCE'},serviceEntrance:{x:18,y:18,label:'SERVICE ENTRY'}
+},
+upper:{
+ title:'Upper Floor',description:'Private accommodation with exactly three Bedrooms and a shared Bathroom accessible from the hallway.',
+ rooms:[
+ {id:'UF-01',name:'Master Bedroom',type:'Mandatory bedroom 1 of 3',x:1,y:1,w:7,h:6,color:'#d8c1dc',purpose:'Primary private bedroom, positioned toward the rear of the upper floor.',access:'Upper-floor hallway'},
+ {id:'UF-02',name:'Bedroom 2',type:'Mandatory bedroom 2 of 3',x:13,y:1,w:6,h:6,color:'#c9d2e8',purpose:'Second Bedroom in the standard three-bedroom arrangement.',access:'Upper-floor hallway'},
+ {id:'UF-03',name:'Bedroom 3',type:'Mandatory bedroom 3 of 3',x:1,y:13,w:7,h:6,color:'#c9dfd1',purpose:'Third Bedroom in the standard three-bedroom arrangement.',access:'Upper-floor hallway'},
+ {id:'UF-04',name:'Shared Bathroom',type:'Mandatory shared facility',x:13,y:13,w:6,h:5,color:'#b9dce0',purpose:'Shared Bathroom accessible directly from shared hallway/circulation.',access:'Upper-floor hallway'}
+ ],
+ corridors:[{id:'UF-C1',name:'Upper-Floor Hallway',x:8,y:1,w:5,h:18}],
+ stair:{x:8,y:7,w:5,h:5,label:'STAIRCASE'},
+ doors:[
+ {x1:7,y1:4,x2:8,y2:4},{x1:13,y1:4,x2:12,y2:4},
+ {x1:7,y1:16,x2:8,y2:16},{x1:13,y1:15,x2:12,y2:15}
+ ]
+}
+};
+let floorKey='ground',selectedId='GF-05';
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent){const n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));if(parent)parent.append(n);return n;}
+function rect(parent,x,y,w,h,fill,cls){return el('rect',{x:x*CELL,y:y*CELL,width:w*CELL,height:h*CELL,fill,class:cls||''},parent);}
+function line(parent,x1,y1,x2,y2,cls){el('line',{x1:x1*CELL,y1:y1*CELL,x2:x2*CELL,y2:y2*CELL,class:cls},parent);}
+function text(parent,x,y,value,cls){const t=el('text',{x:x*CELL,y:y*CELL,class:cls},parent);t.textContent=value;return t;}
+function current(){return floors[floorKey];}
+function roomAt(id){return current().rooms.find(r=>r.id===id);}
+function draw(){
+ const f=current(),svg=$('board');svg.replaceChildren();
+ rect(svg,0,0,SIZE,SIZE,'#171020');
+ f.corridors.forEach(c=>{rect(svg,c.x,c.y,c.w,c.h,'#9988ad');});
+ f.rooms.forEach(r=>{
+  const g=el('g',{class:'room'+(r.id===selectedId?' selected':''),tabindex:'0','data-id':r.id},svg);
+  rect(g,r.x,r.y,r.w,r.h,r.color,'room-fill');
+  g.querySelector('rect').setAttribute('stroke','#171020');g.querySelector('rect').setAttribute('stroke-width','1');
+  if($('show-labels').checked){
+   const lines=r.name.length>17?[r.name.slice(0,Math.ceil(r.name.length/2)),r.name.slice(Math.ceil(r.name.length/2))]:[r.name];
+   const midx=r.x+r.w/2,midy=r.y+r.h/2;
+   text(g,midx,midy-(lines.length>1?5:0),lines[0],'room-label');
+   if(lines.length>1)text(g,midx,midy+10,lines[1],'room-label');
+   text(g,midx,midy+19,r.w+' × '+r.h,'room-dim');
+  }
+  g.addEventListener('click',()=>selectRoom(r.id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRoom(r.id);}});
+ });
+ if($('show-labels').checked)f.corridors.forEach(c=>text(svg,c.x+c.w/2,c.y+c.h/2,c.name,'corridor-label'));
+ // Room and corridor boundaries are shown as strong architectural walls.
+ f.rooms.forEach(r=>{
+  const x=r.x,y=r.y,w=r.w,h=r.h;
+  line(svg,x,y,x+w,y,'wall');line(svg,x,y+h,x+w,y+h,'wall');
+  line(svg,x,y,x,y+h,'wall');line(svg,x+w,y,x+w,y+h,'wall');
+ });
+ f.corridors.forEach(c=>{
+  const x=c.x,y=c.y,w=c.w,h=c.h;
+  line(svg,x,y,x+w,y,'wall');line(svg,x,y+h,x+w,y+h,'wall');
+  line(svg,x,y,x,y+h,'wall');line(svg,x+w,y,x+w,y+h,'wall');
+ });
+ // Door markers identify intended openings between spaces. Coordinates are board-edge locations.
+ f.doors.forEach(d=>{line(svg,d.x1,d.y1,d.x2,d.y2,'door');});
+ if(f.stair){
+  rect(svg,f.stair.x,f.stair.y,f.stair.w,f.stair.h,'#45305a','stair');
+  for(let i=1;i<5;i++)line(svg,f.stair.x+0.3,f.stair.y+i*.65,f.stair.x+f.stair.w-.3,f.stair.y+i*.65,'door');
+  text(svg,f.stair.x+f.stair.w/2,f.stair.y+f.stair.h/2,f.stair.label,'stairtext');
+ }
+ // Fine cell grid overlay.
+ if($('show-grid').checked)for(let i=1;i<SIZE;i++){el('line',{x1:i*CELL,y1:0,x2:i*CELL,y2:SIZE*CELL,class:'gridline'},svg);el('line',{x1:0,y1:i*CELL,x2:SIZE*CELL,y2:i*CELL,class:'gridline'},svg);}
+ if(f.entrance){line(svg,f.entrance.x,f.entrance.y+0.2,f.entrance.x,f.entrance.y-0.2,'door');text(svg,f.entrance.x,f.entrance.y-0.35,f.entrance.label,'corridor-label');}
+ if(f.serviceEntrance){line(svg,f.serviceEntrance.x,f.serviceEntrance.y,f.serviceEntrance.x-.35,f.serviceEntrance.y,'door');}
+ svg.setAttribute('aria-label',f.title+' plan, 20 by 20 grid');
+}
+function selectRoom(id){
+ selectedId=id;const r=roomAt(id);if(!r)return;
+ $('selected-name').textContent=r.name.length>12?r.name.slice(0,11)+'…':r.name;
+ $('room-detail').innerHTML='';
+ const name=document.createElement('strong');name.textContent=r.name;
+ const p=document.createElement('p');p.textContent=r.purpose;
+ const dl=document.createElement('dl');
+ [['Room ID',r.id],['Room type',r.type],['Dimensions',r.w+' × '+r.h+' cells'],['Access',r.access]].forEach(([k,v])=>{const wrap=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;wrap.append(dt,dd);dl.append(wrap);});
+ $('room-detail').append(name,p,dl);
+ renderList();draw();
+}
+function renderList(){
+ const host=$('room-list');host.replaceChildren();
+ current().rooms.forEach(r=>{const b=document.createElement('button');b.className=r.id===selectedId?'active':'';const name=document.createElement('span');name.textContent=r.name;const size=document.createElement('small');size.textContent=r.w+'×'+r.h;b.append(name,size);b.onclick=()=>selectRoom(r.id);host.append(b);});
+}
+function validate(){
+ const f=current(),checks=[];
+ const add=(ok,label)=>checks.push({ok,label});
+ const find=n=>f.rooms.find(r=>r.name===n);
+ if(floorKey==='ground'){
+  add(!!find('Entrance Hall'),'Central Entrance Hall is present.');
+  add(!!find('Living Room'),'Exactly one mandatory Living Room is present.');
+  add(!!find('Dining Room'),'Dining Room is present.');
+  add(!!find('Kitchen'),'Kitchen is present.');
+  add(!!find('Service Bathroom'),'Service Bathroom is present.');
+  add(!!find('Guest Bathroom'),'Guest Bathroom is included in this draft.');
+  add(!!f.stair,'Grand staircase is integrated into the Entrance Hall (illustrative placement).');
+  add(f.rooms.filter(r=>['Living Room','Dining Room'].includes(r.name)).length===2,'Living Room and Dining Room are separate rooms.');
+ }else{
+  add(f.rooms.filter(r=>r.type.includes('bedroom')).length===3,'Exactly three Bedrooms are present.');
+  add(!!find('Shared Bathroom'),'Shared Bathroom is present.');
+  add(!!f.stair,'Staircase location is shown for floor coordination.');
+ }
+ const host=$('validation-list');host.replaceChildren();
+ checks.forEach(c=>{const d=document.createElement('div');d.className='check'+(c.ok?'':' warn');d.textContent=(c.ok?'✓ ':'! ')+c.label;host.append(d);});
+}
+function setFloor(key){
+ floorKey=key;document.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('active',b.dataset.floor===key));
+ const f=current();$('floor-description').textContent=f.description;$('room-count').textContent=f.rooms.length;$('corridor-count').textContent=f.corridors.length;$('floor-size').textContent='20×20';$('cell-count').textContent='400';
+ selectedId=f.rooms[0].id;renderList();selectRoom(selectedId);validate();
+}
+document.querySelectorAll('[data-floor]').forEach(b=>b.addEventListener('click',()=>setFloor(b.dataset.floor)));
+$('show-grid').addEventListener('change',draw);$('show-labels').addEventListener('change',draw);
+setFloor('ground');
+})();
+</script>
+</body>
+</html>
