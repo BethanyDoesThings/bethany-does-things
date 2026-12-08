@@ -97,6 +97,14 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.11 Floor vertical order and room elevation
+
+Each indoor room inherits its vertical order from its assigned Floor ID. The floor record defines the building-wide vertical sequence and relationship between floors; the room record does not independently redefine that sequence.
+
+For the initial release, rooms on the same floor are treated as being on the same playable elevation. Individual room-level height differences, ramps, and raised or lowered floor transitions are outside the initial release scope and may be considered in a later revision.
+
+Outdoor terrain and floor-elevation changes remain separate from indoor floor ordering. The layout must not imply a playable elevation transition unless that feature is explicitly represented and supported by the applicable system.
+
 ### 4.4.10 Room-to-floor ownership
 
 Every indoor room must belong to exactly one Floor ID. The room record must reference that Floor ID directly.
