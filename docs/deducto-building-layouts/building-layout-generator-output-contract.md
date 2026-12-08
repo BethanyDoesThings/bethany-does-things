@@ -222,6 +222,16 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.2 Variable corridor width
+
+Corridors support variable widths measured in grid cells. Width is derived from the corridor's explicit cell footprint and may vary along a corridor where the layout intentionally changes width.
+
+The generator selects appropriate widths based on the building profile, architectural requirements, available space, and circulation needs. The Investigation Designer may override optional width preferences, provided the resulting layout continues to satisfy mandatory requirements and validation.
+
+The system must support narrow passages, standard corridors, wide corridors, and grand circulation spaces. Example widths include 1 cell for a narrow passage, 2 cells for a standard corridor, 3 cells for a wide corridor, and 4 or more cells for a grand passage or large circulation space. These examples are descriptive rather than universal width assignments; applicable building profiles and configuration rules determine the appropriate values.
+
+The corridor record must preserve the actual footprint so width changes, turns, and irregular sections can be represented accurately. A single corridor does not have to maintain one constant width throughout its entire length.
+
 ### 4.5.1 Corridor record foundation
 
 Each corridor must have a unique Corridor ID and an explicit grid-cell footprint. The listed cells are the authoritative definition of the corridor's playable footprint. Bounding dimensions and actual area are derived from that cell list.
