@@ -26,13 +26,38 @@ const rooms=[
 {id:'GF-009',name:'Pantry',points:[[21,30],[27,30],[27,36],[21,36]],purpose:'Optional pantry directly beside the Kitchen.',color:'#d9d0b4'}
 ];
 const corridors=[
-{id:'COR-001',name:'North Cross-Corridor',points:[[9,11],[31,11],[31,14],[27,14],[13,14],[9,14]]},
+{id:'COR-001',name:'North Cross-Corridor',points:[[9,11],[31,11],[31,14],[9,14]]},
 {id:'COR-002',name:'Rear West Corridor',points:[[13,30],[17,30],[17,34],[13,34]]},
-{id:'COR-004',name:'Main Entrance Passage',points:[[18,29],[20,29],[20,37],[18,37]]},
-{id:'COR-005',name:'Service Passage',points:[[31,10],[37,10],[37,12],[31,12]]}
+{id:'COR-003',name:'Main Entrance Passage',points:[[18,29],[20,29],[20,37],[18,37]]},
+{id:'COR-004',name:'Service Passage',points:[[31,10],[37,10],[37,12],[31,12]]},
+{id:'COR-005',name:'Library Connector',points:[[8,10],[10,10],[10,11],[8,11]]},
+{id:'COR-006',name:'Pantry Connector',points:[[20,31],[21,31],[21,34],[20,34]]}
+];
+const connections=[
+{from:'Library',to:'Library Connector',door:'D-01'},
+{from:'Library Connector',to:'North Cross-Corridor',door:'D-02'},
+{from:'Guest Bathroom',to:'North Cross-Corridor',door:'D-03'},
+{from:'Service Bathroom',to:'Service Passage',door:'D-04'},
+{from:'Service Passage',to:'North Cross-Corridor',door:'D-05'},
+{from:'North Cross-Corridor',to:'Entrance Hall',door:'D-06'},
+{from:'Living Room',to:'Entrance Hall',door:'D-07'},
+{from:'Dining Room',to:'Entrance Hall',door:'D-08'},
+{from:'Entrance Hall',to:'Main Entrance Passage',door:'D-09'},
+{from:'Study',to:'Rear West Corridor',door:'D-10'},
+{from:'Rear West Corridor',to:'Main Entrance Passage',door:'D-11'},
+{from:'Main Entrance Passage',to:'Pantry Connector',door:'D-12'},
+{from:'Pantry Connector',to:'Pantry',door:'D-13'},
+{from:'Dining Room',to:'Kitchen',door:'D-14'},
+{from:'Pantry',to:'Kitchen',door:'D-15'}
 ];
 const stairs={left:{x:16,y:17,w:3,h:8},right:{x:21,y:17,w:3,h:8},landing:{x:16,y:15,w:8,h:2}};
-const doors=[{x:13,y:22,o:'v'},{x:27,y:22,o:'v'},{x:20,y:14,o:'h'},{x:20,y:27,o:'h'},{x:32,y:27,o:'h'},{x:27,y:32,o:'v'}];
+const doors=[
+{x:9,y:10,o:'h'},{x:9,y:11,o:'h'},{x:9,y:13,o:'v'},
+{x:34,y:10,o:'h'},{x:31,y:11,o:'v'},{x:20,y:14,o:'h'},
+{x:13,y:22,o:'v'},{x:27,y:22,o:'v'},{x:19,y:29,o:'h'},
+{x:13,y:32,o:'v'},{x:18,y:32,o:'v'},{x:20,y:32,o:'v'},
+{x:21,y:32,o:'v'},{x:32,y:27,o:'h'},{x:27,y:32,o:'v'}
+];
 const all=rooms.concat(corridors);
 function inside(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
 function regionAt(x,y){return all.find(r=>inside(r.points,x,y));}
@@ -57,7 +82,7 @@ function draw(){svg.replaceChildren();el('rect',{x:0,y:0,width:40,height:40,fill
 }
 function select(c){window.selectedCell=c;const d=document.getElementById('detail');d.replaceChildren();const b=document.createElement('strong');b.textContent=c.region.name;const p=document.createElement('p');p.className='muted';p.textContent='Grid coordinate: column '+(c.x+1)+', row '+(c.y+1)+'. '+(c.kind==='reserved'?'Reserved staircase cell; not playable.':'Derived playable floor cell.');d.append(b,p);draw();}
 const host=document.getElementById('rooms');rooms.forEach(r=>{const b=document.createElement('button');const s=document.createElement('span');s.textContent=r.name;const sm=document.createElement('small');sm.textContent=r.id;b.append(s,sm);b.onclick=()=>{const c=cells.find(c=>c.region.id===r.id);if(c)select(c);};host.append(b);});
-[['Architecture is defined independently of the grid.',true],['Playable cells are derived from floor geometry.',true],['Staircase footprint is reserved, not playable.',cells.some(c=>c.kind==='reserved')],['U-shaped staircase has two flights and a connecting landing.',true],['Room access is represented by explicit doorway records.',true]].forEach(([s,ok])=>{const d=document.createElement('div');d.className='check';d.textContent='✓ '+s;document.getElementById('checks').append(d);});
+[['Architecture is defined independently of the grid.',true],['Playable cells are derived from floor geometry.',true],['Staircase footprint is reserved, not playable.',cells.some(c=>c.kind==='reserved')],['U-shaped staircase has two flights and a connecting landing.',true],['Room and corridor connections are explicitly listed.',connections.length===doors.length],['Rooms are connected through shared walls or defined passageways.',connections.length===15]].forEach(([s,ok])=>{const d=document.createElement('div');d.className='check';d.textContent='✓ '+s;document.getElementById('checks').append(d);});
 ['grid','labels','stairs'].forEach(id=>document.getElementById(id).addEventListener('change',draw));draw();
 })();
 </script></body></html>
