@@ -23,17 +23,16 @@ const rooms=[
 {id:'GF-006',name:'Dining Room',points:[[27,18],[36,18],[37,19],[37,27],[27,27]],purpose:'Dining Room with direct access to the Entrance Hall and Kitchen.'},
 {id:'GF-007',name:'Study',points:[[3,30],[13,30],[13,37],[3,37]],purpose:'Optional study in the rear left wing.'},
 {id:'GF-008',name:'Kitchen',points:[[27,28],[37,28],[37,37],[27,37]],purpose:'Kitchen in the right/rear service wing.'},
-{id:'GF-009',name:'Pantry',points:[[31,12],[37,12],[37,17],[31,17]],purpose:'Optional pantry with direct Kitchen access.'}
+{id:'GF-009',name:'Pantry',points:[[21,30],[27,30],[27,36],[21,36]],purpose:'Optional pantry directly beside the Kitchen.'}
 ];
 const corridors=[
 {id:'COR-001',name:'North Cross-Corridor',points:[[9,11],[31,11],[31,14],[27,14],[13,14],[9,14]]},
 {id:'COR-002',name:'Rear West Corridor',points:[[13,30],[17,30],[17,34],[13,34]]},
-{id:'COR-003',name:'Rear East Corridor',points:[[23,30],[27,30],[27,34],[23,34]]},
-{id:'COR-004',name:'Main Entrance Passage',points:[[18,27],[22,27],[22,37],[18,37]]},
+{id:'COR-004',name:'Main Entrance Passage',points:[[18,29],[20,29],[20,37],[18,37]]},
 {id:'COR-005',name:'Service Passage',points:[[31,10],[37,10],[37,12],[31,12]]}
 ];
 const stairs={left:{x:16,y:17,w:3,h:8},right:{x:21,y:17,w:3,h:8},landing:{x:16,y:16,w:8,h:2}};
-const doors=[{x:13,y:22,o:'v'},{x:27,y:22,o:'v'},{x:20,y:14,o:'h'},{x:20,y:27,o:'h'},{x:32,y:27,o:'h'},{x:34,y:28,o:'h'}];
+const doors=[{x:13,y:22,o:'v'},{x:27,y:22,o:'v'},{x:20,y:14,o:'h'},{x:20,y:27,o:'h'},{x:32,y:27,o:'h'},{x:27,y:32,o:'v'}];
 const all=rooms.concat(corridors);
 function inside(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
 function regionAt(x,y){return all.find(r=>inside(r.points,x,y));}
