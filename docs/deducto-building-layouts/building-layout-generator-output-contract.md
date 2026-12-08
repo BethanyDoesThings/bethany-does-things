@@ -97,6 +97,22 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.6 Room boundary segments
+
+Room boundaries must be represented as individual grid-edge segments rather than as one indivisible perimeter object.
+
+Each boundary segment must have a stable unique identifier and record its position and orientation along the room footprint. It must identify the boundary condition represented at that segment, such as:
+
+- Solid wall
+- Door opening or doorway, with a reference to the applicable Door record
+- Open connection to another room, corridor, or playable space
+- Exterior boundary
+- Another explicitly defined architectural boundary type
+
+Boundary segments must identify the adjacent space or exterior side where applicable, and reference connected spaces through their stable IDs. A doorway or open connection interrupts the solid boundary; it must not be represented as an ordinary solid wall at the same segment.
+
+This segment-based representation supports irregular room footprints and allows the generator and validator to describe exactly where walls, doors, openings, and exterior edges occur. The final schema must define edge coordinates, orientation, endpoint references, and how shared boundaries between adjacent spaces are represented without contradictory duplicate records.
+
 ### 4.4.5 Room cell classifications
 
 Every cell included in a room's footprint must receive a room-level availability classification:
