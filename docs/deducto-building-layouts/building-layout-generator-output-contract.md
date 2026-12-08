@@ -222,6 +222,18 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.1 Corridor record foundation
+
+Each corridor must have a unique Corridor ID and an explicit grid-cell footprint. The listed cells are the authoritative definition of the corridor's playable footprint. Bounding dimensions and actual area are derived from that cell list.
+
+A corridor footprint must form one continuous connected area using horizontal and vertical cell adjacency; diagonal contact alone does not establish continuity. The corridor record must identify its Floor ID and distinguish playable cells from cells reserved or blocked by architectural features.
+
+Corridor boundaries must be represented separately from the corridor's playable cell footprint. Boundary segments must identify their position, orientation, boundary condition, and adjacent space where applicable. Doors and open connections are represented through explicit entrance/connection records rather than inferred from proximity.
+
+A corridor may connect multiple rooms and other corridors. The output must explicitly identify every connected space and support intersections, open junctions, shared circulation spaces, turns, and irregular corridor arrangements. A connected corridor network must not rely on adjacency alone to imply traversable connections.
+
+The corridor record must remain distinct from room records even where a corridor adjoins or visually opens into a room. The final corridor schema will define how corridor branches and junctions are grouped or represented, how shared boundaries are referenced, and how intersections are identified without contradictory duplicate records.
+
 ### 4.6 Structural elements
 
 Structural elements are separate architectural entities with stable IDs and defined footprints or boundary relationships. This group includes, as applicable:
