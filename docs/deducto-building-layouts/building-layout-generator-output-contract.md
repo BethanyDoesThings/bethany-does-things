@@ -97,6 +97,14 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.8 Multiple room entrances
+
+A room may have multiple entrances. There is no universal fixed maximum number of entrances per room.
+
+Each entrance must be represented by its own unique Entrance ID and explicit connection record. The number, placement, and arrangement of entrances must satisfy the selected building profile, applicable architectural requirements, and connectivity validation.
+
+For example, a Dining Room may have separate entrances connecting it to the Entrance Hall, Kitchen, and a garden or terrace. The generator must preserve all configured mandatory connections and report conflicts rather than silently omitting an entrance.
+
 ### 4.4.7 Room entrances
 
 Each entrance into or out of a room must be represented as a distinct architectural connection record with its own unique Entrance ID.
