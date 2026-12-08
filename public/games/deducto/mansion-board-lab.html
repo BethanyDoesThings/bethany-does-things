@@ -50,11 +50,11 @@ const rooms=[
 {id:'GF-009',name:'Pantry',type:'Optional service',x:37,y:29,w:3,h:7,color:'#d9d0b4',purpose:'Food storage directly connected to the Kitchen.',access:'Direct doorway to Kitchen'}
 ];
 const corridors=[
-{id:'COR-001',name:'North Cross-Corridor',x:9,y:11,w:22,h:3},
-{id:'COR-002',name:'West Rear Corridor',x:13,y:29,w:5,h:5},
-{id:'COR-003',name:'East Rear Corridor',x:22,y:29,w:5,h:5},
-{id:'COR-004',name:'Service Access Corridor',x:31,y:10,w:6,h:2},
-{id:'COR-005',name:'Main Entrance Passage',x:18,y:27,w:4,h:10}
+{id:'COR-001',x:9,y:11,w:22,h:3},
+{id:'COR-002',x:13,y:29,w:5,h:5},
+{id:'COR-003',x:22,y:29,w:5,h:5},
+{id:'COR-004',x:31,y:10,w:6,h:2},
+{id:'COR-005',x:18,y:27,w:4,h:10}
 ];
 const stairs={x:17,y:17,w:6,h:7};
 const doors=[
@@ -89,7 +89,7 @@ function draw(){
  node('rect',{x:0,y:0,width:800,height:800,fill:'#171020'},svg);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const c=grid[y][x];if(!c)continue;
-  const g=node('g',{class:'cell','data-x':x,'data-y':y,tabindex:0,role:'button','aria-label':c.name+' cell '+(x+1)+','+(y+1)},svg);
+  const g=node('g',{class:'cell','data-x':x,'data-y':y,tabindex:0,role:'button','aria-label':(c.kind==='corridor'?'Corridor':'Room')+' cell '+(x+1)+','+(y+1)},svg);
   node('rect',{x:x*C,y:y*C,width:C,height:C,fill:c.color,stroke:'none'},g);
   g.addEventListener('click',()=>selectCell(x,y));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectCell(x,y);}});
  }
@@ -119,7 +119,6 @@ function draw(){
  txt(svg,20,18.25,'GRAND STAIRCASE','corridor-label').setAttribute('fill','#62583f');
  if(document.getElementById('labels-toggle').checked){
   rooms.forEach(r=>{const cx=r.x+r.w/2,cy=r.id==='GF-005'?r.y+r.h-1.5:r.y+r.h/2;const name=txt(svg,cx,cy,r.name,'room-label');if(r.id==='GF-005')name.setAttribute('fill','#33233e');txt(svg,cx,cy+.85,r.w+' × '+r.h+' cells','room-small');});
-  corridors.forEach(r=>txt(svg,r.x+r.w/2,r.y+r.h/2,r.name,'corridor-label'));
  }
  // Main entrance and secondary service entrance markers.
  txt(svg,20,38.4,'MAIN ENTRANCE','corridor-label');
@@ -131,7 +130,7 @@ function draw(){
 function selectRoom(id){selectedRoom=id;selectedCell=null;const r=roomById[id];if(!r)return;document.getElementById('selected-title').textContent=r.name;document.getElementById('detail').innerHTML='';
  const strong=document.createElement('strong');strong.textContent=r.name;const p=document.createElement('p');p.textContent=r.purpose;const dl=document.createElement('dl');
  [['Room ID',r.id],['Room type',r.type],['Footprint',r.w+' × '+r.h+' cells'],['Access',r.access]].forEach(([k,v])=>{const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;box.append(dt,dd);dl.append(box);});document.getElementById('detail').append(strong,p,dl);renderList();draw();}
-function selectCell(x,y){const c=grid[y][x];if(!c)return;selectedCell={x,y};if(c.kind==='room')selectRoom(c.id);else{document.getElementById('selected-title').textContent='Corridor cell';document.getElementById('detail').innerHTML='';const strong=document.createElement('strong');strong.textContent=c.name;const p=document.createElement('p');p.textContent='Playable shared-circulation cell at grid coordinate ('+(x+1)+', '+(y+1)+').';const dl=document.createElement('dl');[['Cell coordinate',(x+1)+', '+(y+1)],['Cell type','Corridor / circulation'],['Status','Floor cell']].forEach(([k,v])=>{const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;box.append(dt,dd);dl.append(box);});document.getElementById('detail').append(strong,p,dl);}renderList();draw();}
+function selectCell(x,y){const c=grid[y][x];if(!c)return;selectedCell={x,y};if(c.kind==='room')selectRoom(c.id);else{document.getElementById('selected-title').textContent='Corridor cell';document.getElementById('detail').innerHTML='';const strong=document.createElement('strong');strong.textContent='Corridor';const p=document.createElement('p');p.textContent='Unnamed shared-circulation space. Playable corridor cell at grid coordinate ('+(x+1)+', '+(y+1)+').';const dl=document.createElement('dl');[['Cell coordinate',(x+1)+', '+(y+1)],['Cell type','Corridor / circulation'],['Status','Floor cell']].forEach(([k,v])=>{const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;box.append(dt,dd);dl.append(box);});document.getElementById('detail').append(strong,p,dl);}renderList();draw();}
 function renderList(){const host=document.getElementById('room-list');host.replaceChildren();rooms.forEach(r=>{const b=document.createElement('button');b.className=r.id===selectedRoom?'active':'';const n=document.createElement('span');n.textContent=r.name;const s=document.createElement('small');s.textContent=r.w+'×'+r.h;b.append(n,s);b.onclick=()=>selectRoom(r.id);host.append(b);});}
 function checks(){const results=[
 ['Exactly one Living Room is included.',rooms.filter(r=>r.name==='Living Room').length===1],
