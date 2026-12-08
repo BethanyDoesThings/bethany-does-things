@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17102b">
+<title>Deducto — Orchestrator Test Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#100a1d;--panel:#21152f;--line:#76558c;--ink:#fff;--muted:#d4c1e2;--cyan:#62e5ff;--pink:#f16bc8;--green:#65d6a2;--amber:#f3bd68;--red:#ff8888}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#56316f 0,transparent 34%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:15px clamp(16px,3vw,36px);background:#08070b;border-bottom:1px solid #70458a;display:flex;justify-content:space-between;gap:12px;align-items:center}header a{color:var(--cyan);text-decoration:none;font-weight:800}
+main{width:min(1400px,96vw);margin:22px auto 50px}.intro{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}.intro h1{margin:0;font-size:clamp(25px,3vw,36px)}.intro p{margin:5px 0;color:var(--muted);max-width:850px}.demo{padding:6px 11px;border:1px solid var(--amber);border-radius:999px;color:#ffe1ae;font-weight:800;font-size:11px;white-space:nowrap}
+.notice{padding:11px 14px;border:1px solid #896a39;border-radius:10px;background:#302414;color:#ffe3b4;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.5fr);gap:15px;align-items:start}.stack{display:grid;gap:15px}.panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#261737f2,#170f25f5);box-shadow:0 10px 24px #05020b66}.panel h2{font-size:18px;margin:0 0 12px}.panel h3{font-size:14px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-weight:750}.field input,.field select,.field textarea{width:100%;padding:9px 10px;border:1px solid #806394;border-radius:8px;background:#160f22;color:#fff;font:inherit}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{padding:9px 13px;border:1px solid #d27edc;border-radius:9px;background:linear-gradient(120deg,#8a42b4,#b83b9d);color:#fff;font-weight:800;cursor:pointer}.btn.secondary{background:#332343;border-color:#805a99}.btn.good{background:#174a38;border-color:#58b88d}.btn.warn{background:#493018;border-color:#c68a40}.btn.danger{background:#49212c;border-color:#b85a6a}.btn:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.metric{padding:9px;border:1px solid #604773;border-radius:9px;background:#180f25}.metric strong{display:block;font-size:22px}.metric span{font-size:11px;color:var(--muted)}
+.statusline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.pill{padding:4px 8px;border-radius:99px;background:#392748;border:1px solid #805a99;font-size:11px;font-weight:800}.pill.good{color:#bfffe0;border-color:#4aab83}.pill.warn{color:#ffe3b4;border-color:#c68a40}.pill.bad{color:#ffc4c4;border-color:#b85a6a}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stage{padding:10px 8px;border:1px solid #59416d;border-radius:9px;background:#180f25;text-align:center;min-height:80px}.stage strong{display:block;font-size:12px}.stage small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.stage.active{border-color:var(--cyan);box-shadow:0 0 0 2px #62e5ff22}.stage.done{border-color:#4aab83;background:#143025}.stage.failed{border-color:#b85a6a;background:#351923}
+.progress{height:9px;background:#100a19;border-radius:99px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a55bb,#62e5ff);transition:width .2s}
+.queue{display:grid;gap:7px}.request{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid #604773;border-radius:10px;background:#180f25}.request.active{border-color:var(--cyan)}.request strong{display:block}.request small{display:block;color:var(--muted);font-size:11px}.request-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.request-actions button{padding:5px 8px;font-size:11px}
+.log{max-height:260px;overflow:auto;display:grid;gap:6px}.logitem{padding:8px 10px;border-left:3px solid #806394;background:#180f25;border-radius:5px;font-size:12px}.logitem.Warning{border-color:var(--amber)}.logitem.Error,.logitem.Critical{border-color:var(--red)}.logitem small{color:var(--muted);display:block}
+.summary{padding:12px;border:1px solid #4aab83;border-radius:10px;background:#143025}.summary dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 0}.summary dt{font-size:10px;color:#b9ddca}.summary dd{margin:0;font-weight:800}
+.hidden{display:none!important}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed #624778;border-radius:9px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.intro{flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){main{width:94vw}.panel{padding:12px}.stages{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.request{grid-template-columns:1fr}.request-actions{justify-content:flex-start}.summary dl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><a href="/games/deducto/">← Back to Deducto</a><span class="muted">DEVELOPMENT · ORCHESTRATOR</span></header>
+<main>
+  <div class="intro"><div><h1>Generation Orchestrator Test Lab</h1><p>Try the request queue, four-stage generation flow, validation gates, error handling and final readiness rules before connecting the real generators.</p></div><span class="demo">SIMULATION — NOT REAL GENERATION</span></div>
+  <div class="notice"><strong>Prototype limitation:</strong> This page simulates generation and saving. It does not create real buildings, objects, characters or investigations. Queue data is stored in this browser for testing only; it is not the approved production Persistence Service.</div>
+  <div class="grid">
+    <div class="stack">
+      <section class="panel">
+        <h2 id="form-title">New generation request</h2>
+        <div class="field"><label for="request-name">Request / investigation name</label><input id="request-name" maxlength="70" value="Mansion Mystery Test"></div>
+        <div class="row">
+          <div class="field"><label for="board-size">Board size</label><select id="board-size"><option value="8x8">8 × 8</option><option value="12x12" selected>12 × 12</option><option value="16x16">16 × 16</option><option value="20x20">20 × 20</option><option value="40x40">40 × 40 · Extra Hard</option></select></div>
+          <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty"><option>Easy</option><option selected>Standard</option><option>Hard</option><option>Extra Hard</option></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="investigation-type">Investigation type</label><select id="investigation-type"><option>Murder Mystery</option><option>Missing Person</option><option>Theft</option><option>Secret Discovery</option></select></div>
+          <div class="field"><label for="generation-mode">Generation mode</label><select id="generation-mode"><option>Random</option><option>Handcrafted</option></select></div>
+        </div>
+        <div class="field"><label for="characters-count">Requested characters</label><select id="characters-count"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></div>
+        <div class="field"><label class="muted"><input id="inject-warning" type="checkbox"> Add a simulated warning to this request</label></div>
+        <div class="field"><label class="muted"><input id="inject-failure" type="checkbox"> Simulate a validation failure (for testing)</label></div>
+        <div class="field"><label class="muted"><input id="inject-save-failure" type="checkbox"> Simulate a save failure (for testing)</label></div>
+        <div class="actions"><button class="btn" id="submit-request">Review request</button><button class="btn secondary hidden" id="cancel-edit">Cancel edit</button></div>
+        <p class="muted">A confirmation appears before the request enters the queue. Up to 10 requests may wait behind one active generation.</p>
+      </section>
+      <section class="panel">
+        <div class="statusline"><h2>Generation queue</h2><span class="pill" id="queue-state">Empty</span></div>
+        <div class="metrics">
+          <div class="metric"><strong id="waiting-count">0</strong><span>Waiting</span></div>
+          <div class="metric"><strong id="queue-limit">10</strong><span>Queue limit</span></div>
+          <div class="metric"><strong id="queue-next">—</strong><span>Next position</span></div>
+          <div class="metric"><strong id="active-label">None</strong><span>Active run</span></div>
+        </div>
+        <div class="actions"><button class="btn secondary" id="pause-queue">Pause queue</button><button class="btn secondary" id="resume-queue">Resume queue</button><button class="btn danger" id="clear-history">Clear demo data</button></div>
+        <div class="queue" id="queue-list" style="margin-top:12px"><div class="empty">No queued requests.</div></div>
+        <p class="muted">Requests run first-in, first-out. Editing keeps the original queue position. A full queue rejects new requests.</p>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel">
+        <div class="statusline"><h2>Active generation</h2><span class="pill" id="run-state">Idle</span></div>
+        <div class="metrics">
+          <div class="metric"><strong id="run-stage">—</strong><span>Current stage</span></div>
+          <div class="metric"><strong id="run-attempt">0/3</strong><span>Recovery attempts</span></div>
+          <div class="metric"><strong id="run-errors">0</strong><span>Run errors</span></div>
+          <div class="metric"><strong id="run-seed">—</strong><span>Demo seed</span></div>
+        </div>
+        <div class="stages" id="stages">
+          <div class="stage" data-stage="0"><strong>1 · Building Layout</strong><small>Waiting</small></div>
+          <div class="stage" data-stage="1"><strong>2 · Object Placement</strong><small>Waiting</small></div>
+          <div class="stage" data-stage="2"><strong>3 · Character Placement</strong><small>Waiting</small></div>
+          <div class="stage" data-stage="3"><strong>4 · Investigation</strong><small>Waiting</small></div>
+        </div>
+        <div class="progress"><span id="progress-bar"></span></div>
+        <div class="actions"><button class="btn secondary" id="pause-run" disabled>Pause active run</button><button class="btn secondary" id="resume-run" disabled>Resume active run</button><button class="btn danger" id="cancel-run" disabled>Cancel active run</button><button class="btn warn" id="retry-save" disabled>Retry save</button></div>
+        <div class="notice" id="run-message" style="margin-top:12px;margin-bottom:0">No active generation. Add a request to begin.</div>
+        <div id="interrupted-controls" class="actions hidden"><button class="btn good" id="resume-interrupted">Resume from checkpoint</button><button class="btn danger" id="cancel-interrupted">Cancel interrupted run</button></div>
+      </section>
+      <section class="panel">
+        <div class="statusline"><h2>Final generation summary</h2><span class="pill" id="final-state">Not generated</span></div>
+        <div id="summary-content" class="empty">A summary will appear after a simulated run completes or fails.</div>
+      </section>
+      <section class="panel">
+        <div class="statusline"><h2>Technical error log</h2><span class="muted" id="log-count">0 records</span></div>
+        <div class="row">
+          <div class="field"><label for="log-severity">Severity filter</label><select id="log-severity"><option value="All">All severities</option><option>Warning</option><option>Error</option><option>Critical</option></select></div>
+          <div class="field"><label for="log-stage">Stage filter</label><select id="log-stage"><option value="All">All stages</option><option>Building Layout</option><option>Object Placement</option><option>Character Placement</option><option>Investigation</option><option>Final Storage</option><option>Queue</option></select></div>
+        </div>
+        <div class="field"><label for="log-search">Search messages</label><input id="log-search" placeholder="Search error details…"></div>
+        <div class="actions"><button class="btn secondary" id="export-errors">Export error log JSON</button></div>
+        <div class="log" id="error-list" style="margin-top:10px"><div class="empty">No technical errors recorded.</div></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),KEY='deducto-orchestrator-test-lab-v1';
+const stages=['Building Layout','Object Placement','Character Placement','Investigation'];
+const state={queue:[],active:null,queuePaused:false,runPaused:false,logs:[],history:[],editingId:null,timer:null,interrupted:false};
+const makeId=prefix=>prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const stamp=()=>new Date().toLocaleString();
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({queue:state.queue,active:state.active,queuePaused:state.queuePaused,logs:state.logs,history:state.history}));}catch(e){}}
+function restore(){
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(!saved)return;state.queue=Array.isArray(saved.queue)?saved.queue:[];state.logs=Array.isArray(saved.logs)?saved.logs:[];state.history=Array.isArray(saved.history)?saved.history:[];state.queuePaused=!!saved.queuePaused;
+ if(saved.active){state.active=saved.active;state.active.interrupted=true;state.interrupted=true;state.active.running=false;}
+ }catch(e){state.queue=[];state.active=null;}
+}
+function log(severity,stage,message,requestId){state.logs.unshift({id:makeId('ERR'),severity,stage,message,requestId:requestId||null,time:stamp()});renderLogs();persist();}
+function setMessage(message,kind){const el=$('run-message');el.textContent=message;el.className='notice'+(kind==='bad'?' pill bad':kind==='good'?' pill good':'');}
+function formData(){return{name:$('request-name').value.trim(),boardSize:$('board-size').value,difficulty:$('difficulty').value,type:$('investigation-type').value,mode:$('generation-mode').value,characters:Number($('characters-count').value),warning:$('inject-warning').checked,failValidation:$('inject-failure').checked,failSave:$('inject-save-failure').checked};}
+function fillForm(r){$('request-name').value=r.name;$('board-size').value=r.boardSize;$('difficulty').value=r.difficulty;$('investigation-type').value=r.type;$('generation-mode').value=r.mode;$('characters-count').value=String(r.characters);$('inject-warning').checked=!!r.warning;$('inject-failure').checked=!!r.failValidation;$('inject-save-failure').checked=!!r.failSave;}
+function resetForm(){$('request-name').value='Mansion Mystery Test';$('board-size').value='12x12';$('difficulty').value='Standard';$('investigation-type').value='Murder Mystery';$('generation-mode').value='Random';$('characters-count').value='6';$('inject-warning').checked=false;$('inject-failure').checked=false;$('inject-save-failure').checked=false;state.editingId=null;$('form-title').textContent='New generation request';$('submit-request').textContent='Review request';$('cancel-edit').classList.add('hidden');}
+function validateRequest(r){const errors=[];if(!r.name)errors.push('A request name is required.');if(!['8x8','12x12','16x16','20x20','40x40'].includes(r.boardSize))errors.push('Unsupported board size.');if(!['Easy','Standard','Hard','Extra Hard'].includes(r.difficulty))errors.push('Invalid difficulty.');if(!['Random','Handcrafted'].includes(r.mode))errors.push('Unsupported generation mode.');if(![4,6,8,10].includes(r.characters))errors.push('Invalid character count.');return errors;}
+function submitRequest(){
+ const data=formData(),errors=validateRequest(data);if(errors.length){alert(errors.join('\n'));return;}
+ if(state.editingId){const item=state.queue.find(x=>x.id===state.editingId);if(!item)return;const old={...item};if(!confirm('Confirm these updated request settings?\n\n'+data.name+'\n'+data.boardSize+' · '+data.difficulty+'\n'+data.type+' · '+data.mode+'\n'+data.characters+' characters'))return;item.name=data.name;item.boardSize=data.boardSize;item.difficulty=data.difficulty;item.type=data.type;item.mode=data.mode;item.characters=data.characters;item.warning=data.warning;item.failValidation=data.failValidation;item.failSave=data.failSave;item.changes=item.changes||[];item.changes.push({time:stamp(),before:old,after:{...data}});log('Warning','Queue','Queued request settings were edited: '+item.name,item.id);resetForm();render();persist();return;}
+ if(state.queue.length>=10){log('Warning','Queue','New request rejected because the 10-request queue is full.');alert('The queue is full. Remove a waiting request before adding another.');return;}
+ if(!confirm('Confirm generation request?\n\n'+data.name+'\n'+data.boardSize+' · '+data.difficulty+'\n'+data.type+' · '+data.mode+'\n'+data.characters+' characters\n\nAdd this request to the queue?'))return;
+ const request={...data,id:makeId('REQ'),uniqueId:makeId('INV'),createdAt:stamp(),seed:Math.floor(Math.random()*4294967295),changes:[]};state.queue.push(request);resetForm();render();persist();pump();
+}
+function editRequest(id){const item=state.queue.find(x=>x.id===id);if(!item)return;state.editingId=id;fillForm(item);$('form-title').textContent='Edit queued request';$('submit-request').textContent='Confirm changes';$('cancel-edit').classList.remove('hidden');$('request-name').focus();}
+function removeRequest(id){const item=state.queue.find(x=>x.id===id);if(!item)return;if(!confirm('Remove "'+item.name+'" from the queue?'))return;state.queue=state.queue.filter(x=>x.id!==id);state.history.unshift({id:item.id,name:item.name,status:'Cancelled',cancelledAt:stamp(),settings:{...item}});log('Warning','Queue','Queued request cancelled: '+item.name,item.id);if(state.editingId===id)resetForm();render();persist();}
+function renderQueue(){
+ $('waiting-count').textContent=state.queue.length;$('queue-next').textContent=state.queue.length?'1':'—';$('active-label').textContent=state.active?state.active.name:'None';
+ $('queue-state').textContent=state.queuePaused?'Paused':state.queue.length?'Active':'Empty';$('queue-state').className='pill'+(state.queuePaused?' warn':'');
+ const host=$('queue-list');host.innerHTML='';
+ if(!state.queue.length){host.innerHTML='<div class="empty">No queued requests.</div>';return;}
+ state.queue.forEach((r,i)=>{const card=document.createElement('div');card.className='request';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=(i+1)+'. '+r.name;const meta=document.createElement('small');meta.textContent=r.boardSize+' · '+r.difficulty+' · '+r.type+' · '+r.mode+' · '+r.characters+' characters';info.append(name,meta);const actions=document.createElement('div');actions.className='request-actions';const edit=document.createElement('button');edit.className='btn secondary';edit.textContent='Edit';edit.onclick=()=>editRequest(r.id);const remove=document.createElement('button');remove.className='btn danger';remove.textContent='Remove';remove.onclick=()=>removeRequest(r.id);actions.append(edit,remove);card.append(info,actions);host.append(card);});
+}
+function renderStages(){
+ const active=state.active,stage=active?active.stage: -1;
+ document.querySelectorAll('.stage').forEach((el,i)=>{el.className='stage';const small=el.querySelector('small');small.textContent='Waiting';if(active&&i<stage){el.classList.add('done');small.textContent='Validated · Passed';}else if(active&&i===stage){el.classList.add('active');small.textContent=active.interrupted?'Interrupted at checkpoint':active.paused?'Paused':'Generating · Validating';}else if(active&&active.failedAt===i){el.classList.add('failed');small.textContent='Validation failed';}});
+ $('run-stage').textContent=active?Math.min(active.stage+1,4)+'/4':'—';$('run-attempt').textContent=active?(active.attempts||0)+'/3':'0/3';$('run-errors').textContent=active?(active.errorCount||0):0;$('run-seed').textContent=active?String(active.seed):'—';
+ $('run-state').textContent=!active?'Idle':active.interrupted?'Interrupted':active.paused?'Paused':active.saving?'Saving':active.failed?'Failed':active.completed?'Completed':'Running';
+ $('pause-run').disabled=!active||active.paused||active.interrupted||active.saving;$('resume-run').disabled=!active||!active.paused;$('cancel-run').disabled=!active||active.saving;$('retry-save').disabled=!active||!active.saveFailed;
+ $('progress-bar').style.width=active?Math.round((active.stage+(active.completed?1:0))/4*100)+'%':'0%';
+ $('interrupted-controls').classList.toggle('hidden',!active||!active.interrupted);
+}
+function renderSummary(record){
+ if(!record){$('summary-content').className='empty';$('summary-content').textContent='A summary will appear after a simulated run completes or fails.';$('final-state').textContent='Not generated';return;}
+ $('final-state').textContent=record.status;$('final-state').className='pill '+(record.status==='Playable'?'good':record.status==='Failed'?'bad':'warn');
+ const box=document.createElement('div');box.className='summary';const title=document.createElement('strong');title.textContent=record.name+' · '+record.uniqueId;const dl=document.createElement('dl');
+ const fields=[['Status',record.status],['Board',record.boardSize],['Difficulty',record.difficulty],['Investigation',record.type],['Mode',record.mode],['Floors / rooms','Demo data only'],['Objects / characters','Demo data only'],['Validation',record.validation||'Passed'],['Saved',record.saved?'Yes':'No'],['Playable',record.playable?'Yes':'No']];
+ fields.forEach(pair=>{const wrap=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=pair[0];dd.textContent=pair[1];wrap.append(dt,dd);dl.append(wrap);});box.append(title,dl);$('summary-content').className='';$('summary-content').replaceChildren(box);
+}
+function renderLogs(){
+ const severity=$('log-severity').value,stage=$('log-stage').value,query=$('log-search').value.toLowerCase();const rows=state.logs.filter(x=>(severity==='All'||x.severity===severity)&&(stage==='All'||x.stage===stage)&&(!query||(x.message+' '+x.stage+' '+x.severity).toLowerCase().includes(query)));
+ $('log-count').textContent=state.logs.length+' records';const host=$('error-list');host.innerHTML='';if(!rows.length){host.innerHTML='<div class="empty">No matching technical errors.</div>';return;}
+ rows.forEach(x=>{const el=document.createElement('div');el.className='logitem '+x.severity;const strong=document.createElement('strong');strong.textContent=x.severity+' · '+x.stage;const msg=document.createElement('div');msg.textContent=x.message;const meta=document.createElement('small');meta.textContent=x.time+(x.requestId?' · '+x.requestId:'');el.append(strong,msg,meta);host.append(el);});
+}
+function render(){renderQueue();renderStages();renderLogs();}
+function finishActive(status){
+ const a=state.active;if(!a)return;clearTimeout(state.timer);state.timer=null;a.running=false;a.completed=status==='Completed';a.failed=status==='Failed';const record={name:a.name,uniqueId:a.uniqueId,boardSize:a.boardSize,difficulty:a.difficulty,type:a.type,mode:a.mode,status:status,validation:a.failed?'Failed':'Passed',saved:false,playable:false,characters:a.characters,seed:a.seed,finishedAt:stamp()};
+ state.history.unshift(record);renderSummary(record);setMessage(status==='Completed'?'All four simulated stages passed. Attempting to save the completed investigation.':'Generation failed validation. The investigation is not playable.','bad');
+ if(status==='Failed'){log('Error',stages[a.failedAt]||'Investigation','Simulated validation failure. Downstream stages were blocked.',a.id);state.active=null;render();persist();pump();return;}
+ a.saving=true;render();if(a.failSave){a.saveFailed=true;a.saving=false;record.status='Completed';record.saved=false;record.playable=false;renderSummary(record);log('Error','Final Storage','Simulated storage failure. Completed outputs were preserved; retry save without regenerating.',a.id);setMessage('Generation completed, but saving failed. Retry the save; do not regenerate.','bad');}else{record.saved=true;record.playable=true;record.status='Playable';a.saving=false;a.saved=true;renderSummary(record);setMessage('Saved successfully. This simulated investigation is now marked Playable.','good');}
+ render();persist();if(!a.saveFailed){state.active=null;render();persist();pump();}
+}
+function step(){
+ const a=state.active;if(!a||a.paused||a.interrupted)return;
+ if(a.stage===0&&a.warning&&!a.warningLogged){log('Warning','Building Layout','Simulated warning: unusual but safe condition; generation may continue.',a.id);a.warningLogged=true;}
+ if(a.failValidation&&a.stage===2&&a.attempts<3){a.attempts++;a.errorCount++;render();setMessage('Character Placement validation failed. Targeted recovery attempt '+a.attempts+' of 3.','bad');log('Error','Character Placement','Simulated validation issue. Targeted recovery attempt '+a.attempts+' of 3.',a.id);persist();state.timer=setTimeout(step,1100);return;}
+ if(a.failValidation&&a.stage===2&&a.attempts>=3){a.failedAt=2;finishActive('Failed');return;}
+ a.stage++;if(a.stage>=4){finishActive('Completed');return;}
+ render();setMessage(stages[a.stage]+' is running. Earlier stages passed validation.');persist();state.timer=setTimeout(step,1400);
+}
+function startRequest(request,resume){
+ state.active=request;request.stage=resume?request.stage:0;request.attempts=request.attempts||0;request.errorCount=request.errorCount||0;request.paused=false;request.interrupted=false;request.running=true;request.failed=false;request.completed=false;request.saving=false;request.saveFailed=false;state.interrupted=false;setMessage('Starting '+request.name+'. Each stage will validate before the next stage begins.');render();persist();state.timer=setTimeout(step,900);
+}
+function pump(){if(state.active||state.queuePaused||!state.queue.length)return;const next=state.queue.shift();startRequest(next,false);render();persist();}
+function pauseQueue(){state.queuePaused=true;render();persist();}
+function resumeQueue(){state.queuePaused=false;render();persist();pump();}
+function pauseRun(){if(!state.active)return;state.active.paused=true;clearTimeout(state.timer);render();setMessage('Active generation paused. Use Resume active run to continue.');persist();}
+function resumeRun(){if(!state.active||!state.active.paused)return;state.active.paused=false;render();setMessage('Resuming from the last validated stage.');state.timer=setTimeout(step,400);persist();}
+function cancelRun(){if(!state.active||!confirm('Cancel the active generation? Completed stage outputs will remain in history; this run will not be playable.'))return;clearTimeout(state.timer);const a=state.active;state.history.unshift({name:a.name,uniqueId:a.uniqueId,status:'Cancelled',boardSize:a.boardSize,difficulty:a.difficulty,type:a.type,mode:a.mode,saved:false,playable:false,finishedAt:stamp()});state.active=null;setMessage('Active generation cancelled. Its history was retained.');render();persist();pump();}
+function retrySave(){const a=state.active;if(!a||!a.saveFailed)return;const record=state.history.find(x=>x.uniqueId===a.uniqueId);a.saving=true;a.saveFailed=false;render();if(a.failSave){a.saving=false;a.saveFailed=true;log('Error','Final Storage','Save retry failed again. Completed generation outputs remain available.',a.id);setMessage('Save retry failed. You can retry again later.','bad');}else{a.saving=false;a.saved=true;if(record){record.saved=true;record.playable=true;record.status='Playable';}renderSummary(record);setMessage('Save retry succeeded. Investigation is now marked Playable.','good');state.active=null;pump();}render();persist();}
+function resumeInterrupted(){if(!state.active||!state.active.interrupted)return;state.active.interrupted=false;state.interrupted=false;startRequest(state.active,true);}
+function cancelInterrupted(){if(!state.active||!confirm('Cancel this interrupted generation?'))return;const a=state.active;state.history.unshift({name:a.name,uniqueId:a.uniqueId,status:'Cancelled',boardSize:a.boardSize,difficulty:a.difficulty,type:a.type,mode:a.mode,saved:false,playable:false,finishedAt:stamp()});state.active=null;state.interrupted=false;setMessage('Interrupted run cancelled. The queue is preserved.');render();persist();pump();}
+$('submit-request').onclick=submitRequest;$('cancel-edit').onclick=resetForm;$('pause-queue').onclick=pauseQueue;$('resume-queue').onclick=resumeQueue;$('pause-run').onclick=pauseRun;$('resume-run').onclick=resumeRun;$('cancel-run').onclick=cancelRun;$('retry-save').onclick=retrySave;$('resume-interrupted').onclick=resumeInterrupted;$('cancel-interrupted').onclick=cancelInterrupted;
+$('log-severity').onchange=renderLogs;$('log-stage').onchange=renderLogs;$('log-search').oninput=renderLogs;
+$('export-errors').onclick=()=>{const blob=new Blob([JSON.stringify(state.logs,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='deducto-error-log-demo.json';a.click();URL.revokeObjectURL(url);};
+$('clear-history').onclick=()=>{if(!confirm('Clear all Orchestrator Test Lab demo data from this browser?'))return;clearTimeout(state.timer);state.queue=[];state.active=null;state.logs=[];state.history=[];state.queuePaused=false;resetForm();renderSummary(null);setMessage('Demo data cleared.');persist();render();};
+restore();
+if(state.active){setMessage('A generation was interrupted when the page was closed. Resume manually from its last saved demo checkpoint, or cancel it.','bad');}
+if(state.queuePaused)setMessage('The queue was paused previously and remains paused.');
+render();renderSummary(state.history[0]||null);
+if(state.active&&!state.active.interrupted&&state.active.paused===false){state.active.interrupted=true;state.interrupted=true;}
+if(state.active){renderStages();}
+window.addEventListener('beforeunload',()=>{if(state.active&&!state.active.completed&&!state.active.failed){state.active.interrupted=true;state.active.running=false;persist();}});
+})();
+</script>
+</body>
+</html>
