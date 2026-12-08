@@ -97,6 +97,14 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.10 Room-to-floor ownership
+
+Every indoor room must belong to exactly one Floor ID. The room record must reference that Floor ID directly.
+
+A room cannot belong to multiple floors. Where a physical architectural feature spans or connects floors—such as a staircase—each floor-specific space or section must be represented with its own appropriate floor relationship and linked through the feature's stable ID and explicit connection records.
+
+Playable outdoor areas are not assigned an indoor Floor ID; they are identified through their Outdoor Area ID. Outdoor structures retain their own Structure ID and must explicitly identify the outdoor area or other space in which they are located, together with any floor/level relationship that applies to their design.
+
 ### 4.4.9 Room adjacency
 
 The layout output must explicitly identify rooms that physically share a boundary, even when no doorway or traversable opening connects them.
