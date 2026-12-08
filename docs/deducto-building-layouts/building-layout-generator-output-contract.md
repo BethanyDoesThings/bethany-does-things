@@ -97,6 +97,14 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.2 Room purpose
+
+Each room must have exactly one mandatory primary purpose that defines its principal room identity and function. A room may also have zero or more optional secondary purposes where appropriate.
+
+For example, a room may have the primary purpose "Library" and the secondary purpose "Reading Area". Secondary purposes provide additional descriptive or functional context; they do not replace or conflict with the room's primary identity.
+
+The room record must identify the primary purpose separately from any secondary purposes. Valid room purposes and any restrictions are governed by the Building Requirements Library and the selected building profile.
+
 ### 4.4.1 Room footprint continuity
 
 The exact set of grid cells assigned to a room is the authoritative definition of that room's footprint. Room dimensions and its bounding rectangle are derived from those cells; they are not substitutes for the explicit footprint.
