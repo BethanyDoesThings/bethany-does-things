@@ -222,6 +222,17 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.5 Direct corridor-to-room connections
+
+A corridor may connect directly to a room through either:
+
+- A physical doorway, represented by an Entrance record linked to the applicable Door record; or
+- An open connection without a physical door, represented by an Entrance record identifying the connected spaces and opening.
+
+Both connection types must be explicitly recorded and must identify the Corridor ID, Room ID, relevant boundary segment or segments, grid position, and opening width/footprint. A physical Door ID is included when a door exists; an open connection has no physical Door entity.
+
+Direct corridor-to-room adjacency does not by itself establish a traversable connection. The explicit Entrance record is required in both cases.
+
 ### 4.5.4 Separately identified corridor junctions
 
 A corridor junction is represented as a separately identifiable circulation space with its own unique Junction ID. The junction has an explicit grid-cell footprint and is referenced by the Corridor IDs that connect to it.
