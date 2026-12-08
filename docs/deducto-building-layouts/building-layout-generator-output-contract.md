@@ -97,6 +97,23 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.7 Room entrances
+
+Each entrance into or out of a room must be represented as a distinct architectural connection record with its own unique Entrance ID.
+
+An entrance record must identify:
+
+- Entrance ID
+- Connected Room ID and the ID of the other connected space, where applicable (such as another room, corridor, or outdoor area)
+- Referenced room-boundary segment or segments
+- Entrance type, such as single door, double door, or open doorway
+- Grid position and width/footprint
+- Reference to the associated Door ID when a physical door is present
+
+Entrance records describe the connection between spaces and remain separate from the room record and the physical Door record. Door-specific properties—including door construction, leaf configuration, swing behaviour, and swing direction—belong to the Door record. An open doorway has no physical Door entity but must still be explicitly represented as an entrance connection.
+
+The final connection schema must define endpoint references, direction/orientation where applicable, width, and how entrances are shared or referenced by both connected spaces without creating conflicting duplicate connections.
+
 ### 4.4.6 Room boundary segments
 
 Room boundaries must be represented as individual grid-edge segments rather than as one indivisible perimeter object.
