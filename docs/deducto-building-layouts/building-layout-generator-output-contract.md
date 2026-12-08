@@ -97,6 +97,16 @@ Each room requires a unique Room ID across the entire building, including detach
 A room has one distinct primary purpose. Room names and room-purpose rules are governed by the Building Requirements Library and the selected building profile. The generator must not combine unrelated purposes to force a layout to fit.
 
 
+### 4.4.5 Room cell classifications
+
+Every cell included in a room's footprint must receive a room-level availability classification:
+
+1. **Playable:** A cell available for character placement and potentially object placement, subject to downstream rules and validation.
+2. **Reserved:** A cell made unavailable by an architectural feature or other explicitly reserved building-layout element, such as a door footprint.
+3. **Blocked:** A cell within the room footprint that is unavailable for character or object placement because of a blocking architectural or structural condition.
+
+These classifications apply to the room's footprint cells. The final building-wide cell-classification model must define how room-level classifications relate to corridors, outdoor areas, structural features, and other cell uses, including precedence where features overlap or meet. The room record must identify the reason and associated feature for reserved or blocked cells so downstream systems do not have to infer why a cell is unavailable.
+
 ### 4.4.4 Room dimensions and area
 
 Each room record must provide both:
