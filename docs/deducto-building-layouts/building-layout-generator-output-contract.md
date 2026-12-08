@@ -222,6 +222,14 @@ The system must support:
 
 All corridor-to-space connections must be explicitly recorded. Validation must ensure required circulation is connected and that no required space is unintentionally inaccessible.
 
+### 4.5.4 Separately identified corridor junctions
+
+A corridor junction is represented as a separately identifiable circulation space with its own unique Junction ID. The junction has an explicit grid-cell footprint and is referenced by the Corridor IDs that connect to it.
+
+A junction is distinct from the corridor segments that meet there. Its footprint and connections must be represented explicitly so the layout and validation systems can identify where circulation routes meet, branch, or cross.
+
+Junctions must use the shared board coordinate system and have their own cell classifications and boundary relationships. The final schema must define junction footprint continuity, how junction cells relate to corridor footprints at their connection points, and how shared cells or boundaries are represented without duplicate ownership or contradictory classifications.
+
 ### 4.5.3 Supported corridor shapes and arrangements
 
 Corridor footprints may use any connected grid-cell arrangement that satisfies the building profile, mandatory architectural requirements, and validation rules. Supported arrangements include:
