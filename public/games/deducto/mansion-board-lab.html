@@ -108,6 +108,7 @@ function draw(){
  // Grand staircase: two parallel flights joined by a shared landing.
  // Its opaque floor-matched surfaces hide the underlying grid; staircase cells are not playable.
  const stairFill='#d9cda9',stairEdge='#9d9072',stepInk='#a99a79';
+ node('rect',{x:stairs.x*C,y:stairs.y*C,width:stairs.w*C,height:stairs.h*C,fill:stairFill,stroke:'none'},svg);
  node('rect',{x:stairs.x*C,y:stairs.y*C,width:stairs.w*C,height:2*C,rx:2,fill:stairFill,stroke:stairEdge,'stroke-width':2},svg);
  node('rect',{x:stairs.x*C,y:(stairs.y+2)*C,width:2*C,height:5*C,fill:stairFill,stroke:stairEdge,'stroke-width':2},svg);
  node('rect',{x:(stairs.x+4)*C,y:(stairs.y+2)*C,width:2*C,height:5*C,fill:stairFill,stroke:stairEdge,'stroke-width':2},svg);
