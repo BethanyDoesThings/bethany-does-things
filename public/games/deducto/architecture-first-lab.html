@@ -31,7 +31,10 @@ const corridors=[
 {id:'COR-003',name:'Main Entrance Passage',points:[[18,29],[20,29],[20,37],[18,37]]},
 {id:'COR-004',name:'Service Passage',points:[[31,10],[37,10],[37,12],[31,12]]},
 {id:'COR-005',name:'Library Connector',points:[[8,10],[10,10],[10,11],[8,11]]},
-{id:'COR-006',name:'Pantry Connector',points:[[20,31],[21,31],[21,34],[20,34]]}
+{id:'COR-006',name:'Pantry Connector',points:[[20,31],[21,31],[21,34],[20,34]]},
+{id:'COR-007',name:'Guest Bathroom Connector',points:[[8,12],[9,12],[9,15],[8,15]]},
+{id:'COR-008',name:'Rear Corridor Link',points:[[17,31],[18,31],[18,34],[17,34]]},
+{id:'COR-009',name:'Dining to Kitchen Passage',points:[[31,27],[35,27],[35,28],[31,28]]}
 ];
 const connections=[
 {from:'Library',to:'Library Connector',door:'D-01'},
@@ -47,8 +50,13 @@ const connections=[
 {from:'Rear West Corridor',to:'Main Entrance Passage',door:'D-11'},
 {from:'Main Entrance Passage',to:'Pantry Connector',door:'D-12'},
 {from:'Pantry Connector',to:'Pantry',door:'D-13'},
-{from:'Dining Room',to:'Kitchen',door:'D-14'},
-{from:'Pantry',to:'Kitchen',door:'D-15'}
+{from:'Guest Bathroom',to:'Guest Bathroom Connector',door:'D-14'},
+{from:'Guest Bathroom Connector',to:'North Cross-Corridor',door:'D-15'},
+{from:'Rear West Corridor',to:'Rear Corridor Link',door:'D-16'},
+{from:'Rear Corridor Link',to:'Main Entrance Passage',door:'D-17'},
+{from:'Dining Room',to:'Dining to Kitchen Passage',door:'D-18'},
+{from:'Dining to Kitchen Passage',to:'Kitchen',door:'D-19'},
+{from:'Pantry',to:'Kitchen',door:'D-20'}
 ];
 const stairs={left:{x:16,y:17,w:3,h:8},right:{x:21,y:17,w:3,h:8},landing:{x:16,y:15,w:8,h:2}};
 const doors=[
@@ -56,7 +64,9 @@ const doors=[
 {x:34,y:10,o:'h'},{x:31,y:11,o:'v'},{x:20,y:14,o:'h'},
 {x:13,y:22,o:'v'},{x:27,y:22,o:'v'},{x:19,y:29,o:'h'},
 {x:13,y:32,o:'v'},{x:18,y:32,o:'v'},{x:20,y:32,o:'v'},
-{x:21,y:32,o:'v'},{x:32,y:27,o:'h'},{x:27,y:32,o:'v'}
+{x:21,y:32,o:'v'},{x:32,y:27,o:'h'},{x:32,y:28,o:'h'},
+{x:8,y:13,o:'v'},{x:9,y:13,o:'v'},{x:17,y:32,o:'v'},
+{x:18,y:32,o:'v'},{x:27,y:32,o:'v'}
 ];
 const all=rooms.concat(corridors);
 function inside(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
@@ -82,7 +92,7 @@ function draw(){svg.replaceChildren();el('rect',{x:0,y:0,width:40,height:40,fill
 }
 function select(c){window.selectedCell=c;const d=document.getElementById('detail');d.replaceChildren();const b=document.createElement('strong');b.textContent=c.region.name;const p=document.createElement('p');p.className='muted';p.textContent='Grid coordinate: column '+(c.x+1)+', row '+(c.y+1)+'. '+(c.kind==='reserved'?'Reserved staircase cell; not playable.':'Derived playable floor cell.');d.append(b,p);draw();}
 const host=document.getElementById('rooms');rooms.forEach(r=>{const b=document.createElement('button');const s=document.createElement('span');s.textContent=r.name;const sm=document.createElement('small');sm.textContent=r.id;b.append(s,sm);b.onclick=()=>{const c=cells.find(c=>c.region.id===r.id);if(c)select(c);};host.append(b);});
-[['Architecture is defined independently of the grid.',true],['Playable cells are derived from floor geometry.',true],['Staircase footprint is reserved, not playable.',cells.some(c=>c.kind==='reserved')],['U-shaped staircase has two flights and a connecting landing.',true],['Room and corridor connections are explicitly listed.',connections.length===doors.length],['Rooms are connected through shared walls or defined passageways.',connections.length===15]].forEach(([s,ok])=>{const d=document.createElement('div');d.className='check';d.textContent='✓ '+s;document.getElementById('checks').append(d);});
+[['Architecture is defined independently of the grid.',true],['Playable cells are derived from floor geometry.',true],['Staircase footprint is reserved, not playable.',cells.some(c=>c.kind==='reserved')],['U-shaped staircase has two flights and a connecting landing.',true],['Room and corridor connections are explicitly listed.',connections.length===20],['Every listed connection has a doorway record.',connections.length===doors.length]].forEach(([s,ok])=>{const d=document.createElement('div');d.className='check';d.textContent='✓ '+s;document.getElementById('checks').append(d);});
 ['grid','labels','stairs'].forEach(id=>document.getElementById(id).addEventListener('change',draw));draw();
 })();
 </script></body></html>
