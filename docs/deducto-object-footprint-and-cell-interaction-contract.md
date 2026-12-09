@@ -237,3 +237,14 @@ This contract does not change:
 9. Test multi-cell blockers, occupiable furniture, rugs beneath furniture, rotated footprints, room boundaries, reserved cells and reproducible generation.
 
 No implementation step may bypass its validation gate.
+
+
+## 11. Machine-readable schemas
+
+The initial JSON Schema files for the structural records are:
+
+- `public/games/deducto/schemas/object-placement.schema.json` — one resolved placed-object record, including its logical footprint, interaction mode, compatibility booleans and optional independent artwork metadata.
+- `public/games/deducto/schemas/cell-interaction.schema.json` — one derived cell interaction view, retaining architectural classification and base placement status alongside object references and derived availability.
+
+JSON Schema validates record shape and selected cross-field constraints. It cannot by itself prove that an occupied-coordinate list matches a particular Object Library mask, that coordinates are contiguous and inside a room, or that two separate records do not overlap. Those remain mandatory Object Placement Validation responsibilities and must be covered by semantic tests before integration.
+
