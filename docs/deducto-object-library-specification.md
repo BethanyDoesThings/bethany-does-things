@@ -244,7 +244,7 @@ The rug SVG is embedded in the legacy icon library's `topDownArt` map. Its use a
 
 No interaction modes, final categories, allowed location types, room-type allowlists, placement constraints or artwork approvals have been assigned by this audit. Those decisions remain outstanding for each definition.
 
-## 9. Proposed implementation sequence
+## 10. Proposed implementation sequence
 
 1. Review and approve the library's scope and taxonomy.
 2. Review and approve the definition fields and footprint model.
@@ -256,13 +256,13 @@ No interaction modes, final categories, allowed location types, room-type allowl
 8. Expand the library category by category.
 9. Integrate the approved library with Object Placement and rendering only after validation.
 
-## 10. Remaining work and implementation boundary
+## 11. Remaining work and implementation boundary
 
 The seven-definition migration pilot is approved. The initial audit confirms six standalone artwork files and identifies embedded legacy SVG artwork for Rug; individual definitions, legacy footprint mappings, interaction modes, location eligibility and artwork suitability still require inspection and validation.
 
 Approval of the pilot does not authorize generator integration or changes to the current placement engine. Object Placement integration remains deferred until the pilot definitions and artwork references have been validated and approved.
 
-## 11. Decision record
+## 12. Decision record
 
 ### December 9, 2026 — Primary category taxonomy approved
 
