@@ -1,6 +1,6 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.36  
+**Specification version:** 0.1.37  
 **Status:** Draft for user review — 12-category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
@@ -323,15 +323,15 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 The initial repository audit confirms the following legacy catalogue records and artwork references on `homepage-development`. These are migration references only; they do not constitute approval of final Object Library properties.
 
-| Pilot definition | Legacy ID | Approved logical footprint | Legacy footprint reference | Legacy room reference | Artwork reference | Audit status |
-|---|---|---:|---|---|---|
-| Armchair | `armchair` | 1×1 | 1×1 | `living-room` | `/assets/images/deducto/icon-images/armchair.webp` | Standalone file exists |
-| Sofa | `sofa` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/sofa.webp` | Standalone file exists |
-| Single Bed | `single-bed` | 1×2 | 1×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-single.webp` | Standalone file exists |
-| Double Bed | `double-bed` | 2×2 | 2×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-double.webp` | Standalone file exists |
-| Bookshelf | `bookshelf` | 2×1 | 2×1 | `library` | `/assets/images/deducto/icon-images/bookshelf.webp` | Standalone file exists |
-| Coffee Table | `coffee-table` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/coffee-table.webp` | Standalone file exists |
-| Rug | No legacy object record | 2×2 (approved) | Not established | Not established | SVG artwork entry `rug` embedded in `public/games/deducto/assets/icon-library.js` | No standalone rug image or legacy object definition found |
+| Pilot definition | Primary category | Legacy ID | Approved logical footprint | Legacy footprint reference | Legacy room reference | Artwork reference | Audit status |
+|---|---|---|---:|---|---|---|---|
+| Armchair | Seating | `armchair` | 1×1 | 1×1 | `living-room` | `/assets/images/deducto/icon-images/armchair.webp` | Standalone file exists |
+| Sofa | Seating | `sofa` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/sofa.webp` | Standalone file exists |
+| Single Bed | Beds and Sleeping | `single-bed` | 1×2 | 1×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-single.webp` | Standalone file exists |
+| Double Bed | Beds and Sleeping | `double-bed` | 2×2 | 2×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-double.webp` | Standalone file exists |
+| Bookshelf | Storage and Shelving | `bookshelf` | 2×1 | 2×1 | `library` | `/assets/images/deducto/icon-images/bookshelf.webp` | Standalone file exists |
+| Coffee Table | Tables and Surfaces | `coffee-table` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/coffee-table.webp` | Standalone file exists |
+| Rug | Decorative Objects | No legacy object record | 2×2 (approved) | Not established | Not established | SVG artwork entry `rug` embedded in `public/games/deducto/assets/icon-library.js` | No standalone rug image or legacy object definition found |
 
 The six standalone files were verified in `public/assets/images/deducto/icon-images/`. The legacy catalogue stores image paths under `/assets/images/deducto/icon-images/`; the repository path therefore begins at `public/assets/images/deducto/icon-images/`.
 
@@ -368,6 +368,10 @@ The user initially approved a nine-category taxonomy, including Storage as a dis
 ### December 9, 2026 — 12-category primary taxonomy approved
 
 The user approved twelve primary categories: Seating; Beds and Sleeping; Tables and Surfaces; Storage and Shelving; Kitchen and Dining; Bathroom and Laundry; Decorative Objects; Lighting; Appliances; Architectural Features; Outdoor Objects; and Mystery and Evidence Objects. These replace the previous nine primary categories and are not subcategories. Architectural Features is limited to future non-structural placeable features; walls, doors, windows, staircases and other true architectural components remain owned by the Building Layout / architectural systems. Investigation and spy equipment is included in Mystery and Evidence Objects. This approval establishes taxonomy only; individual object assignments still require deliberate migration and validation.
+
+### December 9, 2026 — Seven pilot primary-category assignments approved
+
+The user approved the primary-category assignments for the seven-definition pilot: Armchair and Sofa → Seating; Single Bed and Double Bed → Beds and Sleeping; Bookshelf → Storage and Shelving; Coffee Table → Tables and Surfaces; Rug → Decorative Objects. These are primary-category assignments under the approved 12-category taxonomy. They do not alter the pilot footprints, interaction modes, room eligibility, artwork references or asset-review status.
 
 ### December 9, 2026 — Initial footprint standard approved
 
