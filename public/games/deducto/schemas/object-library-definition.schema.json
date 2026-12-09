@@ -66,8 +66,8 @@
       "additionalProperties": false,
       "required": [
         "allowed_location_types",
-        "allowed_room_types",
-        "placement_domain"
+        "placement_domain",
+        "room_type_eligibility"
       ],
       "properties": {
         "allowed_location_types": {
@@ -82,20 +82,19 @@
             ]
           }
         },
-        "allowed_room_types": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
         "excluded_room_types": {
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "living-room",
+              "sitting-room",
+              "drawing-room",
+              "family-room",
+              "bedroom",
+              "library",
+              "study"
+            ]
           }
         },
         "placement_domain": {
@@ -109,6 +108,75 @@
         },
         "placement_group": {
           "type": "string"
+        },
+        "room_type_eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "allowlist",
+                "all_room_types"
+              ]
+            },
+            "room_type_ids": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "living-room",
+                  "sitting-room",
+                  "drawing-room",
+                  "family-room",
+                  "bedroom",
+                  "library",
+                  "study"
+                ]
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "allowlist"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "required": [
+                  "room_type_ids"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "all_room_types"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "room_type_ids"
+                  ]
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -251,7 +319,15 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "type": "string"
+            "enum": [
+              "living-room",
+              "sitting-room",
+              "drawing-room",
+              "family-room",
+              "bedroom",
+              "library",
+              "study"
+            ]
           }
         },
         "requires_object_ids": {
