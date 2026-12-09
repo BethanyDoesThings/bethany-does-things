@@ -84,3 +84,42 @@ The first prototype is successful when:
 ## Scope boundary
 
 This is a rendering prototype, not a replacement for the Building Layout Generator. Do not modify production `main`. All development remains on `homepage-development`. Do not proceed to a full mansion rendering until the single-room prototype has been reviewed and approved.
+
+## Artwork-versus-code responsibility matrix
+
+Use this matrix during the asset audit and the one-room prototype. These are implementation recommendations, not proof that the assets currently exist.
+
+| Element | Recommended implementation | Asset requirement |
+| --- | --- | --- |
+| Room shapes, dimensions and grid cells | Procedural geometry/code | None |
+| Interior and exterior walls, junctions | SVG geometry/code | Optional surface textures |
+| Door openings, leaves and swing arcs | SVG geometry/code | Optional decorative door skins |
+| Window openings, frames and glazing | SVG geometry/code | Optional specialty-window artwork |
+| Stairs, steps, landings and railings | Primarily SVG geometry/code | Optional material texture |
+| Wood, carpet, stone, tile and concrete floors | Repeated, clipped and rotated textures via code | Seamless material artwork |
+| Sofas, beds, chairs and tables | Object placement, transforms and hit regions via code | Overhead illustrated furniture |
+| Kitchen cabinets and counters | Modular geometry combined with artwork | Countertop/cabinet materials and appliance sprites |
+| Bathroom fixtures | Geometric placement with illustrated fixtures | Fixture artwork where geometric shapes are insufficient |
+| Shadows, highlights and depth | SVG/CSS filters and code | Optional baked shadows within sprites |
+| Plants, clutter and decorative items | Placement via code | Illustrated object artwork |
+| Gardens, patios and exterior terrain | Procedural layout with tiled textures and sprites | Terrain textures and landscaping artwork |
+| Playable grid, object footprint debug, selection markers | Code | None |
+
+### Reuse rules
+
+1. Prefer **code** for scalable, measurable, repeatable architectural shapes and interactions.
+2. Prefer **artwork** for organic, irregular, recognizable or highly detailed overhead objects.
+3. Use **both** when realistic surfaces or fixtures must conform to precise generated geometry.
+4. Never bake a complete room into one image; rooms, doors, windows, fixtures and interactive objects must remain independently addressable.
+5. Every artwork asset must declare its intended footprint, anchor, orientation, scaling limits and whether it blocks playable cells.
+6. Treat the repository asset inventory as unverified until filenames, paths and suitability have been inspected.
+
+### Asset audit outputs
+
+Maintain an inventory with **asset path, asset type, dimensions, transparency, intended footprint, visual style, readiness and reuse notes**. Classify each required visual element as:
+- **Available and usable**
+- **Available but needs modification**
+- **Can be produced entirely in code**
+- **New artwork required**
+
+Prioritize missing artwork for the one-room prototype before producing an extensive full-building library.
