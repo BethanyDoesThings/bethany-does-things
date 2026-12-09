@@ -147,3 +147,35 @@ This is a visual experiment, not a final perspective specification. It does not 
 5. Which object types need custom three-quarter drawings rather than a shared depth treatment?
 
 Do not integrate this treatment into the production renderer until the user has reviewed and approved the visual direction.
+
+
+## Approved furniture illustration direction (December 9, 2026)
+
+The user selected **new furniture illustrations in the established cartoon style, with a slightly elevated viewpoint**. The supplied purple armchair and loveseat images are the master style references; they are not the target camera angle to copy exactly.
+
+### Style requirements
+
+- Preserve the reference artwork's polished, rounded cartoon appearance.
+- Use bold, clean, dark outlines and clearly separated forms.
+- Retain vibrant, saturated colour, glossy highlights, smooth gradients and soft dimensional shading.
+- Give furniture a slightly elevated three-quarter overhead viewpoint: enough top surface must be visible for the pieces to sit naturally in a floor plan, while their front-facing identity and recognizable silhouette remain clear.
+- Keep the perspective consistent across the complete furniture and object library.
+- Prioritize distinctive silhouettes and visual recognition at normal game display size.
+- Furniture must identify itself visually; **do not display furniture-name labels in room scenes**. Room-name labels remain separate and are still used.
+- Keep each furniture illustration as an independent transparent asset. Do not bake furniture into room or floor artwork.
+
+### Perspective and rendering constraints
+
+- This is a slightly elevated furniture viewpoint, not a full isometric room.
+- Room walls, floor plan geometry and the playable grid retain the established architectural coordinate system.
+- Object placement, anchors, declared footprints, occupancy and collision/blocking rules remain data-driven and independent of the illustration.
+- Artwork may extend visually beyond its logical footprint where appropriate, but the declared footprint and hit/occupancy region must remain explicit and testable.
+- Avoid artificial duplicate silhouettes or a generic offset shadow as a substitute for a properly illustrated front face.
+
+### Prototype status
+
+The initial code-drawn overhead furniture and the subsequent generic offset-depth experiment are exploratory only. The generic offset-depth treatment does **not** represent the approved final style and must not be promoted into the renderer. A generated armchair/loveseat style sample was produced on December 9 to explore the direction; it is a visual draft, not yet an approved production asset or repository asset.
+
+### Next validation step
+
+Develop a small, consistent sample set of representative furniture (starting with an armchair and loveseat/sofa) in this slightly elevated cartoon style. Review the viewpoint, silhouette readability, outline weight, shading and transparency before extending the approach across the full furniture library. Keep the sample art separate from the room prototype geometry and do not change generator or gameplay systems during this visual validation.
