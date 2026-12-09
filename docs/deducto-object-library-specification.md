@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.13  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair placement, provisional orientation and context-dependent quantity rules approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.14  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -335,3 +335,8 @@ The user approved independent Armchair placement anywhere within an eligible roo
 ### December 9, 2026 — Armchair context-dependent quantity rule approved
 
 The user approved allowing multiple Armchairs in a room when justified by room size, purpose and furnishing context. The generator should avoid unnecessary repetition and maintain a considered furniture composition. No fixed numeric maximum is set at this stage; quantity must be resolved contextually. This rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Sofa placement, provisional orientation and contextual quantity approved for testing
+
+The user approved independent Sofa placement anywhere within an eligible room when its full 2×1 footprint fits and placement validation passes. Placement as part of a seating arrangement is also allowed, but proximity to an Armchair or Coffee Table is not mandatory. All four cardinal orientations may be tested; no facing direction is mandatory, although a soft preference toward a seating arrangement or room focal point is permitted. Multiple Sofas may be placed only when room size, purpose and furnishing context justify them; unnecessary repetition should be avoided in favour of complementary seating composition. These rules are provisional for testing and must be revisited if results are unsatisfactory.
