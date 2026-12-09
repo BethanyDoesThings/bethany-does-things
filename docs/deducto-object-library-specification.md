@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.30  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; soft-preference schema support, context-dependent quantity encoding, room-type IDs, artwork review and migration validation pending  
+**Specification version:** 0.1.31  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity encoding, context-dependent quantity encoding, room-type IDs, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -198,6 +198,19 @@ Optional structured constraints may include:
 - Whether it may be selected by handcrafted investigation design.
 
 These fields should be added only where a real generator rule needs them. Free-text notes are not a substitute for machine-readable constraints. **Approved duplicate/quantity principle (December 9, 2026):** There is no blanket rule that duplicates are always allowed or always prohibited. Repetition is object-specific and may also depend on room type, room size, room purpose and furnishing context. The default is to avoid unnecessary repetition; a definition or explicit room-context rule must permit repeated instances where appropriate. For example, a large ballroom may require multiple chairs, while a sitting room should use a considered mix of complementary seating (such as couches and armchairs) rather than repetitive copies of one item. An entrance or hallway should not receive repeated evidence bags or other redundant props. Exact minimums, maximums and compatibility rules remain to be defined for each relevant object and context. Do not invent quantity limits for objects that have not yet been reviewed.
+
+
+### 5.6.1 Placement preference strength
+
+**Approved December 9, 2026:** Placement preferences use three explicit strength values:
+
+- `none`: no preference is applied.
+- `preferred`: the generator should favour the condition when practical, but may select another placement that remains valid.
+- `required`: the placement must satisfy the condition; placements that do not satisfy it are invalid.
+
+This distinction prevents soft composition guidance from being treated as a hard placement restriction. It applies to relevant placement conditions such as wall alignment, headboard placement and seating-arrangement composition. A `preferred` condition must never override footprint validity, location eligibility, collision checks, architectural restrictions or other mandatory validation rules.
+
+The current schema must be extended to represent this strength explicitly before final pilot records are authored. Existing `wall_alignment` values alone do not fully express this approved distinction.
 
 ## 6. Object sets and variants
 
@@ -437,3 +450,8 @@ The user approved a shared meaning for all four cardinal orientation values acro
 ### December 9, 2026 — North headboard edge approved for bed artwork
 
 The user approved North as the standard headboard edge in the default, unrotated artwork for both Single Bed and Double Bed. Rotating the bed moves the headboard reference edge to the selected cardinal direction. This convention does not change the approved logical footprints (Single Bed 1×2; Double Bed 2×2), interaction modes or other placement rules. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Three-level placement preference strength approved
+
+The user approved a three-level preference-strength model for placement conditions: `none` (no preference), `preferred` (favour when practical but allow another valid placement), and `required` (mandatory condition). This model applies to relevant conditions such as wall alignment, headboard placement and seating-arrangement composition. Preferences never override mandatory footprint, eligibility, collision or architectural validation. The schema must be extended to represent this distinction before final pilot records are authored. This approval does not authorize generator integration or changes to the current placement engine.
