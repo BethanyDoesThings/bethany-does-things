@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.14  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.15  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed wall-placement preference, approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -340,3 +340,8 @@ The user approved allowing multiple Armchairs in a room when justified by room s
 ### December 9, 2026 — Sofa placement, provisional orientation and contextual quantity approved for testing
 
 The user approved independent Sofa placement anywhere within an eligible room when its full 2×1 footprint fits and placement validation passes. Placement as part of a seating arrangement is also allowed, but proximity to an Armchair or Coffee Table is not mandatory. All four cardinal orientations may be tested; no facing direction is mandatory, although a soft preference toward a seating arrangement or room focal point is permitted. Multiple Sofas may be placed only when room size, purpose and furnishing context justify them; unnecessary repetition should be avoided in favour of complementary seating composition. These rules are provisional for testing and must be revisited if results are unsatisfactory.
+
+
+### December 9, 2026 — Single Bed wall-placement preference approved for testing
+
+The user approved positioning a Single Bed against a wall by default. This is a generator preference rather than an absolute constraint: alternative placements are permitted when the room layout makes wall placement unsuitable or impractical. The full approved 1×2 footprint must fit within an eligible Bedroom and pass standard placement validation. This decision does not establish a new allowed-orientation set or alter the object's interaction rules. The preference is provisional for testing and should be revisited if generated results are unsatisfactory.
