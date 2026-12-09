@@ -83,6 +83,8 @@ function txt(parent,x,y,s,cls){const t=node('text',{x:x*C,y:y*C,class:cls},paren
 function edgeKey(x,y,side){return x+','+y+','+side;}
 const doorEdges=new Set();
 doors.forEach(d=>{if(d.axis==='v'){doorEdges.add(edgeKey(d.x-1,d.y,'R'));doorEdges.add(edgeKey(d.x,d.y,'L'));}else{doorEdges.add(edgeKey(d.x,d.y-1,'B'));doorEdges.add(edgeKey(d.x,d.y,'T'));}});
+// Reserve a four-cell-wide opening for the mansion's front double doors.
+for(let x=18;x<22;x++)doorEdges.add(edgeKey(x,36,'B'));
 let selectedRoom='GF-005',selectedCell=null;
 function draw(){
  svg.replaceChildren();
@@ -120,9 +122,20 @@ function draw(){
  if(document.getElementById('labels-toggle').checked){
   rooms.forEach(r=>{const cx=r.x+r.w/2,cy=r.id==='GF-005'?r.y+r.h-1.5:r.y+r.h/2;const name=txt(svg,cx,cy,r.name,'room-label');if(r.id==='GF-005')name.setAttribute('fill','#33233e');txt(svg,cx,cy+.85,r.w+' × '+r.h+' cells','room-small');});
  }
- // Main entrance and secondary service entrance markers.
- txt(svg,20,38.4,'MAIN ENTRANCE','corridor-label');
- node('line',{x1:20*C,y1:37*C,x2:20*C,y2:38*C,class:'door'},svg);
+ // Grand front entrance: stone landing, shallow exterior steps and double doors.
+ // The landing and steps are architectural details outside the playable floor footprint.
+ node('rect',{x:17*C,y:37*C,width:6*C,height:2*C,fill:'#b8aa8d',stroke:'#82765f','stroke-width':2},svg);
+ node('line',{x1:17*C,y1:38*C,x2:23*C,y2:38*C,stroke:'#8e826b','stroke-width':1.5},svg);
+ node('rect',{x:18*C,y:39*C,width:4*C,height:C,fill:'#9d9078',stroke:'#756b59','stroke-width':2},svg);
+ node('line',{x1:18*C,y1:39.5*C,x2:22*C,y2:39.5*C,stroke:'#d0c2a4','stroke-width':1.5},svg);
+ // Door threshold and two inward-swinging leaves.
+ node('line',{x1:18*C,y1:37*C,x2:22*C,y2:37*C,class:'door','stroke-width':4},svg);
+ node('line',{x1:18*C,y1:37*C,x2:18*C,y2:35*C,class:'door'},svg);
+ node('line',{x1:22*C,y1:37*C,x2:22*C,y2:35*C,class:'door'},svg);
+ node('path',{d:'M '+(18*C)+' '+(35*C)+' A '+(2*C)+' '+(2*C)+' 0 0 1 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
+ node('path',{d:'M '+(22*C)+' '+(35*C)+' A '+(2*C)+' '+(2*C)+' 0 0 0 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
+ // Secondary service entrance marker.
+
  node('line',{x1:37*C,y1:32*C,x2:39*C,y2:32*C,class:'door'},svg);
  txt(svg,36.5,31.5,'SERVICE','corridor-label');
  if(selectedCell){node('rect',{x:selectedCell.x*C+1,y:selectedCell.y*C+1,width:C-2,height:C-2,fill:'none',stroke:'#62e5ff','stroke-width':3},svg);}
