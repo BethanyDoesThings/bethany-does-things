@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.8  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants and seven-definition migration pilot approved; migration audit and validation pending  
+**Specification version:** 0.1.9  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot and all seven pilot footprints approved; room eligibility, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -226,23 +226,23 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 The initial repository audit confirms the following legacy catalogue records and artwork references on `homepage-development`. These are migration references only; they do not constitute approval of final Object Library properties.
 
-| Pilot definition | Legacy ID | Legacy footprint reference | Legacy room reference | Artwork reference | Audit status |
+| Pilot definition | Legacy ID | Approved logical footprint | Legacy footprint reference | Legacy room reference | Artwork reference | Audit status |
 |---|---|---:|---|---|---|
-| Armchair | `armchair` | 1×1 | `living-room` | `/assets/images/deducto/icon-images/armchair.webp` | Standalone file exists |
-| Sofa | `sofa` | 2×1 | `living-room` | `/assets/images/deducto/icon-images/sofa.webp` | Standalone file exists |
-| Single Bed | `single-bed` | 1×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-single.webp` | Standalone file exists |
-| Double Bed | `double-bed` | 2×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-double.webp` | Standalone file exists |
-| Bookshelf | `bookshelf` | 2×1 | `library` | `/assets/images/deducto/icon-images/bookshelf.webp` | Standalone file exists |
-| Coffee Table | `coffee-table` | 2×1 | `living-room` | `/assets/images/deducto/icon-images/coffee-table.webp` | Standalone file exists |
-| Rug | No legacy object record | Not established | Not established | SVG artwork entry `rug` embedded in `public/games/deducto/assets/icon-library.js` | No standalone rug image or legacy object definition found |
+| Armchair | `armchair` | 1×1 | 1×1 | `living-room` | `/assets/images/deducto/icon-images/armchair.webp` | Standalone file exists |
+| Sofa | `sofa` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/sofa.webp` | Standalone file exists |
+| Single Bed | `single-bed` | 1×2 | 1×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-single.webp` | Standalone file exists |
+| Double Bed | `double-bed` | 2×2 | 2×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-double.webp` | Standalone file exists |
+| Bookshelf | `bookshelf` | 2×1 | 2×1 | `library` | `/assets/images/deducto/icon-images/bookshelf.webp` | Standalone file exists |
+| Coffee Table | `coffee-table` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/coffee-table.webp` | Standalone file exists |
+| Rug | No legacy object record | 2×2 (approved) | Not established | Not established | SVG artwork entry `rug` embedded in `public/games/deducto/assets/icon-library.js` | No standalone rug image or legacy object definition found |
 
 The six standalone files were verified in `public/assets/images/deducto/icon-images/`. The legacy catalogue stores image paths under `/assets/images/deducto/icon-images/`; the repository path therefore begins at `public/assets/images/deducto/icon-images/`.
 
-The legacy footprints and room values are not yet accepted as authoritative Object Library values. They must be checked against the actual game grid, object orientation and room taxonomy. In particular, the existing `library` room reference requires mapping to the current approved room-type identifiers.
+The six legacy footprint values were reviewed and approved as the Object Library logical footprints on December 9, 2026. Rug's 2×2 logical footprint was separately proposed and approved on the same date. The legacy room values are not yet accepted as authoritative room-type eligibility values. They require mapping to the current approved room-type identifiers; in particular, the existing `library` reference requires review.
 
 The rug SVG is embedded in the legacy icon library's `topDownArt` map. Its use as production artwork, extraction into a standalone file, and artwork metadata remain undecided. Do not extract, replace or overwrite the legacy artwork without approval.
 
-The user approved the following interaction-mode assignments for the seven pilot definitions on December 9, 2026: Armchair, Sofa, Single Bed and Double Bed use `character_occupiable`; Bookshelf and Coffee Table use `blocking`; Rug uses `walkable_overlay`. This approval fixes the interaction mode for each pilot definition. It does not approve final footprints, room-type eligibility, allowed location types, placement constraints or artwork suitability. The rug artwork source remains unresolved.
+The user approved the following interaction-mode assignments for the seven pilot definitions on December 9, 2026: Armchair, Sofa, Single Bed and Double Bed use `character_occupiable`; Bookshelf and Coffee Table use `blocking`; Rug uses `walkable_overlay`. This approval fixes the interaction mode for each pilot definition. The user subsequently approved the seven logical footprints recorded in the pilot table. Room-type eligibility, allowed location types, placement constraints and artwork suitability remain pending. The rug artwork source remains unresolved.
 
 ## 10. Proposed implementation sequence
 
@@ -258,7 +258,7 @@ The user approved the following interaction-mode assignments for the seven pilot
 
 ## 11. Remaining work and implementation boundary
 
-The seven-definition migration pilot is approved. The initial audit confirms six standalone artwork files and identifies embedded legacy SVG artwork for Rug; individual definitions, legacy footprint mappings, interaction modes, location eligibility and artwork suitability still require inspection and validation.
+The seven-definition migration pilot is approved. The initial audit confirms six standalone artwork files and identifies embedded legacy SVG artwork for Rug; individual definitions, room-type eligibility, allowed location types, placement constraints and artwork suitability still require inspection and validation. All seven pilot logical footprints and interaction modes are approved.
 
 Approval of the pilot does not authorize generator integration or changes to the current placement engine. Object Placement integration remains deferred until the pilot definitions and artwork references have been validated and approved.
 
@@ -282,4 +282,21 @@ The user approved variants that alter visual appearance only. Any change to foot
 
 ### December 9, 2026 — Seven-definition migration pilot approved
 
-The user approved the initial migration pilot comprising **Armchair, Sofa, Single Bed, Double Bed, Bookshelf, Coffee Table and Rug**. Single and Double Beds are separate Object Library definitions, not visual variants, so the pilot can test different multi-cell footprints. The legacy catalogue lists preliminary footprints of 1×2 for Single Bed and 2×2 for Double Bed; these are audit references only and are not yet approved Object Library values. The selection is intended to exercise all three approved interaction modes: `character_occupiable`, `blocking` and `walkable_overlay`. The approval establishes pilot scope only; individual object properties must be determined through legacy catalogue and asset inspection, then validated. It does not authorize integration with the Object Placement Generator or changes to the existing placement engine.
+The user approved the initial migration pilot comprising **Armchair, Sofa, Single Bed, Double Bed, Bookshelf, Coffee Table and Rug**. Single and Double Beds are separate Object Library definitions, not visual variants, so the pilot can test different multi-cell footprints. The approved pilot footprints are: Armchair 1×1; Sofa 2×1; Single Bed 1×2; Double Bed 2×2; Bookshelf 2×1; Coffee Table 2×1; and Rug 2×2. The six existing legacy footprint values were retained, and Rug's 2×2 footprint was newly proposed. The selection exercises all three approved interaction modes: `character_occupiable`, `blocking` and `walkable_overlay`. The approval establishes pilot scope only; individual object properties must be determined through legacy catalogue and asset inspection, then validated. It does not authorize integration with the Object Placement Generator or changes to the existing placement engine.
+
+
+### December 9, 2026 — Seven pilot logical footprints approved
+
+The user approved the following authoritative logical footprints for the seven-definition migration pilot:
+
+| Object | Approved footprint |
+|---|---:|
+| Armchair | 1×1 |
+| Sofa | 2×1 |
+| Single Bed | 1×2 |
+| Double Bed | 2×2 |
+| Bookshelf | 2×1 |
+| Coffee Table | 2×1 |
+| Rug | 2×2 |
+
+The six existing legacy footprint values were retained. Rug's 2×2 footprint is a new Object Library decision because no legacy object definition or footprint was found. All seven use rectangular footprints. These dimensions describe logical grid occupancy, not artwork bounds. The Rug remains a `walkable_overlay`; its 2×2 footprint does not reserve cells or prevent furniture placement. This approval does not authorize Object Placement Generator integration or changes to the existing placement engine.
