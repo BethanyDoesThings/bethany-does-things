@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.11  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; detailed per-object quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.12  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair placement and provisional orientation rules approved for testing; detailed per-object quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -325,3 +325,8 @@ The user approved the room-type and location-type eligibility matrix in Section 
 ### December 9, 2026 — Context-dependent duplicate and quantity policy approved
 
 The user decided against a universal duplicate policy. Whether an object may appear more than once in a room must be determined by the object and, where relevant, the room's type, size, purpose and furnishing context. The default generation behavior should avoid unnecessary repetition; repeated instances require an explicit object-level or room-context permission. Examples include multiple chairs in a large ballroom, a varied combination of couches and armchairs in a sitting room, and avoiding repeated evidence bags or other redundant props in an entrance or hallway. Specific per-object quantity limits and compatibility rules remain to be defined. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Armchair placement and provisional orientation approved for testing
+
+The user approved independent Armchair placement anywhere within an eligible room when placement validation passes; placement as part of a seating arrangement is also allowed, but proximity to a Sofa or Coffee Table is not mandatory. The user agreed to test all four cardinal orientations. No facing direction is mandatory; the generator may use a soft preference to face a seating arrangement or room focal point. Orientation does not change the 1×1 footprint or interaction rules. This is a provisional, test-first decision and must be revisited if generated results are unsatisfactory.
