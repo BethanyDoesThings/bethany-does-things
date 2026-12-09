@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.9  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot and all seven pilot footprints approved; room eligibility, artwork review and migration validation pending  
+**Specification version:** 0.1.10  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility and pilot location-type restrictions approved; placement constraints, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -102,6 +102,20 @@ Each placeable object definition should contain the following groups.
 **Approved rule:** Corridors and outdoor areas are not automatically eligible for every object. Each object definition must explicitly list every permitted location type. An object may be placed in a corridor or outdoor area only when that location type is included in its own `allowed_location_types` value. Room suitability must also be explicit; the generator must not infer suitability solely from the object's name or category.
 
 For example, a hallway table may explicitly allow `corridor`; a garden bench may explicitly allow `outdoor_area`; a bedroom wardrobe may be restricted to `room` and appropriate room types. The generator must reject placement in any location type not listed for that object.
+
+**Approved seven-object pilot eligibility:** The user approved the pilot matrix on December 9, 2026. All seven pilot objects are restricted to `room`; none may be placed in `corridor` or `outdoor_area`. Room-type eligibility is also explicit:
+
+| Pilot object | Allowed location types | Allowed room types |
+|---|---|---|
+| Armchair | `room` | Living Room, Sitting Room, Drawing Room, Family Room |
+| Sofa | `room` | Living Room, Sitting Room, Drawing Room, Family Room |
+| Single Bed | `room` | Bedroom |
+| Double Bed | `room` | Bedroom |
+| Bookshelf | `room` | Library, Study |
+| Coffee Table | `room` | Living Room, Sitting Room, Drawing Room, Family Room |
+| Rug | `room` | Any room type |
+
+These are eligibility permissions, not mandatory furnishing requirements. Eligibility does not require an object to appear in every permitted room. Rug remains a `walkable_overlay`: its footprint is visual coverage only and does not reserve cells or prevent furniture placement. The room-type names above follow the Building Requirements Library's room terminology; stable machine-readable room-type identifiers must be confirmed against the authoritative room-type catalogue before final data records are authored.
 
 ### 5.3 Logical footprint
 
@@ -238,11 +252,11 @@ The initial repository audit confirms the following legacy catalogue records and
 
 The six standalone files were verified in `public/assets/images/deducto/icon-images/`. The legacy catalogue stores image paths under `/assets/images/deducto/icon-images/`; the repository path therefore begins at `public/assets/images/deducto/icon-images/`.
 
-The six legacy footprint values were reviewed and approved as the Object Library logical footprints on December 9, 2026. Rug's 2×2 logical footprint was separately proposed and approved on the same date. The legacy room values are not yet accepted as authoritative room-type eligibility values. They require mapping to the current approved room-type identifiers; in particular, the existing `library` reference requires review.
+The six legacy footprint values were reviewed and approved as the Object Library logical footprints on December 9, 2026. Rug's 2×2 logical footprint was separately proposed and approved on the same date. The legacy room values are not used as the approved eligibility matrix. The approved room-type permissions are recorded in Section 5.2; the legacy `library` reference is mapped to the Library room type for this pilot. Stable machine-readable room-type identifiers still require confirmation against the authoritative room-type catalogue.
 
 The rug SVG is embedded in the legacy icon library's `topDownArt` map. Its use as production artwork, extraction into a standalone file, and artwork metadata remain undecided. Do not extract, replace or overwrite the legacy artwork without approval.
 
-The user approved the following interaction-mode assignments for the seven pilot definitions on December 9, 2026: Armchair, Sofa, Single Bed and Double Bed use `character_occupiable`; Bookshelf and Coffee Table use `blocking`; Rug uses `walkable_overlay`. This approval fixes the interaction mode for each pilot definition. The user subsequently approved the seven logical footprints recorded in the pilot table. Room-type eligibility, allowed location types, placement constraints and artwork suitability remain pending. The rug artwork source remains unresolved.
+The user approved the following interaction-mode assignments for the seven pilot definitions on December 9, 2026: Armchair, Sofa, Single Bed and Double Bed use `character_occupiable`; Bookshelf and Coffee Table use `blocking`; Rug uses `walkable_overlay`. This approval fixes the interaction mode for each pilot definition. The user subsequently approved the seven logical footprints recorded in the pilot table. The pilot room-type eligibility and location-type restrictions were approved on December 9, 2026, as recorded in Section 5.2. Placement constraints and artwork suitability remain pending. The rug artwork source remains unresolved.
 
 ## 10. Proposed implementation sequence
 
@@ -258,7 +272,7 @@ The user approved the following interaction-mode assignments for the seven pilot
 
 ## 11. Remaining work and implementation boundary
 
-The seven-definition migration pilot is approved. The initial audit confirms six standalone artwork files and identifies embedded legacy SVG artwork for Rug; individual definitions, room-type eligibility, allowed location types, placement constraints and artwork suitability still require inspection and validation. All seven pilot logical footprints and interaction modes are approved.
+The seven-definition migration pilot is approved. The initial audit confirms six standalone artwork files and identifies embedded legacy SVG artwork for Rug; individual definitions, placement constraints and artwork suitability still require inspection and validation. All seven pilot logical footprints, interaction modes and eligibility permissions are approved.
 
 Approval of the pilot does not authorize generator integration or changes to the current placement engine. Object Placement integration remains deferred until the pilot definitions and artwork references have been validated and approved.
 
@@ -300,3 +314,8 @@ The user approved the following authoritative logical footprints for the seven-d
 | Rug | 2×2 |
 
 The six existing legacy footprint values were retained. Rug's 2×2 footprint is a new Object Library decision because no legacy object definition or footprint was found. All seven use rectangular footprints. These dimensions describe logical grid occupancy, not artwork bounds. The Rug remains a `walkable_overlay`; its 2×2 footprint does not reserve cells or prevent furniture placement. This approval does not authorize Object Placement Generator integration or changes to the existing placement engine.
+
+
+### December 9, 2026 — Seven-object pilot eligibility approved
+
+The user approved the room-type and location-type eligibility matrix in Section 5.2. All seven pilot objects are restricted to `room`; `corridor` and `outdoor_area` are not permitted for any pilot object. Armchair, Sofa and Coffee Table are eligible for Living Room, Sitting Room, Drawing Room and Family Room. Single Bed and Double Bed are eligible for Bedroom. Bookshelf is eligible for Library and Study. Rug is eligible for any room type and remains a `walkable_overlay`. These permissions describe where an object may be selected, not a requirement to furnish every eligible room. Stable machine-readable room-type identifiers must be confirmed before authoring final data records. This approval does not authorize generator integration or changes to the current placement engine.
