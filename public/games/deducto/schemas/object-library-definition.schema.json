@@ -1,0 +1,512 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bethanydoesthings.com/schemas/deducto/object-library-definition.schema.json",
+  "title": "Deducto Object Library Definition",
+  "description": "Reusable definition for one placeable floor-level object. Architectural components are defined by the architectural systems, not this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object_library_id",
+    "display_name",
+    "primary_category",
+    "definition_version",
+    "lifecycle_status",
+    "placement",
+    "footprint",
+    "interaction_mode",
+    "character_capacity",
+    "artwork"
+  ],
+  "properties": {
+    "object_library_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "primary_category": {
+      "enum": [
+        "furniture",
+        "kitchen_and_dining",
+        "bathroom_and_laundry",
+        "household",
+        "decorative",
+        "outdoor_and_garden",
+        "evidence_and_mystery",
+        "spy_and_investigation",
+        "storage"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "definition_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "lifecycle_status": {
+      "enum": [
+        "draft",
+        "approved",
+        "archived"
+      ]
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_location_types",
+        "allowed_room_types",
+        "placement_domain"
+      ],
+      "properties": {
+        "allowed_location_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "room",
+              "corridor",
+              "outdoor_area"
+            ]
+          }
+        },
+        "allowed_room_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded_room_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "placement_domain": {
+          "const": "floor"
+        },
+        "required_clearance": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/localCoordinate"
+          }
+        },
+        "placement_group": {
+          "type": "string"
+        }
+      }
+    },
+    "footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape",
+        "width",
+        "height",
+        "anchor",
+        "allowed_orientations"
+      ],
+      "properties": {
+        "shape": {
+          "enum": [
+            "rectangle",
+            "mask"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/localCoordinate"
+          }
+        },
+        "anchor": {
+          "$ref": "#/$defs/localCoordinate"
+        },
+        "allowed_orientations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "north",
+              "east",
+              "south",
+              "west"
+            ]
+          }
+        },
+        "orientation_transform": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "rectangle"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "cells"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "mask"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "required": [
+              "cells"
+            ]
+          }
+        }
+      ]
+    },
+    "interaction_mode": {
+      "enum": [
+        "blocking",
+        "character_occupiable",
+        "walkable_overlay"
+      ]
+    },
+    "character_capacity": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "interaction_notes": {
+      "type": "string"
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "asset_status"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "webp",
+            "png",
+            "svg"
+          ]
+        },
+        "viewpoint": {
+          "const": "slightly_elevated_floor_plan"
+        },
+        "transparent_background": {
+          "type": "boolean"
+        },
+        "canvas_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canvas_height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "render_anchor": {
+          "$ref": "#/$defs/normalizedPoint"
+        },
+        "default_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "visual_bounds": {
+          "$ref": "#/$defs/normalizedBounds"
+        },
+        "render_layer": {
+          "enum": [
+            "floor_overlay",
+            "furniture",
+            "fixture",
+            "decoration",
+            "evidence",
+            "other"
+          ]
+        },
+        "asset_status": {
+          "enum": [
+            "draft",
+            "needs_review",
+            "approved",
+            "unavailable"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "random_generation_enabled": {
+          "type": "boolean"
+        },
+        "handcrafted_generation_enabled": {
+          "type": "boolean"
+        },
+        "minimum_quantity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_quantity": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicates_allowed": {
+          "type": "boolean"
+        },
+        "mandatory_for_room_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_object_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "minimum_separation_cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_alignment": {
+          "enum": [
+            "any",
+            "adjacent",
+            "required"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant_id",
+          "artwork_asset_id"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "artwork_asset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "interaction_mode": {
+            "const": "character_occupiable"
+          }
+        },
+        "required": [
+          "interaction_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "character_capacity": {
+            "const": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "interaction_mode": {
+            "enum": [
+              "blocking",
+              "walkable_overlay"
+            ]
+          }
+        },
+        "required": [
+          "interaction_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "character_capacity": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycle_status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "lifecycle_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artwork": {
+            "properties": {
+              "asset_status": {
+                "enum": [
+                  "approved",
+                  "unavailable"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "localCoordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "column"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "normalizedPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "normalizedBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}
