@@ -89,10 +89,15 @@ const upper={
  description:'Private upper floor with exactly three Bedrooms, a shared Bathroom and central staircase. The Master Bedroom is toward the rear; the other Bedrooms sit on opposite sides of the hallway.'
 };
 let activeFloor='ground',floor=ground,rooms=floor.rooms,corridors=floor.corridors,doors=floor.doors,stairs=floor.stairs;
-let grid=[],roomById={},doorEdges=new Set(),selectedRoom='GF-005',selectedCell=null;
+let grid=[],roomById={},doorEdges=new Set(),windowEdges=new Set(),selectedRoom='GF-005',selectedCell=null;
 function node(tag,attrs,parent){const e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));parent.append(e);return e;}
 function txt(parent,x,y,s,cls){const t=node('text',{x:x*C,y:y*C,class:cls},parent);t.textContent=s;return t;}
 function edgeKey(x,y,side){return x+','+y+','+side;}
+function getWindows(){
+ return activeFloor==='ground'?
+ [{side:'T',x:6,y:3,len:2},{side:'T',x:32,y:3,len:2},{side:'L',x:3,y:20,len:2},{side:'R',x:38,y:20,len:2},{side:'B',x:6,y:37,len:2},{side:'B',x:31,y:37,len:2}]:
+ [{side:'T',x:17,y:3,len:3},{side:'L',x:3,y:18,len:2},{side:'R',x:37,y:18,len:2}];
+}
 function buildFloor(){
  grid=Array.from({length:N},()=>Array(N).fill(null));
  roomById=Object.fromEntries(rooms.map(r=>[r.id,r]));
@@ -101,17 +106,36 @@ function buildFloor(){
  doorEdges=new Set();
  doors.forEach(d=>{if(d.axis==='v'){doorEdges.add(edgeKey(d.x-1,d.y,'R'));doorEdges.add(edgeKey(d.x,d.y,'L'));}else{doorEdges.add(edgeKey(d.x,d.y-1,'B'));doorEdges.add(edgeKey(d.x,d.y,'T'));}});
  if(floor.frontEntrance)for(let x=19;x<21;x++)doorEdges.add(edgeKey(x,36,'B'));
+ // Window records describe true openings in exterior wall boundaries.
+ windowEdges=new Set();
+ getWindows().forEach(w=>{for(let i=0;i<w.len;i++){
+  if(w.side==='T')windowEdges.add(edgeKey(w.x+i,w.y,'T'));
+  else if(w.side==='B')windowEdges.add(edgeKey(w.x+i,w.y-1,'B'));
+  else if(w.side==='L')windowEdges.add(edgeKey(w.x,w.y+i,'L'));
+  else if(w.side==='R')windowEdges.add(edgeKey(w.x-1,w.y+i,'R'));
+ }});
 }
 function draw(){
  svg.replaceChildren();node('rect',{x:0,y:0,width:800,height:800,fill:'#171020'},svg);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=grid[y][x];if(!c)continue;const g=node('g',{class:'cell','data-x':x,'data-y':y,tabindex:0,role:'button','aria-label':(c.kind==='corridor'?'Corridor':'Room')+' cell '+(x+1)+','+(y+1)},svg);node('rect',{x:x*C,y:y*C,width:C,height:C,fill:c.color,stroke:'none'},g);g.addEventListener('click',()=>selectCell(x,y));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectCell(x,y);}});}
  if(document.getElementById('grid-toggle').checked){const defs=node('defs',{},svg),clip=node('clipPath',{id:'playable-floor-clip'},defs);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(grid[y][x])node('rect',{x:x*C,y:y*C,width:C,height:C},clip);const gg=node('g',{'clip-path':'url(#playable-floor-clip)'},svg);for(let i=0;i<=N;i++){node('line',{x1:i*C,y1:0,x2:i*C,y2:800,class:'gridline'},gg);node('line',{x1:0,y1:i*C,x2:800,y2:i*C,class:'gridline'},gg);}}
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=grid[y][x];if(!a)continue;const ns=[['T',x,y-1],['B',x,y+1],['L',x-1,y],['R',x+1,y]];for(const [side,nx,ny] of ns){const b=nx>=0&&ny>=0&&nx<N&&ny<N?grid[ny][nx]:null;if(b&&b.id===a.id)continue;if(doorEdges.has(edgeKey(x,y,side)))continue;let x1,y1,x2,y2;if(side==='T'||side==='B'){x1=x*C;y1=(side==='T'?y:y+1)*C;x2=(x+1)*C;y2=y1;}else{x1=(side==='L'?x:x+1)*C;y1=y*C;x2=x1;y2=(y+1)*C;}node('line',{x1,y1,x2,y2,class:b?'wall':'exterior-wall'},svg);}}
- const windows=activeFloor==='ground'?[{side:'T',x:6,y:3,len:2},{side:'T',x:32,y:3,len:2},{side:'L',x:3,y:20,len:2},{side:'R',x:37,y:20,len:2},{side:'B',x:6,y:37,len:2},{side:'B',x:31,y:37,len:2}]:[{side:'T',x:17,y:3,len:3},{side:'L',x:3,y:18,len:2},{side:'R',x:37,y:18,len:2}];
- windows.forEach(w=>{let x1,y1,x2,y2;if(w.side==='T'||w.side==='B'){x1=w.x*C;y1=(w.side==='T'?w.y:w.y+1)*C;x2=(w.x+w.len)*C;y2=y1;}else{x1=(w.side==='L'?w.x:w.x+1)*C;y1=w.y*C;x2=x1;y2=(w.y+w.len)*C;}
- node('line',{x1,y1,x2,y2,class:'window-frame'},svg);
- if(w.side==='T'||w.side==='B'){node('line',{x1:x1+3,y1:y1-2,x2:x2-3,y2:y2-2,class:'window-glass'},svg);node('line',{x1:x1+3,y1:y1+2,x2:x2-3,y2:y2+2,class:'window-glass'},svg);}
- else{node('line',{x1:x1-2,y1:y1+3,x2:x2-2,y2:y2-3,class:'window-glass'},svg);node('line',{x1:x1+2,y1:y1+3,x2:x2+2,y2:y2-3,class:'window-glass'},svg);}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=grid[y][x];if(!a)continue;const ns=[['T',x,y-1],['B',x,y+1],['L',x-1,y],['R',x+1,y]];for(const [side,nx,ny] of ns){const b=nx>=0&&ny>=0&&nx<N&&ny<N?grid[ny][nx]:null;if(b&&b.id===a.id)continue;if(doorEdges.has(edgeKey(x,y,side))||windowEdges.has(edgeKey(x,y,side)))continue;let x1,y1,x2,y2;if(side==='T'||side==='B'){x1=x*C;y1=(side==='T'?y:y+1)*C;x2=(x+1)*C;y2=y1;}else{x1=(side==='L'?x:x+1)*C;y1=y*C;x2=x1;y2=(y+1)*C;}node('line',{x1,y1,x2,y2,class:b?'wall':'exterior-wall'},svg);}}
+ // Draw window frames inside the wall gaps, with visible jambs and glazing.
+ getWindows().forEach(w=>{
+  let x1,y1,x2,y2;
+  if(w.side==='T'||w.side==='B'){x1=w.x*C;y1=w.y*C;x2=(w.x+w.len)*C;y2=y1;
+   node('line',{x1:x1+2,y1:y1-4,x2:x2-2,y2:y2-4,class:'window-frame'},svg);
+   node('line',{x1:x1+2,y1:y1+4,x2:x2-2,y2:y2+4,class:'window-frame'},svg);
+   node('line',{x1:x1+4,y1:y1,x2:x2-4,y2:y2,class:'window-glass'},svg);
+   node('line',{x1:x1+2,y1:y1-5,x2:x1+2,y2:y1+5,class:'window-frame'},svg);
+   node('line',{x1:x2-2,y1:y1-5,x2:x2-2,y2:y1+5,class:'window-frame'},svg);
+  }else{x1=w.x*C;y1=w.y*C;x2=x1;y2=(w.y+w.len)*C;
+   node('line',{x1:x1-4,y1:y1+2,x2:x2-4,y2:y2-2,class:'window-frame'},svg);
+   node('line',{x1:x1+4,y1:y1+2,x2:x2+4,y2:y2-2,class:'window-frame'},svg);
+   node('line',{x1:x1,y1:y1+4,x2:x2,y2:y2-4,class:'window-glass'},svg);
+   node('line',{x1:x1-5,y1:y1+2,x2:x1+5,y2:y1+2,class:'window-frame'},svg);
+   node('line',{x1:x1-5,y1:y2-2,x2:x1+5,y2:y2-2,class:'window-frame'},svg);
+  }
  });
  doors.forEach(d=>{if(d.axis==='v'){node('line',{x1:d.x*C,y1:d.y*C+5,x2:d.x*C,y2:(d.y+1)*C-5,class:'door'},svg);node('path',{d:'M '+(d.x*C)+' '+(d.y*C+5)+' q 14 0 14 14',class:'door-leaf'},svg);}else{node('line',{x1:d.x*C+5,y1:d.y*C,x2:(d.x+1)*C-5,y2:d.y*C,class:'door'},svg);node('path',{d:'M '+(d.x*C+5)+' '+(d.y*C)+' q 0 14 14 14',class:'door-leaf'},svg);}});
  // The same stair footprint is reserved on both floors to show the aligned vertical connection.
