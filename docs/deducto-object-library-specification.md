@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.28  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.29  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; headboard-edge representation, soft-preference schema support, context-dependent quantity encoding, room-type IDs, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -131,6 +131,18 @@ For a rectangle, every cell in its width-by-height extent is part of the logical
 Irregular/masked footprints are deferred. They must not be used by the initial library or accepted by its initial schema. They may be proposed later when a concrete object requires them, with explicit transform rules and tests before approval.
 
 The logical footprint is authoritative. Artwork bounds, transparency, shadows and overhang never alter the footprint or cell availability.
+
+
+### 5.3.1 Cardinal orientation semantics
+
+**Approved December 9, 2026:** The four cardinal orientation values have a shared semantic convention across the seven-object pilot. `north`, `east`, `south` and `west` identify the object's facing or reference direction; they are not merely arbitrary rotation labels.
+
+- For beds, the reference direction identifies the direction of the headboard.
+- For wall-aligned objects, the reference direction identifies the object's orientation relative to the wall.
+- For square objects such as the Double Bed and Rug, rotation changes artwork orientation but does not change the logical footprint dimensions or cell coverage.
+- For non-square objects, the selected orientation must transform the logical footprint consistently with the object's reference direction.
+
+This convention defines orientation meaning only. It does not, by itself, specify which edge of a bed contains the headboard in the artwork or how that edge is encoded in a machine-readable definition. That representation remains to be specified before final pilot records are authored.
 
 ### 5.4 Gameplay interaction
 
@@ -410,3 +422,8 @@ The user approved testing all four cardinal orientations for Rugs. Rotation is p
 ### December 9, 2026 — Rug context-dependent quantity approved for testing
 
 The user approved allowing multiple Rugs in a room when its size, layout and design justify them, including separate Rugs defining distinct seating or functional areas. The generator should avoid unnecessary repetition and ensure each Rug contributes meaningfully to the room composition. No fixed numeric maximum is established at this stage; quantity is contextual. This rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Common cardinal-orientation convention approved
+
+The user approved a shared meaning for all four cardinal orientation values across the seven-object pilot. North, East, South and West identify an object's facing or reference direction. For beds, the direction identifies the headboard direction. For wall-aligned objects, it identifies the relevant orientation relative to the wall. For square objects such as the Double Bed and Rug, rotation changes artwork orientation but preserves the logical footprint and cell coverage. The convention defines orientation semantics but does not yet define the machine-readable headboard-edge representation or artwork alignment metadata. Those details remain to be specified. This approval does not authorize generator integration or changes to the current placement engine.
