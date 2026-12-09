@@ -179,3 +179,31 @@ The initial code-drawn overhead furniture and the subsequent generic offset-dept
 ### Next validation step
 
 Develop a small, consistent sample set of representative furniture (starting with an armchair and loveseat/sofa) in this slightly elevated cartoon style. Review the viewpoint, silhouette readability, outline weight, shading and transparency before extending the approach across the full furniture library. Keep the sample art separate from the room prototype geometry and do not change generator or gameplay systems during this visual validation.
+
+
+## Approved room-rendering benchmark and playable-cell treatment (December 9, 2026)
+
+The user confirmed that the generated illustrated Living Room reference is **the approved visual benchmark** for Deducto's room and building presentation. It establishes the target style across all architectural environments:
+- Polished, richly coloured cartoon illustrations.
+- Bold, clean dark outlines, rounded recognizable silhouettes, glossy highlights and soft dimensional shading.
+- Slightly elevated furniture viewpoint suitable for an architectural floor plan.
+- Detailed room surfaces and decorative architectural elements.
+- Room names may be displayed; furniture-name labels should not be displayed in normal room presentation.
+- The finished room should not be visually cluttered by a full grid drawn across furniture and objects. The underlying coordinate grid remains authoritative for gameplay and placement.
+
+### Underlying grid and object interaction
+
+The architectural/playable grid is retained as structured data even when its lines are hidden in the rendered room. Every placed object must declare its full cell footprint and gameplay treatment. A multi-cell object reserves every cell in its footprint; its anchor cell alone is never sufficient.
+
+Use distinct gameplay classifications rather than treating all furniture alike:
+- **Character-occupiable furniture:** examples include sofas, armchairs and beds. These are valid character-placement surfaces according to the existing game rules.
+- **Walkable floor/decorative surface:** rugs and similar floor coverings remain playable floor area and do not block movement or character placement unless a later explicit rule says otherwise.
+- **Blocked / non-playable object footprint:** examples include bookshelves, end tables, coffee tables, fireplaces and plants where their placement blocks movement. Every cell covered by the object's declared footprint is marked non-playable.
+
+The visual artwork bounds may differ from the logical footprint. Each object therefore needs explicit grid footprint, anchor, orientation, and gameplay classification independent of its transparent illustration.
+
+### Rendering and gameplay separation
+
+Hiding or removing visible grid lines must not remove or alter the underlying grid data. Likewise, marking cells blocked or occupiable must not depend on image pixels or visual overlap at runtime. The placement/validation system consumes the object's structured footprint and classification; the renderer simply presents the result.
+
+Do not modify the gameplay placement engine or generator as part of this visual-reference approval. Implement the classification contract in the appropriate architecture/data-model design stage before wiring it into gameplay.
