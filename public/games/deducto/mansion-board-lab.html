@@ -95,7 +95,7 @@ function txt(parent,x,y,s,cls){const t=node('text',{x:x*C,y:y*C,class:cls},paren
 function edgeKey(x,y,side){return x+','+y+','+side;}
 function getWindows(){
  return activeFloor==='ground'?
- [{side:'T',x:6,y:3,len:2},{side:'T',x:32,y:3,len:2},{side:'L',x:3,y:20,len:2},{side:'R',x:38,y:20,len:2},{side:'B',x:6,y:37,len:2},{side:'B',x:31,y:37,len:2}]:
+ [{side:'T',x:6,y:3,len:2},{side:'T',x:32,y:3,len:2},{side:'L',x:3,y:20,len:2},{side:'R',x:37,y:20,len:2},{side:'B',x:6,y:37,len:2},{side:'B',x:31,y:37,len:2}]:
  [{side:'T',x:17,y:3,len:3},{side:'L',x:3,y:18,len:2},{side:'R',x:37,y:18,len:2}];
 }
 function buildFloor(){
