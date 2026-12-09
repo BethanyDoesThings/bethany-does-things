@@ -1,6 +1,6 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.37  
+**Specification version:** 0.1.38  
 **Status:** Draft for user review — 12-category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
@@ -331,16 +331,37 @@ The initial repository audit confirms the following legacy catalogue records and
 | Double Bed | Beds and Sleeping | `double-bed` | 2×2 | 2×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-double.webp` | Standalone file exists |
 | Bookshelf | Storage and Shelving | `bookshelf` | 2×1 | 2×1 | `library` | `/assets/images/deducto/icon-images/bookshelf.webp` | Standalone file exists |
 | Coffee Table | Tables and Surfaces | `coffee-table` | 2×1 | 2×1 | `living-room` | `/assets/images/deducto/icon-images/coffee-table.webp` | Standalone file exists |
-| Rug | Decorative Objects | No legacy object record | 2×2 (approved) | Not established | Not established | SVG artwork entry `rug` embedded in `public/games/deducto/assets/icon-library.js` | No standalone rug image or legacy object definition found |
+| Rug | Decorative Objects | No legacy object record | 2×2 (approved) | Not established | Not established | `rug-n2s.webp` and `rug-w2e.png` in `public/assets/images/deducto/icon-images/` | Two legacy orientation assets exist; both require replacement due to background/edge defects |
 
 The six standalone files were verified in `public/assets/images/deducto/icon-images/`. The legacy catalogue stores image paths under `/assets/images/deducto/icon-images/`; the repository path therefore begins at `public/assets/images/deducto/icon-images/`.
 
 The six legacy footprint values were reviewed and approved as the Object Library logical footprints on December 9, 2026. Rug's 2×2 logical footprint was separately proposed and approved on the same date. The legacy room values are not used as the approved eligibility matrix. The approved room-type permissions are recorded in Section 5.2; the legacy `library` reference is mapped to the Library room type for this pilot. Stable machine-readable room-type identifiers still require confirmation against the authoritative room-type catalogue.
 
-The rug SVG is embedded in the legacy icon library's `topDownArt` map. Its use as production artwork, extraction into a standalone file, and artwork metadata remain undecided. Do not extract, replace or overwrite the legacy artwork without approval.
+The legacy icon catalogue contains two standalone Rug orientation assets: `rug-n2s.webp` and `rug-w2e.png`. The initial specification's statement that Rug artwork is embedded as an SVG was incorrect. The two files are preserved in place pending approved replacement work; do not delete or overwrite them during the audit.
 
 The user approved the following interaction-mode assignments for the seven pilot definitions on December 9, 2026: Armchair, Sofa, Single Bed and Double Bed use `character_occupiable`; Bookshelf and Coffee Table use `blocking`; Rug uses `walkable_overlay`. This approval fixes the interaction mode for each pilot definition. The user subsequently approved the seven logical footprints recorded in the pilot table. The pilot room-type eligibility and location-type restrictions were approved on December 9, 2026, as recorded in Section 5.2. Placement constraints and artwork suitability remain pending. The rug artwork source remains unresolved.
 
+### 9.1 Seven-object visual acceptance audit — December 9, 2026
+
+The seven pilot artwork references were fetched from `homepage-development` and visually inspected against the six approved acceptance criteria. This was a source-asset inspection, not yet a live board-rendering test. Consequently, gameplay-scale legibility and exact footprint fit remain provisional until each asset is tested in the Placement Lab at its intended grid size.
+
+| Pilot object | Illustration style | Perspective | Footprint / gameplay scale | Transparency | Technical quality | Audit result |
+|---|---|---|---|---|---|---|
+| Armchair | Pass | Conditional — predominantly frontal | Conditional — 1×1 fit requires Placement Lab check | Appears transparent | Fail — visible stray purple rectangular bands at right image edge | Replacement Required |
+| Sofa | Pass | Conditional — predominantly frontal | Conditional — 2×1 fit requires Placement Lab check | Appears transparent | Fail — visible stray purple rectangular bands at right image edge | Replacement Required |
+| Single Bed | Pass | Pass — elevated view with visible bed surface | Conditional — 1×2 fit requires Placement Lab check | Appears transparent | Pass — no obvious clipping or stray edge elements | Needs Review pending gameplay-scale check |
+| Double Bed | Pass | Pass — elevated view with visible bed surface | Conditional — 2×2 fit requires Placement Lab check | Appears transparent | Pass — no obvious clipping or stray edge elements | Needs Review pending gameplay-scale check |
+| Bookshelf | Pass | Conditional — predominantly frontal | Conditional — 2×1 fit requires Placement Lab check | Appears transparent | Pass — no obvious clipping or stray edge elements | Needs Review pending gameplay-scale check |
+| Coffee Table | Pass | Pass — tabletop and front/legs visible | Conditional — 2×1 fit requires Placement Lab check | Appears transparent | Fail — visible stray purple rectangular bands at right image edge | Replacement Required |
+| Rug | Pass — two related designs | Conditional — orientation images differ in perspective | Conditional — 2×2 logical overlay needs Placement Lab check | Fail — N-S asset shows extraneous coloured background regions; W-E PNG has a solid white background | Fail — inconsistent background treatment and edge contamination | Replacement Required |
+
+**Audit interpretation and preservation rules**
+
+- The armchair, sofa and coffee-table files have clear rectangular colour fragments extending to the right image boundary. These are visible source-image defects, not a reason to redesign the furniture. Replace only these three affected assets, retaining their existing filenames and paths where practical.
+- Both Rug orientation assets fail the transparency/background test. The W-E PNG has a solid white field; the N-S WebP contains visible non-rug coloured regions around the object. The two orientations should be replaced with a consistent matched pair, preserving the existing two asset paths where practical.
+- Single Bed, Double Bed and Bookshelf pass the source-image technical inspection. Keep these files. Their perspective and footprint suitability must still be confirmed in the actual game at normal gameplay scale; do not replace them based solely on the current source preview.
+- No artwork has been changed or deleted as part of this audit.
+- The six tests remain distinct. A final `Approved` status requires the asset to pass the live gameplay-scale and footprint checks, not merely look good in isolation.
 ## 10. Proposed implementation sequence
 
 1. Review and approve the library's scope and taxonomy.
@@ -369,6 +390,9 @@ The user initially approved a nine-category taxonomy, including Storage as a dis
 
 The user approved twelve primary categories: Seating; Beds and Sleeping; Tables and Surfaces; Storage and Shelving; Kitchen and Dining; Bathroom and Laundry; Decorative Objects; Lighting; Appliances; Architectural Features; Outdoor Objects; and Mystery and Evidence Objects. These replace the previous nine primary categories and are not subcategories. Architectural Features is limited to future non-structural placeable features; walls, doors, windows, staircases and other true architectural components remain owned by the Building Layout / architectural systems. Investigation and spy equipment is included in Mystery and Evidence Objects. This approval establishes taxonomy only; individual object assignments still require deliberate migration and validation.
 
+### December 9, 2026 — Seven-object visual audit recorded
+
+The seven pilot artwork references were inspected against the six approved visual acceptance criteria. Armchair, Sofa and Coffee Table show stray rectangular image fragments at the right edge and are marked Replacement Required. Both Rug orientation assets (`rug-n2s.webp` and `rug-w2e.png`) fail the background/transparency test and are marked Replacement Required. Single Bed, Double Bed and Bookshelf are retained; they pass the source-image technical inspection but remain Needs Review until their intended grid fit and normal gameplay-scale legibility are verified in the Placement Lab. This was a source-asset inspection, not a live rendering test. No files were replaced, overwritten or deleted during the audit.
 ### December 9, 2026 — Seven pilot primary-category assignments approved
 
 The user approved the primary-category assignments for the seven-definition pilot: Armchair and Sofa → Seating; Single Bed and Double Bed → Beds and Sleeping; Bookshelf → Storage and Shelving; Coffee Table → Tables and Surfaces; Rug → Decorative Objects. These are primary-category assignments under the approved 12-category taxonomy. They do not alter the pilot footprints, interaction modes, room eligibility, artwork references or asset-review status.
