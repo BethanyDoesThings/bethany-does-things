@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.1  
-**Status:** Draft for user review — category taxonomy approved; remaining design decisions pending  
+**Specification version:** 0.1.2  
+**Status:** Draft for user review — category taxonomy and initial footprint standard approved; remaining design decisions pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -103,16 +103,18 @@ Room suitability must be explicit. A generator must not infer room suitability s
 
 ### 5.3 Logical footprint
 
-- `footprint.shape`: `rectangle` or `mask`.
+The user approved **rectangular footprints as the initial Object Library standard** on December 9, 2026.
+
+- `footprint.shape`: `rectangle` only for the initial implementation.
 - `footprint.width` and `footprint.height`: positive integer dimensions.
-- `footprint.cells`: for a mask, the exact occupied local coordinates.
 - `footprint.anchor`: local anchor coordinate used to map the definition to board coordinates.
 - `footprint.allowed_orientations`: explicit allowed rotations/orientations.
-- `footprint.orientation_transform`: documented transform rules for rotating masks and anchors.
 
-The logical footprint is authoritative. For a rectangle, all cells in its width-by-height extent are occupied. For an irregular mask, only the explicitly listed local cells are occupied. The resolved placed-object record must still emit every absolute occupied coordinate.
+For a rectangle, every cell in its width-by-height extent is part of the logical footprint. The resolved placed-object record must emit every absolute occupied coordinate; the anchor alone is never sufficient.
 
-The initial implementation should support rectangular footprints first. Irregular masks should be enabled only when a concrete object requires them and their transform/validation rules have tests.
+Irregular/masked footprints are deferred. They must not be used by the initial library or accepted by its initial schema. They may be proposed later when a concrete object requires them, with explicit transform rules and tests before approval.
+
+The logical footprint is authoritative. Artwork bounds, transparency, shadows and overhang never alter the footprint or cell availability.
 
 ### 5.4 Gameplay interaction
 
@@ -180,8 +182,8 @@ Object Library validation must verify:
 1. IDs are unique and stable.
 2. Required identity fields are present.
 3. Category and lifecycle values are from approved enumerations.
-4. Every approved object has a valid logical footprint.
-5. Footprint dimensions, masks and anchors are valid.
+4. Every approved object has a valid logical rectangular footprint.
+5. Footprint dimensions and anchors are valid.
 6. Allowed orientations are supported and transforms preserve the footprint.
 7. Interaction mode is one of the approved three modes.
 8. Character capacity agrees with interaction mode.
@@ -202,7 +204,7 @@ The existing `public/games/deducto/assets/icon-library.js` contains 111 catalogu
 Migration should proceed in controlled passes:
 1. Inventory and preserve all current IDs and asset paths.
 2. Identify architectural components and move their references to the relevant architectural systems.
-3. Map remaining entries to the proposed primary categories.
+3. Map remaining entries to the approved primary categories.
 4. Verify each logical footprint against the actual object and gameplay use.
 5. Assign interaction modes object by object; do not infer them from names.
 6. Confirm room eligibility.
@@ -217,25 +219,28 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 1. Review and approve the library's scope and taxonomy.
 2. Review and approve the definition fields and footprint model.
-3. Review the interaction-mode assignment process.
-4. Create the authoritative JSON schema and initial library data.
-5. Migrate a small representative set (armchair, sofa, bed, bookshelf, coffee table and rug) as a pilot.
-6. Validate the pilot definitions and artwork references.
-7. Expand the library category by category.
-8. Integrate the approved library with Object Placement and rendering only after validation.
+3. Review and approve the placement eligibility model.
+4. Review the interaction-mode assignment process.
+5. Create the authoritative JSON schema and initial library data.
+6. Migrate a small representative set (armchair, sofa, bed, bookshelf, coffee table and rug) as a pilot.
+7. Validate the pilot definitions and artwork references.
+8. Expand the library category by category.
+9. Integrate the approved library with Object Placement and rendering only after validation.
 
 ## 10. Decisions still requiring user approval
 
 - Whether corridors and outdoor areas are eligible locations for all suitable props or require per-object approval.
-- Whether the initial library should support only rectangular footprints, deferring irregular masks.
 - Whether object variants may alter visual appearance only (recommended) or also gameplay properties.
 - Whether the first migration pilot should use the six representative objects listed above.
 
 Until these decisions are approved, this document remains a proposal. It does not authorize generator integration or changes to the current placement engine.
 
-
 ## 11. Decision record
 
 ### December 9, 2026 — Primary category taxonomy approved
 
-The user approved the nine primary categories listed in Section 4, including **Storage** as its own distinct category. The category taxonomy is now a settled design decision. This approval does not approve individual object assignments or the remaining library schema and placement rules.
+The user approved the nine primary categories listed in Section 4, including **Storage** as its own distinct category. The category taxonomy is a settled design decision. This approval does not approve individual object assignments or the remaining library schema and placement rules.
+
+### December 9, 2026 — Initial footprint standard approved
+
+The user approved rectangular footprints as the initial standard for Object Library definitions. Irregular/masked footprints are deferred and are excluded from the initial schema. This decision does not authorize generator integration or changes to the current placement engine.
