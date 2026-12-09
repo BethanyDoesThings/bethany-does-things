@@ -380,6 +380,8 @@ Approved checks:
 
 Recovery uses targeted correction up to three attempts, affected-section regeneration, and escalation when unresolved. Invalid placement cannot advance.
 
+**Object footprint and cell interaction extension:** The canonical definitions of logical footprints, `interaction_mode`, the derived `is_occupiable` / `blocks_placement` / `blocks_character_placement` flags, non-blocking walkable overlays, visual artwork bounds, cell-level derivation and associated validation are specified in `docs/deducto-object-footprint-and-cell-interaction-contract.md`. That document extends this Section 5.2 without changing the Building Layout Generator's authoritative architectural cell data.
+
 ### 5.3 Character Placement Generator
 
 #### Inputs
