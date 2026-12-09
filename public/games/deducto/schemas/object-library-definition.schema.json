@@ -277,11 +277,27 @@
           "minimum": 0
         },
         "wall_alignment": {
-          "enum": [
-            "any",
-            "adjacent",
-            "required"
-          ]
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "condition",
+            "strength"
+          ],
+          "properties": {
+            "condition": {
+              "enum": [
+                "any",
+                "adjacent"
+              ]
+            },
+            "strength": {
+              "enum": [
+                "none",
+                "preferred",
+                "required"
+              ]
+            }
+          }
         },
         "notes": {
           "type": "string"
