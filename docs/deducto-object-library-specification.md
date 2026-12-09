@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.29  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; headboard-edge representation, soft-preference schema support, context-dependent quantity encoding, room-type IDs, artwork review and migration validation pending  
+**Specification version:** 0.1.30  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; soft-preference schema support, context-dependent quantity encoding, room-type IDs, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -143,6 +143,11 @@ The logical footprint is authoritative. Artwork bounds, transparency, shadows an
 - For non-square objects, the selected orientation must transform the logical footprint consistently with the object's reference direction.
 
 This convention defines orientation meaning only. It does not, by itself, specify which edge of a bed contains the headboard in the artwork or how that edge is encoded in a machine-readable definition. That representation remains to be specified before final pilot records are authored.
+
+
+### 5.3.2 Bed artwork headboard reference edge
+
+**Approved December 9, 2026:** The default, unrotated artwork orientation for both Single Bed and Double Bed uses the **North edge** as the headboard edge. Applying East, South or West orientation rotates the headboard reference edge to the corresponding cardinal edge. This is an artwork/orientation reference convention; it does not change the approved logical footprint dimensions or interaction mode. For the Double Bed, the logical footprint remains 2×2 in every orientation.
 
 ### 5.4 Gameplay interaction
 
@@ -427,3 +432,8 @@ The user approved allowing multiple Rugs in a room when its size, layout and des
 ### December 9, 2026 — Common cardinal-orientation convention approved
 
 The user approved a shared meaning for all four cardinal orientation values across the seven-object pilot. North, East, South and West identify an object's facing or reference direction. For beds, the direction identifies the headboard direction. For wall-aligned objects, it identifies the relevant orientation relative to the wall. For square objects such as the Double Bed and Rug, rotation changes artwork orientation but preserves the logical footprint and cell coverage. The convention defines orientation semantics but does not yet define the machine-readable headboard-edge representation or artwork alignment metadata. Those details remain to be specified. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — North headboard edge approved for bed artwork
+
+The user approved North as the standard headboard edge in the default, unrotated artwork for both Single Bed and Double Bed. Rotating the bed moves the headboard reference edge to the selected cardinal direction. This convention does not change the approved logical footprints (Single Bed 1×2; Double Bed 2×2), interaction modes or other placement rules. This approval does not authorize generator integration or changes to the current placement engine.
