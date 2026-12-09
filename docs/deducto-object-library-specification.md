@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.33  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy schema approved; room-type IDs, artwork review and migration validation pending  
+**Specification version:** 0.1.34  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; room-type IDs, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -229,6 +229,20 @@ The current schema must be extended to represent this strength explicitly before
 The JSON Schema requires both numeric bounds for `fixed_range` and disallows those bounds for `single_only` and `contextual`. Semantic validation must additionally ensure the minimum does not exceed the maximum. This policy replaces the previous flat `minimum_quantity`, `maximum_quantity` and `duplicates_allowed` fields; those fields are no longer part of the schema.
 
 The `single_only` mode describes a hard quantity ceiling of one. It must not be selected merely because a definition has not yet had its repetition rules reviewed. Where approved behavior depends on context, use `contextual` rather than inventing a fixed limit.
+
+
+### 5.6.4 Contextual quantity factors
+
+**Approved December 9, 2026:** The contextual quantity policy may use the following six factors:
+
+1. `room_type_and_purpose`
+2. `room_dimensions_and_available_floor_space`
+3. `intended_room_occupancy`
+4. `existing_furniture_and_object_composition`
+5. `building_layout_and_board_constraints`
+6. `investigation_theme_and_story_requirements`
+
+These factors are available to the contextual quantity system; this does not mean every object must use all six. Each contextual object definition selects the relevant factors for its own quantity decisions. The JSON Schema requires at least one selected factor when `quantity_policy.mode` is `contextual`, validates selections against the six approved identifiers, and prohibits `contextual_factors` for `single_only` and `fixed_range` policies.
 
 ## 6. Object sets and variants
 
@@ -483,3 +497,8 @@ The user approved representing wall alignment with separate `condition` and `str
 ### December 9, 2026 — Three-mode quantity policy approved
 
 The user approved three quantity-policy modes: `single_only`, `contextual` and `fixed_range`. `single_only` permits at most one instance in the applicable scope; `contextual` resolves quantity from relevant room and investigation context without declaring a fixed numeric range; `fixed_range` requires explicit minimum and maximum quantities. The Object Library Definition JSON Schema was updated to add `generation.quantity_policy` and remove the previous flat `minimum_quantity`, `maximum_quantity` and `duplicates_allowed` fields. Schema rules require both bounds for `fixed_range` and prohibit them for the other two modes. Semantic validation must also verify that the minimum does not exceed the maximum. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Six contextual quantity factors approved
+
+The user approved making all six factors available to contextual quantity decisions: room type and purpose; room dimensions and available floor space; intended room occupancy; existing furniture and object composition; building layout and board constraints; and investigation theme and story requirements. An individual object definition may select the relevant subset rather than being forced to use every factor. The Object Library Definition JSON Schema was updated with the six stable factor identifiers and requires at least one selected factor for `contextual` quantity policies. It disallows the field for `single_only` and `fixed_range` policies. This approval does not authorize generator integration or changes to the current placement engine.
