@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.2  
-**Status:** Draft for user review — category taxonomy and initial footprint standard approved; remaining design decisions pending  
+**Specification version:** 0.1.3  
+**Status:** Draft for user review — category taxonomy, initial footprint standard and per-object location eligibility approved; remaining design decisions pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -92,14 +92,16 @@ Each placeable object definition should contain the following groups.
 
 ### 5.2 Placement eligibility
 
-- `allowed_location_types`: eligible location classes such as room, corridor or outdoor area.
-- `allowed_room_types`: explicit room-type allowlist, or a documented wildcard if permitted.
+- `allowed_location_types`: explicit allowlist of eligible location classes: `room`, `corridor`, and/or `outdoor_area`.
+- `allowed_room_types`: explicit room-type allowlist for room placements.
 - `excluded_room_types`: optional exclusions.
 - `placement_domain`: floor-level object or a future explicitly defined special placement domain.
 - `required_clearance`: optional additional clearance cells around the logical footprint, if the object requires them.
 - `placement_group`: optional grouping used for compatibility rules (for example, a multi-part fixture set).
 
-Room suitability must be explicit. A generator must not infer room suitability solely from the object's name or category.
+**Approved rule:** Corridors and outdoor areas are not automatically eligible for every object. Each object definition must explicitly list every permitted location type. An object may be placed in a corridor or outdoor area only when that location type is included in its own `allowed_location_types` value. Room suitability must also be explicit; the generator must not infer suitability solely from the object's name or category.
+
+For example, a hallway table may explicitly allow `corridor`; a garden bench may explicitly allow `outdoor_area`; a bedroom wardrobe may be restricted to `room` and appropriate room types. The generator must reject placement in any location type not listed for that object.
 
 ### 5.3 Logical footprint
 
@@ -187,13 +189,14 @@ Object Library validation must verify:
 6. Allowed orientations are supported and transforms preserve the footprint.
 7. Interaction mode is one of the approved three modes.
 8. Character capacity agrees with interaction mode.
-9. Room/location eligibility uses valid identifiers.
-10. Architectural components are not registered as ordinary floor props.
-11. Artwork references resolve when asset status is approved.
-12. Artwork metadata does not redefine logical footprint or interaction.
-13. Random-generation eligibility is false unless the object is approved.
-14. Variant overrides do not contradict base gameplay rules.
-15. Any machine-readable placement constraints are internally consistent.
+9. Every object explicitly declares permitted location types and valid room-type identifiers.
+10. Placement is rejected when the target location type is not in the object's allowlist.
+11. Architectural components are not registered as ordinary floor props.
+12. Artwork references resolve when asset status is approved.
+13. Artwork metadata does not redefine logical footprint or interaction.
+14. Random-generation eligibility is false unless the object is approved.
+15. Variant overrides do not contradict base gameplay rules.
+16. Any machine-readable placement constraints are internally consistent.
 
 JSON Schema validates record shape and selected field constraints. Cross-record uniqueness, reference resolution, supported transforms, room suitability and artwork file checks require semantic validation.
 
@@ -207,7 +210,7 @@ Migration should proceed in controlled passes:
 3. Map remaining entries to the approved primary categories.
 4. Verify each logical footprint against the actual object and gameplay use.
 5. Assign interaction modes object by object; do not infer them from names.
-6. Confirm room eligibility.
+6. Set each object's allowed location types and room-type eligibility explicitly.
 7. Review artwork suitability against the approved illustration style and viewpoint.
 8. Mark each definition draft, approved or archived.
 9. Generate the first validated library data file and test it against the schema.
@@ -229,7 +232,6 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 ## 10. Decisions still requiring user approval
 
-- Whether corridors and outdoor areas are eligible locations for all suitable props or require per-object approval.
 - Whether object variants may alter visual appearance only (recommended) or also gameplay properties.
 - Whether the first migration pilot should use the six representative objects listed above.
 
@@ -244,3 +246,7 @@ The user approved the nine primary categories listed in Section 4, including **S
 ### December 9, 2026 — Initial footprint standard approved
 
 The user approved rectangular footprints as the initial standard for Object Library definitions. Irregular/masked footprints are deferred and are excluded from the initial schema. This decision does not authorize generator integration or changes to the current placement engine.
+
+### December 9, 2026 — Per-object location eligibility approved
+
+The user approved explicit per-object location eligibility. Every object definition must list its permitted location types. Corridor and outdoor placements are permitted only when the relevant location type is explicitly included for that object; no global permission or category-based inference applies. This decision does not authorize generator integration or changes to the current placement engine.
