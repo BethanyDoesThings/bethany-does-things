@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bethanydoesthings.com/schemas/deducto/object-library-definition.schema.json",
   "title": "Deducto Object Library Definition",
-  "description": "Reusable definition for one placeable floor-level object. Architectural components are defined by the architectural systems, not this schema.",
+  "description": "Reusable definition for one placeable floor-level object. The initial library supports rectangular logical footprints only. Architectural components are defined by the architectural systems, not this schema.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -52,7 +52,7 @@
     },
     "definition_version": {
       "type": "string",
-      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+      "pattern": "^\\\\d+\\\\.\\\\d+\\\\.\\\\d+$"
     },
     "lifecycle_status": {
       "enum": [
@@ -124,10 +124,7 @@
       ],
       "properties": {
         "shape": {
-          "enum": [
-            "rectangle",
-            "mask"
-          ]
+          "const": "rectangle"
         },
         "width": {
           "type": "integer",
@@ -136,14 +133,6 @@
         "height": {
           "type": "integer",
           "minimum": 1
-        },
-        "cells": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/localCoordinate"
-          }
         },
         "anchor": {
           "$ref": "#/$defs/localCoordinate"
@@ -160,49 +149,8 @@
               "west"
             ]
           }
-        },
-        "orientation_transform": {
-          "type": "string"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "shape": {
-                "const": "rectangle"
-              }
-            },
-            "required": [
-              "shape"
-            ]
-          },
-          "then": {
-            "not": {
-              "required": [
-                "cells"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "shape": {
-                "const": "mask"
-              }
-            },
-            "required": [
-              "shape"
-            ]
-          },
-          "then": {
-            "required": [
-              "cells"
-            ]
-          }
-        }
-      ]
+      }
     },
     "interaction_mode": {
       "enum": [
