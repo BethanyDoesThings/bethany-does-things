@@ -137,10 +137,7 @@ function draw(){
  node('line',{x1:21*C,y1:37*C,x2:21*C,y2:36*C,class:'door'},svg);
  node('path',{d:'M '+(19*C)+' '+(36*C)+' A '+(1*C)+' '+(1*C)+' 0 0 1 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
  node('path',{d:'M '+(21*C)+' '+(36*C)+' A '+(1*C)+' '+(1*C)+' 0 0 0 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
- // Secondary service entrance marker.
-
- node('line',{x1:37*C,y1:32*C,x2:39*C,y2:32*C,class:'door'},svg);
- txt(svg,36.5,31.5,'SERVICE','corridor-label');
+ // Misplaced service-entrance marker removed; Pantry–Kitchen doorway remains.
  if(selectedCell){node('rect',{x:selectedCell.x*C+1,y:selectedCell.y*C+1,width:C-2,height:C-2,fill:'none',stroke:'#62e5ff','stroke-width':3},svg);}
 }
 function selectRoom(id){selectedRoom=id;selectedCell=null;const r=roomById[id];if(!r)return;document.getElementById('selected-title').textContent=r.name;document.getElementById('detail').innerHTML='';
