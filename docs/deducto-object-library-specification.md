@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.10  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility and pilot location-type restrictions approved; placement constraints, artwork review and migration validation pending  
+**Specification version:** 0.1.11  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; detailed per-object quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -168,8 +168,9 @@ Artwork approval is independent of gameplay approval. An object may have a valid
 ### 5.6 Generation and placement constraints
 
 Optional structured constraints may include:
-- Minimum/maximum quantity per room or investigation.
-- Whether duplicates are allowed.
+- Minimum/maximum quantity per room, building or investigation, as applicable.
+- Explicit duplicate/repetition policy, including any room-type or room-context conditions.
+- Compatibility or composition rules that limit repetitive combinations of similar objects while allowing complementary object types.
 - Whether the object is mandatory for a room type or building template.
 - Whether it belongs to a set or requires another object.
 - Minimum separation from another object or architectural feature.
@@ -179,7 +180,7 @@ Optional structured constraints may include:
 - Whether it may be selected by random generation.
 - Whether it may be selected by handcrafted investigation design.
 
-These fields should be added only where a real generator rule needs them. Free-text notes are not a substitute for machine-readable constraints.
+These fields should be added only where a real generator rule needs them. Free-text notes are not a substitute for machine-readable constraints. **Approved duplicate/quantity principle (December 9, 2026):** There is no blanket rule that duplicates are always allowed or always prohibited. Repetition is object-specific and may also depend on room type, room size, room purpose and furnishing context. The default is to avoid unnecessary repetition; a definition or explicit room-context rule must permit repeated instances where appropriate. For example, a large ballroom may require multiple chairs, while a sitting room should use a considered mix of complementary seating (such as couches and armchairs) rather than repetitive copies of one item. An entrance or hallway should not receive repeated evidence bags or other redundant props. Exact minimums, maximums and compatibility rules remain to be defined for each relevant object and context. Do not invent quantity limits for objects that have not yet been reviewed.
 
 ## 6. Object sets and variants
 
@@ -319,3 +320,8 @@ The six existing legacy footprint values were retained. Rug's 2×2 footprint is 
 ### December 9, 2026 — Seven-object pilot eligibility approved
 
 The user approved the room-type and location-type eligibility matrix in Section 5.2. All seven pilot objects are restricted to `room`; `corridor` and `outdoor_area` are not permitted for any pilot object. Armchair, Sofa and Coffee Table are eligible for Living Room, Sitting Room, Drawing Room and Family Room. Single Bed and Double Bed are eligible for Bedroom. Bookshelf is eligible for Library and Study. Rug is eligible for any room type and remains a `walkable_overlay`. These permissions describe where an object may be selected, not a requirement to furnish every eligible room. Stable machine-readable room-type identifiers must be confirmed before authoring final data records. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Context-dependent duplicate and quantity policy approved
+
+The user decided against a universal duplicate policy. Whether an object may appear more than once in a room must be determined by the object and, where relevant, the room's type, size, purpose and furnishing context. The default generation behavior should avoid unnecessary repetition; repeated instances require an explicit object-level or room-context permission. Examples include multiple chairs in a large ballroom, a varied combination of couches and armchairs in a sitting room, and avoiding repeated evidence bags or other redundant props in an entrance or hallway. Specific per-object quantity limits and compatibility rules remain to be defined. This approval does not authorize generator integration or changes to the current placement engine.
