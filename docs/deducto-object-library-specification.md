@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.17  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed wall-placement preference, provisional four-direction orientation and context-dependent quantity, approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.18  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -355,3 +355,8 @@ The user approved testing all four cardinal orientations for the Single Bed. The
 ### December 9, 2026 — Single Bed context-dependent quantity approved for testing
 
 The user approved allowing multiple Single Beds in a Bedroom when its size, purpose and furnishing context justify them. The generator should avoid unnecessary repetition and consider the intended occupancy of the room. No fixed numeric maximum is established at this stage. This quantity rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Double Bed wall-placement and provisional orientation approved for testing
+
+The user approved using the same initial wall-placement and orientation approach for Double Beds as for Single Beds: normally position the bed against a wall, prefer the headboard against a wall where room layout allows, and permit all four cardinal orientations for testing. Wall placement and headboard alignment are soft preferences, not absolute requirements. The full 2×2 logical footprint must fit within an eligible Bedroom and transform consistently with the selected orientation. This decision does not establish a Double Bed quantity rule. These behaviors are provisional for testing and should be revisited if generated results are unsatisfactory.
