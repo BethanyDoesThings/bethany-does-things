@@ -73,7 +73,7 @@ const upper={
  {id:'UF-004',name:'Bedroom 3',type:'Mandatory bedroom',x:28,y:16,w:9,h:9,color:'#c9c9e2',purpose:'One of the two additional standard Bedrooms, positioned opposite Bedroom 2 across the hallway.',access:'Direct doorway to upper-floor hallway'}
  ],
  corridors:[
- {id:'UCOR-001',x:13,y:11,w:14,h:4},
+ {id:'UCOR-001',x:13,y:11,w:17,h:4},
  {id:'UCOR-002',x:13,y:15,w:1,h:6},
  {id:'UCOR-003',x:27,y:15,w:1,h:6},
  {id:'UCOR-004',x:17,y:15,w:6,h:2},
@@ -109,7 +109,7 @@ function draw(){
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=grid[y][x];if(!a)continue;const ns=[['T',x,y-1],['B',x,y+1],['L',x-1,y],['R',x+1,y]];for(const [side,nx,ny] of ns){const b=nx>=0&&ny>=0&&nx<N&&ny<N?grid[ny][nx]:null;if(b&&b.id===a.id)continue;if(doorEdges.has(edgeKey(x,y,side)))continue;let x1,y1,x2,y2;if(side==='T'||side==='B'){x1=x*C;y1=(side==='T'?y:y+1)*C;x2=(x+1)*C;y2=y1;}else{x1=(side==='L'?x:x+1)*C;y1=y*C;x2=x1;y2=(y+1)*C;}node('line',{x1,y1,x2,y2,class:'wall'},svg);}}
  doors.forEach(d=>{if(d.axis==='v'){node('line',{x1:d.x*C,y1:d.y*C+5,x2:d.x*C,y2:(d.y+1)*C-5,class:'door'},svg);node('path',{d:'M '+(d.x*C)+' '+(d.y*C+5)+' q 14 0 14 14',class:'door-leaf'},svg);}else{node('line',{x1:d.x*C+5,y1:d.y*C,x2:(d.x+1)*C-5,y2:d.y*C,class:'door'},svg);node('path',{d:'M '+(d.x*C+5)+' '+(d.y*C)+' q 0 14 14 14',class:'door-leaf'},svg);}});
  // The same stair footprint is reserved on both floors to show the aligned vertical connection.
- const sf='#d9cda9',se='#9d9072',si='#a99a79;
+ const sf='#d9cda9',se='#9d9072',si='#a99a79';
  node('rect',{x:stairs.x*C,y:stairs.y*C,width:stairs.w*C,height:stairs.h*C,fill:sf,stroke:'none'},svg);
  node('rect',{x:stairs.x*C,y:stairs.y*C,width:stairs.w*C,height:2*C,rx:2,fill:sf,stroke:se,'stroke-width':2},svg);
  node('rect',{x:stairs.x*C,y:(stairs.y+2)*C,width:2*C,height:5*C,fill:sf,stroke:se,'stroke-width':2},svg);
