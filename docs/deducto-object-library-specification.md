@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.5  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants and six-object migration pilot approved; migration audit and validation pending  
+**Specification version:** 0.1.6  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants and seven-definition migration pilot approved; migration audit and validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -229,14 +229,14 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 3. Review and approve the placement eligibility model.
 4. Review the interaction-mode assignment process.
 5. Create the authoritative JSON schema and initial library data.
-6. Migrate the approved six-object pilot: armchair, sofa, bed, bookshelf, coffee table and rug.
+6. Migrate the approved seven-definition pilot: armchair, sofa, single bed, double bed, bookshelf, coffee table and rug.
 7. Validate the pilot definitions and artwork references.
 8. Expand the library category by category.
 9. Integrate the approved library with Object Placement and rendering only after validation.
 
 ## 10. Remaining work and implementation boundary
 
-The six-object migration pilot is approved, but its individual definitions, legacy asset mappings, footprints, interaction modes, location eligibility and artwork suitability still require inspection and validation.
+The seven-definition migration pilot is approved, but its individual definitions, legacy asset mappings, footprints, interaction modes, location eligibility and artwork suitability still require inspection and validation.
 
 Approval of the pilot does not authorize generator integration or changes to the current placement engine. Object Placement integration remains deferred until the pilot definitions and artwork references have been validated and approved.
 
@@ -258,6 +258,6 @@ The user approved explicit per-object location eligibility. Every object definit
 
 The user approved variants that alter visual appearance only. Any change to footprint, interaction, location eligibility or placement/generation rules requires a separate Object Library definition with its own identity and validation.
 
-### December 9, 2026 — Six-object migration pilot approved
+### December 9, 2026 — Seven-definition migration pilot approved
 
-The user approved the initial migration pilot comprising **Armchair, Sofa, Bed, Bookshelf, Coffee Table and Rug**. The selection is intended to exercise all three approved interaction modes: `character_occupiable`, `blocking` and `walkable_overlay`. The approval establishes pilot scope only; individual object properties must be determined through legacy catalogue and asset inspection, then validated. It does not authorize integration with the Object Placement Generator or changes to the existing placement engine.
+The user approved the initial migration pilot comprising **Armchair, Sofa, Single Bed, Double Bed, Bookshelf, Coffee Table and Rug**. Single and Double Beds are separate Object Library definitions, not visual variants, so the pilot can test different multi-cell footprints. The legacy catalogue lists preliminary footprints of 1×2 for Single Bed and 2×2 for Double Bed; these are audit references only and are not yet approved Object Library values. The selection is intended to exercise all three approved interaction modes: `character_occupiable`, `blocking` and `walkable_overlay`. The approval establishes pilot scope only; individual object properties must be determined through legacy catalogue and asset inspection, then validated. It does not authorize integration with the Object Placement Generator or changes to the existing placement engine.
