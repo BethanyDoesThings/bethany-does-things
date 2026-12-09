@@ -83,8 +83,8 @@ function txt(parent,x,y,s,cls){const t=node('text',{x:x*C,y:y*C,class:cls},paren
 function edgeKey(x,y,side){return x+','+y+','+side;}
 const doorEdges=new Set();
 doors.forEach(d=>{if(d.axis==='v'){doorEdges.add(edgeKey(d.x-1,d.y,'R'));doorEdges.add(edgeKey(d.x,d.y,'L'));}else{doorEdges.add(edgeKey(d.x,d.y-1,'B'));doorEdges.add(edgeKey(d.x,d.y,'T'));}});
-// Reserve a four-cell-wide opening for the mansion's front double doors.
-for(let x=18;x<22;x++)doorEdges.add(edgeKey(x,36,'B'));
+// Reserve a two-cell-wide opening for the mansion's front double doors.
+for(let x=19;x<21;x++)doorEdges.add(edgeKey(x,36,'B'));
 let selectedRoom='GF-005',selectedCell=null;
 function draw(){
  svg.replaceChildren();
@@ -124,19 +124,19 @@ function draw(){
  }
  // Grand front entrance: stone landing, shallow exterior steps and double doors.
  // The landing and steps are architectural details outside the playable floor footprint.
- node('rect',{x:17.5*C,y:37*C,width:5*C,height:C,fill:'#b8aa8d',stroke:'#82765f','stroke-width':1.2},svg);
- node('line',{x1:17.5*C,y1:37.65*C,x2:22.5*C,y2:37.65*C,stroke:'#8e826b','stroke-width':1},svg);
- // Two slim, progressively lower stone treads.
- node('rect',{x:18*C,y:38*C,width:4*C,height:C*.45,fill:'#a99b80',stroke:'#756b59','stroke-width':1},svg);
- node('line',{x1:18*C,y1:38.22*C,x2:22*C,y2:38.22*C,stroke:'#d0c2a4','stroke-width':.8},svg);
- node('rect',{x:18.5*C,y:38.45*C,width:3*C,height:C*.45,fill:'#9d9078',stroke:'#756b59','stroke-width':1},svg);
- node('line',{x1:18.5*C,y1:38.67*C,x2:21.5*C,y2:38.67*C,stroke:'#d0c2a4','stroke-width':.8},svg);
- // Door threshold and two inward-swinging leaves.
- node('line',{x1:18*C,y1:37*C,x2:22*C,y2:37*C,class:'door','stroke-width':4},svg);
- node('line',{x1:18*C,y1:37*C,x2:18*C,y2:35*C,class:'door'},svg);
- node('line',{x1:22*C,y1:37*C,x2:22*C,y2:35*C,class:'door'},svg);
- node('path',{d:'M '+(18*C)+' '+(35*C)+' A '+(2*C)+' '+(2*C)+' 0 0 1 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
- node('path',{d:'M '+(22*C)+' '+(35*C)+' A '+(2*C)+' '+(2*C)+' 0 0 0 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
+ node('rect',{x:18.5*C,y:37*C,width:3*C,height:C,fill:'#b8aa8d',stroke:'#82765f','stroke-width':1.1},svg);
+ node('line',{x1:18.5*C,y1:37.65*C,x2:21.5*C,y2:37.65*C,stroke:'#8e826b','stroke-width':.9},svg);
+ // Two slim, progressively lower stone treads, aligned with the narrower doorway.
+ node('rect',{x:19*C,y:38*C,width:2*C,height:C*.45,fill:'#a99b80',stroke:'#756b59','stroke-width':.9},svg);
+ node('line',{x1:19*C,y1:38.22*C,x2:21*C,y2:38.22*C,stroke:'#d0c2a4','stroke-width':.7},svg);
+ node('rect',{x:19.25*C,y:38.45*C,width:1.5*C,height:C*.45,fill:'#9d9078',stroke:'#756b59','stroke-width':.9},svg);
+ node('line',{x1:19.25*C,y1:38.67*C,x2:20.75*C,y2:38.67*C,stroke:'#d0c2a4','stroke-width':.7},svg);
+ // Two inward-swinging door leaves across a two-cell opening.
+ node('line',{x1:19*C,y1:37*C,x2:21*C,y2:37*C,class:'door','stroke-width':3.5},svg);
+ node('line',{x1:19*C,y1:37*C,x2:19*C,y2:35*C,class:'door'},svg);
+ node('line',{x1:21*C,y1:37*C,x2:21*C,y2:35*C,class:'door'},svg);
+ node('path',{d:'M '+(19*C)+' '+(35*C)+' A '+(1*C)+' '+(1*C)+' 0 0 1 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
+ node('path',{d:'M '+(21*C)+' '+(35*C)+' A '+(1*C)+' '+(1*C)+' 0 0 0 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
  // Secondary service entrance marker.
 
  node('line',{x1:37*C,y1:32*C,x2:39*C,y2:32*C,class:'door'},svg);
