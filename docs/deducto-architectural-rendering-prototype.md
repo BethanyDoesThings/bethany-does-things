@@ -1,6 +1,6 @@
 # Deducto Architectural Rendering Prototype
 
-**Status:** Approved direction; prototype planning  
+**Status:** Isolated single-room prototype implemented; awaiting visual review  
 **Branch:** `homepage-development`  
 **Visual benchmark:** User-supplied illustrated architectural floor-plan reference (December 8, 2026)
 
@@ -39,7 +39,7 @@ The same building geometry and grid must support both the standard illustrated a
 5. **Architectural Rendering System** draws floor materials, walls, doors, windows, stairs, furniture, fixtures, shadows and decorative artwork.
 6. **Presentation Renderer** supports standard illustrated and tactical display modes without changing the underlying model.
 
-## Prototype scope: one representative room
+## Prototype implementation (December 9, 2026)\n\nThe first isolated prototype is available at `public/games/deducto/architectural-room-prototype.html` (preview route: `/games/deducto/architectural-room-prototype.html`). It uses a test-only 12 × 10 Living Room, a procedural SVG timber floor pattern, independently drawn wall/window/door geometry, a door swing, and code-drawn overhead furniture placeholders (sofa, two armchairs, coffee table, side tables, media console and fireplace). The subtle grid, coordinate/footprint debug layer and furniture labels can be toggled independently. Selecting a cell reports its row/column and any furniture visual overlap.\n\nThe prototype is a standalone presentation experiment: it does not import or modify the Building Layout Generator, Mansion Board Lab, placement engine, board configuration, or gameplay state. The 12 × 10 dimensions and furniture positions are local test data, not approved MNS-001 room specifications.\n\nThe existing Deducto icon artwork was already audited and the representative furniture assets are front-facing/three-quarter views rather than overhead sprites. They remain unchanged and must not be used as direct top-down replacements. The initial texture audit also found the current wooden-plank PNG unsuitable for seamless repetition; the prototype therefore uses a lightweight procedural SVG timber pattern rather than adding a multi-megabyte texture.\n\n## Prototype scope: one representative room
 
 Build a small isolated rendering prototype before changing the mansion generator or replacing the Mansion Board Lab.
 
