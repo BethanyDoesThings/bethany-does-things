@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.3  
-**Status:** Draft for user review — category taxonomy, initial footprint standard and per-object location eligibility approved; remaining design decisions pending  
+**Specification version:** 0.1.4  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility and visual-only variants approved; remaining design decisions pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -169,11 +169,15 @@ These fields should be added only where a real generator rule needs them. Free-t
 
 ## 6. Object sets and variants
 
-A base object definition may have visual variants (for example, colour/material variants of the same chair) without creating a new gameplay object identity when the footprint and interaction rules are identical.
+**Approved rule:** Object variants may change visual appearance only. Permitted variant differences include artwork asset, colour, material, upholstery or display name, provided the gameplay definition remains identical.
 
-A variant may override visual fields such as artwork asset, palette, material or display name. It must not silently override logical footprint, room eligibility or interaction mode.
+A visual variant must not override:
+- Logical footprint, dimensions or allowed orientations.
+- Interaction mode or character capacity.
+- Allowed location types or room-type eligibility.
+- Placement constraints or generation eligibility.
 
-If a variant changes the footprint or gameplay interaction, it must be a separate approved object definition or an explicitly versioned subtype with independent validation.
+If a proposed variant requires any gameplay or placement difference, it must be represented as a separate Object Library definition with its own identity, version and validation. It is not a visual variant.
 
 Multi-part object sets (for example, a table and separately placed chairs) must remain separate objects unless a future composite-object contract is approved. Do not infer that chairs are included in a table's footprint.
 
@@ -195,7 +199,7 @@ Object Library validation must verify:
 12. Artwork references resolve when asset status is approved.
 13. Artwork metadata does not redefine logical footprint or interaction.
 14. Random-generation eligibility is false unless the object is approved.
-15. Variant overrides do not contradict base gameplay rules.
+15. Visual variants do not override any gameplay or placement properties.
 16. Any machine-readable placement constraints are internally consistent.
 
 JSON Schema validates record shape and selected field constraints. Cross-record uniqueness, reference resolution, supported transforms, room suitability and artwork file checks require semantic validation.
@@ -232,7 +236,6 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 ## 10. Decisions still requiring user approval
 
-- Whether object variants may alter visual appearance only (recommended) or also gameplay properties.
 - Whether the first migration pilot should use the six representative objects listed above.
 
 Until these decisions are approved, this document remains a proposal. It does not authorize generator integration or changes to the current placement engine.
@@ -250,3 +253,7 @@ The user approved rectangular footprints as the initial standard for Object Libr
 ### December 9, 2026 — Per-object location eligibility approved
 
 The user approved explicit per-object location eligibility. Every object definition must list its permitted location types. Corridor and outdoor placements are permitted only when the relevant location type is explicitly included for that object; no global permission or category-based inference applies. This decision does not authorize generator integration or changes to the current placement engine.
+
+### December 9, 2026 — Visual-only object variants approved
+
+The user approved variants that alter visual appearance only. Any change to footprint, interaction, location eligibility or placement/generation rules requires a separate Object Library definition with its own identity and validation.
