@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.34  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; room-type IDs, artwork review and migration validation pending  
+**Specification version:** 0.1.35  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -93,7 +93,7 @@ Each placeable object definition should contain the following groups.
 ### 5.2 Placement eligibility
 
 - `allowed_location_types`: explicit allowlist of eligible location classes: `room`, `corridor`, and/or `outdoor_area`.
-- `allowed_room_types`: explicit room-type allowlist for room placements.
+- `room_type_eligibility`: explicit `allowlist` or `all_room_types` rule for room placements.
 - `excluded_room_types`: optional exclusions.
 - `placement_domain`: floor-level object or a future explicitly defined special placement domain.
 - `required_clearance`: optional additional clearance cells around the logical footprint, if the object requires them.
@@ -105,17 +105,27 @@ For example, a hallway table may explicitly allow `corridor`; a garden bench may
 
 **Approved seven-object pilot eligibility:** The user approved the pilot matrix on December 9, 2026. All seven pilot objects are restricted to `room`; none may be placed in `corridor` or `outdoor_area`. Room-type eligibility is also explicit:
 
-| Pilot object | Allowed location types | Allowed room types |
+| Pilot object | Allowed location types | Room-type eligibility |
 |---|---|---|
-| Armchair | `room` | Living Room, Sitting Room, Drawing Room, Family Room |
-| Sofa | `room` | Living Room, Sitting Room, Drawing Room, Family Room |
-| Single Bed | `room` | Bedroom |
-| Double Bed | `room` | Bedroom |
-| Bookshelf | `room` | Library, Study |
-| Coffee Table | `room` | Living Room, Sitting Room, Drawing Room, Family Room |
-| Rug | `room` | Any room type |
+| Armchair | `room` | `allowlist`: `living-room`, `sitting-room`, `drawing-room`, `family-room` |
+| Sofa | `room` | `allowlist`: `living-room`, `sitting-room`, `drawing-room`, `family-room` |
+| Single Bed | `room` | `allowlist`: `bedroom` |
+| Double Bed | `room` | `allowlist`: `bedroom` |
+| Bookshelf | `room` | `allowlist`: `library`, `study` |
+| Coffee Table | `room` | `allowlist`: `living-room`, `sitting-room`, `drawing-room`, `family-room` |
+| Rug | `room` | `all_room_types` |
 
-These are eligibility permissions, not mandatory furnishing requirements. Eligibility does not require an object to appear in every permitted room. Rug remains a `walkable_overlay`: its footprint is visual coverage only and does not reserve cells or prevent furniture placement. The room-type names above follow the Building Requirements Library's room terminology; stable machine-readable room-type identifiers must be confirmed against the authoritative room-type catalogue before final data records are authored.
+These are eligibility permissions, not mandatory furnishing requirements. Eligibility does not require an object to appear in every permitted room. Rug remains a `walkable_overlay`: its footprint is visual coverage only and does not reserve cells or prevent furniture placement.
+
+The approved pilot room-type identifiers are defined in the **Deducto Room Type Catalogue** at `docs/deducto-room-type-catalogue.md`. Room instance identity (`room_id`), standardized room purpose (`room_type_id`) and player-facing `display_name` are separate fields. The existing `room-generator.js` list is a prototype and is not authoritative.
+
+Room-type eligibility is represented by an explicit object:
+- `mode: "allowlist"` requires one or more `room_type_ids`.
+- `mode: "all_room_types"` has no `room_type_ids` and permits placement in any room type registered in the Room Type Catalogue.
+- This rule applies only when `allowed_location_types` includes `room`; it does not grant corridor or outdoor-area eligibility.
+
+The seven approved pilot identifiers are `living-room`, `sitting-room`, `drawing-room`, `family-room`, `bedroom`, `library` and `study`.
+
 
 ### 5.3 Logical footprint
 
@@ -502,3 +512,10 @@ The user approved three quantity-policy modes: `single_only`, `contextual` and `
 ### December 9, 2026 — Six contextual quantity factors approved
 
 The user approved making all six factors available to contextual quantity decisions: room type and purpose; room dimensions and available floor space; intended room occupancy; existing furniture and object composition; building layout and board constraints; and investigation theme and story requirements. An individual object definition may select the relevant subset rather than being forced to use every factor. The Object Library Definition JSON Schema was updated with the six stable factor identifiers and requires at least one selected factor for `contextual` quantity policies. It disallows the field for `single_only` and `fixed_range` policies. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Room-type identifiers and all-room-types eligibility approved
+
+The user approved seven stable room-type identifiers for the Object Library pilot: `living-room`, `sitting-room`, `drawing-room`, `family-room`, `bedroom`, `library` and `study`. Their standard display names and definitions are maintained in `docs/deducto-room-type-catalogue.md`. These classify room purpose and are distinct from unique room-instance IDs and player-facing display names.
+
+The user also approved representing the Rug's permission to appear in any room through a separate `room_type_eligibility` rule with mode `all_room_types`, rather than inventing an `any-room` room type. Explicit room lists use mode `allowlist` and stable `room_type_ids`. This approval does not authorize generator integration or changes to the current placement engine.
