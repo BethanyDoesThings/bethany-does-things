@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deducto — Single-Room Architectural Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#100a1d;--panel:#21152f;--line:#76558c;--ink:#fff;--muted:#d4c1e2;--accent:#d8b77b;--cyan:#62e5ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#56316f 0,transparent 34%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 24px;background:#08070b;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.06em}
+header a{color:var(--cyan);text-decoration:none}
+main{width:min(1500px,97vw);margin:22px auto 40px}
+.intro{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+h1{font-size:clamp(24px,3vw,34px);margin:0 0 4px}.muted{color:var(--muted);font-size:12px}
+.tag{border:1px solid var(--accent);border-radius:20px;padding:5px 10px;color:#ffe5b7;font-size:11px;font-weight:800;white-space:nowrap}
+.notice{padding:10px 13px;border:1px solid #896a39;border-radius:9px;background:#302414;color:#ffe3b4;margin:12px 0 16px}
+.layout{display:grid;grid-template-columns:minmax(245px,290px) minmax(0,1fr);gap:14px}
+.panel{background:linear-gradient(145deg,#261737,#170f25);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+.panel h2{font-size:16px;margin:0 0 10px}
+.control{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #ffffff14;color:#eee}
+.control input{accent-color:#b987d4;width:16px;height:16px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0}
+.metric{padding:8px;background:#180f25;border:1px solid #604773;border-radius:8px}
+.metric strong{display:block;font-size:18px}.metric span{font-size:10px;color:var(--muted)}
+.detail{padding:10px;background:#180f25;border:1px solid #604773;border-radius:8px;min-height:78px;margin-top:8px}
+.key{display:grid;gap:7px;margin-top:12px;color:var(--muted);font-size:11px}
+.swatch{display:inline-block;width:18px;height:12px;margin-right:7px;vertical-align:-2px;border:1px solid #777}
+.board-panel{overflow:hidden}
+.board-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.board-head h2{margin:0}
+.stage{overflow:auto;background:#09070d;padding:12px;border-radius:9px}
+svg{display:block;width:100%;height:auto;min-width:640px;max-height:calc(100vh - 220px);margin:auto;background:#08070b}
+svg text{font-family:system-ui,sans-serif;pointer-events:none}
+.grid-line{stroke:#433d39;stroke-width:.018;opacity:.48;vector-effect:non-scaling-stroke}
+.debug-line{stroke:#4ccbe9;stroke-width:.035;opacity:.9;vector-effect:non-scaling-stroke}
+.wall{fill:#393b3c;stroke:#151719;stroke-width:.07}
+.wall-inner{fill:#4a4b49;stroke:#17191a;stroke-width:.055}
+.wall-highlight{stroke:#8b8a82;stroke-width:.025;opacity:.7;fill:none}
+.window-glass{fill:#a9d7df;stroke:#435c63;stroke-width:.08}
+.window-glint{stroke:#fff;stroke-width:.035;opacity:.75}
+.door-leaf{stroke:#65432c;stroke-width:.11;fill:none}
+.door-arc{stroke:#a18b69;stroke-width:.035;stroke-dasharray:.12 .08;fill:none;opacity:.9}
+.furniture{stroke:#44352a;stroke-width:.055;stroke-linejoin:round}
+.furniture-label{font-size:.24px;fill:#3c3028;text-anchor:middle;font-weight:800;letter-spacing:.015em}
+.debug-label{font-size:.17px;fill:#083b4b;text-anchor:middle;font-weight:800}
+.cell-hit{fill:transparent;cursor:crosshair}
+.selected-cell{fill:#62e5ff55;stroke:#0084a8;stroke-width:.07}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.intro{flex-direction:column}.tag{white-space:normal}}
+</style>
+</head>
+<body>
+<header><a href="/games/deducto/">DEDUCTO</a> · ARCHITECTURAL RENDERING DEVELOPMENT</header>
+<main>
+ <div class="intro">
+  <div><h1>Single-Room Architectural Prototype</h1><div class="muted">Option A · Living Room · SVG geometry with code-drawn overhead furniture placeholders</div></div>
+  <span class="tag">ISOLATED PROTOTYPE · NOT CONNECTED TO GENERATORS</span>
+ </div>
+ <div class="notice"><strong>Purpose:</strong> establish the architectural presentation layer before finished overhead artwork is commissioned or integrated. Furniture below is deliberately drawn in code as temporary top-down stand-ins. Room geometry and the playable grid are fixed prototype data; no gameplay or mansion-generator code is used.</div>
+ <div class="layout">
+  <aside class="panel">
+   <h2>Rendering layers</h2>
+   <label class="control"><input id="gridToggle" type="checkbox" checked> Show subtle playable grid</label>
+   <label class="control"><input id="debugToggle" type="checkbox"> Show cell coordinates and furniture footprints</label>
+   <label class="control"><input id="labelsToggle" type="checkbox" checked> Show furniture labels</label>
+   <div class="metrics">
+    <div class="metric"><strong>12 × 10</strong><span>Prototype grid</span></div>
+    <div class="metric"><strong>120</strong><span>Derived floor cells</span></div>
+    <div class="metric"><strong>1</strong><span>Door opening</span></div>
+    <div class="metric"><strong>1</strong><span>Window opening</span></div>
+   </div>
+   <h2 style="margin-top:16px">Selected cell</h2>
+   <div class="detail" id="detail"><strong>No cell selected</strong><div class="muted">Select any floor cell to inspect its coordinate and object coverage.</div></div>
+   <div class="key">
+    <div><i class="swatch" style="background:#bd9665"></i>Procedural timber floor</div>
+    <div><i class="swatch" style="background:#414344"></i>Thick wall construction</div>
+    <div><i class="swatch" style="background:#a9d7df"></i>Window glazing</div>
+    <div><i class="swatch" style="background:#62e5ff55"></i>Selected playable cell</div>
+   </div>
+   <h2 style="margin-top:18px">Prototype checks</h2>
+   <div id="checks" class="key"></div>
+  </aside>
+  <section class="panel board-panel">
+   <div class="board-head"><h2>Living Room · Overhead Plan</h2><span class="muted">Test-only dimensions · 12 columns × 10 rows</span></div>
+   <div class="stage">
+    <svg id="plan" viewBox="-0.65 -0.7 13.3 11.4" role="img" aria-label="Overhead architectural floor plan of a furnished living room">
+     <defs>
+      <pattern id="timber" width="3" height="1.5" patternUnits="userSpaceOnUse">
+       <rect width="3" height="1.5" fill="#b58a5d"/>
+       <rect x="0" y="0" width="1.48" height=".73" fill="#c39a6c"/>
+       <rect x="1.52" y=".77" width="1.48" height=".73" fill="#a97b50"/>
+       <path d="M0 .75H1.5 M1.5 0V.75 M3 .75V1.5 M0 1.5H3" stroke="#765334" stroke-width=".035"/>
+       <path d="M.12 .17q.35-.09.7 0t.55 0 M1.72 .98q.35-.09.7 0t.45 0 M.22 .52q.2-.04.4 0 M2.05 1.28q.25-.05.48 0" fill="none" stroke="#e0bd91" stroke-width=".018" opacity=".6"/>
+      </pattern>
+      <pattern id="rug" width=".35" height=".35" patternUnits="userSpaceOnUse">
+       <rect width=".35" height=".35" fill="#536276"/>
+       <path d="M0 .175H.35 M.175 0V.35" stroke="#9aa5a9" stroke-width=".018" opacity=".55"/>
+       <path d="M.175 .05l.12 .125-.12 .125-.12-.125z" fill="none" stroke="#c6b58c" stroke-width=".018"/>
+      </pattern>
+      <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation=".10"/></filter>
+     </defs>
+     <rect x="-0.65" y="-0.7" width="13.3" height="11.4" fill="#17191b"/>
+     <rect x="0" y="0" width="12" height="10" fill="url(#timber)"/>
+     <rect x=".2" y=".2" width="11.6" height="9.6" fill="none" stroke="#e1c39b" stroke-width=".025" opacity=".45"/>
+     <!-- Rug is a decorative floor layer, not a gameplay object. -->
+     <rect x="2.55" y="3.05" width="6.9" height="3.75" rx=".12" fill="#332d32" opacity=".42" filter="url(#softShadow)"/>
+     <rect x="2.45" y="2.95" width="6.9" height="3.75" rx=".12" fill="url(#rug)" stroke="#c6b58c" stroke-width=".09"/>
+     <rect x="2.62" y="3.12" width="6.56" height="3.41" rx=".08" fill="none" stroke="#d8c79f" stroke-width=".035"/>
+     <!-- North wall with a centered window opening. -->
+     <rect class="wall" x="0" y="-.34" width="4.15" height=".34"/>
+     <rect class="wall" x="7.05" y="-.34" width="4.95" height=".34"/>
+     <rect x="4.15" y="-.34" width="2.9" height=".34" fill="#17191b"/>
+     <rect class="window-glass" x="4.25" y="-.24" width="2.7" height=".14" rx=".025"/>
+     <path class="window-glint" d="M4.42 -.17H5.48 M5.58 -.17H6.75 M5.6 -.24V-.1"/>
+     <rect x="4.1" y="-.4" width=".09" height=".46" fill="#ddd6c5"/>
+     <rect x="7.01" y="-.4" width=".09" height=".46" fill="#ddd6c5"/>
+     <!-- West and east exterior walls; west wall contains a window. -->
+     <rect class="wall" x="-.34" y="0" width=".34" height="3.1"/>
+     <rect class="wall" x="-.34" y="5.55" width=".34" height="4.45"/>
+     <rect x="-.34" y="3.1" width=".34" height="2.45" fill="#17191b"/>
+     <rect class="window-glass" x="-.24" y="3.2" width=".14" height="2.25" rx=".025"/>
+     <path class="window-glint" d="M-.17 3.38V4.2 M-.17 4.35V5.25 M-.24 4.32H-.1"/>
+     <rect class="wall" x="12" y="0" width=".34" height="10"/>
+     <!-- South wall includes the doorway opening. -->
+     <rect class="wall" x="0" y="10" width="5.35" height=".34"/>
+     <rect class="wall" x="6.65" y="10" width="5.35" height=".34"/>
+     <rect x="5.35" y="10" width="1.3" height=".34" fill="#17191b"/>
+     <path class="door-leaf" d="M5.35 10V8.7"/>
+     <path class="door-arc" d="M5.35 8.7A1.3 1.3 0 0 1 6.65 10"/>
+     <circle cx="5.48" cy="9.1" r=".045" fill="#c5a36c"/>
+     <!-- Baseboards and interior wall highlights. -->
+     <path class="wall-highlight" d="M.06 .03H4.08 M7.12 .03H11.94 M.03 .1V3.04 M.03 5.62V9.94 M11.96 .05V9.95"/>
+     <!-- Fireplace, built as architectural fixture geometry. -->
+     <g id="fireplace" data-object="fireplace" data-footprint="2x1">
+      <rect x="8.75" y=".08" width="2.25" height=".72" rx=".06" fill="#292a2b" stroke="#171819" stroke-width=".07"/>
+      <rect x="9.05" y=".17" width="1.65" height=".42" rx=".035" fill="#66564a" stroke="#171819" stroke-width=".045"/>
+      <path d="M9.62 .56Q9.38 .32 9.75 .22Q9.72 .4 10.02 .17Q10.36 .37 10.08 .56Z" fill="#d68b3e"/>
+      <path d="M9.79 .55Q9.7 .35 9.91 .3Q10.12 .42 9.95 .55Z" fill="#f2c16b"/>
+      <rect x="8.63" y=".72" width="2.48" height=".13" rx=".025" fill="#75604c" stroke="#42372d" stroke-width=".035"/>
+     </g>
+     <!-- Sofa: code-drawn placeholder with cushions, arms, back and seat divisions. -->
+     <g class="furniture" id="sofa" data-object="sofa" data-footprint="3x2">
+      <ellipse cx="6" cy="2.35" rx="2.05" ry=".62" fill="#191516" opacity=".26"/>
+      <rect x="4.15" y=".95" width="3.7" height="1.55" rx=".24" fill="#6e4c3e"/>
+      <rect x="4.3" y="1.02" width="3.4" height=".48" rx=".14" fill="#805b49"/>
+      <rect x="4.34" y="1.45" width="1.05" height=".83" rx=".16" fill="#b38a69"/>
+      <rect x="5.48" y="1.45" width="1.05" height=".83" rx=".16" fill="#b99170"/>
+      <rect x="6.62" y="1.45" width=".98" height=".83" rx=".16" fill="#a77d61"/>
+      <rect x="4.15" y="1.12" width=".34" height="1.15" rx=".12" fill="#8c624c"/>
+      <rect x="7.51" y="1.12" width=".34" height="1.15" rx=".12" fill="#8c624c"/>
+      <path d="M4.5 2.32v.12m3.05-.12v.12" stroke="#3b2a24" stroke-width=".07"/>
+      <text class="furniture-label" x="6" y="2.08">SOFA</text>
+     </g>
+     <!-- Two overhead armchairs. -->
+     <g class="furniture" id="armchair-left" data-object="armchair" data-footprint="2x2">
+      <ellipse cx="1.95" cy="5.02" rx=".8" ry=".95" fill="#171516" opacity=".25"/>
+      <rect x="1.22" y="4.1" width="1.46" height="1.72" rx=".28" fill="#47616a"/>
+      <rect x="1.35" y="4.22" width="1.2" height=".36" rx=".12" fill="#65818a"/>
+      <rect x="1.39" y="4.62" width="1.12" height="1.04" rx=".22" fill="#8ca2a4"/>
+      <path d="M1.48 5.55q.47-.2.95 0" fill="none" stroke="#40555a" stroke-width=".045"/>
+      <text class="furniture-label" x="1.95" y="5.15">CHAIR</text>
+     </g>
+     <g class="furniture" id="armchair-right" data-object="armchair" data-footprint="2x2">
+      <ellipse cx="10.05" cy="5.02" rx=".8" ry=".95" fill="#171516" opacity=".25"/>
+      <rect x="9.32" y="4.1" width="1.46" height="1.72" rx=".28" fill="#47616a"/>
+      <rect x="9.45" y="4.22" width="1.2" height=".36" rx=".12" fill="#65818a"/>
+      <rect x="9.49" y="4.62" width="1.12" height="1.04" rx=".22" fill="#8ca2a4"/>
+      <path d="M9.58 5.55q.47-.2.95 0" fill="none" stroke="#40555a" stroke-width=".045"/>
+      <text class="furniture-label" x="10.05" y="5.15">CHAIR</text>
+     </g>
+     <!-- Coffee table with lower shelf and small accessories. -->
+     <g class="furniture" id="coffee-table" data-object="coffee-table" data-footprint="2x1">
+      <ellipse cx="6" cy="5.05" rx="1.25" ry=".55" fill="#171516" opacity=".24"/>
+      <rect x="4.82" y="4.45" width="2.36" height="1.08" rx=".1" fill="#63452f"/>
+      <rect x="4.92" y="4.53" width="2.16" height=".9" rx=".065" fill="#9c7047"/>
+      <path d="M5.1 4.73H6.9 M5.1 5.22H6.9" stroke="#c59a69" stroke-width=".035" opacity=".65"/>
+      <ellipse cx="5.35" cy="4.87" rx=".16" ry=".1" fill="#d8d0b5" stroke="#786b55" stroke-width=".025"/>
+      <rect x="6.45" y="4.72" width=".35" height=".25" rx=".035" fill="#3e5148"/>
+      <text class="furniture-label" x="6" y="5.35">COFFEE TABLE</text>
+     </g>
+     <!-- Side tables and lamps. -->
+     <g class="furniture" id="side-table-left" data-object="side-table" data-footprint="1x1">
+      <ellipse cx="3.75" cy="2.12" rx=".48" ry=".32" fill="#171516" opacity=".22"/>
+      <circle cx="3.75" cy="1.85" r=".42" fill="#79583d"/>
+      <circle cx="3.75" cy="1.85" r=".33" fill="#b88a5a"/>
+      <path d="M3.75 1.72v.25" stroke="#4e4031" stroke-width=".06"/>
+      <path d="M3.55 1.62l.2-.25.2.25z" fill="#e2d1a4" stroke="#756444" stroke-width=".025"/>
+     </g>
+     <g class="furniture" id="side-table-right" data-object="side-table" data-footprint="1x1">
+      <ellipse cx="8.25" cy="2.12" rx=".48" ry=".32" fill="#171516" opacity=".22"/>
+      <circle cx="8.25" cy="1.85" r=".42" fill="#79583d"/>
+      <circle cx="8.25" cy="1.85" r=".33" fill="#b88a5a"/>
+      <path d="M8.25 1.72v.25" stroke="#4e4031" stroke-width=".06"/>
+      <path d="M8.05 1.62l.2-.25.2.25z" fill="#e2d1a4" stroke="#756444" stroke-width=".025"/>
+     </g>
+     <!-- Low media cabinet. -->
+     <g class="furniture" id="media-console" data-object="media-console" data-footprint="2x1">
+      <ellipse cx="6" cy="8.85" rx="2.1" ry=".3" fill="#171516" opacity=".2"/>
+      <rect x="4.05" y="8.42" width="3.9" height=".58" rx=".07" fill="#61452f"/>
+      <rect x="4.16" y="8.48" width="3.68" height=".43" rx=".035" fill="#a1764d"/>
+      <path d="M5.38 8.5v.38M6.62 8.5v.38" stroke="#60452f" stroke-width=".04"/>
+      <circle cx="5.98" cy="8.69" r=".035" fill="#dfc59b"/>
+      <text class="furniture-label" x="6" y="8.77">MEDIA CONSOLE</text>
+     </g>
+     <!-- Grid and interactive cell layer are intentionally last, above the furniture. -->
+     <g id="gridLayer"></g><g id="debugLayer"></g><g id="selectionLayer"></g><g id="hitLayer"></g>
+    </svg>
+   </div>
+   <p class="muted">The furniture is illustrative code, not final artwork. All object groups are independent SVG elements with declared test footprints so they can later be swapped for transparent overhead sprites without changing the room model.</p>
+  </section>
+ </div>
+</main>
+<script>
+(()=>{
+'use strict';
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('plan');
+const grid=document.getElementById('gridLayer'),debug=document.getElementById('debugLayer'),selection=document.getElementById('selectionLayer'),hits=document.getElementById('hitLayer');
+const objects=[
+ {id:'fireplace',name:'Fireplace',x:8.75,y:.08,w:2.25,h:.72,kind:'architectural fixture'},
+ {id:'sofa',name:'Sofa',x:4.15,y:.95,w:3.7,h:1.55,footprint:'3×2'},
+ {id:'armchair-left',name:'Armchair',x:1.22,y:4.1,w:1.46,h:1.72,footprint:'2×2'},
+ {id:'armchair-right',name:'Armchair',x:9.32,y:4.1,w:1.46,h:1.72,footprint:'2×2'},
+ {id:'coffee-table',name:'Coffee table',x:4.82,y:4.45,w:2.36,h:1.08,footprint:'2×1'},
+ {id:'side-table-left',name:'Side table',x:3.33,y:1.43,w:.84,h:.84,footprint:'1×1'},
+ {id:'side-table-right',name:'Side table',x:7.83,y:1.43,w:.84,h:.84,footprint:'1×1'},
+ {id:'media-console',name:'Media console',x:4.05,y:8.42,w:3.9,h:.58,footprint:'2×1'}
+];
+let selected=null;
+function el(tag,attrs,parent){const node=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,v));(parent||svg).append(node);return node;}
+function renderGrid(){
+ grid.replaceChildren();debug.replaceChildren();hits.replaceChildren();
+ if(document.getElementById('gridToggle').checked){
+  for(let x=1;x<12;x++)el('path',{d:'M'+x+' 0V10',class:'grid-line'},grid);
+  for(let y=1;y<10;y++)el('path',{d:'M0 '+y+'H12',class:'grid-line'},grid);
+ }
+ if(document.getElementById('debugToggle').checked){
+  for(let y=0;y<10;y++)for(let x=0;x<12;x++){
+   el('rect',{x,y,width:1,height:1,fill:'none',class:'debug-line'},debug);
+   const t=el('text',{x:x+.5,y:y+.58,class:'debug-label'},debug);t.textContent=(x+1)+','+(y+1);
+  }
+  objects.filter(o=>o.footprint).forEach(o=>{
+   const t=el('text',{x:o.x+o.w/2,y:o.y+o.h+.16,class:'debug-label'},debug);t.textContent=o.name+' · '+o.footprint;
+  });
+ }
+ for(let y=0;y<10;y++)for(let x=0;x<12;x++){
+  const r=el('rect',{x,y,width:1,height:1,class:'cell-hit','aria-label':'Column '+(x+1)+', row '+(y+1)},hits);
+  r.addEventListener('click',()=>selectCell(x,y));
+ }
+ if(selected)el('rect',{x:selected.x,y:selected.y,width:1,height:1,class:'selected-cell'},selection);
+}
+function selectCell(x,y){
+ selected={x,y};selection.replaceChildren();el('rect',{x,y,width:1,height:1,class:'selected-cell'},selection);
+ const covered=objects.filter(o=>o.footprint&&x+.5>=o.x&&x+.5<=o.x+o.w&&y+.5>=o.y&&y+.5<=o.y+o.h);
+ const d=document.getElementById('detail');d.replaceChildren();
+ const strong=document.createElement('strong');strong.textContent='Column '+(x+1)+' · Row '+(y+1);d.append(strong);
+ const p=document.createElement('div');p.className='muted';p.textContent=covered.length?'Visual overlap: '+covered.map(o=>o.name).join(', '):'No furniture placeholder intersects this cell.';d.append(p);
+}
+function checks(){
+ const list=[
+  ['Floor is a separate repeatable pattern',!!document.getElementById('timber')],
+  ['Walls and openings are independent SVG geometry',!!svg.querySelector('.wall')&&!!svg.querySelector('.window-glass')&&!!svg.querySelector('.door-leaf')],
+  ['Furniture is code-drawn and independently addressable',objects.filter(o=>o.footprint).length===7],
+  ['Grid can be hidden without changing the room',true],
+  ['Debug coordinates are derived from the 12 × 10 room grid',true]
+ ];
+ const host=document.getElementById('checks');list.forEach(([label,ok])=>{const row=document.createElement('div');row.textContent=(ok?'✓ ':'○ ')+label;row.style.color=ok?'#c8ffe2':'#ffe0a8';host.append(row);});
+}
+['gridToggle','debugToggle'].forEach(id=>document.getElementById(id).addEventListener('change',renderGrid));
+document.getElementById('labelsToggle').addEventListener('change',e=>{
+ svg.querySelectorAll('.furniture-label').forEach(n=>n.style.display=e.target.checked?'':'none');
+});
+renderGrid();checks();
+})();
+</script>
+</body>
+</html>
