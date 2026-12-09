@@ -123,3 +123,27 @@ Maintain an inventory with **asset path, asset type, dimensions, transparency, i
 - **New artwork required**
 
 Prioritize missing artwork for the one-room prototype before producing an extensive full-building library.
+
+
+## Three-quarter furniture comparison experiment (December 9, 2026)
+
+Following the initial overhead render review, the user approved testing a stylized three-quarter overhead furniture treatment while retaining the cartoon illustration direction.
+
+A second isolated page has been added:
+- `public/games/deducto/architectural-room-prototype-three-quarter.html`
+- Preview route: `/games/deducto/architectural-room-prototype-three-quarter.html`
+- Original comparison: `/games/deducto/architectural-room-prototype.html`
+
+The second page reuses the same room dimensions, floor pattern, wall/window/door geometry, grid, furniture locations and declared test footprints. It adds a separate darker, slightly offset lower pass to the furniture illustrations and a subtle top-edge highlight to suggest visible front faces and depth. The fireplace and all architectural geometry remain unchanged.
+
+This is a visual experiment, not a final perspective specification. It does not introduce isometric room geometry, change the architectural coordinate system, or modify object occupancy, hit regions, generator inputs or gameplay. The visible depth treatment is deliberately modest so the furniture remains legible against the square architectural grid.
+
+### Review questions
+
+1. Does the furniture read as cartoon-style three-quarter overhead rather than flat overhead or full isometric?
+2. Are front edges and shadows strong enough to create depth without making objects look too heavy?
+3. Do furniture silhouettes remain recognizable and easy to align with grid cells?
+4. Does the unchanged square room architecture still feel coherent with the perspective furniture?
+5. Which object types need custom three-quarter drawings rather than a shared depth treatment?
+
+Do not integrate this treatment into the production renderer until the user has reviewed and approved the visual direction.
