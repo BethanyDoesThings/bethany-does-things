@@ -133,10 +133,10 @@ function draw(){
  node('line',{x1:19.25*C,y1:38.67*C,x2:20.75*C,y2:38.67*C,stroke:'#d0c2a4','stroke-width':.7},svg);
  // Two inward-swinging door leaves across a two-cell opening.
  node('line',{x1:19*C,y1:37*C,x2:21*C,y2:37*C,class:'door','stroke-width':3.5},svg);
- node('line',{x1:19*C,y1:37*C,x2:19*C,y2:35*C,class:'door'},svg);
- node('line',{x1:21*C,y1:37*C,x2:21*C,y2:35*C,class:'door'},svg);
- node('path',{d:'M '+(19*C)+' '+(35*C)+' A '+(1*C)+' '+(1*C)+' 0 0 1 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
- node('path',{d:'M '+(21*C)+' '+(35*C)+' A '+(1*C)+' '+(1*C)+' 0 0 0 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
+ node('line',{x1:19*C,y1:37*C,x2:19*C,y2:36*C,class:'door'},svg);
+ node('line',{x1:21*C,y1:37*C,x2:21*C,y2:36*C,class:'door'},svg);
+ node('path',{d:'M '+(19*C)+' '+(36*C)+' A '+(1*C)+' '+(1*C)+' 0 0 1 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
+ node('path',{d:'M '+(21*C)+' '+(36*C)+' A '+(1*C)+' '+(1*C)+' 0 0 0 '+(20*C)+' '+(37*C),class:'door-leaf'},svg);
  // Secondary service entrance marker.
 
  node('line',{x1:37*C,y1:32*C,x2:39*C,y2:32*C,class:'door'},svg);
