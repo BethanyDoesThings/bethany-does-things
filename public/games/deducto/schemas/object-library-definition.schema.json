@@ -247,17 +247,6 @@
         "handcrafted_generation_enabled": {
           "type": "boolean"
         },
-        "minimum_quantity": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "maximum_quantity": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "duplicates_allowed": {
-          "type": "boolean"
-        },
         "mandatory_for_room_types": {
           "type": "array",
           "uniqueItems": true,
@@ -301,6 +290,81 @@
         },
         "notes": {
           "type": "string"
+        },
+        "quantity_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "single_only",
+                "contextual",
+                "fixed_range"
+              ]
+            },
+            "minimum_quantity": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maximum_quantity": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "fixed_range"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "required": [
+                  "minimum_quantity",
+                  "maximum_quantity"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "single_only",
+                      "contextual"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "minimum_quantity"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "maximum_quantity"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       }
     },
