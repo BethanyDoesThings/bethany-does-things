@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.27  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior and provisional four-direction orientation approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.28  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -405,3 +405,8 @@ The user approved allowing Rugs to overlap furniture, including Sofas, Armchairs
 ### December 9, 2026 — Rug four-direction orientation approved for testing
 
 The user approved testing all four cardinal orientations for Rugs. Rotation is permitted only as a visual transformation that preserves the Rug's 2×2 visual coverage; it does not change the `walkable_overlay` interaction or underlying cell availability. This orientation behavior is provisional and should be revisited if artwork or rendering tests show that rotation is unsuitable. This decision does not establish a Rug quantity rule.
+
+
+### December 9, 2026 — Rug context-dependent quantity approved for testing
+
+The user approved allowing multiple Rugs in a room when its size, layout and design justify them, including separate Rugs defining distinct seating or functional areas. The generator should avoid unnecessary repetition and ensure each Rug contributes meaningfully to the room composition. No fixed numeric maximum is established at this stage; quantity is contextual. This rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
