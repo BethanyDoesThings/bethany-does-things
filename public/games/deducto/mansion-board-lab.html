@@ -124,10 +124,13 @@ function draw(){
  }
  // Grand front entrance: stone landing, shallow exterior steps and double doors.
  // The landing and steps are architectural details outside the playable floor footprint.
- node('rect',{x:17*C,y:37*C,width:6*C,height:2*C,fill:'#b8aa8d',stroke:'#82765f','stroke-width':2},svg);
- node('line',{x1:17*C,y1:38*C,x2:23*C,y2:38*C,stroke:'#8e826b','stroke-width':1.5},svg);
- node('rect',{x:18*C,y:39*C,width:4*C,height:C,fill:'#9d9078',stroke:'#756b59','stroke-width':2},svg);
- node('line',{x1:18*C,y1:39.5*C,x2:22*C,y2:39.5*C,stroke:'#d0c2a4','stroke-width':1.5},svg);
+ node('rect',{x:17.5*C,y:37*C,width:5*C,height:C,fill:'#b8aa8d',stroke:'#82765f','stroke-width':1.2},svg);
+ node('line',{x1:17.5*C,y1:37.65*C,x2:22.5*C,y2:37.65*C,stroke:'#8e826b','stroke-width':1},svg);
+ // Two slim, progressively lower stone treads.
+ node('rect',{x:18*C,y:38*C,width:4*C,height:C*.45,fill:'#a99b80',stroke:'#756b59','stroke-width':1},svg);
+ node('line',{x1:18*C,y1:38.22*C,x2:22*C,y2:38.22*C,stroke:'#d0c2a4','stroke-width':.8},svg);
+ node('rect',{x:18.5*C,y:38.45*C,width:3*C,height:C*.45,fill:'#9d9078',stroke:'#756b59','stroke-width':1},svg);
+ node('line',{x1:18.5*C,y1:38.67*C,x2:21.5*C,y2:38.67*C,stroke:'#d0c2a4','stroke-width':.8},svg);
  // Door threshold and two inward-swinging leaves.
  node('line',{x1:18*C,y1:37*C,x2:22*C,y2:37*C,class:'door','stroke-width':4},svg);
  node('line',{x1:18*C,y1:37*C,x2:18*C,y2:35*C,class:'door'},svg);
