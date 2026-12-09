@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.16  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed wall-placement preference and provisional four-direction orientation, approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.17  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed wall-placement preference, provisional four-direction orientation and context-dependent quantity, approved for testing; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -350,3 +350,8 @@ The user approved positioning a Single Bed against a wall by default. This is a 
 ### December 9, 2026 — Single Bed four-direction orientation approved for testing
 
 The user approved testing all four cardinal orientations for the Single Bed. The generator should prefer positioning the headboard against a wall where the room layout allows, but this is a soft preference rather than a mandatory constraint. The 1×2 logical footprint must transform consistently with the selected orientation; artwork alignment does not redefine cell ownership. This orientation behavior is provisional and should be revisited if generated results are unsatisfactory.
+
+
+### December 9, 2026 — Single Bed context-dependent quantity approved for testing
+
+The user approved allowing multiple Single Beds in a Bedroom when its size, purpose and furnishing context justify them. The generator should avoid unnecessary repetition and consider the intended occupancy of the room. No fixed numeric maximum is established at this stage. This quantity rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
