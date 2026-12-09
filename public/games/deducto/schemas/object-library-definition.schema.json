@@ -31,15 +31,18 @@
     },
     "primary_category": {
       "enum": [
-        "furniture",
+        "seating",
+        "beds_and_sleeping",
+        "tables_and_surfaces",
+        "storage_and_shelving",
         "kitchen_and_dining",
         "bathroom_and_laundry",
-        "household",
-        "decorative",
-        "outdoor_and_garden",
-        "evidence_and_mystery",
-        "spy_and_investigation",
-        "storage"
+        "decorative_objects",
+        "lighting",
+        "appliances",
+        "architectural_features",
+        "outdoor_objects",
+        "mystery_and_evidence_objects"
       ]
     },
     "tags": {
