@@ -312,6 +312,21 @@
             "maximum_quantity": {
               "type": "integer",
               "minimum": 0
+            },
+            "contextual_factors": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "room_type_and_purpose",
+                  "room_dimensions_and_available_floor_space",
+                  "intended_room_occupancy",
+                  "existing_furniture_and_object_composition",
+                  "building_layout_and_board_constraints",
+                  "investigation_theme_and_story_requirements"
+                ]
+              }
             }
           },
           "allOf": [
@@ -360,6 +375,30 @@
                         "maximum_quantity"
                       ]
                     }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "contextual"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "required": [
+                  "contextual_factors"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "contextual_factors"
                   ]
                 }
               }
