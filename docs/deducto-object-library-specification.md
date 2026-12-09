@@ -1,6 +1,6 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.6  
+**Specification version:** 0.1.7  
 **Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants and seven-definition migration pilot approved; migration audit and validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
@@ -222,6 +222,28 @@ Migration should proceed in controlled passes:
 
 No existing icon or asset should be deleted, renamed or overwritten as part of this migration without a separate approval.
 
+## 9. Seven-definition pilot — initial legacy audit
+
+The initial repository audit confirms the following legacy catalogue records and artwork references on `homepage-development`. These are migration references only; they do not constitute approval of final Object Library properties.
+
+| Pilot definition | Legacy ID | Legacy footprint reference | Legacy room reference | Artwork reference | Audit status |
+|---|---|---:|---|---|---|
+| Armchair | `armchair` | 1×1 | `living-room` | `/assets/images/deducto/icon-images/armchair.webp` | Standalone file exists |
+| Sofa | `sofa` | 2×1 | `living-room` | `/assets/images/deducto/icon-images/sofa.webp` | Standalone file exists |
+| Single Bed | `single-bed` | 1×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-single.webp` | Standalone file exists |
+| Double Bed | `double-bed` | 2×2 | `bedroom` | `/assets/images/deducto/icon-images/bed-double.webp` | Standalone file exists |
+| Bookshelf | `bookshelf` | 2×1 | `library` | `/assets/images/deducto/icon-images/bookshelf.webp` | Standalone file exists |
+| Coffee Table | `coffee-table` | 2×1 | `living-room` | `/assets/images/deducto/icon-images/coffee-table.webp` | Standalone file exists |
+| Rug | No legacy object record | Not established | Not established | SVG artwork entry `rug` embedded in `public/games/deducto/assets/icon-library.js` | No standalone rug image or legacy object definition found |
+
+The six standalone files were verified in `public/assets/images/deducto/icon-images/`. The legacy catalogue stores image paths under `/assets/images/deducto/icon-images/`; the repository path therefore begins at `public/assets/images/deducto/icon-images/`.
+
+The legacy footprints and room values are not yet accepted as authoritative Object Library values. They must be checked against the actual game grid, object orientation and room taxonomy. In particular, the existing `library` room reference requires mapping to the current approved room-type identifiers.
+
+The rug SVG is embedded in the legacy icon library's `topDownArt` map. Its use as production artwork, extraction into a standalone file, and artwork metadata remain undecided. Do not extract, replace or overwrite the legacy artwork without approval.
+
+No interaction modes, final categories, allowed location types, room-type allowlists, placement constraints or artwork approvals have been assigned by this audit. Those decisions remain outstanding for each definition.
+
 ## 9. Proposed implementation sequence
 
 1. Review and approve the library's scope and taxonomy.
@@ -236,7 +258,7 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 ## 10. Remaining work and implementation boundary
 
-The seven-definition migration pilot is approved, but its individual definitions, legacy asset mappings, footprints, interaction modes, location eligibility and artwork suitability still require inspection and validation.
+The seven-definition migration pilot is approved. The initial audit confirms six standalone artwork files and identifies embedded legacy SVG artwork for Rug; individual definitions, legacy footprint mappings, interaction modes, location eligibility and artwork suitability still require inspection and validation.
 
 Approval of the pilot does not authorize generator integration or changes to the current placement engine. Object Placement integration remains deferred until the pilot definitions and artwork references have been validated and approved.
 
