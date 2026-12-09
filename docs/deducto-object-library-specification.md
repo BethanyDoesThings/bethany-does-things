@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.19  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.20  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -365,3 +365,8 @@ The user approved using the same initial wall-placement and orientation approach
 ### December 9, 2026 — Double Bed context-dependent quantity approved for testing
 
 The user approved allowing more than one Double Bed in a Bedroom when the room permits it and the wider map, board and investigation theme support that arrangement. Quantity must therefore consider available room space, building/map layout, board constraints and theme, while preserving the room's intended use and furnishing composition. Each bed's complete 2×2 footprint must fit and pass standard placement validation. No fixed numeric maximum is established; the practical limit is contextual. This rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Bookshelf wall-placement preference approved for testing
+
+The user approved positioning Bookshelves against walls by default, with the generator favouring placement along a wall rather than in the middle of a room. Wall placement is a preference, not an absolute requirement; alternatives are permitted when room layout or investigation design makes wall placement unsuitable or impractical. The full 2×1 footprint must fit within an eligible Library or Study and pass standard placement validation. This decision does not establish an orientation set or quantity rule. The preference is provisional for testing and should be revisited if generated results are unsatisfactory.
