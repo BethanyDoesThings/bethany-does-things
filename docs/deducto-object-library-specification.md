@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.0  
-**Status:** Draft for user review — not approved for generator integration  
+**Specification version:** 0.1.1  
+**Status:** Draft for user review — category taxonomy approved; remaining design decisions pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -61,9 +61,9 @@ Proposed lifecycle values:
 
 An object must not become available to random or handcrafted investigation generation until its definition is approved. Existing catalogue IDs should be preserved where practical to avoid unnecessary reference breakage; any rename or merge must be handled as an explicit migration.
 
-## 4. Proposed primary categories
+## 4. Approved primary categories
 
-The initial category proposal is:
+The user approved the following primary categories on December 9, 2026:
 1. `furniture`
 2. `kitchen_and_dining`
 3. `bathroom_and_laundry`
@@ -72,9 +72,9 @@ The initial category proposal is:
 6. `outdoor_and_garden`
 7. `evidence_and_mystery`
 8. `spy_and_investigation`
-9. `storage` (only if the user wants storage separated from furniture/household)
+9. `storage`
 
-This is a proposed normalized taxonomy, not an approved final category list. Existing icon-library categories do not map one-to-one and should be migrated deliberately. Architectural components remain outside these categories.
+This nine-category taxonomy is approved. Storage is a distinct category; items such as bookshelves, cupboards, wardrobes and storage cabinets should be evaluated for this category during migration rather than automatically filed under Furniture or Household. Existing icon-library categories do not map one-to-one and should be migrated deliberately. Architectural components remain outside these categories.
 
 ## 5. Definition record
 
@@ -226,11 +226,16 @@ No existing icon or asset should be deleted, renamed or overwritten as part of t
 
 ## 10. Decisions still requiring user approval
 
-- The primary category taxonomy.
-- Whether storage should be its own primary category.
 - Whether corridors and outdoor areas are eligible locations for all suitable props or require per-object approval.
 - Whether the initial library should support only rectangular footprints, deferring irregular masks.
 - Whether object variants may alter visual appearance only (recommended) or also gameplay properties.
 - Whether the first migration pilot should use the six representative objects listed above.
 
 Until these decisions are approved, this document remains a proposal. It does not authorize generator integration or changes to the current placement engine.
+
+
+## 11. Decision record
+
+### December 9, 2026 — Primary category taxonomy approved
+
+The user approved the nine primary categories listed in Section 4, including **Storage** as its own distinct category. The category taxonomy is now a settled design decision. This approval does not approve individual object assignments or the remaining library schema and placement rules.
