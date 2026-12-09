@@ -1,0 +1,236 @@
+# Deducto — Object Library Specification
+
+**Specification version:** 0.1.0  
+**Status:** Draft for user review — not approved for generator integration  
+**Branch:** `homepage-development`  
+**Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
+**Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
+
+## 1. Purpose
+
+The Object Library is the authoritative catalogue of reusable, placeable objects available to Deducto investigations. It provides a single validated definition for each object type so that Object Placement, Character Placement, investigation generation, rendering, and debugging tools use the same object identity and rules.
+
+The library defines reusable defaults. When an object is placed in a particular investigation, the Object Placement Generator resolves those defaults into the placed-object record defined by the Object Footprint and Cell Interaction Contract.
+
+The library must not decide building geometry, room dimensions, architectural cell classifications, or character row/column rules. Those remain owned by their existing systems.
+
+## 2. Scope and separation
+
+### 2.1 Included: placeable scene objects
+
+The Object Library covers floor-level objects and props that may be placed within eligible rooms, corridors, or outdoor areas. Examples include:
+- Furniture: sofas, armchairs, beds, chairs, tables, desks, bookshelves, wardrobes.
+- Fixtures and appliances: kitchen appliances, bathroom fixtures, laundry equipment.
+- Household objects: lamps, baskets, books, televisions, clocks and similar props.
+- Decorative objects: plants, vases, ornaments and rugs.
+- Outdoor objects: benches, fountains, trees, planters and garden objects.
+- Investigation objects: evidence, clues, hidden objects and mystery props.
+- Spy objects: cameras, listening devices and other investigation equipment.
+
+An object may belong to one primary category and have multiple descriptive tags.
+
+### 2.2 Excluded: architectural components
+
+Doors, windows, walls, archways, structural pillars, banister rails and staircases are architectural components, not ordinary floor props. Their geometry, openings, connections, reserved cells and cross-floor relationships must remain under the Building Layout / architectural systems.
+
+The existing icon catalogue includes several such entries. They must be audited and mapped to their authoritative architectural definitions; they must not be copied into the placeable-object records merely because an illustration exists.
+
+### 2.3 Presentation and gameplay are separate
+
+The Object Library stores logical and visual definitions independently:
+- Logical footprint and interaction mode govern placement and gameplay.
+- Artwork metadata governs the appearance and alignment of the illustration.
+- Artwork pixels, transparency, visual bounds and shadows never determine cell ownership or availability.
+
+The approved room-rendering benchmark and the slightly elevated cartoon furniture illustration direction remain the visual standards. Every object artwork asset must be reviewed for viewpoint and consistency before being marked production-ready.
+
+## 3. Object identity and catalogue organization
+
+Each definition must have:
+- A permanent, unique `object_library_id` (lowercase kebab-case recommended).
+- A human-readable `display_name`.
+- Exactly one `primary_category`.
+- Zero or more `tags`.
+- A `definition_version` for controlled changes.
+- A `lifecycle_status`.
+
+Proposed lifecycle values:
+- `draft`: being defined or reviewed.
+- `approved`: permitted for generator use.
+- `archived`: retained for compatibility/history but unavailable for new placements.
+
+An object must not become available to random or handcrafted investigation generation until its definition is approved. Existing catalogue IDs should be preserved where practical to avoid unnecessary reference breakage; any rename or merge must be handled as an explicit migration.
+
+## 4. Proposed primary categories
+
+The initial category proposal is:
+1. `furniture`
+2. `kitchen_and_dining`
+3. `bathroom_and_laundry`
+4. `household`
+5. `decorative`
+6. `outdoor_and_garden`
+7. `evidence_and_mystery`
+8. `spy_and_investigation`
+9. `storage` (only if the user wants storage separated from furniture/household)
+
+This is a proposed normalized taxonomy, not an approved final category list. Existing icon-library categories do not map one-to-one and should be migrated deliberately. Architectural components remain outside these categories.
+
+## 5. Definition record
+
+Each placeable object definition should contain the following groups.
+
+### 5.1 Identity
+
+- `object_library_id`: permanent unique ID.
+- `display_name`: human-readable name.
+- `description`: optional concise explanation.
+- `primary_category`: one approved category.
+- `tags`: optional searchable descriptors.
+- `definition_version`: version of this definition.
+- `lifecycle_status`: draft, approved or archived.
+
+### 5.2 Placement eligibility
+
+- `allowed_location_types`: eligible location classes such as room, corridor or outdoor area.
+- `allowed_room_types`: explicit room-type allowlist, or a documented wildcard if permitted.
+- `excluded_room_types`: optional exclusions.
+- `placement_domain`: floor-level object or a future explicitly defined special placement domain.
+- `required_clearance`: optional additional clearance cells around the logical footprint, if the object requires them.
+- `placement_group`: optional grouping used for compatibility rules (for example, a multi-part fixture set).
+
+Room suitability must be explicit. A generator must not infer room suitability solely from the object's name or category.
+
+### 5.3 Logical footprint
+
+- `footprint.shape`: `rectangle` or `mask`.
+- `footprint.width` and `footprint.height`: positive integer dimensions.
+- `footprint.cells`: for a mask, the exact occupied local coordinates.
+- `footprint.anchor`: local anchor coordinate used to map the definition to board coordinates.
+- `footprint.allowed_orientations`: explicit allowed rotations/orientations.
+- `footprint.orientation_transform`: documented transform rules for rotating masks and anchors.
+
+The logical footprint is authoritative. For a rectangle, all cells in its width-by-height extent are occupied. For an irregular mask, only the explicitly listed local cells are occupied. The resolved placed-object record must still emit every absolute occupied coordinate.
+
+The initial implementation should support rectangular footprints first. Irregular masks should be enabled only when a concrete object requires them and their transform/validation rules have tests.
+
+### 5.4 Gameplay interaction
+
+- `interaction_mode`: one of the three approved values:
+  - `blocking`
+  - `character_occupiable`
+  - `walkable_overlay`
+- `character_capacity`: maximum number of characters permitted on the object. Current approved rule: 1 for character-occupiable furniture and 0 for all other modes.
+- `interaction_notes`: optional explanation of any special placement behavior.
+
+The existing contract's derived booleans must be calculated from `interaction_mode`, not independently authored in the library:
+- blocking: `is_occupiable=false`, `blocks_placement=true`, `blocks_character_placement=true`.
+- character_occupiable: `is_occupiable=true`, `blocks_placement=true`, `blocks_character_placement=false`.
+- walkable_overlay: all three booleans false.
+
+Do not assign an interaction mode based only on an object's category. Each object definition requires an explicit gameplay decision.
+
+### 5.5 Artwork and rendering
+
+- `artwork.asset_id`: stable reference to the selected artwork asset.
+- `artwork.asset_path`: repository path to the asset.
+- `artwork.format`: approved image format.
+- `artwork.viewpoint`: expected slightly elevated floor-plan viewpoint.
+- `artwork.transparent_background`: whether transparent background is expected.
+- `artwork.canvas_width` and `artwork.canvas_height`: source pixel dimensions.
+- `artwork.render_anchor`: normalized x/y anchor within the artwork canvas.
+- `artwork.default_scale`: default rendering scale, independent of footprint dimensions.
+- `artwork.visual_bounds`: optional normalized visual bounds.
+- `artwork.render_layer`: intended visual layer, such as floor_overlay, furniture or fixture.
+- `artwork.asset_status`: draft, needs_review, approved or unavailable.
+- `artwork.notes`: optional visual review notes.
+
+Artwork approval is independent of gameplay approval. An object may have a valid logical definition while its illustration is still unavailable or awaiting review. The generator must not silently substitute an unrelated icon as production artwork.
+
+### 5.6 Generation and placement constraints
+
+Optional structured constraints may include:
+- Minimum/maximum quantity per room or investigation.
+- Whether duplicates are allowed.
+- Whether the object is mandatory for a room type or building template.
+- Whether it belongs to a set or requires another object.
+- Minimum separation from another object or architectural feature.
+- Whether it may be placed adjacent to a wall.
+- Whether it must align to a wall or room edge.
+- Whether it may be rotated.
+- Whether it may be selected by random generation.
+- Whether it may be selected by handcrafted investigation design.
+
+These fields should be added only where a real generator rule needs them. Free-text notes are not a substitute for machine-readable constraints.
+
+## 6. Object sets and variants
+
+A base object definition may have visual variants (for example, colour/material variants of the same chair) without creating a new gameplay object identity when the footprint and interaction rules are identical.
+
+A variant may override visual fields such as artwork asset, palette, material or display name. It must not silently override logical footprint, room eligibility or interaction mode.
+
+If a variant changes the footprint or gameplay interaction, it must be a separate approved object definition or an explicitly versioned subtype with independent validation.
+
+Multi-part object sets (for example, a table and separately placed chairs) must remain separate objects unless a future composite-object contract is approved. Do not infer that chairs are included in a table's footprint.
+
+## 7. Validation requirements
+
+Object Library validation must verify:
+
+1. IDs are unique and stable.
+2. Required identity fields are present.
+3. Category and lifecycle values are from approved enumerations.
+4. Every approved object has a valid logical footprint.
+5. Footprint dimensions, masks and anchors are valid.
+6. Allowed orientations are supported and transforms preserve the footprint.
+7. Interaction mode is one of the approved three modes.
+8. Character capacity agrees with interaction mode.
+9. Room/location eligibility uses valid identifiers.
+10. Architectural components are not registered as ordinary floor props.
+11. Artwork references resolve when asset status is approved.
+12. Artwork metadata does not redefine logical footprint or interaction.
+13. Random-generation eligibility is false unless the object is approved.
+14. Variant overrides do not contradict base gameplay rules.
+15. Any machine-readable placement constraints are internally consistent.
+
+JSON Schema validates record shape and selected field constraints. Cross-record uniqueness, reference resolution, supported transforms, room suitability and artwork file checks require semantic validation.
+
+## 8. Existing catalogue migration
+
+The existing `public/games/deducto/assets/icon-library.js` contains 111 catalogue entries. It is a legacy icon/illustration catalogue, not yet the authoritative Object Library.
+
+Migration should proceed in controlled passes:
+1. Inventory and preserve all current IDs and asset paths.
+2. Identify architectural components and move their references to the relevant architectural systems.
+3. Map remaining entries to the proposed primary categories.
+4. Verify each logical footprint against the actual object and gameplay use.
+5. Assign interaction modes object by object; do not infer them from names.
+6. Confirm room eligibility.
+7. Review artwork suitability against the approved illustration style and viewpoint.
+8. Mark each definition draft, approved or archived.
+9. Generate the first validated library data file and test it against the schema.
+10. Only then connect Object Placement Generator and rendering tools to the new library.
+
+No existing icon or asset should be deleted, renamed or overwritten as part of this migration without a separate approval.
+
+## 9. Proposed implementation sequence
+
+1. Review and approve the library's scope and taxonomy.
+2. Review and approve the definition fields and footprint model.
+3. Review the interaction-mode assignment process.
+4. Create the authoritative JSON schema and initial library data.
+5. Migrate a small representative set (armchair, sofa, bed, bookshelf, coffee table and rug) as a pilot.
+6. Validate the pilot definitions and artwork references.
+7. Expand the library category by category.
+8. Integrate the approved library with Object Placement and rendering only after validation.
+
+## 10. Decisions still requiring user approval
+
+- The primary category taxonomy.
+- Whether storage should be its own primary category.
+- Whether corridors and outdoor areas are eligible locations for all suitable props or require per-object approval.
+- Whether the initial library should support only rectangular footprints, deferring irregular masks.
+- Whether object variants may alter visual appearance only (recommended) or also gameplay properties.
+- Whether the first migration pilot should use the six representative objects listed above.
+
+Until these decisions are approved, this document remains a proposal. It does not authorize generator integration or changes to the current placement engine.
