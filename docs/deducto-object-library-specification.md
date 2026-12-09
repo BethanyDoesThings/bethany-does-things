@@ -1,6 +1,6 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.7  
+**Specification version:** 0.1.8  
 **Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants and seven-definition migration pilot approved; migration audit and validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
@@ -242,7 +242,7 @@ The legacy footprints and room values are not yet accepted as authoritative Obje
 
 The rug SVG is embedded in the legacy icon library's `topDownArt` map. Its use as production artwork, extraction into a standalone file, and artwork metadata remain undecided. Do not extract, replace or overwrite the legacy artwork without approval.
 
-No interaction modes, final categories, allowed location types, room-type allowlists, placement constraints or artwork approvals have been assigned by this audit. Those decisions remain outstanding for each definition.
+The user approved the following interaction-mode assignments for the seven pilot definitions on December 9, 2026: Armchair, Sofa, Single Bed and Double Bed use `character_occupiable`; Bookshelf and Coffee Table use `blocking`; Rug uses `walkable_overlay`. This approval fixes the interaction mode for each pilot definition. It does not approve final footprints, room-type eligibility, allowed location types, placement constraints or artwork suitability. The rug artwork source remains unresolved.
 
 ## 10. Proposed implementation sequence
 
