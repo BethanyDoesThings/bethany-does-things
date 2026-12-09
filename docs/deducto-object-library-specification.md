@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.22  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.23  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table seating-arrangement placement preference approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -380,3 +380,8 @@ The user approved testing all four cardinal orientations for Bookshelves so they
 ### December 9, 2026 — Bookshelf context-dependent quantity approved for testing
 
 The user approved allowing multiple Bookshelves in a Library or Study when room size, purpose and design justify them. The generator should avoid unnecessary repetition and preserve a considered room composition. No fixed numeric maximum is established at this stage; quantity is contextual. This rule is provisional for testing and does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Coffee Table seating-arrangement placement preference approved for testing
+
+The user approved placing Coffee Tables generally as part of a seating arrangement, with the generator preferring a position near a Sofa or Armchair rather than independently in an otherwise empty area of the room. This is a composition preference and does not override footprint validity, room eligibility, collision checks or other placement constraints. The full 2×1 footprint must fit within an eligible room. This decision does not establish a Coffee Table orientation set or quantity rule. The preference is provisional for testing and should be revisited if generated results are unsatisfactory.
