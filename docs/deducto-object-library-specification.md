@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.32  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity encoding, context-dependent quantity encoding, room-type IDs, artwork review and migration validation pending  
+**Specification version:** 0.1.33  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy schema approved; room-type IDs, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -216,6 +216,19 @@ The current schema must be extended to represent this strength explicitly before
 ### 5.6.2 Machine-readable wall alignment
 
 **Approved December 9, 2026:** Wall alignment is represented by two separate properties: `condition` and `strength`. The condition describes the relationship (`any` or `adjacent`); the strength describes how it is enforced (`none`, `preferred` or `required`). For example, `{ "condition": "adjacent", "strength": "preferred" }` means the object should preferably be placed beside a wall, but another valid placement is allowed. This structure has been added to the Object Library Definition JSON Schema. It replaces the previous flat `wall_alignment` enumeration.
+
+
+### 5.6.3 Machine-readable quantity policy
+
+**Approved December 9, 2026:** Object quantity is represented by `generation.quantity_policy`, with one of three modes:
+
+- `single_only`: at most one instance is permitted in the applicable scope.
+- `contextual`: the permitted quantity is resolved from relevant room and investigation context, including factors already approved for the object such as room size, purpose, furnishing context, intended occupancy, map/board constraints and investigation theme. No fixed numeric range is declared by this mode.
+- `fixed_range`: the definition supplies explicit `minimum_quantity` and `maximum_quantity` values.
+
+The JSON Schema requires both numeric bounds for `fixed_range` and disallows those bounds for `single_only` and `contextual`. Semantic validation must additionally ensure the minimum does not exceed the maximum. This policy replaces the previous flat `minimum_quantity`, `maximum_quantity` and `duplicates_allowed` fields; those fields are no longer part of the schema.
+
+The `single_only` mode describes a hard quantity ceiling of one. It must not be selected merely because a definition has not yet had its repetition rules reviewed. Where approved behavior depends on context, use `contextual` rather than inventing a fixed limit.
 
 ## 6. Object sets and variants
 
@@ -465,3 +478,8 @@ The user approved a three-level preference-strength model for placement conditio
 ### December 9, 2026 — Wall alignment condition/strength schema approved
 
 The user approved representing wall alignment with separate `condition` and `strength` properties. `condition` describes the relationship (`any` or `adjacent`); `strength` uses `none`, `preferred` or `required`. The Object Library Definition JSON Schema was updated to use this structure, replacing the former flat enumeration. This schema change does not authorize generator integration or changes to the current placement engine.
+
+
+### December 9, 2026 — Three-mode quantity policy approved
+
+The user approved three quantity-policy modes: `single_only`, `contextual` and `fixed_range`. `single_only` permits at most one instance in the applicable scope; `contextual` resolves quantity from relevant room and investigation context without declaring a fixed numeric range; `fixed_range` requires explicit minimum and maximum quantities. The Object Library Definition JSON Schema was updated to add `generation.quantity_policy` and remove the previous flat `minimum_quantity`, `maximum_quantity` and `duplicates_allowed` fields. Schema rules require both bounds for `fixed_range` and prohibit them for the other two modes. Semantic validation must also verify that the minimum does not exceed the maximum. This approval does not authorize generator integration or changes to the current placement engine.
