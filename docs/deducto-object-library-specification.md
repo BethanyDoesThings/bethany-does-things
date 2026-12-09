@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.35  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; artwork review and migration validation pending  
+**Specification version:** 0.1.36  
+**Status:** Draft for user review — 12-category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference, provisional four-direction orientation and context-dependent quantity approved for testing; Coffee Table placement, orientation and context-dependent quantity, plus Rug furniture-overlap behavior, provisional four-direction orientation and context-dependent quantity approved for testing; common cardinal-orientation semantics approved; context-dependent quantity policy and six contextual factors approved; artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -63,18 +63,28 @@ An object must not become available to random or handcrafted investigation gener
 
 ## 4. Approved primary categories
 
-The user approved the following primary categories on December 9, 2026:
-1. `furniture`
-2. `kitchen_and_dining`
-3. `bathroom_and_laundry`
-4. `household`
-5. `decorative`
-6. `outdoor_and_garden`
-7. `evidence_and_mystery`
-8. `spy_and_investigation`
-9. `storage`
+The user approved the following **12 primary categories** on December 9, 2026. These replace the previous nine-category taxonomy; they are primary categories, not subcategories.
 
-This nine-category taxonomy is approved. Storage is a distinct category; items such as bookshelves, cupboards, wardrobes and storage cabinets should be evaluated for this category during migration rather than automatically filed under Furniture or Household. Existing icon-library categories do not map one-to-one and should be migrated deliberately. Architectural components remain outside these categories.
+| Category ID | Display name | Typical contents |
+|---|---|---|
+| `seating` | Seating | Armchairs, sofas, chairs, benches and stools |
+| `beds_and_sleeping` | Beds and Sleeping | Single beds, double beds, other beds and sleep-related furnishings |
+| `tables_and_surfaces` | Tables and Surfaces | Coffee tables, dining tables, desks and other freestanding surfaces |
+| `storage_and_shelving` | Storage and Shelving | Bookshelves, cupboards, wardrobes, cabinets and shelving |
+| `kitchen_and_dining` | Kitchen and Dining | Placeable kitchen and dining equipment, utensils and dining props |
+| `bathroom_and_laundry` | Bathroom and Laundry | Placeable bathroom accessories and laundry equipment |
+| `decorative_objects` | Decorative Objects | Rugs, plants, vases, ornaments and decorative props |
+| `lighting` | Lighting | Placeable lamps and lighting objects |
+| `appliances` | Appliances | Placeable household appliances not better classified as kitchen/dining or bathroom/laundry equipment |
+| `architectural_features` | Architectural Features | Future non-structural, placeable architectural details only; this category does not own building geometry or structural components |
+| `outdoor_objects` | Outdoor Objects | Garden furniture, planters, fountains and other eligible outdoor props |
+| `mystery_and_evidence_objects` | Mystery and Evidence Objects | Evidence, clues, hidden objects, mystery props and investigation/spy equipment |
+
+Each definition has exactly one primary category and may also use descriptive tags. Category assignment must follow the object's primary purpose; tags may describe secondary uses.
+
+**Architectural boundary:** The Architectural Features category does not authorize ordinary Object Library definitions for walls, doors, windows, staircases, structural pillars, banister rails or other building components. Those remain owned by the Building Layout / architectural systems. A future non-structural decorative or functional feature may use this category only if it is explicitly defined as a placeable object and passes the relevant placement contract.
+
+Existing icon-library categories do not map one-to-one. Preserve existing IDs and artwork paths, then migrate entries deliberately into the new taxonomy. Do not delete or replace artwork merely to make the catalogue consistent. The former `furniture`, `household`, `decorative`, `outdoor_and_garden`, `evidence_and_mystery`, `spy_and_investigation` and `storage` groupings must be mapped into the new primary categories; they are no longer valid primary-category values.
 
 ## 5. Definition record
 
@@ -298,7 +308,7 @@ The existing `public/games/deducto/assets/icon-library.js` contains 111 catalogu
 Migration should proceed in controlled passes:
 1. Inventory and preserve all current IDs and asset paths.
 2. Identify architectural components and move their references to the relevant architectural systems.
-3. Map remaining entries to the approved primary categories.
+3. Map remaining entries into the approved 12 primary categories, preserving existing IDs and asset paths.
 4. Verify each logical footprint against the actual object and gameplay use.
 5. Assign interaction modes object by object; do not infer them from names.
 6. Set each object's allowed location types and room-type eligibility explicitly.
@@ -351,9 +361,13 @@ Approval of the pilot does not authorize generator integration or changes to the
 
 ## 12. Decision record
 
-### December 9, 2026 — Primary category taxonomy approved
+### December 9, 2026 — Primary category taxonomy approved (superseded)
 
-The user approved the nine primary categories listed in Section 4, including **Storage** as its own distinct category. The category taxonomy is a settled design decision. This approval does not approve individual object assignments or the remaining library schema and placement rules.
+The user initially approved a nine-category taxonomy, including Storage as a distinct category. This taxonomy was subsequently replaced by the 12-category taxonomy below; the former values are retained here only as decision history and are no longer valid primary-category values.
+
+### December 9, 2026 — 12-category primary taxonomy approved
+
+The user approved twelve primary categories: Seating; Beds and Sleeping; Tables and Surfaces; Storage and Shelving; Kitchen and Dining; Bathroom and Laundry; Decorative Objects; Lighting; Appliances; Architectural Features; Outdoor Objects; and Mystery and Evidence Objects. These replace the previous nine primary categories and are not subcategories. Architectural Features is limited to future non-structural placeable features; walls, doors, windows, staircases and other true architectural components remain owned by the Building Layout / architectural systems. Investigation and spy equipment is included in Mystery and Evidence Objects. This approval establishes taxonomy only; individual object assignments still require deliberate migration and validation.
 
 ### December 9, 2026 — Initial footprint standard approved
 
