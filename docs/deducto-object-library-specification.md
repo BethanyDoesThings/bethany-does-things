@@ -1,7 +1,7 @@
 # Deducto — Object Library Specification
 
-**Specification version:** 0.1.20  
-**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
+**Specification version:** 0.1.21  
+**Status:** Draft for user review — category taxonomy, initial footprint standard, per-object location eligibility, visual-only variants, seven-definition migration pilot, all seven pilot footprints, pilot room eligibility, pilot location-type restrictions and context-dependent duplicate/quantity policy approved; Armchair and Sofa placement, provisional orientation and context-dependent quantity rules, plus Single Bed and Double Bed wall-placement preference and provisional four-direction orientation approved for testing; Single Bed context-dependent quantity approved; Double Bed context-dependent quantity and Bookshelf wall-placement preference and provisional four-direction orientation approved for testing; remaining pilot quantity rules, artwork review and migration validation pending; remaining pilot quantity rules, artwork review and migration validation pending  
 **Branch:** `homepage-development`  
 **Related contract:** `docs/deducto-object-footprint-and-cell-interaction-contract.md`  
 **Related schema:** `public/games/deducto/schemas/object-library-definition.schema.json`
@@ -370,3 +370,8 @@ The user approved allowing more than one Double Bed in a Bedroom when the room p
 ### December 9, 2026 — Bookshelf wall-placement preference approved for testing
 
 The user approved positioning Bookshelves against walls by default, with the generator favouring placement along a wall rather than in the middle of a room. Wall placement is a preference, not an absolute requirement; alternatives are permitted when room layout or investigation design makes wall placement unsuitable or impractical. The full 2×1 footprint must fit within an eligible Library or Study and pass standard placement validation. This decision does not establish an orientation set or quantity rule. The preference is provisional for testing and should be revisited if generated results are unsatisfactory.
+
+
+### December 9, 2026 — Bookshelf four-direction orientation approved for testing
+
+The user approved testing all four cardinal orientations for Bookshelves so they can be positioned against any suitable wall. The 2×1 logical footprint must transform consistently with the selected orientation; artwork alignment does not redefine cell ownership. This orientation behavior is provisional and should be revisited if generated results are unsatisfactory. This decision does not establish a Bookshelf quantity rule.
