@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bethanydoesthings.com/schemas/deducto/cell-interaction.schema.json",
+  "title": "Deducto Derived Cell Interaction View",
+  "description": "Derived per-cell interaction state. This view supplements, and never overwrites, authoritative architectural classification and base placement status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cell_id",
+    "floor_id",
+    "row",
+    "column",
+    "architectural_classification",
+    "base_placement_status",
+    "blocking_object_ids",
+    "occupiable_object_ids",
+    "overlay_object_ids",
+    "object_placement_available",
+    "character_placement_available"
+  ],
+  "properties": {
+    "cell_id": {
+      "type": "string",
+      "pattern": "^r[0-9]+c[0-9]+$"
+    },
+    "floor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "row": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "column": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "architectural_classification": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_placement_status": {
+      "type": "string",
+      "enum": [
+        "available",
+        "reserved",
+        "blocked"
+      ]
+    },
+    "blocking_object_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "occupiable_object_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "overlay_object_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "object_placement_available": {
+      "type": "boolean"
+    },
+    "character_placement_available": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "base_placement_status": {
+            "enum": [
+              "reserved",
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "base_placement_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "object_placement_available": {
+            "const": false
+          },
+          "character_placement_available": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blocking_object_ids": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "blocking_object_ids"
+        ]
+      },
+      "then": {
+        "properties": {
+          "object_placement_available": {
+            "const": false
+          },
+          "character_placement_available": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "occupiable_object_ids": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "occupiable_object_ids"
+        ]
+      },
+      "then": {
+        "properties": {
+          "object_placement_available": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}
