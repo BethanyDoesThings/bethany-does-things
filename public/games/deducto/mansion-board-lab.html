@@ -95,8 +95,18 @@ function draw(){
   node('rect',{x:x*C,y:y*C,width:C,height:C,fill:c.color,stroke:'none'},g);
   g.addEventListener('click',()=>selectCell(x,y));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectCell(x,y);}});
  }
- // Grid lines span the entire 40x40 canvas; cells remain defined independently.
- if(document.getElementById('grid-toggle').checked){for(let i=0;i<=N;i++){node('line',{x1:i*C,y1:0,x2:i*C,y2:800,class:'gridline'},svg);node('line',{x1:0,y1:i*C,x2:800,y2:i*C,class:'gridline'},svg);}}
+ // Clip grid lines to playable floor cells only. Empty/non-playable areas remain a clean dark background.
+ if(document.getElementById('grid-toggle').checked){
+  const defs=node('defs',{},svg),clip=node('clipPath',{id:'playable-floor-clip'},defs);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(grid[y][x]){
+   node('rect',{x:x*C,y:y*C,width:C,height:C},clip);
+  }
+  const gridGroup=node('g',{'clip-path':'url(#playable-floor-clip)'},svg);
+  for(let i=0;i<=N;i++){
+   node('line',{x1:i*C,y1:0,x2:i*C,y2:800,class:'gridline'},gridGroup);
+   node('line',{x1:0,y1:i*C,x2:800,y2:i*C,class:'gridline'},gridGroup);
+  }
+ }
  // Thick walls are drawn at every room/corridor boundary, except explicit doorway edges.
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=grid[y][x];if(!a)continue;
   const neighbours=[['T',x,y-1,x,y,'h'],['B',x,y+1,x,y+1,'h'],['L',x-1,y,x,y,'v'],['R',x+1,y,x+1,y,'v']];
