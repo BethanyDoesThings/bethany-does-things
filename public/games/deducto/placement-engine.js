@@ -50,8 +50,22 @@ function create(config){
   const ids=people.map(p=>p.id);if(ids.some(id=>!state.confirmed[id]))return {ok:false,reason:'Confirm every character before final validation.'};
   const roomMap={};ids.forEach(id=>(roomMap[state.confirmed[id].roomId]??=[]).push(id));
   const shared=Object.values(roomMap).filter(a=>a.length>1);
-  const valid=shared.length===1&&shared[0].length===2&&shared[0].includes(config.victimId)&&shared[0].includes(config.culpritId)&&Object.values(roomMap).every(a=>a.length===1||(a.length===2&&a.includes(config.victimId)&&a.includes(config.culpritId)));
-  return {ok:valid,reason:valid?'Room-sharing rule is valid.':'The only shared room must contain the culprit and victim, and no other room may be shared.'};
+  const roomRuleValid=shared.length===1&&shared[0].length===2&&shared[0].includes(config.victimId)&&shared[0].includes(config.culpritId)&&Object.values(roomMap).every(a=>a.length===1||(a.length===2&&a.includes(config.victimId)&&a.includes(config.culpritId)));
+  if(!roomRuleValid)return {ok:false,reason:'The only shared room must contain the culprit and victim, and no other room may be shared.'};
+  const uncovered=[];
+  for(let i=0;i<cells.length;i++){
+   const mark=status(i);
+   if(mark.kind==='confirmed'||mark.kind==='automatic-x'||mark.kind==='manual-x')continue;
+   const objectId=objectCells.get(i),object=objectId&&objects.get(objectId);
+   if(object&&!object.occupiable)continue;
+   const cell=at(i);
+   uncovered.push({index:i,row:cell.row,column:cell.column,roomId:cell.roomId});
+  }
+  if(uncovered.length){
+   const preview=uncovered.slice(0,8).map(c=>'('+c.row+','+c.column+')').join(', ');
+   return {ok:false,reason:uncovered.length+' grid square(s) remain uncovered. Every square must contain a confirmed character, an automatic/manual X, or a non-occupiable object. First uncovered: '+preview+(uncovered.length>8?'…':'')+'.',uncovered};
+  }
+  return {ok:true,reason:'Room-sharing rule and complete board coverage are valid.'};
  }
  function reset(){state.confirmed={};state.possible={};state.manualXs.clear();}
  return Object.freeze({rows,cols,cells,people,objects,state,objectCells,overlayCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,validateFinal,reset});
