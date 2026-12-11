@@ -4,27 +4,28 @@ function create(config){
  const rows=config.rows,cols=config.columns,cells=config.cells,people=config.people;
  const objects=new Map(),state={confirmed:{},possible:{},manualXs:new Set()};
  const key=(r,c)=>r+','+c, at=i=>cells[i]||null;
- const objectCells=new Map();
+ const objectCells=new Map(),overlayCells=new Map();
  function footprintCells(obj){const out=[];for(let y=0;y<obj.height;y++)for(let x=0;x<obj.width;x++){const r=obj.row+y,c=obj.column+x;if(r<0||c<0||r>=rows||c>=cols)return null;const i=r*cols+c;if(cells[i]?.roomId!==obj.roomId)return null;out.push(i)}return out;}
  function placeObject(spec){
   const obj={...spec,rotation:spec.rotation||0};
   if(!obj.id||objects.has(obj.id))return {ok:false,reason:'Object ID must be unique.'};
   const indices=footprintCells(obj);if(!indices)return {ok:false,reason:'The complete footprint must fit inside one room.'};
-  if(indices.some(i=>objectCells.has(i)))return {ok:false,reason:'Object footprint overlaps another object.'};
-  obj.cells=indices;objects.set(obj.id,obj);indices.forEach(i=>objectCells.set(i,obj.id));return {ok:true,object:obj};
+  const occupied=obj.walkableOverlay?overlayCells:objectCells;
+  if(indices.some(i=>objectCells.has(i)||occupied.has(i)))return {ok:false,reason:'Object footprint overlaps another object.'};
+  obj.cells=indices;objects.set(obj.id,obj);indices.forEach(i=>occupied.set(i,obj.id));return {ok:true,object:obj};
  }
  function removeObject(id){
   const obj=objects.get(id);if(!obj)return {ok:false,reason:'Object not found.'};
-  obj.cells.forEach(i=>objectCells.delete(i));objects.delete(id);return {ok:true};
+  obj.cells.forEach(i=>(obj.walkableOverlay?overlayCells:objectCells).delete(i));objects.delete(id);return {ok:true};
  }
  function rotateObject(id){
   const obj=objects.get(id);if(!obj)return {ok:false,reason:'Object not found.'};
   if(!obj.rotatable)return {ok:false,reason:'This object is fixed and cannot rotate.'};
-  const old=obj.cells.slice(),oldWidth=obj.width,oldHeight=obj.height,oldRotation=obj.rotation;old.forEach(i=>objectCells.delete(i));
+  const occupied=obj.walkableOverlay?overlayCells:objectCells;const old=obj.cells.slice(),oldWidth=obj.width,oldHeight=obj.height,oldRotation=obj.rotation;old.forEach(i=>occupied.delete(i));
   obj.width=oldHeight;obj.height=oldWidth;obj.rotation=(oldRotation+90)%180;
   const next=footprintCells(obj);
-  if(!next||next.some(i=>objectCells.has(i))){obj.width=oldWidth;obj.height=oldHeight;obj.rotation=oldRotation;old.forEach(i=>objectCells.set(i,id));obj.cells=old;return {ok:false,reason:'The rotated footprint does not fit in this room.'};}
-  obj.cells=next;next.forEach(i=>objectCells.set(i,id));return {ok:true,object:obj};
+  if(!next||next.some(i=>objectCells.has(i)||occupied.has(i))){obj.width=oldWidth;obj.height=oldHeight;obj.rotation=oldRotation;old.forEach(i=>occupied.set(i,id));obj.cells=old;return {ok:false,reason:'The rotated footprint does not fit in this room.'};}
+  obj.cells=next;next.forEach(i=>occupied.set(i,id));return {ok:true,object:obj};
  }
  function occupantAt(i,except){return Object.entries(state.confirmed).find(([id,p])=>id!==except&&p.index===i);}
  function roomOccupants(room,except){return Object.entries(state.confirmed).filter(([id,p])=>id!==except&&p.roomId===room);}
@@ -53,7 +54,7 @@ function create(config){
   return {ok:valid,reason:valid?'Room-sharing rule is valid.':'The only shared room must contain the culprit and victim, and no other room may be shared.'};
  }
  function reset(){state.confirmed={};state.possible={};state.manualXs.clear();}
- return Object.freeze({rows,cols,cells,people,objects,state,objectCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,validateFinal,reset});
+ return Object.freeze({rows,cols,cells,people,objects,state,objectCells,overlayCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,validateFinal,reset});
 }
 root.DeductoPlacementEngine=Object.freeze({create,version:'0.1.0'});
 })(window);
