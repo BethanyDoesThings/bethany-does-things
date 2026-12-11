@@ -154,6 +154,17 @@ function buildPuzzle(randomize=false){
      if(rr>=8||cc>=8||cells[index]?.roomId!==d.roomId||reserved.has(index))valid=false;
      indices.push(index);
     }
+    if(valid&&d.id==='bookshelf'){
+     let touchesWall=false;
+     for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++){
+      const rr=r+y,cc=col+x;
+      if(rr===0||cells[(rr-1)*8+cc]?.roomId!==d.roomId)touchesWall=true;
+      if(rr===7||cells[(rr+1)*8+cc]?.roomId!==d.roomId)touchesWall=true;
+      if(cc===0||cells[rr*8+cc-1]?.roomId!==d.roomId)touchesWall=true;
+      if(cc===7||cells[rr*8+cc+1]?.roomId!==d.roomId)touchesWall=true;
+     }
+     if(!touchesWall)valid=false;
+    }
     if(valid)candidates.push({row:r,column:col});
    }
    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
@@ -164,12 +175,11 @@ function buildPuzzle(randomize=false){
   const result=engine.placeObject(spec);
   objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??0,cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
- fillStartingSceneProps(false);
- addRugOverlays();
  instantWinnerSolution=buildInstantWinnerSolution();
  if(!instantWinnerSolution)throw new Error('The pilot fixture could not produce a valid six-character solution around the furniture footprints.');
- // Populate every non-solution square before play begins; preserve all six hidden character positions.
- fillCoverageCells();
+ // Keep this lab isolated to the approved six furniture objects and two rug overlays.
+ // Generic scene props and coverage fillers belong in the full placement generator, not this artwork pilot.
+ addRugOverlays();
 }
 function capturePuzzleLayout(){
  puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
