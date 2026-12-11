@@ -164,10 +164,10 @@ function buildPuzzle(randomize=false){
   const result=engine.placeObject(spec);
   objectMeta[d.id]={...spec,...(result.object||{}),artRotation:d.artRotation??0,cells:result.object?.cells||[],image:meta.image,valid:result.ok};
  });
+ fillStartingSceneProps(false);
  addRugOverlays();
  instantWinnerSolution=buildInstantWinnerSolution();
  if(!instantWinnerSolution)throw new Error('The pilot fixture could not produce a valid six-character solution around the furniture footprints.');
- fillStartingSceneProps(false);
  // Populate every non-solution square before play begins; preserve all six hidden character positions.
  fillCoverageCells();
 }
