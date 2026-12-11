@@ -1516,8 +1516,8 @@
       "mystery",
       "any"
     ],
-    "image": "/assets/images/deducto/icon-images/rug-w2e.png",
-    "imageFile": "rug-w2e.png"
+    "image": "/assets/images/deducto/icon-images/rug-w2e.webp",
+    "imageFile": "rug-w2e.webp"
   },
   {
     "id": "safe",
