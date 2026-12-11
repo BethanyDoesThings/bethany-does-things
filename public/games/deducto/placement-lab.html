@@ -142,8 +142,8 @@ function buildPuzzle(randomize=false){
   cells.forEach((cell,i)=>{if(i===index||cell.row===solutionCell.row||cell.column===solutionCell.column)reserved.add(i)});
  });
  definitions.forEach(d=>{
-  const sourceId=d.sourceId||d.id,meta=icon(d.iconId||(d.id==='bookcase'?'bookshelf':d.id))||{},size=dims(sourceId,d.base);
-  const occupiable=Object.prototype.hasOwnProperty.call(occupancy,sourceId)?!!occupancy[sourceId]:d.defaultOccupy;
+  const sourceId=d.sourceId||d.id,meta=icon(d.iconId||(d.id==='bookcase'?'bookshelf':d.id))||{},[baseWidth,baseHeight]=String(d.base||meta.footprint||'1x1').split('x').map(Number),size={width:baseWidth||1,height:baseHeight||1};
+  const occupiable=!!d.defaultOccupy;
   let row=d.row,column=d.column;
   if(randomize){
    const candidates=[];
