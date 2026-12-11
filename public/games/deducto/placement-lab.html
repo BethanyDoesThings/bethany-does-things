@@ -178,8 +178,11 @@ function buildPuzzle(randomize=false){
  instantWinnerSolution=buildInstantWinnerSolution();
  if(!instantWinnerSolution)throw new Error('The pilot fixture could not produce a valid six-character solution around the furniture footprints.');
  // Keep this lab isolated to the approved six furniture objects and two rug overlays.
- // Generic scene props and coverage fillers belong in the full placement generator, not this artwork pilot.
+ // Fill every remaining non-solution square with a room-eligible, non-occupiable object.
+ // Character rows and columns are deliberately left open; confirming the solution creates their automatic X marks.
  addRugOverlays();
+ const coverage=fillCoverageCells();
+ if(coverage.remaining>0)console.warn('Placement pilot has uncovered cells:',coverage.remaining);
 }
 function capturePuzzleLayout(){
  puzzleLayoutSnapshot=Object.values(objectMeta).map(obj=>({...obj,cells:[...(obj.cells||[])]}));
