@@ -56,19 +56,20 @@ function buildInstantWinnerSolution(){
 }
 function generateRoomLayout(){
  const specs=[
-  {id:'room-1',name:'Lounge',roomType:'living-room',r0:0,r1:5,c0:0,c1:3,color:'#f0d2bd',gridLine:'#cba991'},
-  {id:'room-2',name:'Bedroom',roomType:'bedroom',r0:0,r1:5,c0:4,c1:7,color:'#d9dfc3',gridLine:'#b3bd96'},
-  {id:'room-3',name:'Library',roomType:'library',r0:0,r1:5,c0:8,c1:11,color:'#ead9b8',gridLine:'#c5b28e'},
-  {id:'room-4',name:'Study',roomType:'study',r0:6,r1:11,c0:0,c1:3,color:'#cbdfee',gridLine:'#a4bfd4'},
-  {id:'room-5',name:'Kitchen',roomType:'kitchen',r0:6,r1:11,c0:4,c1:7,color:'#dcd4f1',gridLine:'#b8add8'},
-  {id:'room-6',name:'Garden',roomType:'garden',r0:6,r1:11,c0:8,c1:11,color:'#c9e3d2',gridLine:'#a5c6b1'}
+  // Deliberately varied rectangular footprints; together these six rooms tile the full 12 × 12 board.
+  {id:'room-1',name:'Lounge',roomType:'living-room',r0:0,r1:4,c0:0,c1:2,color:'#f0d2bd',gridLine:'#cba991'},
+  {id:'room-2',name:'Bedroom',roomType:'bedroom',r0:0,r1:4,c0:3,c1:7,color:'#d9dfc3',gridLine:'#b3bd96'},
+  {id:'room-3',name:'Library',roomType:'library',r0:0,r1:4,c0:8,c1:11,color:'#ead9b8',gridLine:'#c5b28e'},
+  {id:'room-4',name:'Study',roomType:'study',r0:5,r1:11,c0:0,c1:4,color:'#cbdfee',gridLine:'#a4bfd4'},
+  {id:'room-5',name:'Kitchen',roomType:'kitchen',r0:5,r1:11,c0:5,c1:8,color:'#dcd4f1',gridLine:'#b8add8'},
+  {id:'room-6',name:'Garden',roomType:'garden',r0:5,r1:11,c0:9,c1:11,color:'#c9e3d2',gridLine:'#a5c6b1'}
  ];
  const rooms=specs.map(({id,name,roomType,r0,r1,c0,c1,color,gridLine})=>({id,name,roomType,color,gridLine,area:(r1-r0+1)*(c1-c0+1)}));
  cells=[];roomNames={};Object.keys(ROOM_TYPE_BY_ID).forEach(key=>delete ROOM_TYPE_BY_ID[key]);
  for(const room of specs){roomNames[room.id]=room.name;ROOM_TYPE_BY_ID[room.id]=room.roomType;for(let r=room.r0;r<=room.r1;r++)for(let c=room.c0;c<=room.c1;c++)cells.push({row:r,column:c,roomId:room.id,roomName:room.name,roomType:room.roomType,roomColor:room.color,gridLine:room.gridLine,floor:0});}
  cells.sort((a,b)=>a.row-b.row||a.column-b.column);
  instantWinnerSolution=[];
- return {rows:BOARD_SIZE,columns:BOARD_SIZE,seed:'placement-pilot-12x12-v1',rooms,cells,roomCount:rooms.length};
+ return {rows:BOARD_SIZE,columns:BOARD_SIZE,seed:'placement-pilot-12x12-varied-rooms-v1',rooms,cells,roomCount:rooms.length};
 }
 const settings=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').objects||{}}catch{return {}}})();
 const occupancy=settings.associateOccupancy||{};
