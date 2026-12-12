@@ -6,16 +6,16 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#56316f 0,transparent 35%),var(--bg);color:#fff;font:15px/1.45 system-ui,sans-serif}
 header{padding:16px 3vw;background:#08070b;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.06em}main{width:min(1450px,96vw);margin:22px auto}.intro{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.intro h1{margin:0}.muted{color:var(--muted);font-size:12px}
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:16px}.panel{padding:16px;border:1px solid var(--line);border-radius:15px;background:#21152fee;min-width:0}.panel h2{margin:0 0 10px;font-size:18px}.board-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}.board-heading h2{margin:0}.board-actions{display:flex;gap:7px;flex-wrap:wrap}.board-actions button{border:1px solid #a56bbd;background:#3b284c;color:#fff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer}.board-actions button:hover{filter:brightness(1.12)}.board-actions .instant-winner{border-color:#ffe49a;background:#f4c95d;color:#24152f}.board-actions .new-puzzle{border-color:#65d6a2;background:#285d4b}.board-actions .reset-puzzle{background:#332343}
-.board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;background:#100a19;padding:3px;border:2px solid #08050e;max-width:760px;margin:auto}
+.board{position:relative;display:grid;grid-template-columns:repeat(var(--board-size,12),minmax(0,1fr));gap:0;background:#100a19;padding:3px;border:2px solid #08050e;max-width:760px;margin:auto}
 .cell{position:relative;aspect-ratio:1;min-width:0;border:0;box-shadow:inset -1px 0 0 var(--grid-line,#b7a98d),inset 0 -1px 0 var(--grid-line,#b7a98d);background:#e8d6b6;color:#24152f;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-weight:900}
 .cell[data-room="study"]{background:#d9d1f1;--grid-line:#b8add8}.cell[data-room="garden"]{background:#c7e1d0;--grid-line:#a4c6b0}.cell[data-room="hall"]{background:#d7d0b7;--grid-line:#b6ae94}.cell[data-room="library"]{--grid-line:#bca98a}.cell[data-room="dining"]{--grid-line:#bca98a}.cell[data-room="conservatory"]{--grid-line:#bca98a}.cell.room-top{border-top:4px solid #24152f}.cell.room-left{border-left:4px solid #24152f}
-.cell.object{outline:none}.object-overlay{position:absolute;z-index:3;inset:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:0;pointer-events:none}.grid-lines-overlay{position:absolute;z-index:4;inset:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));pointer-events:none}.grid-line-cell{border-right:1px solid #8e806a;border-bottom:1px solid #8e806a;box-sizing:border-box}.object-art{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;margin:9px;pointer-events:none;box-sizing:border-box}.object-art img{width:100%;height:100%;object-fit:contain;pointer-events:none}.object-art img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;}.object-art.single-bed-art img{width:140%;height:190%;max-width:none;max-height:none;}.cell.blocked{background:#746b79;cursor:not-allowed}.cell img{width:85%;height:85%;object-fit:contain;pointer-events:none}.cell .possible-stack{display:flex;align-items:center;justify-content:center;width:100%;height:100%;pointer-events:none}.cell .possible-stack img{width:62%;height:82%;object-fit:contain;margin:0 -12%;opacity:.42;filter:grayscale(.12)}.cell .small{position:absolute;top:2px;font-size:9px;line-height:1.1;max-width:calc(100% - 5px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.cell .small.label-left{left:3px;text-align:left}.cell .small.label-right{right:3px;text-align:right}.cell.confirmed{outline:3px solid #258c63;outline-offset:-4px}.cell.possible{outline:2px dashed #a447c6;outline-offset:-4px}.mark{position:relative;z-index:5;font-size:26px;font-weight:1000;text-shadow:0 1px 2px rgba(255,255,255,.85),0 -1px 2px rgba(255,255,255,.65);pointer-events:none}.auto{color:#b21e36}.manual{color:#111;font-size:clamp(38px,6vw,58px);line-height:1;opacity:.42;text-shadow:none}
+.cell.object{outline:none}.object-overlay{position:absolute;z-index:3;inset:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(var(--board-size,12),minmax(0,1fr));gap:0;pointer-events:none}.grid-lines-overlay{position:absolute;z-index:4;inset:5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));pointer-events:none}.grid-line-cell{border-right:1px solid #8e806a;border-bottom:1px solid #8e806a;box-sizing:border-box}.object-art{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;margin:9px;pointer-events:none;box-sizing:border-box}.object-art img{width:100%;height:100%;object-fit:contain;pointer-events:none}.object-art img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;}.object-art.single-bed-art img{width:140%;height:190%;max-width:none;max-height:none;}.cell.blocked{background:#746b79;cursor:not-allowed}.cell img{width:85%;height:85%;object-fit:contain;pointer-events:none}.cell .possible-stack{display:flex;align-items:center;justify-content:center;width:100%;height:100%;pointer-events:none}.cell .possible-stack img{width:62%;height:82%;object-fit:contain;margin:0 -12%;opacity:.42;filter:grayscale(.12)}.cell .small{position:absolute;top:2px;font-size:9px;line-height:1.1;max-width:calc(100% - 5px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.cell .small.label-left{left:3px;text-align:left}.cell .small.label-right{right:3px;text-align:right}.cell.confirmed{outline:3px solid #258c63;outline-offset:-4px}.cell.possible{outline:2px dashed #a447c6;outline-offset:-4px}.mark{position:relative;z-index:5;font-size:26px;font-weight:1000;text-shadow:0 1px 2px rgba(255,255,255,.85),0 -1px 2px rgba(255,255,255,.65);pointer-events:none}.auto{color:#b21e36}.manual{color:#111;font-size:clamp(38px,6vw,58px);line-height:1;opacity:.42;text-shadow:none}
 .side{display:grid;gap:12px;align-content:start}.list{display:grid;gap:7px}.person,.obj{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #604574;border-radius:10px;background:#2a1c39}.person img{width:42px;height:48px;object-fit:contain}.person button,.obj button,.actions button{margin-left:auto;border:1px solid #a56bbd;background:#3b284c;color:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-weight:800}.person.active{border-color:var(--pink)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.actions button{margin:0;background:#8a42b4}.actions .secondary{background:#332343}.status{margin-top:10px;padding:10px;border:1px solid #65487a;border-radius:9px;min-height:44px}.settings{display:grid;gap:7px}.settings label{font-size:13px}.obj img{width:38px;height:38px;object-fit:contain}.obj small{display:block;color:var(--muted)}.key{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}}
 </style></head><body>
 <header>BETHANY DOES THINGS · DEDUCTO DEVELOPMENT</header><main>
 <div class="intro"><div><h1>Placement Mechanics Lab</h1><div class="muted">Pilot · Six furniture types, two rug orientations, footprints and walkable overlays</div></div><span class="muted">DEVELOPMENT ONLY · DETERMINISTIC ARTWORK PILOT</span></div>
-<div class="layout"><section class="panel"><div class="board-heading"><h2>Test Board · 8 × 8</h2><div class="board-actions"><button id="newPuzzle" class="new-puzzle" type="button">New Puzzle</button><button id="resetPuzzle" class="reset-puzzle" type="button">Reset Puzzle</button><button id="instantWinner" class="instant-winner" type="button">Instant Winner</button></div></div><div id="board" class="board"></div><div class="key"><span>Furniture cells are tinted purple</span><span>Green outline = confirmed</span><span>Dashed outline = possible</span><span>Red × = automatic exclusion</span></div></section>
+<div class="layout"><section class="panel"><div class="board-heading"><h2 id="boardTitle">Test Board · 12 × 12</h2><div class="board-actions"><button id="newPuzzle" class="new-puzzle" type="button">New Puzzle</button><button id="resetPuzzle" class="reset-puzzle" type="button">Reset Puzzle</button><button id="instantWinner" class="instant-winner" type="button">Instant Winner</button></div></div><div id="board" class="board"></div><div class="key"><span>Furniture cells are tinted purple</span><span>Green outline = confirmed</span><span>Dashed outline = possible</span><span>Red × = automatic exclusion</span></div></section>
 <aside class="side">
 <section class="panel"><h2>Characters</h2><div id="people" class="list"></div></section>
 <section class="panel"><h2>Furniture & scene objects</h2><div id="objects" class="list"></div><div class="muted">Object settings are loaded from the existing Preparation Lab rules when available. The test fixture displays representative furniture footprints.</div></section>
@@ -23,6 +23,8 @@ header{padding:16px 3vw;background:#08070b;border-bottom:1px solid var(--line);f
 </aside></div></main>
 <script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/icon-library.js?v=1.0.0"></script><script src="/games/deducto/placement-engine.js?v=0.1.1"></script><script src="/games/deducto/room-generator.js?v=1.0.0"></script>
 <script>
+const BOARD_SIZE=12;
+document.documentElement.style.setProperty('--board-size',BOARD_SIZE);
 const people=[
 {id:'poppy',name:'Professor Poppy Wren',spriteId:null},
 {id:'security',name:'Security Specialist',spriteId:null},
@@ -54,19 +56,19 @@ function buildInstantWinnerSolution(){
 }
 function generateRoomLayout(){
  const specs=[
-  {id:'room-1',name:'Lounge',roomType:'living-room',r0:0,r1:2,c0:0,c1:3,color:'#f0d2bd',gridLine:'#cba991'},
-  {id:'room-2',name:'Bedroom',roomType:'bedroom',r0:0,r1:2,c0:4,c1:7,color:'#d9dfc3',gridLine:'#b3bd96'},
-  {id:'room-3',name:'Library',roomType:'library',r0:3,r1:5,c0:0,c1:3,color:'#ead9b8',gridLine:'#c5b28e'},
-  {id:'room-4',name:'Study',roomType:'study',r0:3,r1:5,c0:4,c1:7,color:'#cbdfee',gridLine:'#a4bfd4'},
-  {id:'room-5',name:'Kitchen',roomType:'kitchen',r0:6,r1:7,c0:0,c1:3,color:'#dcd4f1',gridLine:'#b8add8'},
-  {id:'room-6',name:'Garden',roomType:'garden',r0:6,r1:7,c0:4,c1:7,color:'#c9e3d2',gridLine:'#a5c6b1'}
+  {id:'room-1',name:'Lounge',roomType:'living-room',r0:0,r1:5,c0:0,c1:3,color:'#f0d2bd',gridLine:'#cba991'},
+  {id:'room-2',name:'Bedroom',roomType:'bedroom',r0:0,r1:5,c0:4,c1:7,color:'#d9dfc3',gridLine:'#b3bd96'},
+  {id:'room-3',name:'Library',roomType:'library',r0:0,r1:5,c0:8,c1:11,color:'#ead9b8',gridLine:'#c5b28e'},
+  {id:'room-4',name:'Study',roomType:'study',r0:6,r1:11,c0:0,c1:3,color:'#cbdfee',gridLine:'#a4bfd4'},
+  {id:'room-5',name:'Kitchen',roomType:'kitchen',r0:6,r1:11,c0:4,c1:7,color:'#dcd4f1',gridLine:'#b8add8'},
+  {id:'room-6',name:'Garden',roomType:'garden',r0:6,r1:11,c0:8,c1:11,color:'#c9e3d2',gridLine:'#a5c6b1'}
  ];
  const rooms=specs.map(({id,name,roomType,r0,r1,c0,c1,color,gridLine})=>({id,name,roomType,color,gridLine,area:(r1-r0+1)*(c1-c0+1)}));
  cells=[];roomNames={};Object.keys(ROOM_TYPE_BY_ID).forEach(key=>delete ROOM_TYPE_BY_ID[key]);
  for(const room of specs){roomNames[room.id]=room.name;ROOM_TYPE_BY_ID[room.id]=room.roomType;for(let r=room.r0;r<=room.r1;r++)for(let c=room.c0;c<=room.c1;c++)cells.push({row:r,column:c,roomId:room.id,roomName:room.name,roomType:room.roomType,roomColor:room.color,gridLine:room.gridLine,floor:0});}
  cells.sort((a,b)=>a.row-b.row||a.column-b.column);
  instantWinnerSolution=[];
- return {rows:8,columns:8,seed:'placement-pilot-v1',rooms,cells,roomCount:rooms.length};
+ return {rows:BOARD_SIZE,columns:BOARD_SIZE,seed:'placement-pilot-12x12-v1',rooms,cells,roomCount:rooms.length};
 }
 const settings=(()=>{try{return JSON.parse(localStorage.getItem('mysteryGridRules')||'{}').objects||{}}catch{return {}}})();
 const occupancy=settings.associateOccupancy||{};
@@ -127,7 +129,7 @@ function randomDefinitions(){
   for(const item of pool){
    if(added>=count)break;
    const [w,h]=String(settings.footprints?.[item.id]||item.footprint||'1x1').split('x').map(Number);
-   const canFit=indices.some(index=>{const row=Math.floor(index/8),col=index%8;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const rr=row+y,cc=col+x;if(rr>=8||cc>=8||cells[rr*8+cc]?.roomId!==roomId)return false;}return true;});
+   const canFit=indices.some(index=>{const row=Math.floor(index/BOARD_SIZE),col=index%BOARD_SIZE;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const rr=row+y,cc=col+x;if(rr>=BOARD_SIZE||cc>=BOARD_SIZE||cells[rr*BOARD_SIZE+cc]?.roomId!==roomId)return false;}return true;});
    if(!canFit)continue;
    added++;usedGlobal.add(item.id);
    chosen.push({id:'object-'+roomId+'-'+item.id,label:item.name,sourceId:item.id,iconId:item.id,base:item.footprint||'1x1',row:0,column:0,roomId,rotatable:!!item.rotatable,defaultOccupy:itemCanBeOccupied(item)});
@@ -137,7 +139,7 @@ function randomDefinitions(){
 }
 function buildPuzzle(randomize=false){
  definitions=defaultDefinitions;
- engine=DeductoPlacementEngine.create({rows:8,columns:8,cells,people,victimId:'chef',culpritId:'security'});
+ engine=DeductoPlacementEngine.create({rows:BOARD_SIZE,columns:BOARD_SIZE,cells,people,victimId:'chef',culpritId:'security'});
  objectMeta={};
  // Reserve each character's solution cell AND its complete row/column exclusion lines.
  // Those cells become the fictional automatic-X marks during play, so objects must never occupy them.
@@ -153,28 +155,28 @@ function buildPuzzle(randomize=false){
   let row=d.row,column=d.column;
   if(randomize){
    const candidates=[];
-   for(let r=0;r<8;r++)for(let col=0;col<8;col++){
+   for(let r=0;r<BOARD_SIZE;r++)for(let col=0;col<BOARD_SIZE;col++){
     const indices=[];let valid=true;
     for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++){
-     const rr=r+y,cc=col+x,index=rr*8+cc;
-     if(rr>=8||cc>=8||cells[index]?.roomId!==d.roomId||reserved.has(index))valid=false;
+     const rr=r+y,cc=col+x,index=rr*BOARD_SIZE+cc;
+     if(rr>=BOARD_SIZE||cc>=BOARD_SIZE||cells[index]?.roomId!==d.roomId||reserved.has(index))valid=false;
      indices.push(index);
     }
     if(valid&&d.id==='bookshelf'){
      let touchesWall=false;
      for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++){
       const rr=r+y,cc=col+x;
-      if(rr===0||cells[(rr-1)*8+cc]?.roomId!==d.roomId)touchesWall=true;
-      if(rr===7||cells[(rr+1)*8+cc]?.roomId!==d.roomId)touchesWall=true;
-      if(cc===0||cells[rr*8+cc-1]?.roomId!==d.roomId)touchesWall=true;
-      if(cc===7||cells[rr*8+cc+1]?.roomId!==d.roomId)touchesWall=true;
+      if(rr===0||cells[(rr-1)*BOARD_SIZE+cc]?.roomId!==d.roomId)touchesWall=true;
+      if(rr===BOARD_SIZE-1||cells[(rr+1)*BOARD_SIZE+cc]?.roomId!==d.roomId)touchesWall=true;
+      if(cc===0||cells[rr*BOARD_SIZE+cc-1]?.roomId!==d.roomId)touchesWall=true;
+      if(cc===BOARD_SIZE-1||cells[rr*BOARD_SIZE+cc+1]?.roomId!==d.roomId)touchesWall=true;
      }
      if(!touchesWall)valid=false;
     }
     if(valid)candidates.push({row:r,column:col});
    }
    for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
-   const chosen=candidates.find(p=>{for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++)if(engine.objectCells.has((p.row+y)*8+p.column+x))return false;return true;});
+   const chosen=candidates.find(p=>{for(let y=0;y<size.height;y++)for(let x=0;x<size.width;x++)if(engine.objectCells.has((p.row+y)*BOARD_SIZE+p.column+x))return false;return true;});
    if(chosen){row=chosen.row;column=chosen.column;}else{return;}
   }
   const spec={...d,row,column,...size,rotation:0,occupiable,rotatable:meta.rotatable??d.rotatable};
@@ -217,15 +219,15 @@ function renderBoard(){const host=$('#board');host.innerHTML='';
  roomGroups.forEach((indices,roomId)=>{
   const available=indices.filter(i=>!engine.objectCells.has(i));
   const candidates=available.length?available:indices;
-  const outsideDistance=i=>{const r=Math.floor(i/8),col=i%8;return Math.min(r,7-r,col,7-col)};
+  const outsideDistance=i=>{const r=Math.floor(i/BOARD_SIZE),col=i%BOARD_SIZE;return Math.min(r,BOARD_SIZE-1-r,col,BOARD_SIZE-1-col)};
   const chosen=[...candidates].sort((a,b)=>{
    const da=outsideDistance(a),db=outsideDistance(b);if(da!==db)return da-db;
-   const ra=Math.floor(a/8),rb=Math.floor(b/8);if(ra!==rb)return ra-rb;
-   return (a%8)-(b%8);
+   const ra=Math.floor(a/BOARD_SIZE),rb=Math.floor(b/BOARD_SIZE);if(ra!==rb)return ra-rb;
+   return (a%BOARD_SIZE)-(b%BOARD_SIZE);
   })[0];
-  if(chosen!==undefined){roomLabelCells.set(roomId,chosen);const col=chosen%8;roomLabelCorners.set(roomId,col<=3?'label-left':'label-right')}
+  if(chosen!==undefined){roomLabelCells.set(roomId,chosen);const col=chosen%BOARD_SIZE;roomLabelCorners.set(roomId,col<BOARD_SIZE/2?'label-left':'label-right')}
  });
- cells.forEach((c,i)=>{const b=document.createElement('button');b.className='cell';b.dataset.room=c.roomId;b.style.backgroundColor=c.roomColor||'#e8d6b6';b.style.setProperty('--grid-line',c.gridLine||'#b7a98d');const row=Math.floor(i/8),col=i%8;if(row===0||cells[i-8]?.roomId!==c.roomId)b.classList.add('room-top');if(col===0||cells[i-1]?.roomId!==c.roomId)b.classList.add('room-left');const oid=engine.objectCells.get(i),obj=oid&&objectMeta[oid];if(obj)b.classList.add('object');const state=engine.status(i);if(state.kind==='confirmed'){b.classList.add('confirmed');b.append(portrait(state.personId))}else if(state.kind==='automatic-x'){b.innerHTML='<span class="mark auto">×</span>'}else if(state.kind==='manual-x'){b.innerHTML='<span class="mark manual">×</span>'}else if(state.kind==='possible'){b.classList.add('possible');const stack=document.createElement('span');stack.className='possible-stack';state.personIds.forEach(personId=>{const marker=portrait(personId);marker.className='possible-marker';stack.append(marker)});b.append(stack)}if($('#showLabels').checked&&roomLabelCells.get(c.roomId)===i){const small=document.createElement('span');small.className='small '+(roomLabelCorners.get(c.roomId)||'label-left');small.textContent=(c.roomName||roomNames[c.roomId]||c.roomId).toUpperCase();b.append(small)}b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{
+ cells.forEach((c,i)=>{const b=document.createElement('button');b.className='cell';b.dataset.room=c.roomId;b.style.backgroundColor=c.roomColor||'#e8d6b6';b.style.setProperty('--grid-line',c.gridLine||'#b7a98d');const row=Math.floor(i/BOARD_SIZE),col=i%BOARD_SIZE;if(row===0||cells[i-8]?.roomId!==c.roomId)b.classList.add('room-top');if(col===0||cells[i-1]?.roomId!==c.roomId)b.classList.add('room-left');const oid=engine.objectCells.get(i),obj=oid&&objectMeta[oid];if(obj)b.classList.add('object');const state=engine.status(i);if(state.kind==='confirmed'){b.classList.add('confirmed');b.append(portrait(state.personId))}else if(state.kind==='automatic-x'){b.innerHTML='<span class="mark auto">×</span>'}else if(state.kind==='manual-x'){b.innerHTML='<span class="mark manual">×</span>'}else if(state.kind==='possible'){b.classList.add('possible');const stack=document.createElement('span');stack.className='possible-stack';state.personIds.forEach(personId=>{const marker=portrait(personId);marker.className='possible-marker';stack.append(marker)});b.append(stack)}if($('#showLabels').checked&&roomLabelCells.get(c.roomId)===i){const small=document.createElement('span');small.className='small '+(roomLabelCorners.get(c.roomId)||'label-left');small.textContent=(c.roomName||roomNames[c.roomId]||c.roomId).toUpperCase();b.append(small)}b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{
  if(e.button===2){e.preventDefault();clearTimeout(hold);fired=true;const r=engine.toggleManualX(i);say(r.ok?'Player X toggled.':r.reason);render();return;}
  if(e.button!==0)return;
  e.preventDefault();fired=false;
@@ -242,7 +244,7 @@ function renderBoard(){const host=$('#board');host.innerHTML='';
  if(e.button!==0)return;
  clearTimeout(hold);
  if(!fired&&engine.status(i).kind!=='confirmed'){const r=engine.togglePossible(selected,i);say(r.ok?'Possible position toggled.':r.reason);render();}
-};b.onpointerleave=()=>clearTimeout(hold);b.onpointercancel=()=>clearTimeout(hold);host.append(b)});const overlay=document.createElement('div');overlay.className='object-overlay';Object.values(objectMeta).forEach(obj=>{if(!obj?.cells?.length||!obj.image)return;const indexes=obj.cells;const rows=indexes.map(i=>Math.floor(i/8)),cols=indexes.map(i=>i%8);const top=Math.min(...rows),left=Math.min(...cols),height=Math.max(...rows)-top+1,width=Math.max(...cols)-left+1;const art=document.createElement('div');art.className='object-art'+(obj.sourceId==='single-bed'?' single-bed-art':'');art.style.gridRow=(top+1)+' / span '+height;art.style.gridColumn=(left+1)+' / span '+width;const img=document.createElement('img');img.alt=obj.label;img.src=obj.image;const artRotation=((obj.artRotation??obj.rotation??0)%360+360)%360;if(artRotation===90||artRotation===270){img.style.width=(height/width*100)+'%';img.style.height=(width/height*100)+'%'}img.style.transform='rotate('+artRotation+'deg)';art.append(img);overlay.append(art)});host.append(overlay);const lines=document.createElement('div');lines.className='grid-lines-overlay';cells.forEach((c,i)=>{const line=document.createElement('div');line.className='grid-line-cell';const row=Math.floor(i/8),col=i%8;if(row===0||cells[i-8]?.roomId!==c.roomId)line.style.borderTop='4px solid #24152f';if(col===0||cells[i-1]?.roomId!==c.roomId)line.style.borderLeft='4px solid #24152f';lines.append(line)});host.append(lines)}
+};b.onpointerleave=()=>clearTimeout(hold);b.onpointercancel=()=>clearTimeout(hold);host.append(b)});const overlay=document.createElement('div');overlay.className='object-overlay';Object.values(objectMeta).forEach(obj=>{if(!obj?.cells?.length||!obj.image)return;const indexes=obj.cells;const rows=indexes.map(i=>Math.floor(i/BOARD_SIZE)),cols=indexes.map(i=>i%BOARD_SIZE);const top=Math.min(...rows),left=Math.min(...cols),height=Math.max(...rows)-top+1,width=Math.max(...cols)-left+1;const art=document.createElement('div');art.className='object-art'+(obj.sourceId==='single-bed'?' single-bed-art':'');art.style.gridRow=(top+1)+' / span '+height;art.style.gridColumn=(left+1)+' / span '+width;const img=document.createElement('img');img.alt=obj.label;img.src=obj.image;const artRotation=((obj.artRotation??obj.rotation??0)%360+360)%360;if(artRotation===90||artRotation===270){img.style.width=(height/width*100)+'%';img.style.height=(width/height*100)+'%'}img.style.transform='rotate('+artRotation+'deg)';art.append(img);overlay.append(art)});host.append(overlay);const lines=document.createElement('div');lines.className='grid-lines-overlay';cells.forEach((c,i)=>{const line=document.createElement('div');line.className='grid-line-cell';const row=Math.floor(i/8),col=i%8;if(row===0||cells[i-8]?.roomId!==c.roomId)line.style.borderTop='4px solid #24152f';if(col===0||cells[i-1]?.roomId!==c.roomId)line.style.borderLeft='4px solid #24152f';lines.append(line)});host.append(lines)}
 function render(){renderBoard();renderPeople();renderObjects()}
 $('#validate').onclick=()=>{const r=engine.validateFinal();say(r.reason)};
 $('#reset').onclick=()=>{engine.reset();solutionRevealed=false;render();say('Character placements cleared. All scene objects remain in place.')};
@@ -254,7 +256,7 @@ function addRugOverlays(){
  instantWinnerSolution.forEach(([,index])=>{const cell=cells[index];if(cell)cells.forEach((c,i)=>{if(i===index||c.row===cell.row||c.column===cell.column)reserved.add(i)})});
  rugs.forEach(rug=>{
   const rugId=rug.id,meta=icon(rugId);if(!meta)return;
-  const cellIndex=rug.row*8+rug.column,cell=cells[cellIndex];if(!cell||cell.roomId!==rug.roomId||reserved.has(cellIndex)||engine.objectCells.has(cellIndex)||engine.overlayCells.has(cellIndex))return;
+  const cellIndex=rug.row*BOARD_SIZE+rug.column,cell=cells[cellIndex];if(!cell||cell.roomId!==rug.roomId||reserved.has(cellIndex)||engine.objectCells.has(cellIndex)||engine.overlayCells.has(cellIndex))return;
   const spec={id:'overlay-'+rugId,label:meta.name||rugId,sourceId:rugId,iconId:rugId,width:1,height:1,row:cell.row,column:cell.column,roomId:cell.roomId,rotation:0,artRotation:0,rotatable:false,occupiable:false,walkableOverlay:true};
   const result=engine.placeObject(spec);
   if(result.ok)objectMeta[spec.id]={...spec,cells:result.object.cells,image:meta.image,valid:true};
@@ -330,5 +332,5 @@ function generateCharacterProfiles(){const profiles=window.DeductoCharacterProfi
 $('#newPuzzle').onclick=()=>{generateRoomLayout();buildPuzzle(true);capturePuzzleLayout();solutionRevealed=false;selected=people[0].id;generateCharacterProfiles();render();say('New test puzzle generated with a randomized floor plan, room types, six new character identities and newly placed furniture and scene objects.');};
 $('#resetPuzzle').onclick=()=>{restorePuzzleLayout();solutionRevealed=false;selected=people[0].id;render();say('Puzzle reset: all character markers and Xs cleared. The same characters, object positions and orientations have been restored.');};
 $('#showLabels').onchange=renderBoard;
-window.DeductoCharacters.ready.then(()=>{generateRoomLayout();buildPuzzle(true);capturePuzzleLayout();generateCharacterProfiles();render();say('Character library ready: randomized 8 × 8 floor plan generated with '+new Set(cells.map(cell=>cell.roomId)).size+' rooms. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
+window.DeductoCharacters.ready.then(()=>{generateRoomLayout();buildPuzzle(true);capturePuzzleLayout();generateCharacterProfiles();render();say('Character library ready: 12 × 12 test floor plan generated with '+new Set(cells.map(cell=>cell.roomId)).size+' rooms. Try selecting, marking and confirming positions.');}).catch(error=>{console.error(error);render();say('Character artwork could not be loaded. Check the character sheet asset paths.');});
 </script></body></html>
