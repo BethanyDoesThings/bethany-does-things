@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deducto — Living Room Renderer Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#100a1d;--panel:#21152f;--line:#76558c;--ink:#fff;--muted:#d4c1e2;--cyan:#62e5ff;--gold:#e8c58c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#56316f 0,transparent 34%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:14px 24px;background:#08070b;border-bottom:1px solid var(--line);font-weight:900;letter-spacing:.05em}header a{color:var(--cyan);text-decoration:none}
+main{width:min(1450px,97vw);margin:22px auto 42px}.intro{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px}h1{font-size:clamp(24px,3vw,34px);margin:0}.muted{color:var(--muted);font-size:12px}
+.tag{border:1px solid var(--gold);border-radius:20px;padding:5px 10px;color:#ffe5b7;font-size:11px;font-weight:800;white-space:nowrap}
+.notice{padding:10px 13px;border:1px solid #896a39;border-radius:9px;background:#302414;color:#ffe3b4;margin:12px 0 16px}
+.layout{display:grid;grid-template-columns:minmax(245px,290px) minmax(0,1fr);gap:14px}.panel{background:linear-gradient(145deg,#261737,#170f25);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}.panel h2{font-size:16px;margin:0 0 10px}
+.control{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #ffffff14;color:#eee}.control input{accent-color:#b987d4;width:16px;height:16px}
+select,button{font:inherit;color:#fff;background:#332343;border:1px solid #805a99;border-radius:8px;padding:8px 10px}button{cursor:pointer;font-weight:800}.btn{background:linear-gradient(120deg,#8a42b4,#b83b9d);border-color:#d27edc}.btn.secondary{background:#332343;border-color:#805a99}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0}.metric{padding:8px;background:#180f25;border:1px solid #604773;border-radius:8px}.metric strong{display:block;font-size:18px}.metric span{font-size:10px;color:var(--muted)}
+.detail{padding:10px;background:#180f25;border:1px solid #604773;border-radius:8px;min-height:78px;margin-top:8px}.key{display:grid;gap:7px;margin-top:12px;color:var(--muted);font-size:11px}
+.swatch{display:inline-block;width:18px;height:12px;margin-right:7px;vertical-align:-2px;border:1px solid #777}
+.stage{overflow:auto;background:#09070d;padding:12px;border-radius:9px}svg{display:block;width:100%;height:auto;min-width:620px;margin:auto;background:#17191b}svg text{font-family:system-ui,sans-serif;pointer-events:none}
+.cell{cursor:pointer}.cell:focus{outline:none}.cell.playable rect{fill:#b58a5d;stroke:#795a3d;stroke-width:.035}.cell.playable:hover rect{fill:#d1a879}.cell.selected rect{stroke:#62e5ff;stroke-width:.11;fill:#62e5ff55}
+.cell.occupied rect{fill:#6e4c3e;stroke:#d7b17c;stroke-width:.07}.cell.blocked rect{fill:#49413c;stroke:#75685c;stroke-width:.035}
+.wall{fill:#393b3c;stroke:#151719;stroke-width:.12}.wall-highlight{stroke:#8b8a82;stroke-width:.035;opacity:.7;fill:none}
+.furniture{stroke:#44352a;stroke-width:.055;stroke-linejoin:round}.plaque{fill:#f2dfb4;stroke:#72522f;stroke-width:.07}.plaque-text{font-size:.34px;fill:#30251c;text-anchor:middle;font-weight:850}
+.marker{stroke:#fff;stroke-width:.05}.object-marker{fill:#3c3030;stroke:#f2c36e;stroke-width:.08}.character-marker{fill:#3b5f79;stroke:#d7f5ff;stroke-width:.08}
+.status{padding:8px 10px;border:1px solid #604773;border-radius:8px;background:#180f25;color:#d9c8e8;font-size:12px;margin-top:10px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.intro{flex-direction:column}.tag{white-space:normal}}
+</style>
+</head>
+<body>
+<header><a href="/games/deducto/">DEDUCTO</a> · RENDERER DEVELOPMENT</header>
+<main>
+<div class="intro"><div><h1>Living Room Renderer Lab</h1><div class="muted">MNS-001 · first playable-room rendering test</div></div><span class="tag">ISOLATED TEST · HOMEPAGE-DEVELOPMENT</span></div>
+<div class="notice"><strong>Renderer rule:</strong> the floor remains continuous artwork, but a grid square is drawn only when its complete cell is available for a character or a blocking object. Furniture and permanent fixtures reserve cells and have no visible grid beneath them.</div>
+<div class="layout">
+<aside class="panel">
+<h2>Placement test</h2>
+<label class="control" for="mode">Placement mode</label>
+<select id="mode" style="width:100%"><option value="character">Character icon</option><option value="object">Blocking object</option></select>
+<div class="metrics">
+<div class="metric"><strong id="playable">0</strong><span>Available squares</span></div>
+<div class="metric"><strong id="blocked">0</strong><span>Furniture / fixture cells</span></div>
+<div class="metric"><strong id="placed">0</strong><span>Test placements</span></div>
+<div class="metric"><strong>12 × 10</strong><span>Room master grid</span></div>
+</div>
+<h2 style="margin-top:16px">Display</h2>
+<label class="control"><input id="gridToggle" type="checkbox" checked> Show playable squares</label>
+<label class="control"><input id="debugToggle" type="checkbox"> Show cell coordinates</label>
+<div class="key">
+<div><i class="swatch" style="background:#b58a5d"></i>Playable floor cell</div>
+<div><i class="swatch" style="background:#6e4c3e"></i>Character placed</div>
+<div><i class="swatch" style="background:#3c3030"></i>Blocking object placed</div>
+<div><i class="swatch" style="background:#393b3c"></i>Permanent wall / fixture</div>
+</div>
+<h2 style="margin-top:18px">Selected cell</h2>
+<div class="detail" id="detail"><strong>No cell selected</strong><div class="muted">Choose a visible grid square to test placement.</div></div>
+<div class="status" id="status" role="status">Ready. Select a cell to place a character or blocking object.</div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="reset">Reset placements</button><button class="secondary" id="clear">Clear selection</button></div>
+</aside>
+<section class="panel">
+<h2 style="margin:0 0 10px">MNS-001 · Living Room</h2>
+<div class="stage">
+<svg id="plan" viewBox="-0.55 -0.72 13.1 11.45" role="img" aria-label="Playable overhead Living Room with only available placement squares outlined">
+<defs>
+<pattern id="timber" width="2" height="1" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="#b58a5d"/><rect width="1" height=".48" fill="#c39a6c"/><rect x="1" y=".52" width="1" height=".48" fill="#a97b50"/><path d="M0 .5H2 M1 0V.5" stroke="#765334" stroke-width=".035"/></pattern>
+</defs>
+<rect x="0" y="0" width="12" height="10" fill="url(#timber)"/>
+<rect class="wall" x="-.35" y="-.35" width="12.7" height=".35"/><rect class="wall" x="-.35" y="0" width=".35" height="10"/><rect class="wall" x="12" y="0" width=".35" height="10"/>
+<rect class="wall" x="-.35" y="10" width="5.05" height=".35"/><rect class="wall" x="7.3" y="10" width="5.05" height=".35"/>
+<path class="wall-highlight" d="M.08 .08H11.92 M.08 .08V9.92 M11.92 .08V9.92"/>
+<!-- Permanent fireplace built into the north wall. -->
+<g class="furniture"><rect x="8.7" y=".05" width="2.35" height=".8" rx=".08" fill="#292a2b"/><rect x="9.05" y=".16" width="1.65" height=".48" rx=".04" fill="#66564a"/><path d="M9.65 .6Q9.4 .32 9.78 .22Q9.78 .44 10.05 .18Q10.4 .4 10.1 .6Z" fill="#e4a34c"/></g>
+<!-- Furniture illustrations are visual artwork; their reserved cells are defined in data below. -->
+<g class="furniture">
+<rect x="4.15" y="1.05" width="3.7" height="1.45" rx=".22" fill="#805b49"/><rect x="4.35" y="1.48" width="1.02" height=".82" rx=".14" fill="#b38a69"/><rect x="5.49" y="1.48" width="1.02" height=".82" rx=".14" fill="#b99170"/><rect x="6.63" y="1.48" width=".98" height=".82" rx=".14" fill="#a77d61"/>
+<rect x="1.2" y="4.0" width="1.5" height="1.7" rx=".25" fill="#65818a"/><rect x="1.38" y="4.4" width="1.14" height="1.1" rx=".18" fill="#8ca2a4"/>
+<rect x="9.3" y="4.0" width="1.5" height="1.7" rx=".25" fill="#65818a"/><rect x="9.48" y="4.4" width="1.14" height="1.1" rx=".18" fill="#8ca2a4"/>
+<rect x="4.8" y="4.45" width="2.4" height="1.1" rx=".1" fill="#9c7047"/><path d="M5 4.75H7 M5 5.2H7" stroke="#d2a16a" stroke-width=".05"/>
+<rect x=".35" y="7.5" width="2.9" height=".65" rx=".06" fill="#6b4b32"/><rect x=".45" y="7.58" width="2.7" height=".46" fill="#a1764d"/>
+<rect x="4.15" y="8.35" width="3.7" height=".62" rx=".06" fill="#a1764d"/>
+</g>
+<!-- Room plaque sits over the wall band, outside the playable floor. -->
+<rect class="plaque" x="4.35" y="-0.29" width="3.3" height=".48" rx=".08"/><text class="plaque-text" x="6" y=".02">LIVING ROOM</text>
+<g id="cells"></g><g id="markers"></g><g id="debug"></g>
+</svg>
+</div>
+<p class="muted" style="margin:10px 0 0">The artwork is intentionally simple for this first test. The grid and cell availability are generated from explicit cell data, not inferred from the illustration.</p>
+</section>
+</div>
+</main>
+<script>
+(()=>{'use strict';
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('plan'),cellsLayer=document.getElementById('cells'),markersLayer=document.getElementById('markers'),debugLayer=document.getElementById('debug');
+const COLS=12,ROWS=10;
+const furniture=[
+{id:'fireplace',name:'Fireplace',x:8,y:0,w:3,h:1,kind:'permanent fixture'},
+{id:'sofa',name:'Sofa',x:4,y:1,w:4,h:2,kind:'furniture'},
+{id:'armchair-west',name:'Armchair',x:1,y:4,w:2,h:2,kind:'furniture'},
+{id:'armchair-east',name:'Armchair',x:9,y:4,w:2,h:2,kind:'furniture'},
+{id:'coffee-table',name:'Coffee table',x:4,y:4,w:4,h:2,kind:'furniture'},
+{id:'bookcase',name:'Bookcase',x:0,y:7,w:4,h:1,kind:'furniture'},
+{id:'media-console',name:'Media console',x:4,y:8,w:4,h:1,kind:'furniture'}
+];
+const occupied=new Map(),placements=new Map();let selected=null;
+const key=(x,y)=>x+','+y;
+furniture.forEach(o=>{for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)occupied.set(key(x,y),o);});
+function el(tag,attrs,parent){const n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));(parent||svg).append(n);return n;}
+function render(){
+ cellsLayer.replaceChildren();markersLayer.replaceChildren();debugLayer.replaceChildren();
+ const show=document.getElementById('gridToggle').checked,debug=document.getElementById('debugToggle').checked;
+ let available=0,blocked=0;
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const k=key(x,y),fixture=occupied.get(k),placed=placements.get(k);
+  if(fixture){blocked++;continue;}
+  if(placed){continue;}
+  available++;
+  if(show){
+   const g=el('g',{class:'cell playable'+(selected===k?' selected':''),tabindex:'0',role:'button','aria-label':'Playable square, column '+(x+1)+', row '+(y+1)},cellsLayer);
+   el('rect',{x:x+.035,y:y+.035,width:.93,height:.93,rx:.035},g);
+   g.addEventListener('click',()=>place(x,y));
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();place(x,y);}});
+  }
+  if(debug){const t=el('text',{x:x+.5,y:y+.57,'font-size':'.22',fill:'#14374b','text-anchor':'middle'},debugLayer);t.textContent=(x+1)+','+(y+1);}
+ }
+ placements.forEach((p,k)=>{const [x,y]=k.split(',').map(Number);const g=el('g',{},markersLayer);
+  if(p.type==='character'){el('circle',{cx:x+.5,cy:y+.5,r:.34,class:'character-marker'},g);const t=el('text',{x:x+.5,y:y+.59,'font-size':'.26',fill:'#fff','font-weight':'900','text-anchor':'middle'},g);t.textContent='C';}
+  else{el('rect',{x:x+.16,y:y+.16,width:.68,height:.68,rx:.08,class:'object-marker'},g);const t=el('text',{x:x+.5,y:y+.59,'font-size':'.25',fill:'#fff','font-weight':'900','text-anchor':'middle'},g);t.textContent='O';}
+ });
+ document.getElementById('playable').textContent=available;document.getElementById('blocked').textContent=blocked;document.getElementById('placed').textContent=placements.size;
+}
+function place(x,y){
+ const k=key(x,y),fixture=occupied.get(k);
+ if(fixture){message('Unavailable: '+fixture.name+' is permanent and non-occupiable.');return;}
+ if(placements.has(k)){message('That square already contains a test placement.');return;}
+ const type=document.getElementById('mode').value;placements.set(k,{type});selected=k;
+ const d=document.getElementById('detail');d.replaceChildren();const strong=document.createElement('strong');strong.textContent='Column '+(x+1)+' · Row '+(y+1);d.append(strong);
+ const p=document.createElement('div');p.className='muted';p.textContent=type==='character'?'Test character icon placed.':'Test blocking object placed; this square is now unavailable to characters.';d.append(p);
+ message(type==='character'?'Character icon placed.':'Blocking object placed; playable grid removed from this square.');render();
+}
+function message(s){document.getElementById('status').textContent=s;}
+document.getElementById('gridToggle').addEventListener('change',render);
+document.getElementById('debugToggle').addEventListener('change',render);
+document.getElementById('reset').addEventListener('click',()=>{placements.clear();selected=null;document.getElementById('detail').innerHTML='<strong>No cell selected</strong><div class="muted">Choose a visible grid square to test placement.</div>';message('Test placements reset.');render();});
+document.getElementById('clear').addEventListener('click',()=>{selected=null;message('Selection cleared.');render();});
+render();
+})();
+</script>
+</body>
+</html>
