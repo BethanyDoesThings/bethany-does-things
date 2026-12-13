@@ -87,7 +87,7 @@ The user approved the hybrid presentation: ordinary paintings and mirrors, along
 
 ### December 12, 2026 — Solid-wall placement constraint approved
 
-The user approved restricting wall decorations to suitable solid wall sections. Paintings, mirrors and other wall decorations must not overlap doorways, windows or other architectural features. Detailed clearance distances and the remaining placement rules are still to be established. A further constraint is approved: wall decorations must leave a small clearance from wall corners and must not be positioned directly against a corner. The exact clearance distance remains to be established. A further constraint is approved: neighbouring wall decorations must have visible spacing between them; they must not overlap or appear crowded. The minimum spacing distance remains to be established. A further rule is approved: wall decorations may use different sizes, provided each piece fits the available solid wall section and remains visually proportional to the room. Exact size ranges and scaling rules remain to be established.
+The user approved restricting wall decorations to suitable solid wall sections. Paintings, mirrors and other wall decorations must not overlap doorways, windows or other architectural features. Detailed clearance distances and the remaining placement rules are still to be established. A further constraint is approved: wall decorations must leave a small clearance from wall corners and must not be positioned directly against a corner. The exact clearance distance remains to be established. A further constraint is approved: neighbouring wall decorations must have visible spacing between them; they must not overlap or appear crowded. The minimum spacing distance remains to be established. A further rule is approved: wall decorations may use different sizes, provided each piece fits the available solid wall section and remains visually proportional to the room. Exact size ranges and scaling rules remain to be established. A further positioning rule is approved: decorations need not be centred on a wall section. They may be positioned off-centre when the room layout or the arrangement of other decorations makes that more appropriate, while respecting all approved clearance and spacing constraints.
 
 ### December 12, 2026 — Wall-corner clearance approved
 
@@ -100,3 +100,7 @@ The user approved requiring visible space between neighbouring wall decorations.
 ### December 12, 2026 — Variable wall-decoration sizes approved
 
 The user approved allowing wall decorations in different sizes. Each decoration must fit its available solid wall section and remain visually proportional to the room. Exact size ranges and scaling rules remain open for later definition.
+
+### December 12, 2026 — Context-sensitive, off-centre positioning approved
+
+The user approved allowing wall decorations to be positioned off-centre when the room layout or other decorations make that more appropriate. Decorations are not required to be centred on their available wall sections. All approved solid-wall, architectural-clearance, corner-clearance and inter-decoration spacing constraints continue to apply.
