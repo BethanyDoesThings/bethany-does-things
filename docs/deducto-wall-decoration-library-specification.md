@@ -107,4 +107,8 @@ The user approved allowing wall decorations to be positioned off-centre when the
 
 ### December 12, 2026 — Wall alignment with upright artwork approved
 
-The user approved allowing wall decorations to orient to match the wall they are mounted on, while keeping the artwork itself upright and correctly oriented for viewing. The mounting/display orientation must adapt to the wall; the artwork must not appear rotated or sideways. Detailed orientation values and rendering behavior remain to be specified.
+The user approved allowing wall decorations to orient to match the wall they are mounted on, while keeping the artwork itself upright and correctly oriented for viewing. The mounting/display orientation must adapt to the wall; the artwork must not appear rotated or sideways. Detailed orientation values and rendering behavior remain to be specified. A further quantity rule is approved: multiple wall decorations may appear in the same room when sufficient suitable wall space is available and all solid-wall, architectural-clearance, corner-clearance and inter-decoration spacing rules are satisfied. No fixed room-wide maximum has been established.
+
+### December 12, 2026 — Multiple wall decorations per room approved
+
+The user approved allowing multiple paintings, mirrors and other eligible wall decorations in one room, provided there is sufficient suitable wall space and all approved placement, clearance and spacing rules are respected. No fixed maximum number per room is established by this decision.
