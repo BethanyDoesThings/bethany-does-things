@@ -87,4 +87,8 @@ The user approved the hybrid presentation: ordinary paintings and mirrors, along
 
 ### December 12, 2026 — Solid-wall placement constraint approved
 
-The user approved restricting wall decorations to suitable solid wall sections. Paintings, mirrors and other wall decorations must not overlap doorways, windows or other architectural features. Detailed clearance distances and the remaining placement rules are still to be established.
+The user approved restricting wall decorations to suitable solid wall sections. Paintings, mirrors and other wall decorations must not overlap doorways, windows or other architectural features. Detailed clearance distances and the remaining placement rules are still to be established. A further constraint is approved: wall decorations must leave a small clearance from wall corners and must not be positioned directly against a corner. The exact clearance distance remains to be established.
+
+### December 12, 2026 — Wall-corner clearance approved
+
+The user approved leaving a small clearance between wall decorations and wall corners. Decorations must not be placed directly against a corner. The exact clearance distance remains open and must be defined later.
