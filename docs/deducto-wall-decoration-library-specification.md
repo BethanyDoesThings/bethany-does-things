@@ -31,7 +31,7 @@ Deducto will use a hybrid presentation for wall decorations:
 - A decoration that cannot be placed appropriately on the main map may remain represented in the room-detail view without being forced onto an unsuitable wall position.
 - Main-map display must preserve map readability and must not interfere with architectural features, playable-grid overlays or gameplay.
 
-The exact tests for wall-space suitability, clearances, sizing, alignment, density and rendering order remain to be defined. This policy approves the intended presentation, not those implementation details.
+The exact tests for wall-space suitability, clearances, sizing, alignment, density and rendering order remain to be defined. One placement constraint is approved: wall decorations may only use solid wall sections and must not overlap doorways, windows or other architectural features. This policy approves the intended presentation and this specific constraint, not the remaining implementation details.
 
 ## 4. Initial candidate artwork
 
@@ -84,3 +84,7 @@ The user approved treating paintings and mirrors as wall-mounted decorations in 
 ### December 12, 2026 — Hybrid wall-decoration display approved
 
 The user approved the hybrid presentation: ordinary paintings and mirrors, along with distinctive wall decorations, may appear on the main mansion map whenever appropriate to the available wall space and room context. The room-detail view must retain the complete room decoration collection. Items must not be forced onto unsuitable wall positions. Specific suitability, clearance, sizing, alignment, density and rendering rules remain open for later design.
+
+### December 12, 2026 — Solid-wall placement constraint approved
+
+The user approved restricting wall decorations to suitable solid wall sections. Paintings, mirrors and other wall decorations must not overlap doorways, windows or other architectural features. Detailed clearance distances and the remaining placement rules are still to be established.
