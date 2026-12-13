@@ -103,4 +103,8 @@ The user approved allowing wall decorations in different sizes. Each decoration 
 
 ### December 12, 2026 — Context-sensitive, off-centre positioning approved
 
-The user approved allowing wall decorations to be positioned off-centre when the room layout or other decorations make that more appropriate. Decorations are not required to be centred on their available wall sections. All approved solid-wall, architectural-clearance, corner-clearance and inter-decoration spacing constraints continue to apply.
+The user approved allowing wall decorations to be positioned off-centre when the room layout or other decorations make that more appropriate. Decorations are not required to be centred on their available wall sections. All approved solid-wall, architectural-clearance, corner-clearance and inter-decoration spacing constraints continue to apply. A further orientation rule is approved: a decoration may be oriented to match the wall on which it is mounted, while the artwork itself remains upright and correctly oriented for viewing. This does not authorize arbitrary rotation of the artwork.
+
+### December 12, 2026 — Wall alignment with upright artwork approved
+
+The user approved allowing wall decorations to orient to match the wall they are mounted on, while keeping the artwork itself upright and correctly oriented for viewing. The mounting/display orientation must adapt to the wall; the artwork must not appear rotated or sideways. Detailed orientation values and rendering behavior remain to be specified.
