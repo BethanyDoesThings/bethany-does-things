@@ -1,0 +1,70 @@
+# Deducto — Wall Decoration Library Specification
+
+**Specification version:** 0.1.0  
+**Status:** Draft — system separation and initial candidate assets recorded; placement, mounting and rendering rules not yet approved  
+**Branch:** `homepage-development`  
+**Related specification:** `docs/deducto-object-library-specification.md`
+
+## 1. Purpose
+
+The Wall Decoration Library is the separate catalogue for decorative items designed to attach to wall surfaces, initially paintings and mirrors. It keeps wall-mounted decoration placement independent from floor-level Object Library footprints and gameplay cell interactions.
+
+This document records the approved system boundary and an initial candidate asset list. It does not authorize renderer integration or assign unapproved mounting, placement, scale or generation rules.
+
+## 2. Approved system boundary
+
+- Paintings, mirrors and comparable wall-attached decorative pieces belong to the Wall Decoration Library, not the floor-level Object Library.
+- Wall decorations attach to an eligible wall surface and use architectural wall references for placement.
+- They do not occupy, reserve, block or change the availability of floor-grid cells.
+- They must not obscure or interfere with the playable-grid overlay or character placement.
+- A wall decoration is not an architectural component. It cannot create, remove or alter walls, openings, doors, windows, structural elements or building connections.
+- Freestanding objects remain in the floor-level Object Library when placed on the floor, even if their appearance is decorative.
+- Built-in architectural fixtures and wall construction details require classification by the relevant architectural system; they must not be assumed to be ordinary wall decorations.
+
+## 3. Initial candidate artwork
+
+The following six extracted sprites are identified as wall-decoration candidates from the Living Room Furniture spritesheet v2:
+
+| Candidate ID | Display name | Artwork file | Initial visual type |
+|---|---|---|---|
+| `framed-flower-art` | Framed Flower Artwork | `framed_flower_art.webp` | Framed picture |
+| `ornate-wall-mirror` | Ornate Wall Mirror | `ornate_wall_mirror.webp` | Wall mirror |
+| `oval-landscape-mirror` | Oval Landscape Mirror | `oval_landscape_mirror.webp` | Wall mirror |
+| `painting-cottage-landscape` | Cottage Landscape Painting | `painting_cottage_landscape.webp` | Framed picture |
+| `painting-mountain-landscape` | Mountain Landscape Painting | `painting_mountain_landscape.webp` | Framed picture |
+| `portrait-dog` | Dog Portrait | `portrait_dog.webp` | Framed portrait |
+
+These are candidate records only. The artwork extraction and visual grouping do not establish production approval, asset-path availability in the repository, or placement eligibility.
+
+## 4. Definition fields to establish
+
+Before these candidates can be approved for generation or rendering, the Wall Decoration Library must define and validate:
+
+- Permanent unique decoration ID and definition version.
+- Lifecycle status: draft, approved or archived.
+- Artwork asset path, format, transparency and visual bounds.
+- Wall attachment / anchor reference and alignment.
+- Supported wall orientation and any allowed rotation.
+- Size or scale constraints relative to wall dimensions.
+- Room-type and location eligibility.
+- Placement constraints, including clearance from doors, windows, corners and other wall-mounted items.
+- Rendering layer and overlap rules for walls, windows, doors, furniture and other decorations.
+- Contextual quantity and duplicate policy.
+
+These fields are a work list, not approved values. They must be decided explicitly and validated against architectural geometry.
+
+## 5. Integration boundary
+
+The Wall Decoration Library must remain separate from:
+
+- The floor-level Object Library and its rectangular object footprints.
+- The Object Placement Generator and floor-cell interaction model.
+- Building Layout Generator geometry and architectural ownership.
+
+Integration may occur only after the initial candidate definitions, mounting contract and renderer behavior have been reviewed and approved. Wall decoration artwork must never be used to infer floor-cell ownership.
+
+## 6. Decision record
+
+### December 12, 2026 — Wall-mounted decorations separated from the floor-level Object Library
+
+The user approved treating paintings and mirrors as wall-mounted decorations in a separate system, rather than as floor-level Object Library entries. The initial candidate artwork list records five framed pictures/portraits and two mirrors? **Correction required before approval:** the current candidate list contains four framed pictures/portraits and two mirrors. This separation does not classify wall decorations as architectural components and does not authorize floor-grid occupancy, generator integration or renderer integration. Mounting, alignment, eligibility, scale, quantity and collision rules remain to be defined.
