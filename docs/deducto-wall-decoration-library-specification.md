@@ -1,7 +1,7 @@
 # Deducto — Wall Decoration Library Specification
 
 **Specification version:** 0.1.0  
-**Status:** Draft — system separation and initial candidate assets recorded; placement, mounting and rendering rules not yet approved  
+**Status:** Draft — system separation and hybrid display policy approved; detailed placement, mounting and rendering rules remain open  
 **Branch:** `homepage-development`  
 **Related specification:** `docs/deducto-object-library-specification.md`
 
@@ -21,7 +21,19 @@ This document records the approved system boundary and an initial candidate asse
 - Freestanding objects remain in the floor-level Object Library when placed on the floor, even if their appearance is decorative.
 - Built-in architectural fixtures and wall construction details require classification by the relevant architectural system; they must not be assumed to be ordinary wall decorations.
 
-## 3. Initial candidate artwork
+## 3. Approved display policy
+
+Deducto will use a hybrid presentation for wall decorations:
+
+- Wall decorations may appear directly on the main top-down mansion map when they are appropriate to the available wall space and the room context.
+- This applies to ordinary paintings and mirrors as well as distinctive pieces; main-map visibility is not restricted to a specially selected category of decorations.
+- The complete set of decorations assigned to a room must also be available in that room's separate room-detail view.
+- A decoration that cannot be placed appropriately on the main map may remain represented in the room-detail view without being forced onto an unsuitable wall position.
+- Main-map display must preserve map readability and must not interfere with architectural features, playable-grid overlays or gameplay.
+
+The exact tests for wall-space suitability, clearances, sizing, alignment, density and rendering order remain to be defined. This policy approves the intended presentation, not those implementation details.
+
+## 4. Initial candidate artwork
 
 The following six extracted sprites are identified as wall-decoration candidates from the Living Room Furniture spritesheet v2:
 
@@ -36,7 +48,7 @@ The following six extracted sprites are identified as wall-decoration candidates
 
 These are candidate records only. The artwork extraction and visual grouping do not establish production approval, asset-path availability in the repository, or placement eligibility.
 
-## 4. Definition fields to establish
+## 5. Definition fields to establish
 
 Before these candidates can be approved for generation or rendering, the Wall Decoration Library must define and validate:
 
@@ -53,7 +65,7 @@ Before these candidates can be approved for generation or rendering, the Wall De
 
 These fields are a work list, not approved values. They must be decided explicitly and validated against architectural geometry.
 
-## 5. Integration boundary
+## 6. Integration boundary
 
 The Wall Decoration Library must remain separate from:
 
@@ -63,8 +75,12 @@ The Wall Decoration Library must remain separate from:
 
 Integration may occur only after the initial candidate definitions, mounting contract and renderer behavior have been reviewed and approved. Wall decoration artwork must never be used to infer floor-cell ownership.
 
-## 6. Decision record
+## 7. Decision record
 
 ### December 12, 2026 — Wall-mounted decorations separated from the floor-level Object Library
 
 The user approved treating paintings and mirrors as wall-mounted decorations in a separate system, rather than as floor-level Object Library entries. The initial candidate artwork list contains four framed pictures/portraits and two mirrors. This separation does not classify wall decorations as architectural components and does not authorize floor-grid occupancy, generator integration or renderer integration. Mounting, alignment, eligibility, scale, quantity and collision rules remain to be defined.
+
+### December 12, 2026 — Hybrid wall-decoration display approved
+
+The user approved the hybrid presentation: ordinary paintings and mirrors, along with distinctive wall decorations, may appear on the main mansion map whenever appropriate to the available wall space and room context. The room-detail view must retain the complete room decoration collection. Items must not be forced onto unsuitable wall positions. Specific suitability, clearance, sizing, alignment, density and rendering rules remain open for later design.
