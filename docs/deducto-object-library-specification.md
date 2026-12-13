@@ -576,3 +576,9 @@ The user approved making all six factors available to contextual quantity decisi
 The user approved seven stable room-type identifiers for the Object Library pilot: `living-room`, `sitting-room`, `drawing-room`, `family-room`, `bedroom`, `library` and `study`. Their standard display names and definitions are maintained in `docs/deducto-room-type-catalogue.md`. These classify room purpose and are distinct from unique room-instance IDs and player-facing display names.
 
 The user also approved representing the Rug's permission to appear in any room through a separate `room_type_eligibility` rule with mode `all_room_types`, rather than inventing an `any-room` room type. Explicit room lists use mode `allowlist` and stable `room_type_ids`. This approval does not authorize generator integration or changes to the current placement engine.
+
+
+
+### December 12, 2026 — Wall-mounted decorations separated from the floor-level Object Library
+
+The user approved treating paintings and mirrors as wall-mounted decorations in a separate Wall Decoration Library / wall-mounted decoration system. They are not floor-level Object Library entries and do not occupy, reserve, block or change the availability of floor-grid cells. Wall decorations attach to eligible wall surfaces using architectural wall references. They are decorative items, not architectural components: they do not create or alter walls, openings, doors, windows, structural elements or building connections. The initial candidate artwork list and outstanding definition requirements are recorded in `docs/deducto-wall-decoration-library-specification.md`. Mounting, alignment, scale, eligibility, quantity, collision and rendering rules remain to be defined. This approval does not authorize generator integration or changes to the current placement engine.
