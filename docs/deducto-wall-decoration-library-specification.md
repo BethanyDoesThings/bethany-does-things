@@ -115,7 +115,7 @@ The user approved allowing multiple paintings, mirrors and other eligible wall d
 
 ### December 12, 2026 — Room-informed decoration selection approved
 
-The user approved using room type and purpose to influence wall-decoration selection, while retaining variety and allowing occasional unexpected choices. Any unexpected selection must still be appropriate to the room and comply with all approved placement and clearance constraints. Specific room-to-decoration suitability data and selection weights remain to be defined. A further arrangement rule is approved: the system may create matching or coordinated sets, such as complementary paintings or a coordinated pair of mirrors, when suitable wall space permits. Sets must respect all approved spacing, clearance, sizing and room-suitability rules; matching sets are optional rather than mandatory.
+The user approved using room type and purpose to influence wall-decoration selection, while retaining variety and allowing occasional unexpected choices. Any unexpected selection must still be appropriate to the room and comply with all approved placement and clearance constraints. Specific room-to-decoration suitability data and selection weights remain to be defined. Visual variations are approved: the same decoration artwork may have alternate visual treatments, such as different frame colours or frame styles, to add variety. A visual variation must not silently change the decoration's identity, wall-mounting behavior, dimensions, eligibility or placement rules; any such gameplay or placement change requires a separate definition and approval. A further arrangement rule is approved: the system may create matching or coordinated sets, such as complementary paintings or a coordinated pair of mirrors, when suitable wall space permits. Sets must respect all approved spacing, clearance, sizing and room-suitability rules; matching sets are optional rather than mandatory.
 
 ### December 12, 2026 — Coordinated wall-decoration sets approved
 
@@ -128,3 +128,7 @@ The user approved allowing some suitable wall sections to remain undecorated. Th
 ### December 12, 2026 — Lighting excluded from room appearance
 
 The user clarified that lighting will not affect the visual appearance of rooms. Wall decorations must not be dimmed, brightened, recoloured or made less visible based on room lighting. Room lighting is not part of the visual presentation system.
+
+### December 12, 2026 — Wall-decoration visual variations approved
+
+The user approved visual variations for wall decorations. Examples include alternate frame colours and frame styles for the same artwork. Variations are visual-only and must not silently alter decoration identity, mounting behavior, dimensions, room eligibility or placement rules. Any non-visual change requires a separate definition and approval.
