@@ -140,3 +140,7 @@ The user prefers testing whether the generator can successfully select and apply
 ### December 12, 2026 — Fireplaces treated as fixed architectural-layout features for the current project
 
 For the current Deducto project, fireplaces are to be built into the map according to the approved architectural layout. They are not movable or floor-level placeable objects. Their exact architectural representation and ownership should be handled by the relevant building/map architecture specifications, not by the Wall Decoration Library. Classification and support for fireplaces in future builds may be revisited separately.
+
+### December 12, 2026 — Predefined fireplace positions approved for current project
+
+The user confirmed that fireplaces in the current project should have predefined positions within each architectural map layout. Fireplace positions are to be specified as part of the architectural layout for each mansion design, not selected or moved freely by the placement generator. Different architectural layouts may define different fireplace positions. Fireplaces remain fixed map features and are not movable floor-level objects. Future-build fireplace behavior may be reconsidered separately.
