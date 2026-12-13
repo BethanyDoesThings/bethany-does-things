@@ -31,7 +31,7 @@ Deducto will use a hybrid presentation for wall decorations:
 - A decoration that cannot be placed appropriately on the main map may remain represented in the room-detail view without being forced onto an unsuitable wall position.
 - Main-map display must preserve map readability and must not interfere with architectural features, playable-grid overlays or gameplay.
 
-The exact tests for wall-space suitability, clearances, sizing, alignment, density and rendering order remain to be defined. One placement constraint is approved: wall decorations may only use solid wall sections and must not overlap doorways, windows or other architectural features. This policy approves the intended presentation and this specific constraint, not the remaining implementation details.
+The exact tests for wall-space suitability, clearances, sizing, alignment, density and rendering order remain to be defined. Lighting is not a visual factor in room presentation: room lighting must not change the appearance, brightness, colour, contrast or visibility of wall decorations or other room artwork. One placement constraint is approved: wall decorations may only use solid wall sections and must not overlap doorways, windows or other architectural features. This policy approves the intended presentation and this specific constraint, not the remaining implementation details.
 
 ## 4. Initial candidate artwork
 
@@ -124,3 +124,7 @@ The user approved allowing matching or coordinated wall-decoration sets, includi
 ### December 12, 2026 — Empty wall sections approved
 
 The user approved allowing some suitable wall sections to remain undecorated. The decoration system must not attempt to fill every available wall section. Empty walls are acceptable and should be part of natural variation in room presentation.
+
+### December 12, 2026 — Lighting excluded from room appearance
+
+The user clarified that lighting will not affect the visual appearance of rooms. Wall decorations must not be dimmed, brightened, recoloured or made less visible based on room lighting. Room lighting is not part of the visual presentation system.
