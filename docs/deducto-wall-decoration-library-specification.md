@@ -132,3 +132,7 @@ The user clarified that lighting will not affect the visual appearance of rooms.
 ### December 12, 2026 — Wall-decoration visual variations approved
 
 The user approved visual variations for wall decorations. Examples include alternate frame colours and frame styles for the same artwork. Variations are visual-only and must not silently alter decoration identity, mounting behavior, dimensions, room eligibility or placement rules. Any non-visual change requires a separate definition and approval.
+
+### December 12, 2026 — Generator-first testing with handcrafted-map fallback
+
+The user prefers testing whether the generator can successfully select and apply wall-decoration visual variations. This should be evaluated through controlled testing before deciding on a final production workflow. If generator-driven decoration selection and placement do not produce acceptable results, the fallback is to build the maps as complete handcrafted layouts rather than forcing an unsuitable automated result. This is a testing direction, not authorization to integrate or modify the generator at this stage.
