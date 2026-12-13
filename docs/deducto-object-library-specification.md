@@ -35,6 +35,21 @@ Doors, windows, walls, archways, structural pillars, banister rails and staircas
 
 The existing icon catalogue includes several such entries. They must be audited and mapped to their authoritative architectural definitions; they must not be copied into the placeable-object records merely because an illustration exists.
 
+### 2.4 Wall-mounted decorations are a separate system
+
+Paintings, mirrors and comparable decorative pieces intended to attach to a wall are **not floor-level Object Library entries**. They belong to a separate Wall Decoration Library / wall-mounted decoration system.
+
+This separation is based on placement domain and interaction, not merely visual category:
+
+- Wall-mounted decorations attach to an eligible wall surface and are positioned using wall/architectural references.
+- They do not occupy, reserve, block or make playable any floor-grid cells.
+- They must not interfere with the playable-grid overlay, character placement or floor-level object footprints.
+- Their artwork metadata must describe wall attachment, scale, anchor/alignment and rendering order independently of floor-object footprint metadata.
+- A wall-mounted decoration is not an architectural component: it does not create, remove or alter a wall, doorway, window, opening, structural element or building connection. Those remain owned by the architectural systems.
+- Freestanding lamps, plants, busts, clocks and similar items remain floor-level objects when their placement is on the floor or on a floor-level object's surface. A visually similar item may require a separate definition if its placement domain or interaction differs.
+
+The initial wall-decoration scope includes paintings and mirrors. Additional wall-mounted decorative types may be added after their placement and rendering rules are defined. They must not be migrated into the floor-level Object Library solely because a legacy icon catalogue groups them with other decorative objects.
+
 ### 2.3 Presentation and gameplay are separate
 
 The Object Library stores logical and visual definitions independently:
