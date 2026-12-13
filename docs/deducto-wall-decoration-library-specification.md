@@ -112,3 +112,7 @@ The user approved allowing wall decorations to orient to match the wall they are
 ### December 12, 2026 — Multiple wall decorations per room approved
 
 The user approved allowing multiple paintings, mirrors and other eligible wall decorations in one room, provided there is sufficient suitable wall space and all approved placement, clearance and spacing rules are respected. No fixed maximum number per room is established by this decision.
+
+### December 12, 2026 — Room-informed decoration selection approved
+
+The user approved using room type and purpose to influence wall-decoration selection, while retaining variety and allowing occasional unexpected choices. Any unexpected selection must still be appropriate to the room and comply with all approved placement and clearance constraints. Specific room-to-decoration suitability data and selection weights remain to be defined.
