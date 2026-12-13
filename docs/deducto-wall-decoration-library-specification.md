@@ -136,3 +136,7 @@ The user approved visual variations for wall decorations. Examples include alter
 ### December 12, 2026 — Generator-first testing with handcrafted-map fallback
 
 The user prefers testing whether the generator can successfully select and apply wall-decoration visual variations. This should be evaluated through controlled testing before deciding on a final production workflow. If generator-driven decoration selection and placement do not produce acceptable results, the fallback is to build the maps as complete handcrafted layouts rather than forcing an unsuitable automated result. This is a testing direction, not authorization to integrate or modify the generator at this stage.
+
+### December 12, 2026 — Fireplaces treated as fixed architectural-layout features for the current project
+
+For the current Deducto project, fireplaces are to be built into the map according to the approved architectural layout. They are not movable or floor-level placeable objects. Their exact architectural representation and ownership should be handled by the relevant building/map architecture specifications, not by the Wall Decoration Library. Classification and support for fireplaces in future builds may be revisited separately.
