@@ -119,4 +119,8 @@ The user approved using room type and purpose to influence wall-decoration selec
 
 ### December 12, 2026 — Coordinated wall-decoration sets approved
 
-The user approved allowing matching or coordinated wall-decoration sets, including complementary paintings and coordinated pairs of mirrors, when suitable wall space permits. Sets are optional and must comply with all approved room-suitability, sizing, spacing and clearance rules.
+The user approved allowing matching or coordinated wall-decoration sets, including complementary paintings and coordinated pairs of mirrors, when suitable wall space permits. Sets are optional and must comply with all approved room-suitability, sizing, spacing and clearance rules. A further density rule is approved: some suitable wall sections may intentionally remain undecorated. The system must not attempt to fill every available wall section; empty walls are acceptable and help avoid an overly crowded or artificial appearance.
+
+### December 12, 2026 — Empty wall sections approved
+
+The user approved allowing some suitable wall sections to remain undecorated. The decoration system must not attempt to fill every available wall section. Empty walls are acceptable and should be part of natural variation in room presentation.
