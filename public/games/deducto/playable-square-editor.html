@@ -76,13 +76,29 @@ function renderBoard(){
  for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
   const cell=activeMap()[r+','+c],b=document.createElement('button');b.type='button';b.className='cell '+(cell.classification==='structural'?'structural':cell.classification==='reserved'?'reserved':cell.playable?'playable':'void')+(selected.has(r+','+c)?' selected':'');
   const sp=activeSpaces().find(s=>s.id===cell.spaceId);if(sp&&cell.playable)b.style.setProperty('--cell-color',sp.color||'#c9b89a');
-  b.dataset.row=String(r);b.dataset.column=String(c);b.title=coord(c,r)+' · '+(sp?sp.name:'Unassigned')+' · '+(cell.classification==='structural'?'Fixed structure':cell.playable?'Occupiable':'Unoccupiable');b.setAttribute('aria-label',b.title);
+  b.dataset.row=String(r);b.dataset.column=String(c);b.style.pointerEvents='auto';b.title=coord(c,r)+' · '+(sp?sp.name:'Unassigned')+' · '+(cell.classification==='structural'?'Fixed structure':cell.playable?'Occupiable':'Unoccupiable');b.setAttribute('aria-label',b.title);
   if(columns<=12){const span=document.createElement('span');span.className='cell-label';span.textContent=coord(c,r);b.append(span)}
-  b.addEventListener('click',e=>{const k=r+','+c;if(e.shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k);renderBoard();renderSelection();return}selected.clear();selected.add(k);if(cell.classification==='structural'){setStatus('This square is a fixed structural feature and cannot be toggled.');renderBoard();renderSelection();return}if(!cell.spaceId&&!cell.playable){const chosen=$('space-select').value;let target=chosen?activeSpaces().find(s=>s.id===chosen):null;if(!target){const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].map(([y,x])=>activeMap()[y+','+x]).filter(n=>n&&n.spaceId&&n.playable);if(neighbors.length){const counts={};neighbors.forEach(n=>counts[n.spaceId]=(counts[n.spaceId]||0)+1);const id=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];target=activeSpaces().find(s=>s.id===id)}}if(!target){setStatus('Choose or create a room/corridor first. The active space stays selected while you click empty squares.');renderBoard();renderSelection();return}cell.spaceId=target.id;cell.spaceType=target.type;cell.playable=true;cell.classification=target.type==='corridor'?'walkable':'open-floor';cell.fixedFeature=null;cell.placementPermissions=Object.assign({},DEFAULT);setStatus(coord(c,r)+' assigned to '+target.name+' and made occupiable.')}else{setPlayable(!cell.playable)}renderBoard();renderSelection()});frag.append(b);
+  frag.append(b);
  }
  board.append(frag);board.style.pointerEvents='auto';board.querySelectorAll('.cell').forEach(el=>{el.style.pointerEvents='auto';el.tabIndex=0});applyArtwork();$('board-label').textContent=columns+' × '+rows;$('floor-label').textContent=floorDefs[activeFloor].name;
  const vals=Object.values(activeMap());$('playable-count').textContent=vals.filter(c=>c.playable).length;$('assigned-count').textContent=vals.filter(c=>!!c.spaceId).length;
 }
+
+$('board').addEventListener('click',e=>{
+ const b=e.target.closest('.cell');if(!b||!$('board').contains(b))return;
+ const r=Number(b.dataset.row),c=Number(b.dataset.column),k=r+','+c,cell=activeMap()[k];if(!cell)return;
+ if(e.shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k);renderBoard();renderSelection();return}
+ selected.clear();selected.add(k);
+ if(cell.classification==='structural'){setStatus('This square is a fixed structural feature and cannot be toggled.');renderBoard();renderSelection();return}
+ if(!cell.spaceId&&!cell.playable){
+  const chosen=$('space-select').value;let target=chosen?activeSpaces().find(s=>s.id===chosen):null;
+  if(!target){const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].map(([y,x])=>activeMap()[y+','+x]).filter(n=>n&&n.spaceId&&n.playable);if(neighbors.length){const counts={};neighbors.forEach(n=>counts[n.spaceId]=(counts[n.spaceId]||0)+1);const id=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];target=activeSpaces().find(s=>s.id===id)}}
+  if(!target){setStatus('Select or create a room/corridor in the left panel first. The square is selected but remains unoccupiable until assigned.');renderBoard();renderSelection();return}
+  cell.spaceId=target.id;cell.spaceType=target.type;cell.playable=true;cell.classification=target.type==='corridor'?'walkable':'open-floor';cell.fixedFeature=null;cell.placementPermissions=Object.assign({},DEFAULT);setStatus(coord(c,r)+' assigned to '+target.name+' and made occupiable.');
+ }else{setPlayable(!cell.playable)}
+ renderBoard();renderSelection();
+},true);
+
 function renderSelection(){
  $('selected-count').textContent=selected.size;const arr=Array.from(selected);
  if(!arr.length){$('selection-detail').innerHTML='<strong>No squares selected</strong><p class="muted">Click a square. Shift-click adds or removes squares from the selection.</p>';$('coordinate-label').textContent='—';return}
