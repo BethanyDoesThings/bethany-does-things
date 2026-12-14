@@ -25,7 +25,7 @@ function corsHeaders(origin) {
   } : {};
 }
 function safeName(value) {
-  return value.replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 70) || "Jigsaw puzzle";
+  return value.replace(/\/g, "/").split("/").pop().replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 70) || "Jigsaw puzzle";
 }
 function fileExtension(type) {
   return type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
@@ -230,7 +230,7 @@ async function handleDeductoMaps(request, env, url) {
   if (!env.DEDUCTO_DB || !env.DEDUCTO_STORAGE) return json({ error: "Deducto storage bindings are not configured." }, 503, cors);
   if (!deductoAuth(request, env)) return json({ error: "Administrator authorization required. Configure the private DEDUCTO_ADMIN_TOKEN Worker secret." }, 401, cors);
 
-  const imageMatch = url.pathname.match(/^\\/api\\/deducto\\/maps\\/([a-f0-9-]+)\\/artwork\\/([a-z0-9_-]+)$/i);
+  const imageMatch = url.pathname.match(/^\/api\/deducto\/maps\/([a-f0-9-]+)\/artwork\/([a-z0-9_-]+)$/i);
   if (imageMatch && request.method === "GET") {
     const row = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id = ?").bind(imageMatch[1]).first();
     if (!row) return new Response("Not found", { status: 404 });
@@ -298,7 +298,7 @@ async function handleDeductoMaps(request, env, url) {
     return json({ ok:true, id, name, status, artworkCount:artworkManifest.length }, 201, cors);
   }
 
-  const itemMatch = url.pathname.match(/^\\/api\\/deducto\\/maps\\/([a-f0-9-]+)$/i);
+  const itemMatch = url.pathname.match(/^\/api\/deducto\/maps\/([a-f0-9-]+)$/i);
   if (itemMatch && request.method === "GET") {
     const row = await env.DEDUCTO_DB.prepare("SELECT id,name,building_id,board_id,board_profile,columns_count,rows_count,status,map_json,artwork_manifest,created_at,updated_at FROM deducto_maps WHERE id = ?").bind(itemMatch[1]).first();
     if (!row) return json({ error: "Map not found." }, 404, cors);
@@ -319,7 +319,11 @@ async function handleDeductoMaps(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/deducto/maps")) {\n      try { return await handleDeductoMaps(request, env, url); }\n      catch (error) { return json({ error: "Deducto Map Library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }\n    }\n    if (url.pathname.startsWith("/api/jigsaw/")) {
+    if (url.pathname.startsWith("/api/deducto/maps")) {
+      try { return await handleDeductoMaps(request, env, url); }
+      catch (error) { return json({ error: "Deducto Map Library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
+    }
+    if (url.pathname.startsWith("/api/jigsaw/")) {
       try { return await handleJigsaw(request, env, url); }
       catch (error) { return json({ error: "Jigsaw library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
     }
