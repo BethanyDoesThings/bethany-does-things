@@ -1,0 +1,43 @@
+# Deducto Playable Square Data Standard (PSDS) v1.0
+
+**Status:** Foundational standards approved; editor prototype in development.  
+**Initial test configuration:** MNS-001 Central Hall Mansion.  
+**Implementation boundary:** Separate development tool; existing generators and production systems remain unchanged.
+
+## Approved rules
+
+1. Use Excel-style column letters and one-based row numbers (A01, B01 … Z01, AA01).
+2. Every square on a board has identical dimensions. Rooms may have different shapes and sizes; squares may not be stretched.
+3. Every artwork variation must carry a machine-readable alignment reference to the authoritative board coordinates.
+4. Playable Square Data is authoritative. Artwork cannot change coordinates, room ownership or placement permissions.
+5. Board dimensions remain fixed rectangular profiles: 8×8, 12×12, 16×16, 20×20 and 40×40 (Extra Hard).
+
+## Data layers
+
+- Board definition: identity, profile, dimensions, coordinate origin and uniform square geometry.
+- Floor/space map: floor IDs, rooms, corridors and stable IDs.
+- Playable square map: one record for every coordinate, including non-playable external cells and fixed structural cells.
+- Artwork association: artwork identity and coordinate-alignment metadata.
+- Runtime state: current placements and occupancy remain separate from static configuration.
+
+## Square record
+
+Each square stores a stable ID, column/row coordinate, zero-based x/y position, space assignment, playable state, classification, fixed feature, placement permissions and an initially empty occupancy record.
+
+Placement permissions are independent of occupancy. Six permission flags cover characters and the five existing object classifications: Occupying, Blocking, Walkable, Wall-mounted and Structural.
+
+## Prototype behavior
+
+The editor provides board profile selection, Ground/Upper floor switching, single-square and Shift-click multi-selection, room/corridor assignment, custom space creation, playable/non-playable and fixed-structure marking, permission editing, coordinate validation and JSON export.
+
+The preloaded MNS-001 floor rectangles and corridors are editable starter geometry imported from the existing architectural lab. They are not an approved final construction blueprint. The editor does not connect to or modify the existing placement generator.
+
+## Validation boundary
+
+A passing editor validation confirms coordinate coverage, unique square IDs, valid space references and consistency between playable state and classification. It does not certify architectural connectivity, room-size requirements, artwork alignment, object-footprint fit or investigation solvability. Those require later validators.
+
+## Files
+
+- public/games/deducto/playable-square-editor.html
+- public/games/deducto/schemas/playable-square-data.schema.json
+- docs/deducto-playable-square-data-standard-v1.md
