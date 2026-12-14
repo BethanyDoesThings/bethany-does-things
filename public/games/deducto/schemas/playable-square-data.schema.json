@@ -83,7 +83,39 @@
       }
     },
     "validation": { "type": "object" },
-    "artworkAssociations": { "type": "array", "items": { "type": "object" } }
+    "artworkAssociations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artworkId", "fileName", "floorId", "boardId", "boardDimensions", "alignment", "authority"],
+        "properties": {
+          "artworkId": { "type": "string" },
+          "fileName": { "type": "string" },
+          "floorId": { "type": "string" },
+          "boardId": { "type": "string" },
+          "boardDimensions": {
+            "type": "object",
+            "required": ["columns", "rows"],
+            "properties": { "columns": { "type": "integer" }, "rows": { "type": "integer" } }
+          },
+          "alignment": {
+            "type": "object",
+            "required": ["unit", "left", "top", "width", "height", "opacity", "fit"],
+            "properties": {
+              "unit": { "const": "percent-of-board-stage" },
+              "left": { "type": "number" },
+              "top": { "type": "number" },
+              "width": { "type": "number", "exclusiveMinimum": 0 },
+              "height": { "type": "number", "exclusiveMinimum": 0 },
+              "opacity": { "type": "number", "minimum": 0, "maximum": 100 },
+              "fit": { "const": "stretch-to-calibration-frame" }
+            }
+          },
+          "authority": { "const": "playable-square-data" }
+        }
+      }
+    }
   },
   "$defs": {
     "square": {
