@@ -47,7 +47,7 @@ const floorDefs={
  {id:'UCOR-001',name:'Upper North Corridor',type:'corridor',color:COLORS.corridor,x:13,y:11,w:17,h:4},{id:'UCOR-002',name:'West Upper Corridor',type:'corridor',color:COLORS.corridor,x:13,y:15,w:1,h:6},{id:'UCOR-003',name:'East Upper Corridor',type:'corridor',color:COLORS.corridor,x:27,y:15,w:1,h:6},{id:'UCOR-004',name:'Upper Landing Corridor',type:'corridor',color:COLORS.corridor,x:17,y:15,w:6,h:2},{id:'UCOR-005',name:'East Upper Link',type:'corridor',color:COLORS.corridor,x:27,y:8,w:3,h:3}]}
 };
 let columns=40,rows=40,activeFloor='GF',spaces={},cells={},selected=new Set(),lastValidation=null;
-const artworkByFloor={GF:null,UF:null};let activeArtworkUrl=null;
+const artworkByFloor={GF:null,UF:null};
 const $=id=>document.getElementById(id);
 function colName(n){let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
 function coord(c,r){return colName(c+1)+String(r+1).padStart(2,'0')}
