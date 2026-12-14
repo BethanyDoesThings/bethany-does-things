@@ -235,7 +235,7 @@ async function handleDeductoMaps(request, env, url) {
     const row = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id = ?").bind(imageMatch[1]).first();
     if (!row) return new Response("Not found", { status: 404 });
     const assets = JSON.parse(row.artwork_manifest || "[]");
-    const asset = assets.find(item => item.floorId === imageMatch[2]);
+    const asset = assets.find(item => item.floorKey === imageMatch[2]);
     if (!asset) return new Response("Not found", { status: 404 });
     const object = await env.DEDUCTO_STORAGE.get(asset.objectKey);
     if (!object) return new Response("Not found", { status: 404 });
