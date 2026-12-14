@@ -20,7 +20,7 @@ function corsHeaders(origin) {
   return origin && ALLOWED_ORIGINS.has(origin) ? {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Vary": "Origin"
   } : {};
 }
@@ -203,10 +203,123 @@ async function handleJigsaw(request, env, url) {
   return json({ error: "Jigsaw endpoint not found." }, 404, cors);
 }
 
+
+const DEDUCTO_IMAGE_LIMIT = 10 * 1024 * 1024;
+function deductoAuth(request, env) {
+  const expected = env.DEDUCTO_ADMIN_TOKEN;
+  const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  return !!expected && supplied.length >= 32 && supplied === expected;
+}
+function validMapPayload(map) {
+  if (!map || typeof map !== "object" || !map.board || !map.floors) return "Map JSON must include board and floors.";
+  const cols = Number(map.board.dimensions?.columns), rows = Number(map.board.dimensions?.rows);
+  if (![8,12,16,20,40].includes(cols) || rows !== cols) return "Board must use an approved fixed square profile (8, 12, 16, 20 or 40).";
+  const floors = Object.values(map.floors);
+  if (!floors.length || floors.length > 8) return "Map must contain between 1 and 8 floors.";
+  for (const floor of floors) {
+    if (!Array.isArray(floor.squares) || floor.squares.length !== cols * rows) return "Each floor must contain one record for every board coordinate.";
+    if (!Array.isArray(floor.spaces)) return "Each floor must include its room/corridor list.";
+  }
+  return null;
+}
+async function handleDeductoMaps(request, env, url) {
+  const origin = request.headers.get("Origin") || "";
+  const cors = corsHeaders(origin);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Development-origin check failed." }, 403, cors);
+  if (!env.DEDUCTO_DB || !env.DEDUCTO_STORAGE) return json({ error: "Deducto storage bindings are not configured." }, 503, cors);
+  if (!deductoAuth(request, env)) return json({ error: "Administrator authorization required. Configure the private DEDUCTO_ADMIN_TOKEN Worker secret." }, 401, cors);
+
+  const imageMatch = url.pathname.match(/^\\/api\\/deducto\\/maps\\/([a-f0-9-]+)\\/artwork\\/([a-z0-9_-]+)$/i);
+  if (imageMatch && request.method === "GET") {
+    const row = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id = ?").bind(imageMatch[1]).first();
+    if (!row) return new Response("Not found", { status: 404 });
+    const assets = JSON.parse(row.artwork_manifest || "[]");
+    const asset = assets.find(item => item.floorId === imageMatch[2]);
+    if (!asset) return new Response("Not found", { status: 404 });
+    const object = await env.DEDUCTO_STORAGE.get(asset.objectKey);
+    if (!object) return new Response("Not found", { status: 404 });
+    const headers = new Headers(cors);
+    headers.set("Content-Type", object.httpMetadata?.contentType || "application/octet-stream");
+    headers.set("Cache-Control", "private, no-store");
+    return new Response(object.body, { headers });
+  }
+
+  if (url.pathname === "/api/deducto/maps" && request.method === "GET") {
+    const result = await env.DEDUCTO_DB.prepare(
+      "SELECT id, name, building_id, board_id, board_profile, columns_count, rows_count, status, created_at, updated_at FROM deducto_maps ORDER BY updated_at DESC"
+    ).all();
+    return json({ maps: result.results || [] }, 200, cors);
+  }
+
+  if (url.pathname === "/api/deducto/maps" && request.method === "POST") {
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (length > DEDUCTO_IMAGE_LIMIT * 8 + 2 * 1024 * 1024) return json({ error: "Map upload is too large." }, 413, cors);
+    const form = await request.formData();
+    let map;
+    try { map = JSON.parse(String(form.get("map") || "")); }
+    catch { return json({ error: "Map JSON is missing or invalid." }, 400, cors); }
+    const problem = validMapPayload(map);
+    if (problem) return json({ error: problem }, 400, cors);
+    const id = /^[a-f0-9-]{36}$/i.test(String(map.board.mapId || "")) ? map.board.mapId : crypto.randomUUID();
+    const name = String(form.get("name") || map.board.name || map.board.boardId || "Untitled map").trim().slice(0,100);
+    if (!name) return json({ error: "Map name is required." }, 400, cors);
+    const status = ["draft","validated","approved","retired"].includes(map.board.status) ? map.board.status : "draft";
+    const artworkManifest = [];
+    const prior = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id = ?").bind(id).first();
+    const previousAssets = prior ? JSON.parse(prior.artwork_manifest || "[]") : [];
+    for (const [floorKey, floor] of Object.entries(map.floors)) {
+      const field = "artwork_" + floorKey;
+      const file = form.get(field);
+      if (file instanceof File && file.size > 0) {
+        if (file.size > DEDUCTO_IMAGE_LIMIT || !["image/png","image/jpeg","image/webp","image/avif"].includes(file.type)) return json({ error: "Floor artwork must be PNG, JPEG, WebP or AVIF and no larger than 10 MB per floor." }, 400, cors);
+        const key = "deducto/maps/" + id + "/" + floorKey + "-" + crypto.randomUUID();
+        await env.DEDUCTO_STORAGE.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+        artworkManifest.push({ floorId: floor.floorId || floorKey, floorKey, fileName: file.name.slice(0,180), contentType: file.type, objectKey: key });
+      } else {
+        const old = previousAssets.find(item => item.floorKey === floorKey);
+        if (old) artworkManifest.push(old);
+      }
+    }
+    map.board.mapId = id;
+    map.board.name = name;
+    map.board.status = status;
+    map.artworkManifest = artworkManifest.map(item => ({ floorId:item.floorId, floorKey:item.floorKey, fileName:item.fileName, contentType:item.contentType }));
+    try {
+      await env.DEDUCTO_DB.prepare(
+        "INSERT INTO deducto_maps (id,name,building_id,board_id,board_profile,columns_count,rows_count,status,map_json,artwork_manifest) VALUES (?,?,?,?,?,?,?,?,?,?) " +
+        "ON CONFLICT(id) DO UPDATE SET name=excluded.name,building_id=excluded.building_id,board_id=excluded.board_id,board_profile=excluded.board_profile,columns_count=excluded.columns_count,rows_count=excluded.rows_count,status=excluded.status,map_json=excluded.map_json,artwork_manifest=excluded.artwork_manifest,updated_at=CURRENT_TIMESTAMP"
+      ).bind(id,name,String(map.board.buildingId || ""),String(map.board.boardId || id),String(map.board.boardProfile || ""),map.board.dimensions.columns,map.board.dimensions.rows,status,JSON.stringify(map),JSON.stringify(artworkManifest)).run();
+    } catch (error) {
+      for (const item of artworkManifest) if (!previousAssets.some(old => old.objectKey === item.objectKey)) await env.DEDUCTO_STORAGE.delete(item.objectKey);
+      throw error;
+    }
+    for (const old of previousAssets) if (!artworkManifest.some(item => item.objectKey === old.objectKey)) await env.DEDUCTO_STORAGE.delete(old.objectKey);
+    return json({ ok:true, id, name, status, artworkCount:artworkManifest.length }, 201, cors);
+  }
+
+  const itemMatch = url.pathname.match(/^\\/api\\/deducto\\/maps\\/([a-f0-9-]+)$/i);
+  if (itemMatch && request.method === "GET") {
+    const row = await env.DEDUCTO_DB.prepare("SELECT id,name,building_id,board_id,board_profile,columns_count,rows_count,status,map_json,artwork_manifest,created_at,updated_at FROM deducto_maps WHERE id = ?").bind(itemMatch[1]).first();
+    if (!row) return json({ error: "Map not found." }, 404, cors);
+    const map = JSON.parse(row.map_json);
+    map.artworkManifest = JSON.parse(row.artwork_manifest || "[]").map(item => ({ floorId:item.floorId, floorKey:item.floorKey, fileName:item.fileName, contentType:item.contentType, url:"/api/deducto/maps/"+row.id+"/artwork/"+item.floorKey }));
+    return json({ map, record: { id:row.id,name:row.name,status:row.status,createdAt:row.created_at,updatedAt:row.updated_at } }, 200, cors);
+  }
+  if (itemMatch && request.method === "DELETE") {
+    const row = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id = ?").bind(itemMatch[1]).first();
+    if (!row) return json({ error: "Map not found." }, 404, cors);
+    await env.DEDUCTO_DB.prepare("DELETE FROM deducto_maps WHERE id = ?").bind(itemMatch[1]).run();
+    for (const item of JSON.parse(row.artwork_manifest || "[]")) await env.DEDUCTO_STORAGE.delete(item.objectKey);
+    return json({ ok:true }, 200, cors);
+  }
+  return json({ error: "Deducto Map Library endpoint not found." }, 404, cors);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/jigsaw/")) {
+    if (url.pathname.startsWith("/api/deducto/maps")) {\n      try { return await handleDeductoMaps(request, env, url); }\n      catch (error) { return json({ error: "Deducto Map Library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }\n    }\n    if (url.pathname.startsWith("/api/jigsaw/")) {
       try { return await handleJigsaw(request, env, url); }
       catch (error) { return json({ error: "Jigsaw library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
     }
