@@ -10,12 +10,21 @@
   },
   "d1_databases": [
     {
+      "binding": "DEDUCTO_DB",
+      "database_name": "bethany-diamond-art-library",
+      "database_id": "565a2ca4-cfc1-4deb-98fa-192ba6d3c200"
+    },
+    {
       "binding": "JIGSAW_DB",
       "database_name": "bethany-diamond-art-library",
       "database_id": "565a2ca4-cfc1-4deb-98fa-192ba6d3c200"
     }
   ],
   "r2_buckets": [
+    {
+      "binding": "DEDUCTO_STORAGE",
+      "bucket_name": "bethany-diamond-art"
+    },
     {
       "binding": "JIGSAW_STORAGE",
       "bucket_name": "bethany-diamond-art"
@@ -24,12 +33,21 @@
   "previews": {
     "d1_databases": [
       {
+        "binding": "DEDUCTO_DB",
+        "database_name": "bethany-diamond-art-library",
+        "database_id": "565a2ca4-cfc1-4deb-98fa-192ba6d3c200"
+      },
+      {
         "binding": "JIGSAW_DB",
         "database_name": "bethany-diamond-art-library",
         "database_id": "565a2ca4-cfc1-4deb-98fa-192ba6d3c200"
       }
     ],
     "r2_buckets": [
+      {
+        "binding": "DEDUCTO_STORAGE",
+        "bucket_name": "bethany-diamond-art"
+      },
       {
         "binding": "JIGSAW_STORAGE",
         "bucket_name": "bethany-diamond-art"
