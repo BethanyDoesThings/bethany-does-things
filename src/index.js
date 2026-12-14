@@ -25,7 +25,7 @@ function corsHeaders(origin) {
   } : {};
 }
 function safeName(value) {
-  return value.replace(/\/g, "/").split("/").pop().replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 70) || "Jigsaw puzzle";
+  return value.replace(/\\/g, "/").split("/").pop().replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 70) || "Jigsaw puzzle";
 }
 function fileExtension(type) {
   return type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
