@@ -76,7 +76,7 @@ function renderBoard(){
  for(let r=0;r<rows;r++)for(let c=0;c<columns;c++){
   const cell=activeMap()[r+','+c],b=document.createElement('button');b.type='button';b.className='cell '+(cell.classification==='structural'?'structural':cell.classification==='reserved'?'reserved':cell.playable?'playable':'void')+(selected.has(r+','+c)?' selected':'');
   const sp=activeSpaces().find(s=>s.id===cell.spaceId);if(sp&&cell.playable)b.style.setProperty('--cell-color',sp.color||'#c9b89a');
-  b.dataset.row=String(r);b.dataset.column=String(c);b.style.pointerEvents='auto';b.title=coord(c,r)+' · '+(sp?sp.name:'Unassigned')+' · '+(cell.classification==='structural'?'Fixed structure':cell.playable?'Occupiable':'Unoccupiable');b.setAttribute('aria-label',b.title);
+  b.dataset.row=String(r);b.dataset.column=String(c);b.style.pointerEvents='auto';b.title=coord(c,r)+' · '+(sp?sp.name:'Unassigned')+' · '+(cell.classification==='structural'?'Fixed structure':cell.playable?'Occupiable':'Unoccupiable');b.setAttribute('aria-label',b.title);b.addEventListener('click',e=>{e.preventDefault();handleSquareAction(r,c,e.shiftKey)});
   if(columns<=12){const span=document.createElement('span');span.className='cell-label';span.textContent=coord(c,r);b.append(span)}
   frag.append(b);
  }
@@ -98,13 +98,7 @@ function handleSquareAction(r,c,shiftKey){
  }else{setPlayable(!cell.playable)}
  renderBoard();renderSelection();
 }
-$('board-stage').addEventListener('pointerdown',e=>{
- const rect=$('board').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
- if(x<0||y<0)return;
- const pitch=24,cellSize=22,col=Math.floor(x/pitch),row=Math.floor(y/pitch);
- if(col>=columns||row>=rows||(x-col*pitch)>cellSize||(y-row*pitch)>cellSize)return;
- e.preventDefault();handleSquareAction(row,col,e.shiftKey);
-},true);
+
 
 
 function renderSelection(){
@@ -225,6 +219,6 @@ $('fit-board').addEventListener('click',()=>{
  const a=artworkByFloor[activeFloor];if(!a)return;
  Object.assign(a,{x:0,y:0,width:100,height:100});loadArtworkControls();applyArtwork();
 });
-loadArtworkControls();renderAll();setStatus('Blank board ready. Select a room or corridor, then mark the squares you want as playable. Use Reload MNS-001 starter only if you want to restore the draft layout.');
+loadStarter();loadArtworkControls();
 })();
 </script></body></html>
