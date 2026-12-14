@@ -90,15 +90,18 @@ function handleSquareAction(r,c,shiftKey){
  if(shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k);renderBoard();renderSelection();return}
  selected.clear();selected.add(k);
  if(cell.classification==='structural'){setStatus('This square is a fixed structural feature and cannot be toggled.');renderBoard();renderSelection();return}
- if(!cell.spaceId){
-  const chosen=$('space-select').value;let target=chosen?activeSpaces().find(s=>s.id===chosen):null;
-  if(!target){const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].map(([y,x])=>activeMap()[y+','+x]).filter(n=>n&&n.spaceId);if(neighbors.length){const counts={};neighbors.forEach(n=>counts[n.spaceId]=(counts[n.spaceId]||0)+1);const id=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];target=activeSpaces().find(s=>s.id===id)}}
-  if(!target){setStatus('Choose or create a room/corridor first. Then click this square to assign it and make it occupiable.');renderBoard();renderSelection();return}
-  cell.spaceId=target.id;cell.spaceType=target.type;cell.fixedFeature=null;
- }
  cell.playable=!cell.playable;
- if(cell.playable){cell.classification=cell.spaceType==='corridor'?'walkable':'open-floor';cell.placementPermissions=Object.assign({},DEFAULT);setStatus(coord(c,r)+' is now occupiable. Click again to make it non-occupiable.')}
- else{cell.classification='reserved';cell.fixedFeature=null;cell.placementPermissions={character:false,occupyingObject:false,blockingObject:false,walkableObject:false,wallMountedObject:false,structuralObject:false};setStatus(coord(c,r)+' is now non-occupiable. Click again to make it occupiable.')}
+ if(cell.playable){
+  cell.classification=cell.spaceType==='corridor'?'walkable':'open-floor';
+  cell.fixedFeature=null;
+  cell.placementPermissions=Object.assign({},DEFAULT);
+  setStatus(coord(c,r)+' is now occupiable. Room assignment is unchanged.');
+ }else{
+  cell.classification='reserved';
+  cell.fixedFeature=null;
+  cell.placementPermissions={character:false,occupyingObject:false,blockingObject:false,walkableObject:false,wallMountedObject:false,structuralObject:false};
+  setStatus(coord(c,r)+' is now non-occupiable. Room assignment is unchanged.');
+ }
  lastValidation=null;renderBoard();renderSelection();renderValidation();
 }
 
