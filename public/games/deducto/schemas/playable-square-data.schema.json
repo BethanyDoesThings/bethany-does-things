@@ -106,7 +106,7 @@
         "spaceId": { "type": ["string", "null"] },
         "spaceType": { "enum": ["room", "corridor", "void"] },
         "playable": { "type": "boolean" },
-        "classification": { "enum": ["open-floor", "walkable", "external-empty", "structural"] },
+        "classification": { "enum": ["open-floor", "walkable", "external-empty", "structural", "reserved"] },
         "fixedFeature": { "type": ["string", "null"] },
         "placementPermissions": {
           "type": "object",
