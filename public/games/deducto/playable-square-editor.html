@@ -219,6 +219,6 @@ $('fit-board').addEventListener('click',()=>{
  const a=artworkByFloor[activeFloor];if(!a)return;
  Object.assign(a,{x:0,y:0,width:100,height:100});loadArtworkControls();applyArtwork();
 });
-loadStarter();loadArtworkControls();
+spaces={GF:[],UF:[]};cells={GF:blankMap('GF'),UF:blankMap('UF')};selected.clear();lastValidation=null;renderAll();loadArtworkControls();setStatus('Blank board ready. No rooms or squares are pre-assigned. Add spaces and mark occupiable squares as you design the map.');
 })();
 </script></body></html>
