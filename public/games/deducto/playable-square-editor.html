@@ -78,7 +78,7 @@ function renderBoard(){
   const sp=activeSpaces().find(s=>s.id===cell.spaceId);if(sp&&cell.playable)b.style.setProperty('--cell-color',sp.color||'#c9b89a');
   b.title=coord(c,r)+' · '+(sp?sp.name:'Unassigned')+' · '+(cell.classification==='structural'?'Fixed structure':cell.playable?'Playable':'Non-playable');b.setAttribute('aria-label',b.title);
   if(columns<=12){const span=document.createElement('span');span.className='cell-label';span.textContent=coord(c,r);b.append(span)}
-  b.addEventListener('click',e=>{const k=r+','+c;if(e.shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k)}else{selected.clear();selected.add(k)}renderBoard();renderSelection()});frag.append(b);
+  b.addEventListener('click',e=>{const k=r+','+c;if(e.shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k);renderBoard();renderSelection();return}selected.clear();selected.add(k);if(cell.classification==='structural'){setStatus('This square is a fixed structural feature and cannot be toggled.');renderBoard();renderSelection();return}if(!cell.spaceId){setStatus('Assign this square to a room or corridor before making it playable.');renderBoard();renderSelection();return}setPlayable(!cell.playable);renderBoard();renderSelection()});frag.append(b);
  }
  board.append(frag);applyArtwork();$('board-label').textContent=columns+' × '+rows;$('floor-label').textContent=floorDefs[activeFloor].name;
  const vals=Object.values(activeMap());$('playable-count').textContent=vals.filter(c=>c.playable).length;$('assigned-count').textContent=vals.filter(c=>!!c.spaceId).length;
