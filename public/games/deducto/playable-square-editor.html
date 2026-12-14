@@ -84,20 +84,28 @@ function renderBoard(){
  const vals=Object.values(activeMap());$('playable-count').textContent=vals.filter(c=>c.playable).length;$('assigned-count').textContent=vals.filter(c=>!!c.spaceId).length;
 }
 
-$('board').addEventListener('click',e=>{
- const b=e.target.closest('.cell');if(!b||!$('board').contains(b))return;
- const r=Number(b.dataset.row),c=Number(b.dataset.column),k=r+','+c,cell=activeMap()[k];if(!cell)return;
- if(e.shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k);renderBoard();renderSelection();return}
+
+function handleSquareAction(r,c,shiftKey){
+ const k=r+','+c,cell=activeMap()[k];if(!cell)return;
+ if(shiftKey){if(selected.has(k))selected.delete(k);else selected.add(k);renderBoard();renderSelection();return}
  selected.clear();selected.add(k);
  if(cell.classification==='structural'){setStatus('This square is a fixed structural feature and cannot be toggled.');renderBoard();renderSelection();return}
  if(!cell.spaceId&&!cell.playable){
   const chosen=$('space-select').value;let target=chosen?activeSpaces().find(s=>s.id===chosen):null;
   if(!target){const neighbors=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].map(([y,x])=>activeMap()[y+','+x]).filter(n=>n&&n.spaceId&&n.playable);if(neighbors.length){const counts={};neighbors.forEach(n=>counts[n.spaceId]=(counts[n.spaceId]||0)+1);const id=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];target=activeSpaces().find(s=>s.id===id)}}
-  if(!target){setStatus('Select or create a room/corridor in the left panel first. The square is selected but remains unoccupiable until assigned.');renderBoard();renderSelection();return}
+  if(!target){setStatus('Select or create a room/corridor in the left panel first. This square is selected but remains unoccupiable until assigned.');renderBoard();renderSelection();return}
   cell.spaceId=target.id;cell.spaceType=target.type;cell.playable=true;cell.classification=target.type==='corridor'?'walkable':'open-floor';cell.fixedFeature=null;cell.placementPermissions=Object.assign({},DEFAULT);setStatus(coord(c,r)+' assigned to '+target.name+' and made occupiable.');
  }else{setPlayable(!cell.playable)}
  renderBoard();renderSelection();
+}
+$('board-stage').addEventListener('pointerdown',e=>{
+ const rect=$('board').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ if(x<0||y<0)return;
+ const pitch=24,cellSize=22,col=Math.floor(x/pitch),row=Math.floor(y/pitch);
+ if(col>=columns||row>=rows||(x-col*pitch)>cellSize||(y-row*pitch)>cellSize)return;
+ e.preventDefault();handleSquareAction(row,col,e.shiftKey);
 },true);
+
 
 function renderSelection(){
  $('selected-count').textContent=selected.size;const arr=Array.from(selected);
