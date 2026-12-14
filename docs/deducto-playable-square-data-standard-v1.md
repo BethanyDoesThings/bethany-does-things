@@ -17,7 +17,7 @@
 - Board definition: identity, profile, dimensions, coordinate origin and uniform square geometry.
 - Floor/space map: floor IDs, rooms, corridors and stable IDs.
 - Playable square map: one record for every coordinate, including non-playable external cells and fixed structural cells.
-- Artwork association: artwork identity and coordinate-alignment metadata.
+- Artwork association: artwork identity and coordinate-alignment metadata, stored independently for each floor.
 - Runtime state: current placements and occupancy remain separate from static configuration.
 
 ## Square record
@@ -41,3 +41,12 @@ A passing editor validation confirms coordinate coverage, unique square IDs, val
 - public/games/deducto/playable-square-editor.html
 - public/games/deducto/schemas/playable-square-data.schema.json
 - docs/deducto-playable-square-data-standard-v1.md
+
+
+## Visual Board Alignment Mode
+
+The editor can load a local PNG, JPEG, WebP or AVIF board image beneath the coordinate grid. The image layer can be positioned horizontally and vertically, resized in width and height, and adjusted for opacity. Each floor keeps its own artwork association. The overlay grid remains the fixed rectangular board; artwork is a visual layer and cannot create, remove or resize playable squares.
+
+The exported artwork association records the source filename, floor and board IDs, board dimensions, normalized position and size percentages, opacity, and the authority rule. The image bytes are not embedded in the JSON export; retain the source image separately and keep its filename or asset reference stable.
+
+Initial alignment is a manual calibration aid. It does not yet validate architectural features against room boundaries, detect perspective distortion, or certify that artwork and board coordinates match. Use top-down artwork with a clear board footprint; the alignment controls currently stretch the image into the calibration frame, so avoid non-uniform resizing where preserving proportions is important.
