@@ -152,6 +152,41 @@ $('assign-space').addEventListener('click',assignSpace);$('make-void').addEventL
 $('add-space').addEventListener('click',addSpace);$('apply-permissions').addEventListener('click',applyPermissions);$('mark-structural').addEventListener('click',markStructural);
 $('validate').addEventListener('click',()=>{const r=validate();setStatus(r.ok?'Validation passed for '+floorDefs[activeFloor].name+'.':'Validation found '+r.errors.length+' issue(s).')});
 $('export').addEventListener('click',exportData);
+
+// Artwork upload and alignment controls
+$('art-file').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type)){
+  $('art-status').textContent='Unsupported file type. Choose PNG, JPEG, WebP or AVIF.';e.target.value='';return;
+ }
+ const url=URL.createObjectURL(file),probe=new Image();
+ $('art-status').textContent='Loading '+file.name+'…';
+ probe.onload=()=>{
+  const previous=artworkByFloor[activeFloor];if(previous&&previous.url)URL.revokeObjectURL(previous.url);
+  artworkByFloor[activeFloor]={fileName:file.name,url,x:0,y:0,width:100,height:100,opacity:75,naturalWidth:probe.naturalWidth,naturalHeight:probe.naturalHeight};
+  loadArtworkControls();applyArtwork();setStatus('Artwork loaded for '+floorDefs[activeFloor].name+'.');
+ };
+ probe.onerror=()=>{URL.revokeObjectURL(url);$('art-status').textContent='The selected image could not be decoded. Try exporting it as PNG or JPEG.';};
+ probe.src=url;
+});
+['x','y','width','height','opacity'].forEach(k=>{
+ $('art-'+k).addEventListener('input',()=>{
+  const a=artworkByFloor[activeFloor];$('art-'+k+'-value').textContent=$('art-'+k).value+'%';
+  if(!a)return;a[k]=Number($('art-'+k).value);applyArtwork();
+ });
+});
+$('remove-art').addEventListener('click',()=>{
+ const a=artworkByFloor[activeFloor];if(a&&a.url)URL.revokeObjectURL(a.url);
+ artworkByFloor[activeFloor]=null;loadArtworkControls();applyArtwork();
+});
+$('reset-alignment').addEventListener('click',()=>{
+ const a=artworkByFloor[activeFloor];if(!a)return;
+ Object.assign(a,{x:0,y:0,width:100,height:100,opacity:75});loadArtworkControls();applyArtwork();
+});
+$('fit-board').addEventListener('click',()=>{
+ const a=artworkByFloor[activeFloor];if(!a)return;
+ Object.assign(a,{x:0,y:0,width:100,height:100});loadArtworkControls();applyArtwork();
+});
 loadArtworkControls();loadStarter();
 })();
 </script></body></html>
