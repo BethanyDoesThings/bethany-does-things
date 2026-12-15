@@ -34,8 +34,8 @@
     "d1_databases": [
       {
         "binding": "DEDUCTO_DB",
-        "database_name": "bethany-diamond-art-library",
-        "database_id": "565a2ca4-cfc1-4deb-98fa-192ba6d3c200"
+        "database_name": "deducto-preview-library",
+        "database_id": "6a7fca54-b1f6-45a0-bd82-dc95b2ff9b91"
       },
       {
         "binding": "JIGSAW_DB",
@@ -46,7 +46,7 @@
     "r2_buckets": [
       {
         "binding": "DEDUCTO_STORAGE",
-        "bucket_name": "bethany-diamond-art"
+        "bucket_name": "deducto-preview-artwork"
       },
       {
         "binding": "JIGSAW_STORAGE",
