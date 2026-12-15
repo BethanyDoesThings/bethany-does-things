@@ -254,7 +254,7 @@ async function createDeductoSession(env) {
 async function handleDeductoAuth(request, env, url) {
   const origin=request.headers.get("Origin")||"", cors={...corsHeaders(origin),"Access-Control-Allow-Credentials":"true"};
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
-  if(!ALLOWED_ORIGINS.has(origin)) return json({error:"Development-origin check failed."},403,cors);
+  if(origin ? !ALLOWED_ORIGINS.has(origin) : request.method!=="GET") return json({error:"Development-origin check failed."},403,cors);
   if(!env.DEDUCTO_DB) return json({error:"Deducto database is not configured."},503,cors);
   const credentials=await env.DEDUCTO_DB.prepare("SELECT id FROM deducto_admin_credentials WHERE id=1").first();
   if(url.pathname==="/api/deducto/auth/status" && request.method==="GET") return json({configured:!!credentials,authenticated:await hasDeductoSession(request,env)},200,cors);
