@@ -207,7 +207,7 @@ async function handleJigsaw(request, env, url) {
 const DEDUCTO_IMAGE_LIMIT = 10 * 1024 * 1024;
 function deductoAuth(request, env) {
   const expected = env.DEDUCTO_ADMIN_TOKEN;
-  const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   return !!expected && supplied.length >= 32 && supplied === expected;
 }
 function validMapPayload(map) {
