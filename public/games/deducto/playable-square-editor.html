@@ -80,7 +80,7 @@ setStatus('JSON export created: '+link.download+'.');
 async function ensureDeductoAdminSession(){
 const statusResponse=await fetch('/api/deducto/auth/status',{credentials:'include'});
 const status=await statusResponse.json().catch(()=>({}));
-if(!statusResponse.ok)throw new Error(status.error||'Could not check administrator login status.');
+if(!statusResponse.ok)throw new Error((status.error||'Could not check administrator login status.')+(status.detail?' Details: '+status.detail:'' )+' (HTTP '+statusResponse.status+').');
 if(status.authenticated)return true;
 if(!status.configured){
 const setupKey=prompt('First-time setup: enter the existing one-time Deducto administrator setup key. This is used only to create your new password.');
@@ -92,14 +92,14 @@ const confirmation=prompt('Re-enter your new passphrase to confirm it.');
 if(password!==confirmation)throw new Error('The two passphrases did not match. Nothing was changed.');
 const response=await fetch('/api/deducto/auth/setup',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({setupKey,password})});
 const result=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error(result.error||'Password setup failed.');
+if(!response.ok)throw new Error((result.error||'Password setup failed.')+(result.detail?' Details: '+result.detail:'')+' (HTTP '+response.status+').');
 return true;
 }
 const password=prompt('Enter your Deducto administrator passphrase. Your login will remain active in this browser for 30 days.');
 if(!password)return false;
 const response=await fetch('/api/deducto/auth/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
 const result=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error(result.error||'Administrator login failed.');
+if(!response.ok)throw new Error((result.error||'Administrator login failed.')+(result.detail?' Details: '+result.detail:'')+' (HTTP '+response.status+').');
 return true;
 }
 async function saveMapToLibrary(){
