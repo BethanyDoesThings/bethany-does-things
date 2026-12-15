@@ -264,13 +264,16 @@ async function handleDeductoAuth(request, env, url) {
     const setupKey=String(body.setupKey||"").trim(), password=String(body.password||"");
     const setup=await env.DEDUCTO_DB.prepare("SELECT token_hash,expires_at,attempts,locked_until FROM deducto_admin_setup_tokens WHERE id=1").first();
     const now=Math.floor(Date.now()/1000);
-    if(!setup || Number(setup.expires_at)<=now || Number(setup.locked_until)>now) return json({error:"The temporary setup code is unavailable or expired. Request a fresh setup code."},401,cors);
-    const suppliedHash=await sha256Hex(setupKey);
-    if(suppliedHash!==setup.token_hash) {
-      const attempts=Number(setup.attempts)+1, locked=attempts>=5?now+900:0;
-      await env.DEDUCTO_DB.prepare("UPDATE deducto_admin_setup_tokens SET attempts=?,locked_until=? WHERE id=1").bind(attempts,locked).run();
-      return json({error:locked?"Too many setup attempts. Request a fresh setup code in 15 minutes.":"The temporary setup code was not accepted."},401,cors);
+    let setupAccepted=!!env.DEDUCTO_ADMIN_TOKEN && setupKey===env.DEDUCTO_ADMIN_TOKEN;
+    if(setup && Number(setup.expires_at)>now && Number(setup.locked_until)<=now) {
+      const suppliedHash=await sha256Hex(setupKey);
+      if(suppliedHash===setup.token_hash) setupAccepted=true;
+      else if(!setupAccepted) {
+        const attempts=Number(setup.attempts)+1, locked=attempts>=5?now+900:0;
+        await env.DEDUCTO_DB.prepare("UPDATE deducto_admin_setup_tokens SET attempts=?,locked_until=? WHERE id=1").bind(attempts,locked).run();
+      }
     }
+    if(!setupAccepted) return json({error:"The one-time setup key was not accepted. Check the DEDUCTO_ADMIN_TOKEN secret on the preview Worker."},401,cors);
     if(password.length<14 || password.length>256) return json({error:"Choose a passphrase between 14 and 256 characters."},400,cors);
     const salt=b64url(crypto.getRandomValues(new Uint8Array(16)));
     const hash=await passwordDigest(password,salt);
