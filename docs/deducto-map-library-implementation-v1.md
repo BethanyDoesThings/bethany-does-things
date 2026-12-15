@@ -28,6 +28,8 @@ The D1 record stores:
 
 Artwork bytes are stored in R2, not embedded in the JSON map record. The editor supports per-floor PNG, JPEG, WebP and AVIF uploads, up to 10 MB per floor.
 
+**Complete-artwork preservation rule:** Every board save must upload the complete original artwork file for each floor that has artwork loaded, including all illustrated areas outside the playable grid (such as top/bottom landscaping, exterior walls and surrounding architectural details). Never crop the saved asset down to the playable-square area. Keep the per-floor artwork manifest and normalized alignment metadata with the board record. A board is not considered fully saved if its artwork files are omitted.
+
 ## Authority and validation
 
 - The board remains a fixed rectangular grid using approved 8×8, 12×12, 16×16, 20×20 or 40×40 profiles.
