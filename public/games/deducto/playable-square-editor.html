@@ -63,6 +63,20 @@ const floors={};
 Object.keys(cells).forEach(f=>{floors[f]={floorId:floorDefs[f].id,name:floorDefs[f].name,spaces:(spaces[f]||[]).map(s=>({id:s.id,name:s.name,type:s.type,color:s.color})),squares:Object.values(cells[f]||{}).sort((a,b)=>a.y-b.y||a.x-b.x)};});
 return {schemaVersion:'1.0.0',standard:'Deducto Playable Square Data Standard',board:{boardId:'MNS-001',configurationId:'MNS-001-PSDS-DRAFT',version:'1.0.0-draft',status:'draft',boardProfile:columns===40?'extra-hard':columns+'x'+rows,dimensions:{columns:columns,rows:rows,totalSquares:columns*rows},coordinateSystem:{format:'excel-column-row',origin:'top-left',columnDirection:'left-to-right',rowDirection:'top-to-bottom',rowIndexing:'one-based'},squareGeometry:{uniform:true,width:1,height:1,unit:'board-unit'},sourceNote:'Editable starter derived from the separate MNS-001 architectural lab. Not an approved final construction blueprint.'},floors:floors,validation:validate(),artworkAssociations:Object.keys(artworkByFloor).filter(f=>artworkByFloor[f]).map(f=>{const a=artworkByFloor[f];return {artworkId:'MNS001-'+f+'-ARTWORK',fileName:a.fileName,floorId:floorDefs[f].id,boardId:'MNS-001',boardDimensions:{columns:columns,rows:rows},alignment:{unit:'percent-of-board-stage',left:a.x,top:a.y,width:a.width,height:a.height,opacity:a.opacity},imageDimensions:{width:a.naturalWidth,height:a.naturalHeight}};})};
 }
+function exportData(){
+const validation=validate();
+if(!validation.ok){setStatus('Export blocked: fix the validation issues listed above before exporting.');return}
+const data=buildMapData();
+data.board.name=$('map-name').value.trim()||'Untitled Deducto Map';
+const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const link=document.createElement('a');
+link.href=url;
+link.download=(data.board.name.replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'')||'deducto-map')+'.json';
+document.body.append(link);link.click();link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+setStatus('JSON export created: '+link.download+'.');
+}
 async function saveMapToLibrary(){
 const validation=validate();if(!validation.ok){setStatus('Save blocked: fix the validation issues listed above before saving.');return}
 const name=$('map-name').value.trim()||'Untitled Deducto Map';
