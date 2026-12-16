@@ -205,6 +205,86 @@ async function handleJigsaw(request, env, url) {
 
 
 const DEDUCTO_IMAGE_LIMIT = 10 * 1024 * 1024;
+const ADMIN_COOKIE = "deducto_admin_session";
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
+let authSchemaReady = false;
+async function ensureAdminAuthSchema(db) {
+  if (authSchemaReady) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_auth (id INTEGER PRIMARY KEY CHECK (id=1), password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, iterations INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_sessions (token_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_login_attempts (ip_hash TEXT PRIMARY KEY, window_start INTEGER NOT NULL, failures INTEGER NOT NULL)").run();
+  authSchemaReady = true;
+}
+function bytesToHex(bytes) { return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join(""); }
+function hexToBytes(hex) { return new Uint8Array((hex.match(/.{2}/g)||[]).map(v=>parseInt(v,16))); }
+async function digestHex(value) { return bytesToHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))); }
+async function derivePassword(password, salt, iterations) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  return bytesToHex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations},key,256));
+}
+function cookieValue(request,name) {
+  const raw=request.headers.get("Cookie")||"";
+  for(const part of raw.split(";")){const i=part.indexOf("=");if(i>0&&part.slice(0,i).trim()===name)return decodeURIComponent(part.slice(i+1).trim());}
+  return "";
+}
+function sessionCookie(token) { return ADMIN_COOKIE+"="+encodeURIComponent(token)+"; Path=/; Max-Age="+SESSION_SECONDS+"; HttpOnly; Secure; SameSite=Lax"; }
+function clearedSessionCookie() { return ADMIN_COOKIE+"=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax"; }
+async function createAdminSession(db) {
+  const token=bytesToHex(crypto.getRandomValues(new Uint8Array(32))), now=Math.floor(Date.now()/1000);
+  await db.prepare("INSERT INTO deducto_admin_sessions (token_hash,created_at,expires_at) VALUES (?,?,?)").bind(await digestHex(token),now,now+SESSION_SECONDS).run();
+  return token;
+}
+async function hasAdminSession(request,db) {
+  const token=cookieValue(request,ADMIN_COOKIE); if(!token) return false;
+  const hash=await digestHex(token),now=Math.floor(Date.now()/1000);
+  const row=await db.prepare("SELECT token_hash FROM deducto_admin_sessions WHERE token_hash=? AND expires_at>?").bind(hash,now).first();
+  return !!row;
+}
+async function handleDeductoAuth(request,env,url) {
+  const origin=request.headers.get("Origin")||url.origin, cors=corsHeaders(origin);
+  if(request.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
+  if(!ALLOWED_ORIGINS.has(origin)) return json({error:"Development-origin check failed."},403,cors);
+  if(!env.DEDUCTO_DB) return json({error:"Deducto database is not configured."},503,cors);
+  const db=env.DEDUCTO_DB; await ensureAdminAuthSchema(db);
+  if(url.pathname==="/api/deducto/auth/status"&&request.method==="GET"){
+    const configured=!!(await db.prepare("SELECT id FROM deducto_admin_auth WHERE id=1").first());
+    return json({configured,authenticated:await hasAdminSession(request,db)},200,cors);
+  }
+  if(url.pathname==="/api/deducto/auth/setup"&&request.method==="POST"){
+    const existing=await db.prepare("SELECT id FROM deducto_admin_auth WHERE id=1").first();
+    if(existing)return json({error:"Administrator password is already configured. Please log in."},409,cors);
+    const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"").trim();
+    if(!env.DEDUCTO_ADMIN_TOKEN||supplied.length<32||supplied!==env.DEDUCTO_ADMIN_TOKEN)return json({error:"The one-time administrator setup code was not accepted. Check the preview Worker secret."},401,cors);
+    const body=await request.json().catch(()=>({})),password=String(body.password||"");
+    if(password.length<14||password.length>256)return json({error:"Choose a passphrase between 14 and 256 characters."},400,cors);
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=310000,hash=await derivePassword(password,salt,iterations);
+    await db.prepare("INSERT INTO deducto_admin_auth (id,password_salt,password_hash,iterations) VALUES (1,?,?,?)").bind(bytesToHex(salt),hash,iterations).run();
+    const token=await createAdminSession(db);
+    return json({ok:true},200,{...cors,"Set-Cookie":sessionCookie(token)});
+  }
+  if(url.pathname==="/api/deducto/auth/login"&&request.method==="POST"){
+    const body=await request.json().catch(()=>({})),password=String(body.password||""),ip=request.headers.get("CF-Connecting-IP")||"unknown",ipHash=await digestHex(ip),now=Math.floor(Date.now()/1000);
+    const attempts=await db.prepare("SELECT window_start,failures FROM deducto_admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
+    if(attempts&&now-attempts.window_start<900&&attempts.failures>=5)return json({error:"Too many attempts. Wait 15 minutes before trying again."},429,cors);
+    const record=await db.prepare("SELECT password_salt,password_hash,iterations FROM deducto_admin_auth WHERE id=1").first();
+    if(!record)return json({error:"Administrator setup is required first."},409,cors);
+    const candidate=await derivePassword(password,hexToBytes(record.password_salt),record.iterations);
+    if(candidate!==record.password_hash){
+      const failures=attempts&&now-attempts.window_start<900?attempts.failures+1:1,window=attempts&&now-attempts.window_start<900?attempts.window_start:now;
+      await db.prepare("INSERT INTO deducto_admin_login_attempts (ip_hash,window_start,failures) VALUES (?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET window_start=excluded.window_start,failures=excluded.failures").bind(ipHash,window,failures).run();
+      return json({error:"Password not recognized."},401,cors);
+    }
+    await db.prepare("DELETE FROM deducto_admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
+    const token=await createAdminSession(db);
+    return json({ok:true},200,{...cors,"Set-Cookie":sessionCookie(token)});
+  }
+  if(url.pathname==="/api/deducto/auth/logout"&&request.method==="POST"){
+    const token=cookieValue(request,ADMIN_COOKIE);if(token)await db.prepare("DELETE FROM deducto_admin_sessions WHERE token_hash=?").bind(await digestHex(token)).run();
+    return json({ok:true},200,{...cors,"Set-Cookie":clearedSessionCookie()});
+  }
+  return json({error:"Authentication endpoint not found."},404,cors);
+}
+
 function deductoAuth(request, env) {
   const expected = env.DEDUCTO_ADMIN_TOKEN;
   const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
@@ -238,7 +318,7 @@ async function handleDeductoMaps(request, env, url) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Development-origin check failed." }, 403, cors);
   if (!env.DEDUCTO_DB || !env.DEDUCTO_STORAGE) return json({ error: "Deducto storage bindings are not configured." }, 503, cors);
-  if (!deductoAuth(request, env)) return json({ error: "Administrator authorization required. Configure the private DEDUCTO_ADMIN_TOKEN Worker secret." }, 401, cors);
+  if (!(await hasAdminSession(request, env.DEDUCTO_DB)) && !deductoAuth(request, env)) return json({ error: "Administrator login required." }, 401, cors);
 
   const imageMatch = url.pathname.match(/^\/api\/deducto\/maps\/([a-f0-9-]+)\/artwork\/([a-z0-9_-]+)$/i);
   if (imageMatch && request.method === "GET") {
@@ -329,7 +409,7 @@ async function handleDeductoMaps(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/deducto/maps")) {
+    if (url.pathname.startsWith("/api/deducto/auth/")) {\n      try { return await handleDeductoAuth(request, env, url); }\n      catch (error) { return json({ error: "Deducto authentication error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }\n    }\n    if (url.pathname.startsWith("/api/deducto/maps")) {
       try { return await handleDeductoMaps(request, env, url); }
       catch (error) { return json({ error: "Deducto Map Library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
     }
