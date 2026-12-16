@@ -223,7 +223,17 @@ function validMapPayload(map) {
   return null;
 }
 async function handleDeductoMaps(request, env, url) {
-  const origin = request.headers.get("Origin") || "";
+  // Same-origin browser GET requests commonly omit the Origin header.
+  // Recover the page origin from Fetch Metadata or Referer for safe read requests.
+  let origin = request.headers.get("Origin") || "";
+  if (!origin && request.method === "GET") {
+    if (request.headers.get("Sec-Fetch-Site") === "same-origin") {
+      origin = url.origin;
+    } else {
+      const referer = request.headers.get("Referer") || "";
+      try { origin = new URL(referer).origin; } catch {}
+    }
+  }
   const cors = corsHeaders(origin);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Development-origin check failed." }, 403, cors);
