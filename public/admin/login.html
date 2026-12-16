@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10091b">
+<title>Bethany Does Things — Admin Login</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 15% 0%,#56316f 0,transparent 40%),#10091b;color:#fff;font:15px/1.5 system-ui,sans-serif}.panel{width:min(440px,100%);padding:28px;border:1px solid #76558c;border-radius:16px;background:#21152fee;box-shadow:0 18px 60px #0005}h1{margin:0 0 6px;font-size:27px}.muted{color:#d4c1e2;font-size:13px}label{display:block;margin:18px 0 6px;font-weight:700}input{width:100%;padding:12px;border:1px solid #76558c;border-radius:8px;background:#100a1d;color:white;font:inherit}button{width:100%;margin-top:20px;padding:12px;border:1px solid #d27edc;border-radius:8px;background:linear-gradient(120deg,#8a42b4,#b83b9d);color:white;font:inherit;font-weight:800;cursor:pointer}.status{margin-top:14px;padding:10px;border:1px solid #76558c;border-radius:8px;color:#d4c1e2;white-space:pre-wrap}.brand{font-size:11px;letter-spacing:.16em;font-weight:900;color:#ff9cdd;margin-bottom:8px}
+</style>
+</head>
+<body><main class="panel">
+<div class="brand">BETHANY DOES THINGS</div><h1>Admin Control Center</h1>
+<p class="muted" id="intro">Checking administrator access…</p>
+<form id="login" hidden><label for="password">Administrator passphrase</label><input id="password" type="password" autocomplete="current-password" required><button>Sign in</button></form>
+<div id="status" class="status" role="status" hidden></div>
+<p class="muted">One secure sign-in for website and game administration.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+function safeReturn(value){try{const u=new URL(value,location.origin);return u.origin===location.origin&&u.pathname.startsWith("/")&&!u.pathname.startsWith("/admin/login")?u.pathname+u.search+u.hash:"/admin/control-center.html"}catch{return "/admin/control-center.html"}}
+const returnTo=safeReturn(params.get("return")||"/admin/control-center.html");
+function say(message){$("status").hidden=false;$("status").textContent=message}
+async function boot(){try{const r=await fetch("/api/admin/auth/status",{credentials:"same-origin",cache:"no-store"}),s=await r.json();if(!r.ok)throw Error((s.error||"Status check failed ("+r.status+").")+(s.detail?" — "+s.detail:""));if(s.authenticated){location.replace(returnTo);return}if(!s.configured){$("intro").textContent="Administrator setup is not configured. Use the existing setup process before signing in.";return}$("intro").textContent="Sign in to manage the Bethany Does Things website and its games.";$("login").hidden=false}catch(e){$("intro").textContent="Unable to verify administrator access." ;say(e.message)}}
+$("login").addEventListener("submit",async e=>{e.preventDefault();const button=$("login").querySelector("button");button.disabled=true;try{const r=await fetch("/api/admin/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:$("password").value})}),data=await r.json().catch(()=>({}));if(!r.ok)throw Error((data.error||"Sign-in failed ("+r.status+").")+(data.detail?" — "+data.detail:""));location.replace(returnTo)}catch(error){say(error.message);button.disabled=false}});
+boot();
+</script></body></html>
