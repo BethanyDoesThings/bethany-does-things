@@ -212,7 +212,7 @@ async function ensureAdminAuthSchema(db) {
   if (authSchemaReady) return;
   await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_auth (id INTEGER PRIMARY KEY CHECK (id=1), password_salt TEXT NOT NULL, password_hash TEXT NOT NULL, iterations INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_sessions (token_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)").run();
-  await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_login_attempts (ip_hash TEXT PRIMARY KEY, window_start INTEGER NOT NULL, failures INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS deducto_admin_login_attempts (ip_hash TEXT PRIMARY KEY, window_started_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0)").run();
   authSchemaReady = true;
 }
 function bytesToHex(bytes) { return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join(""); }
@@ -264,14 +264,17 @@ async function handleDeductoAuth(request,env,url) {
   }
   if(url.pathname==="/api/deducto/auth/login"&&request.method==="POST"){
     const body=await request.json().catch(()=>({})),password=String(body.password||""),ip=request.headers.get("CF-Connecting-IP")||"unknown",ipHash=await digestHex(ip),now=Math.floor(Date.now()/1000);
-    const attempts=await db.prepare("SELECT window_start,failures FROM deducto_admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
-    if(attempts&&now-attempts.window_start<900&&attempts.failures>=5)return json({error:"Too many attempts. Wait 15 minutes before trying again."},429,cors);
+    const attempts=await db.prepare("SELECT window_started_at,attempts,locked_until FROM deducto_admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
+    if(attempts&&attempts.locked_until>now)return json({error:"Too many attempts. Wait 15 minutes before trying again."},429,cors);
     const record=await db.prepare("SELECT password_salt,password_hash,iterations FROM deducto_admin_auth WHERE id=1").first();
     if(!record)return json({error:"Administrator setup is required first."},409,cors);
     const candidate=await derivePassword(password,hexToBytes(record.password_salt),record.iterations);
     if(candidate!==record.password_hash){
-      const failures=attempts&&now-attempts.window_start<900?attempts.failures+1:1,window=attempts&&now-attempts.window_start<900?attempts.window_start:now;
-      await db.prepare("INSERT INTO deducto_admin_login_attempts (ip_hash,window_start,failures) VALUES (?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET window_start=excluded.window_start,failures=excluded.failures").bind(ipHash,window,failures).run();
+      const withinWindow=attempts&&now-attempts.window_started_at<900;
+      const failures=withinWindow?attempts.attempts+1:1;
+      const window=withinWindow?attempts.window_started_at:now;
+      const lockedUntil=failures>=5?now+900:0;
+      await db.prepare("INSERT INTO deducto_admin_login_attempts (ip_hash,window_started_at,attempts,locked_until) VALUES (?,?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET window_started_at=excluded.window_started_at,attempts=excluded.attempts,locked_until=excluded.locked_until").bind(ipHash,window,failures,lockedUntil).run();
       return json({error:"Password not recognized."},401,cors);
     }
     await db.prepare("DELETE FROM deducto_admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
