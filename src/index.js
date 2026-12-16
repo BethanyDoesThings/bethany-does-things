@@ -248,11 +248,11 @@ async function handleDeductoAuth(request,env,url) {
   if(!env.DEDUCTO_DB) return json({error:"Deducto database is not configured."},503,cors);
   const db=env.DEDUCTO_DB; await ensureAdminAuthSchema(db);
   const authBase=url.pathname.startsWith("/api/admin/auth/")?"/api/admin/auth":"/api/deducto/auth";
-  if(url.pathname==="${authBase}/status"&&request.method==="GET"){
+  if(url.pathname===authBase+"/status"&&request.method==="GET"){
     const configured=!!(await db.prepare("SELECT id FROM deducto_admin_auth WHERE id=1").first());
     return json({configured,authenticated:await hasAdminSession(request,db)},200,cors);
   }
-  if(url.pathname==="${authBase}/setup"&&request.method==="POST"){
+  if(url.pathname===authBase+"/setup"&&request.method==="POST"){
     const existing=await db.prepare("SELECT id FROM deducto_admin_auth WHERE id=1").first();
     if(existing)return json({error:"Administrator password is already configured. Please log in."},409,cors);
     const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"").trim();
@@ -264,7 +264,7 @@ async function handleDeductoAuth(request,env,url) {
     const token=await createAdminSession(db);
     return json({ok:true},200,{...cors,"Set-Cookie":sessionCookie(token)});
   }
-  if(url.pathname==="${authBase}/login"&&request.method==="POST"){
+  if(url.pathname===authBase+"/login"&&request.method==="POST"){
     const body=await request.json().catch(()=>({})),password=String(body.password||""),ip=request.headers.get("CF-Connecting-IP")||"unknown",ipHash=await digestHex(ip),now=Math.floor(Date.now()/1000);
     const attempts=await db.prepare("SELECT window_started_at,attempts,locked_until FROM deducto_admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
     if(attempts&&attempts.locked_until>now)return json({error:"Too many attempts. Wait 15 minutes before trying again."},429,cors);
@@ -283,7 +283,7 @@ async function handleDeductoAuth(request,env,url) {
     const token=await createAdminSession(db);
     return json({ok:true},200,{...cors,"Set-Cookie":sessionCookie(token)});
   }
-  if(url.pathname==="${authBase}/logout"&&request.method==="POST"){
+  if(url.pathname===authBase+"/logout"&&request.method==="POST"){
     const token=cookieValue(request,ADMIN_COOKIE);if(token)await db.prepare("DELETE FROM deducto_admin_sessions WHERE token_hash=?").bind(await digestHex(token)).run();
     return json({ok:true},200,{...cors,"Set-Cookie":clearedSessionCookie()});
   }
