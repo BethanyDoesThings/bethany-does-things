@@ -257,7 +257,7 @@ async function handleDeductoAuth(request,env,url) {
     if(!env.DEDUCTO_ADMIN_TOKEN||supplied.length<32||supplied!==env.DEDUCTO_ADMIN_TOKEN)return json({error:"The one-time administrator setup code was not accepted. Check the preview Worker secret."},401,cors);
     const body=await request.json().catch(()=>({})),password=String(body.password||"");
     if(password.length<14||password.length>256)return json({error:"Choose a passphrase between 14 and 256 characters."},400,cors);
-    const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=310000,hash=await derivePassword(password,salt,iterations);
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=100000,hash=await derivePassword(password,salt,iterations);
     await db.prepare("INSERT INTO deducto_admin_auth (id,password_salt,password_hash,iterations) VALUES (1,?,?,?)").bind(bytesToHex(salt),hash,iterations).run();
     const token=await createAdminSession(db);
     return json({ok:true},200,{...cors,"Set-Cookie":sessionCookie(token)});
