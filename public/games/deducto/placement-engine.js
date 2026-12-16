@@ -5,7 +5,7 @@ function create(config){
  const objects=new Map(),state={confirmed:{},possible:{},manualXs:new Set()};
  const key=(r,c)=>r+','+c, at=i=>cells[i]||null;
  const objectCells=new Map(),overlayCells=new Map();
- function footprintCells(obj){const out=[];for(let y=0;y<obj.height;y++)for(let x=0;x<obj.width;x++){const r=obj.row+y,c=obj.column+x;if(r<0||c<0||r>=rows||c>=cols)return null;const i=r*cols+c;if(cells[i]?.roomId!==obj.roomId)return null;out.push(i)}return out;}
+ function footprintCells(obj){const out=[];for(let y=0;y<obj.height;y++)for(let x=0;x<obj.width;x++){const r=obj.row+y,c=obj.column+x;if(r<0||c<0||r>=rows||c>=cols)return null;const i=r*cols+c;if(cells[i]?.roomId!==obj.roomId||cells[i]?.blocked||cells[i]?.objectAllowed===false)return null;out.push(i)}return out;}
  function placeObject(spec){
   const obj={...spec,rotation:spec.rotation||0};
   if(!obj.id||objects.has(obj.id))return {ok:false,reason:'Object ID must be unique.'};
@@ -31,7 +31,7 @@ function create(config){
  function roomOccupants(room,except){return Object.entries(state.confirmed).filter(([id,p])=>id!==except&&p.roomId===room);}
  function rowColConflict(cell,except){return Object.entries(state.confirmed).some(([id,p])=>id!==except&&p.floor===cell.floor&&(p.row===cell.row||p.column===cell.column));}
  function canUse(personId,i){
-  const cell=at(i),person=people.find(p=>p.id===personId);if(!cell||!person||cell.blocked)return {ok:false,reason:'This is not a playable cell.'};
+  const cell=at(i),person=people.find(p=>p.id===personId);if(!cell||!person||cell.blocked||cell.characterAllowed===false)return {ok:false,reason:'This is not a playable character cell.'};
   if(occupantAt(i,personId))return {ok:false,reason:'This cell already has a character.'};
   if(rowColConflict(cell,personId))return {ok:false,reason:'A confirmed character already uses this row or column on this floor.'};
   const objId=objectCells.get(i),obj=objId&&objects.get(objId);
@@ -54,6 +54,7 @@ function create(config){
   if(!roomRuleValid)return {ok:false,reason:'The only shared room must contain the culprit and victim, and no other room may be shared.'};
   const uncovered=[];
   for(let i=0;i<cells.length;i++){
+   if(cells[i]?.blocked)continue;
    const mark=status(i);
    if(mark.kind==='confirmed'||mark.kind==='automatic-x'||mark.kind==='manual-x')continue;
    const objectId=objectCells.get(i),object=objectId&&objects.get(objectId);
