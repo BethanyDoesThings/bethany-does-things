@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10091b">
-<title>Deducto Admin Control Center</title>
+<title>Deducto Administration — Bethany Does Things</title>
 <style>
 :root{color-scheme:dark;--bg:#10091b;--panel:#21152f;--line:#76558c;--muted:#d4c1e2;--pink:#f16bc8;--cyan:#62e5ff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#56316f 0,transparent 38%),var(--bg);color:#fff;font:15px/1.5 system-ui,sans-serif}
@@ -18,8 +18,8 @@ footer{margin-top:26px;padding-top:15px;border-top:1px solid #4e3565;color:#9e8c
 </style>
 </head>
 <body><main class="shell">
-<header><div class="brand">DEDUCTO<strong>Admin Control Center</strong></div><div class="actions"><a class="btn" href="/games/deducto/">View Deducto</a><button class="btn" id="logout" type="button">Log out</button></div></header>
-<section class="hero"><div class="eyebrow">PRIVATE DEVELOPMENT WORKSPACE</div><h1>Deducto Administration</h1><p>Choose a tool to manage board blueprints, saved maps and placement testing. Your approved construction data and original floor artwork remain separate and are preserved by the board tools.</p></section>
+<header><div class="brand">BETHANY DOES THINGS<strong>Deducto Administration</strong></div><div class="actions"><a class="btn" href="/admin/control-center.html">← Main Control Center</a><a class="btn" href="/games/deducto/">View Deducto</a><button class="btn" id="logout" type="button">Log out</button></div></header>
+<section class="hero"><div class="eyebrow">GAME ADMINISTRATION WORKSPACE</div><h1>Deducto Administration</h1><p>Choose a tool to manage board blueprints, saved maps and placement testing. Your approved construction data and original floor artwork remain separate and are preserved by the board tools.</p></section>
 <section class="grid" aria-label="Deducto administrator tools">
 <a class="tile" href="/games/deducto/playable-square-editor.html"><div class="icon">📐</div><h2>Playable Square Editor</h2><p>Define authoritative coordinates, room assignments, playable squares and artwork alignment.</p><span class="tag">BOARD DESIGN</span></a>
 <a class="tile" href="/games/deducto/map-library.html"><div class="icon">🗺️</div><h2>Map Library</h2><p>Browse saved board blueprints, inspect floor artwork and open saved maps.</p><span class="tag">SAVED BOARDS</span></a>
@@ -31,7 +31,7 @@ footer{margin-top:26px;padding-top:15px;border-top:1px solid #4e3565;color:#9e8c
 </main>
 <script>
 const status=document.getElementById('session-status');
-async function verify(){try{const r=await fetch('/api/deducto/auth/status',{credentials:'same-origin',cache:'no-store'});const s=await r.json();if(!r.ok||!s.authenticated){location.replace('/games/deducto/admin-login.html?return='+encodeURIComponent(location.pathname+location.search));return;}status.textContent='Administrator session active.';}catch(e){status.textContent='Could not verify the administrator session. Refresh the page or sign in again.';}}
-document.getElementById('logout').addEventListener('click',async()=>{try{await fetch('/api/deducto/auth/logout',{method:'POST',credentials:'same-origin'});}finally{location.replace('/games/deducto/admin-login.html');}});
+async function verify(){try{const r=await fetch('/api/admin/auth/status',{credentials:'same-origin',cache:'no-store'});const s=await r.json();if(!r.ok||!s.authenticated){location.replace('/admin/login.html?return='+encodeURIComponent(location.pathname+location.search));return;}status.textContent='Administrator session active.';}catch(e){status.textContent='Could not verify the administrator session. Refresh the page or sign in again.';}}
+document.getElementById('logout').addEventListener('click',async()=>{try{await fetch('/api/admin/auth/logout',{method:'POST',credentials:'same-origin'});}finally{location.replace('/admin/login.html');}});
 verify();
 </script></body></html>
