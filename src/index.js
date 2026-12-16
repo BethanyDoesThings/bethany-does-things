@@ -413,6 +413,7 @@ export default {
       try { return await handleDeductoAuth(request, env, url); }
       catch (error) { return json({ error: "Deducto authentication error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
     }
+    if (url.pathname.startsWith("/api/deducto/maps")) {
       try { return await handleDeductoMaps(request, env, url); }
       catch (error) { return json({ error: "Deducto Map Library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
     }
