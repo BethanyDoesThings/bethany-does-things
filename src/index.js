@@ -216,11 +216,11 @@ function fromB64url(value) {
   const raw = atob(value.replace(/-/g,"+").replace(/_/g,"/"));
   return Uint8Array.from(raw, ch => ch.charCodeAt(0));
 }
-async function sha256Hex(value) {
+async async function sha256Hex(value) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
   return Array.from(digest, b => b.toString(16).padStart(2,"0")).join("");
 }
-async function passwordDigest(password, salt, iterations = DEDUCTO_PASSWORD_ITERATIONS) {
+async async function passwordDigest(password, salt, iterations = DEDUCTO_PASSWORD_ITERATIONS) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:fromB64url(salt),iterations}, key, 256);
   return b64url(new Uint8Array(bits));
@@ -233,7 +233,7 @@ function cookieValue(request, name) {
 function sessionCookie(token, maxAge = DEDUCTO_SESSION_SECONDS) {
   return "deducto_admin_session="+encodeURIComponent(token)+"; Path=/; Max-Age="+maxAge+"; HttpOnly; Secure; SameSite=Lax";
 }
-async function hasDeductoSession(request, env) {
+async async function hasDeductoSession(request, env) {
   const token = cookieValue(request,"deducto_admin_session");
   if (!token || !env.DEDUCTO_DB) return false;
   const hash = await sha256Hex(token);
@@ -244,7 +244,7 @@ async function hasDeductoSession(request, env) {
   }
   return true;
 }
-async function createDeductoSession(env) {
+async async function createDeductoSession(env) {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const token = b64url(bytes), hash = await sha256Hex(token);
   const expires = Math.floor(Date.now()/1000)+DEDUCTO_SESSION_SECONDS;
