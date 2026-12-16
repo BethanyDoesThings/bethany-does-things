@@ -77,42 +77,17 @@ document.body.append(link);link.click();link.remove();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 setStatus('JSON export created: '+link.download+'.');
 }
-async function ensureDeductoAdminSession(){
-const statusResponse=await fetch('/api/deducto/auth/status',{credentials:'include'});
-const status=await statusResponse.json().catch(()=>({}));
-if(!statusResponse.ok)throw new Error((status.error||'Could not check administrator login status.')+(status.detail?' Details: '+status.detail:'' )+' (HTTP '+statusResponse.status+').');
-if(status.authenticated)return true;
-if(!status.configured){
-const setupKey=prompt('First-time setup: enter the existing one-time Deducto administrator setup key. This is used only to create your new password.');
-if(!setupKey)return false;
-const password=prompt('Create your Deducto administrator passphrase (at least 14 characters). Do not reuse a password from another site.');
-if(!password)return false;
-if(password.length<14){throw new Error('Passphrase must be at least 14 characters.')}
-const confirmation=prompt('Re-enter your new passphrase to confirm it.');
-if(password!==confirmation)throw new Error('The two passphrases did not match. Nothing was changed.');
-const response=await fetch('/api/deducto/auth/setup',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({setupKey,password})});
-const result=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error((result.error||'Password setup failed.')+(result.detail?' Details: '+result.detail:'')+' (HTTP '+response.status+').');
-return true;
-}
-const password=prompt('Enter your Deducto administrator passphrase. Your login will remain active in this browser for 30 days.');
-if(!password)return false;
-const response=await fetch('/api/deducto/auth/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
-const result=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error((result.error||'Administrator login failed.')+(result.detail?' Details: '+result.detail:'')+' (HTTP '+response.status+').');
-return true;
-}
 async function saveMapToLibrary(){
 const validation=validate();if(!validation.ok){setStatus('Save blocked: fix the validation issues listed above before saving.');return}
 const name=$('map-name').value.trim()||'Untitled Deducto Map';
 const artworkFloors=Object.keys(artworkByFloor).filter(f=>artworkByFloor[f]&&artworkByFloor[f].file);
+let token=sessionStorage.getItem('deductoAdminToken')||'';
+if(!token){token=prompt('Enter the Deducto administrator save key. It is kept only for this browser session.');if(!token){setStatus('Save cancelled. No changes were sent to the Map Library.');return}token=token.trim();if(token.length<32){setStatus('Save blocked: administrator key must contain at least 32 characters.');return}sessionStorage.setItem('deductoAdminToken',token)}
 const data=buildMapData();data.board.name=name;data.board.status='draft';
 const form=new FormData();form.append('name',name);form.append('map',JSON.stringify(data));artworkFloors.forEach(f=>{const a=artworkByFloor[f];form.append('artwork_'+f,a.file,a.file.name)});
-try{
-if(!(await ensureDeductoAdminSession())){setStatus('Save cancelled. No changes were sent to the Map Library.');return}
 setStatus('Saving “'+name+'”… Do not close this page until the result appears.');
-const response=await fetch('/api/deducto/maps',{method:'POST',credentials:'include',body:form});const body=await response.text();let result={};try{result=JSON.parse(body)}catch{throw new Error('Unreadable server response (HTTP '+response.status+'): '+body.slice(0,250))}
-if(!response.ok)throw new Error((result.error||'Save failed.')+(result.detail?' Details: '+result.detail:'')+' (HTTP '+response.status+').');
+try{const response=await fetch('/api/deducto/maps',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const body=await response.text();let result={};try{result=JSON.parse(body)}catch{throw new Error('Unreadable server response (HTTP '+response.status+'): '+body.slice(0,250))}
+if(!response.ok){if(response.status===401)sessionStorage.removeItem('deductoAdminToken');throw new Error((result.error||'Save failed.')+(result.detail?' Details: '+result.detail:'')+' (HTTP '+response.status+').')}
 if(!result.ok||!result.id)throw new Error('Server did not return a confirmed save ID. The board may not have been saved.');
 setStatus('Saved successfully: “'+result.name+'”. Map ID: '+result.id+'. Status: '+result.status+'. Original artwork files saved: '+Number(result.artworkCount||0)+'.');
 }catch(error){setStatus('SAVE FAILED: '+(error&&error.message?error.message:String(error))+' No successful save has been confirmed.')}
