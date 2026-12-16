@@ -409,7 +409,10 @@ async function handleDeductoMaps(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/deducto/auth/")) {\n      try { return await handleDeductoAuth(request, env, url); }\n      catch (error) { return json({ error: "Deducto authentication error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }\n    }\n    if (url.pathname.startsWith("/api/deducto/maps")) {
+    if (url.pathname.startsWith("/api/deducto/auth/")) {
+      try { return await handleDeductoAuth(request, env, url); }
+      catch (error) { return json({ error: "Deducto authentication error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
+    }
       try { return await handleDeductoMaps(request, env, url); }
       catch (error) { return json({ error: "Deducto Map Library error.", detail: error?.message || "Unknown error" }, 500, corsHeaders(request.headers.get("Origin"))); }
     }
