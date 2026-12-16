@@ -253,7 +253,7 @@ async function handleDeductoAuth(request,env,url) {
   if(url.pathname==="/api/deducto/auth/setup"&&request.method==="POST"){
     const existing=await db.prepare("SELECT id FROM deducto_admin_auth WHERE id=1").first();
     if(existing)return json({error:"Administrator password is already configured. Please log in."},409,cors);
-    const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"").trim();
+    const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"").trim();
     if(!env.DEDUCTO_ADMIN_TOKEN||supplied.length<32||supplied!==env.DEDUCTO_ADMIN_TOKEN)return json({error:"The one-time administrator setup code was not accepted. Check the preview Worker secret."},401,cors);
     const body=await request.json().catch(()=>({})),password=String(body.password||"");
     if(password.length<14||password.length>256)return json({error:"Choose a passphrase between 14 and 256 characters."},400,cors);
