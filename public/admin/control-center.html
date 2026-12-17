@@ -1,35 +1,40 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10091b">
 <title>Bethany Does Things — Admin Control Center</title>
 <style>
 :root{color-scheme:dark;--bg:#10091b;--line:#76558c;--muted:#d4c1e2;--pink:#f16bc8}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#56316f 0,transparent 38%),var(--bg);color:#fff;font:15px/1.5 system-ui,sans-serif}.shell{width:min(1220px,94vw);margin:auto;padding:28px 0 50px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}.brand{font-weight:900;font-size:12px;letter-spacing:.15em;color:#ff9cdd}.brand strong{display:block;font-size:25px;letter-spacing:0;color:white}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn,.action{border:1px solid #9865b5;border-radius:999px;background:#28173c;color:white;text-decoration:none;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}.hero{padding:30px 0 22px}.eyebrow{font-size:11px;letter-spacing:.17em;color:#ff9cdd;font-weight:900}.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:7px 0}.hero p{max-width:760px;color:var(--muted);margin:0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 12px}.section-head h2{font-size:20px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tile{display:block;min-width:0;padding:18px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#2b1940,#1a1028);text-decoration:none;color:white;transition:border-color .15s,transform .15s}.tile.active:hover{border-color:var(--pink);transform:translateY(-2px)}.tile.planned{opacity:.72;border-style:dashed}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.icon{font-size:24px}.tag{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#bff5ff}.tag.planned{color:#d2c1df}.tile h3{font-size:17px;margin:4px 0 5px}.tile p{font-size:12px;color:var(--muted);margin:0}.notice{margin-top:18px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}footer{margin-top:26px;padding-top:15px;border-top:1px solid #4e3565;color:#9e8cac;font-size:12px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.shell{padding-top:18px}header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}
-</style></head>
-<body><main class="shell">
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}.brand{font-weight:900;font-size:12px;letter-spacing:.15em;color:#ff9cdd}.brand strong{display:block;font-size:25px;letter-spacing:0;color:white}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #9865b5;border-radius:999px;background:#28173c;color:white;text-decoration:none;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}.hero{padding:30px 0 22px}.eyebrow{font-size:11px;letter-spacing:.17em;color:#ff9cdd;font-weight:900}.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:7px 0}.hero p{max-width:760px;color:var(--muted);margin:0}
+.group{margin-top:30px}.group-head{display:flex;align-items:center;gap:13px;margin:0 0 13px;padding-bottom:10px;border-bottom:1px solid var(--line)}.group-icon{font-size:27px}.group-head h2{font-size:23px;margin:0}.group-head p{font-size:12px;color:var(--muted);margin:2px 0 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tile{display:block;min-width:0;padding:17px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#2b1940,#1a1028);text-decoration:none;color:white;transition:border-color .15s,transform .15s}.tile.active:hover{border-color:var(--pink);transform:translateY(-2px)}.tile.planned{opacity:.72;border-style:dashed}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.icon{font-size:22px}.tag{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#bff5ff}.tag.planned{color:#d2c1df}.tile h3{font-size:16px;margin:4px 0 5px}.tile p{font-size:12px;color:var(--muted);margin:0}.notice{margin-top:22px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}footer{margin-top:26px;padding-top:15px;border-top:1px solid #4e3565;color:#9e8cac;font-size:12px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.shell{padding-top:18px}header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.group-head{align-items:flex-start}}
+</style></head><body><main class="shell">
 <header><div class="brand">BETHANY DOES THINGS<strong>Admin Control Center</strong></div><div class="actions"><a class="btn" href="/">View Website</a><button class="btn" id="logout" type="button">Log out</button></div></header>
-<section class="hero"><div class="eyebrow">PRIVATE ADMINISTRATION WORKSPACE</div><h1>Welcome to your control center</h1><p>One administrator sign-in for the entire website and all its games. Open any tool directly from here. Each project keeps its own content, artwork and settings while sharing the same secure session.</p></section>
-<div class="section-head"><h2>Game Administration</h2><p>All game tools in one place</p></div>
-<section class="grid" aria-label="Game administration">
-<a class="tile active" href="/games/deducto/board-configuration-lab.html"><div class="top"><span class="icon">🏢</span><span class="tag">Available</span></div><h3>Deducto Board Configuration Lab</h3><p>Configure board profiles, building footprints, rotations and mirrored layouts.</p></a>
-<a class="tile active" href="/games/deducto/playable-square-editor.html"><div class="top"><span class="icon">📐</span><span class="tag">Development tool</span></div><h3>Deducto Playable Square Editor</h3><p>Define authoritative coordinates, room assignments, playable squares and artwork alignment.</p></a>
-<a class="tile active" href="/games/deducto/map-library.html"><div class="top"><span class="icon">🗺️</span><span class="tag">Available</span></div><h3>Deducto Map Library</h3><p>Browse saved board blueprints, full floor artwork and saved maps.</p></a>
-<a class="tile active" href="/games/deducto/saved-board-placement-test.html"><div class="top"><span class="icon">🧩</span><span class="tag">Testing</span></div><h3>Deducto Placement Tester</h3><p>Test character and object placement against authoritative saved-board data.</p></a>
+<section class="hero"><div class="eyebrow">PRIVATE ADMINISTRATION WORKSPACE</div><h1>Welcome to your control center</h1><p>One administrator sign-in for the entire website and all its games. Choose a game below to find all of its tools together. Each project keeps its own content, artwork and settings while sharing the same secure session.</p></section>
+
+<section class="group" aria-labelledby="deducto-heading"><div class="group-head"><span class="group-icon">🔎</span><div><h2 id="deducto-heading">Deducto</h2><p>Deducto and MysteryGrid — investigation design, board construction, libraries and gameplay.</p></div></div><div class="grid">
+<a class="tile active" href="/games/deducto/board-configuration-lab.html"><div class="top"><span class="icon">🏢</span><span class="tag">Available</span></div><h3>Board Configuration Lab</h3><p>Configure board profiles, building footprints, rotations and mirrored layouts.</p></a>
+<a class="tile active" href="/games/deducto/playable-square-editor.html"><div class="top"><span class="icon">📐</span><span class="tag">Development tool</span></div><h3>Playable Square Editor</h3><p>Define authoritative coordinates, room assignments, playable squares and artwork alignment.</p></a>
+<a class="tile active" href="/games/deducto/map-library.html"><div class="top"><span class="icon">🗺️</span><span class="tag">Available</span></div><h3>Map Library</h3><p>Browse saved board blueprints, full floor artwork and saved maps.</p></a>
+<a class="tile active" href="/games/deducto/saved-board-placement-test.html"><div class="top"><span class="icon">🧩</span><span class="tag">Testing</span></div><h3>Saved Board Placement Tester</h3><p>Test character and object placement against authoritative saved-board data.</p></a>
 <a class="tile active" href="/games/mystery-grid/preparation-lab/"><div class="top"><span class="icon">🕵️</span><span class="tag">Lab interface</span></div><h3>MysteryGrid Preparation Lab</h3><p>Configure investigations, scenes, rooms, associates, clues and evidence.</p></a>
+<a class="tile active" href="/games/deducto/"><div class="top"><span class="icon">🔎</span><span class="tag">Preview</span></div><h3>Deducto Game</h3><p>Open the playable Deducto experience.</p></a>
+<a class="tile active" href="/games/mystery-grid/"><div class="top"><span class="icon">🕵️</span><span class="tag">Preview</span></div><h3>MysteryGrid Game</h3><p>Open the playable MysteryGrid experience.</p></a>
+</div></section>
+
+<section class="group" aria-labelledby="jigsaw-heading"><div class="group-head"><span class="group-icon">🧩</span><div><h2 id="jigsaw-heading">Jigsaw Puzzle</h2><p>All Jigsaw puzzle preparation and gameplay tools.</p></div></div><div class="grid">
 <a class="tile active" href="/games/jigsaw/preparation-lab/"><div class="top"><span class="icon">🧩</span><span class="tag">Lab interface</span></div><h3>Jigsaw Preparation Lab</h3><p>Prepare puzzle artwork and difficulty versions, then review puzzle settings.</p></a>
-<a class="tile active" href="/games/jigsaw/"><div class="top"><span class="icon">🧩</span><span class="tag">Preview</span></div><h3>Jigsaw Puzzle Game</h3><p>Open the playable Jigsaw experience for testing.</p></a>
+<a class="tile active" href="/games/jigsaw/"><div class="top"><span class="icon">🎮</span><span class="tag">Preview</span></div><h3>Jigsaw Puzzle Game</h3><p>Open the playable Jigsaw experience for testing.</p></a>
+<div class="tile planned"><div class="top"><span class="icon">🗂️</span><span class="tag planned">Planned</span></div><h3>Jigsaw Puzzle Library</h3><p>Central library for puzzle artwork, versions and publication settings.</p></div>
+</div></section>
+
+<section class="group" aria-labelledby="diamond-heading"><div class="group-head"><span class="group-icon">💎</span><div><h2 id="diamond-heading">Diamond Art</h2><p>All Diamond Art preparation, artwork library and gameplay tools.</p></div></div><div class="grid">
 <a class="tile active" href="/games/diamond-art/preparation-lab/"><div class="top"><span class="icon">💎</span><span class="tag">Available</span></div><h3>Diamond Art Prep Lab</h3><p>Prepare paired Standard and Mobile artwork and compare difficulty previews.</p></a>
 <div class="tile planned"><div class="top"><span class="icon">🖼️</span><span class="tag planned">Next phase</span></div><h3>Diamond Art Library</h3><p>Manage puzzle entries with linked Standard and optional Mobile artwork versions.</p></div>
-<a class="tile active" href="/games/deducto/"><div class="top"><span class="icon">🔎</span><span class="tag">Preview</span></div><h3>Deducto Game</h3><p>Open the playable Deducto game.</p></a>
-<a class="tile active" href="/games/mystery-grid/"><div class="top"><span class="icon">🕵️</span><span class="tag">Preview</span></div><h3>MysteryGrid Game</h3><p>Open the playable MysteryGrid experience.</p></a>
-<a class="tile active" href="/games/diamond-art/"><div class="top"><span class="icon">💎</span><span class="tag">Preview</span></div><h3>Diamond Art Game</h3><p>Open the playable Diamond Art experience.</p></a>
-</section>
-<div class="section-head"><h2>Website Administration</h2><p>Central website tools and content management</p></div>
-<section class="grid" aria-label="Website administration">
+<a class="tile active" href="/games/diamond-art/"><div class="top"><span class="icon">🎮</span><span class="tag">Preview</span></div><h3>Diamond Art Game</h3><p>Open the playable Diamond Art experience.</p></a>
+</div></section>
+
+<section class="group" aria-labelledby="website-heading"><div class="group-head"><span class="group-icon">⚙️</span><div><h2 id="website-heading">Website Administration</h2><p>Tools for managing the Bethany Does Things website itself.</p></div></div><div class="grid">
 <div class="tile planned"><div class="top"><span class="icon">⚙️</span><span class="tag planned">Planned</span></div><h3>Website Settings</h3><p>Manage site configuration, homepage content and announcements.</p></div>
 <div class="tile planned"><div class="top"><span class="icon">🗂️</span><span class="tag planned">Planned</span></div><h3>Media &amp; Asset Library</h3><p>Organize shared artwork, images and downloadable assets.</p></div>
 <div class="tile planned"><div class="top"><span class="icon">🐾</span><span class="tag planned">Planned</span></div><h3>Dogs</h3><p>Manage Auggie and Rucca profiles, photos, bios and updates.</p></div>
@@ -37,11 +42,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 <div class="tile planned"><div class="top"><span class="icon">📅</span><span class="tag planned">Planned</span></div><h3>Events</h3><p>Manage event details, dates, locations, images and publishing status.</p></div>
 <div class="tile planned"><div class="top"><span class="icon">🏆</span><span class="tag planned">Planned</span></div><h3>Challenges &amp; Episodes</h3><p>Organize featured challenges, schedules, achievements and episode links.</p></div>
 <div class="tile planned"><div class="top"><span class="icon">🖼️</span><span class="tag planned">Planned</span></div><h3>Galleries</h3><p>Create photo galleries, captions and display order.</p></div>
-</section>
+</div></section>
 <div class="notice" id="session-status" role="status">Verifying administrator session…</div>
 <footer>Bethany Does Things · Development preview · Administrative changes remain in the development environment.</footer>
-</main>
-<script>
+</main><script>
 const status=document.getElementById("session-status");
 async function verify(){try{const r=await fetch("/api/admin/auth/status",{credentials:"same-origin",cache:"no-store"}),s=await r.json();if(!r.ok||!s.authenticated){location.replace("/admin/login.html?return="+encodeURIComponent(location.pathname+location.search));return}status.textContent="Administrator session active."}catch(e){status.textContent="Could not verify the administrator session. Refresh the page or sign in again."}}
 document.getElementById("logout").addEventListener("click",async()=>{try{await fetch("/api/admin/auth/logout",{method:"POST",credentials:"same-origin"})}finally{location.replace("/admin/login.html")}});
