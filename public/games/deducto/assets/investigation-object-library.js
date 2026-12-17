@@ -5,6 +5,7 @@
 (function(root){
  'use strict';
  const base='/games/deducto/assets/investigation-objects/';
+ const householdBase='/games/deducto/assets/household-objects/';
  const items=[
   {
     "id": "antique-keys",
@@ -476,7 +477,151 @@
     "occupiable": false,
     "image": "will-testement.webp"
   }
-].map(item=>({...item,image:base+item.image}));
+
+  {
+    "id": "bell",
+    "name": "Service bell",
+    "category": "household",
+    "room": "entry",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "bell.webp"
+  },
+  {
+    "id": "birdcage",
+    "name": "Birdcage",
+    "category": "household",
+    "room": "living-room",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "birdcage.webp"
+  },
+  {
+    "id": "books",
+    "name": "Stack of books",
+    "category": "household",
+    "room": "library",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "books.webp"
+  },
+  {
+    "id": "candelabra",
+    "name": "Candelabra",
+    "category": "household",
+    "room": "dining-room",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "candelabra.webp"
+  },
+  {
+    "id": "clock",
+    "name": "Mantel clock",
+    "category": "household",
+    "room": "living-room",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "clock.webp"
+  },
+  {
+    "id": "cookie-jar",
+    "name": "Cookie jar",
+    "category": "household",
+    "room": "kitchen",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "cookie-jar.webp"
+  },
+  {
+    "id": "decanter",
+    "name": "Decanter",
+    "category": "household",
+    "room": "dining-room",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "decanter.webp"
+  },
+  {
+    "id": "frying-pan",
+    "name": "Frying pan",
+    "category": "household",
+    "room": "kitchen",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "frying-pan.webp"
+  },
+  {
+    "id": "glass",
+    "name": "Drinking glass",
+    "category": "household",
+    "room": "dining-room",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "glass.webp"
+  },
+  {
+    "id": "pot",
+    "name": "Cooking pot",
+    "category": "household",
+    "room": "kitchen",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "pot.webp"
+  },
+  {
+    "id": "soap-dish",
+    "name": "Soap dish",
+    "category": "household",
+    "room": "bathroom",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "soap-dish.webp"
+  },
+  {
+    "id": "teapot",
+    "name": "Teapot",
+    "category": "household",
+    "room": "dining-room",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "teapot.webp"
+  },
+  {
+    "id": "telephone",
+    "name": "Telephone",
+    "category": "household",
+    "room": "study",
+    "footprint": "1x1",
+    "rotatable": false,
+    "occupiable": false,
+    "assetBase": householdBase,
+    "image": "telephone.webp"
+  }
+].map(({assetBase,...item})=>({...item,image:(assetBase||base)+item.image}));
  function get(id){return items.find(item=>item.id===id)||null;}
- root.DeductoInvestigationObjects=Object.freeze({items,get,version:'0.1.0',source:base});
+ root.DeductoInvestigationObjects=Object.freeze({items,get,version:'0.2.0',source:base,sources:[base,householdBase]});
 })(window);
