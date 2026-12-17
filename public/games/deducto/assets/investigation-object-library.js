@@ -476,8 +476,7 @@
     "rotatable": false,
     "occupiable": false,
     "image": "will-testement.webp"
-  }
-
+  },
   {
     "id": "bell",
     "name": "Service bell",
