@@ -31,7 +31,7 @@ function create(config){
  function roomOccupants(room,except){return Object.entries(state.confirmed).filter(([id,p])=>id!==except&&p.roomId===room);}
  function rowColConflict(cell,except){return Object.entries(state.confirmed).some(([id,p])=>id!==except&&p.floor===cell.floor&&(p.row===cell.row||p.column===cell.column));}
  function canUse(personId,i){
-  const cell=at(i),person=people.find(p=>p.id===personId);if(!cell||!person||cell.blocked||cell.characterAllowed===false)return {ok:false,reason:'This is not a playable character cell.'};
+  const cell=at(i),person=people.find(p=>p.id===personId);if(!cell||!person||cell.blocked||cell.characterAllowed===false)return {ok:false,reason:'This is not a playable character cell.'};if(state.manualXs.has(i))return {ok:false,reason:'This square has a player-placed X. Remove the X before adding a character candidate.'};
   if(occupantAt(i,personId))return {ok:false,reason:'This cell already has a character.'};
   if(rowColConflict(cell,personId))return {ok:false,reason:'A confirmed character already uses this row or column on this floor.'};
   const objId=objectCells.get(i),obj=objId&&objects.get(objId);
