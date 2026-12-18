@@ -12,7 +12,7 @@ function create(config){
   const indices=footprintCells(obj);if(!indices)return {ok:false,reason:'The complete footprint must fit inside one room.'};
   const occupied=obj.walkableOverlay?overlayCells:objectCells;
   if(indices.some(i=>objectCells.has(i)||occupied.has(i)))return {ok:false,reason:'Object footprint overlaps another object.'};
-  obj.cells=indices;objects.set(obj.id,obj);indices.forEach(i=>occupied.set(i,obj.id));return {ok:true,object:obj};
+  obj.cells=indices;objects.set(obj.id,obj);indices.forEach(i=>{occupied.set(i,obj.id);state.manualXs.delete(i)});return {ok:true,object:obj};
  }
  function removeObject(id){
   const obj=objects.get(id);if(!obj)return {ok:false,reason:'Object not found.'};
