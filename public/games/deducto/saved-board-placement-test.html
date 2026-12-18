@@ -10,12 +10,11 @@
 <div class="layout"><section class="panel"><div class="view-controls"><button class="btn active" data-view="combined">Combined view</button><button class="btn" data-view="artwork">Artwork view</button><button class="btn" data-view="grid">Grid view</button></div><div class="play-controls"><strong>Player test:</strong><select id="active-character" aria-label="Selected character"><option value="">Select a character</option></select><button class="btn primary" id="confirm-candidate" disabled>Confirm selected marker</button><button class="btn" id="undo-confirmation" disabled>Undo confirmation</button><span class="play-hint" id="play-hint">Choose a character. Left-click a playable square to add or remove that character’s large candidate marker. Right-click an eligible, object-free square to add or remove an X. Hold an existing candidate marker for one second to confirm it, or use Confirm selected marker.</span></div><div class="board-wrap"><div id="board" class="board mode-combined"><img id="board-art" class="board-art" alt="Saved floor artwork" hidden><div id="placement-grid" class="placement-grid"></div></div></div><div class="legend"><span>Room colours = saved space assignments</span><span>Grey = unavailable square</span><span>Furniture and characters are generated on top of the saved square data</span></div></section>
 <aside><section class="panel"><h2>Placement results</h2><div class="stats"><div class="stat"><strong id="room-count">0</strong><small>Rooms/spaces</small></div><div class="stat"><strong id="object-count">0</strong><small>Objects placed</small></div><div class="stat"><strong id="character-count">0</strong><small>Characters placed</small></div></div><div id="status" class="status" role="status">Waiting for board data.</div></section>
 <section class="panel" style="margin-top:12px"><h2>Characters</h2><div id="people" class="list"></div></section>
-<section class="panel" style="margin-top:12px"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section><section class="panel" style="margin-top:12px"><h2>Investigation prototype</h2><p class="muted">Generate a story and machine-readable clues from the current character and object placements.</p><div class="actions"><button class="btn primary" id="generate-investigation" disabled>Generate investigation</button><button class="btn" id="solve-investigation" disabled>Test clues</button></div><h3 id="case-title">No investigation generated</h3><div id="case-story" class="status">Generate placements first.</div><h3>Clues</h3><ol id="case-clues"></ol><div id="case-result" class="status">Waiting for investigation.</div></section></aside></div></main>
+<section class="panel" style="margin-top:12px"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section><section class="panel" style="margin-top:12px"><h2>Investigation prototype</h2><p class="muted">Generate a story and machine-readable clues from the current character and object placements.</p><div class="actions"><button class="btn primary" id="generate-investigation" disabled>Generate investigation</button><button class="btn" id="solve-investigation" disabled>Validate clues</button></div><h3 id="case-title">No investigation generated</h3><div id="case-story" class="status">Generate placements first.</div><h3>Clues</h3><ol id="case-clues"></ol><div id="case-result" class="status">Waiting for investigation.</div></section></aside></div></main>
 <script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.1.5"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script>
 <script>
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
 let currentInvestigation=null;
-function coordinateFor(index){const c=cells[index];return String.fromCharCode(65+c.column)+(c.row+1)}
 function roomNameFor(cell){return cell.roomName||cell.roomId||'an unidentified room'}
 function generateInvestigation(){
  if(!solution.length||people.length!==6)throw Error('Generate a valid six-character placement first.');
@@ -24,37 +23,32 @@ function generateInvestigation(){
  if(!cp||!vp)throw Error('The culprit or victim has no generated position.');
  const cc=cells[cp.index],vc=cells[vp.index];
  if(cc.roomId!==vc.roomId)throw Error('The selected culprit and victim are not in the same room. Cannot build this prototype case.');
+ const roomObjects=Object.values(objectMeta).filter(o=>o.roomId===cc.roomId);
+ const featureObject=roomObjects.find(o=>/book|bookcase|bookshelf|library/i.test(o.label))||roomObjects[0]||null;
  const clueFacts=[
-  {id:'C1',type:'role-location',role:'culprit',floor:cc.floor,roomId:cc.roomId,coordinate:coordinateFor(cp.index),text:'The culprit was in '+roomNameFor(cc)+' at '+coordinateFor(cp.index)+'.'},
-  {id:'C2',type:'role-location',role:'victim',floor:vc.floor,roomId:vc.roomId,coordinate:coordinateFor(vp.index),text:'The victim was in '+roomNameFor(vc)+' at '+coordinateFor(vp.index)+'.'},
-  {id:'C3',type:'shared-room',roles:['culprit','victim'],roomId:cc.roomId,text:'The culprit and victim were together in the same room.'}
+  {id:'C1',type:'shared-room',roles:['culprit','victim'],roomId:cc.roomId,text:'The victim and the culprit were in the same room.'},
+  {id:'C2',type:'room-feature',roomId:cc.roomId,objectId:featureObject?.id||null,text:featureObject?'The room where the incident occurred contained a '+featureObject.label+'.':'The incident took place in the '+roomNameFor(cc)+'.'}
  ];
- const evidence=Object.values(objectMeta).map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,coordinates:(o.cells||[]).map(i=>coordinateFor(i))}));
- const title='The '+(roomNameFor(cc))+' Incident';
- const story='A serious incident has occurred in the '+roomNameFor(cc)+'. '+victim.name+' was found at '+coordinateFor(vp.index)+'. Investigators believe the culprit was also present in the room. '+culprit.name+' was located at '+coordinateFor(cp.index)+'. The remaining associates were elsewhere in the building. The placed objects provide the physical setting for the investigation; only objects explicitly linked to evidence will be used as evidence in later versions.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:solution.map(p=>({personId:p.personId,index:p.index,floor:cells[p.index].floor,roomId:cells[p.index].roomId,coordinate:coordinateFor(p.index)})),evidence},clues:clueFacts,story};
+ const evidence=Object.values(objectMeta).map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId}));
+ const title='The '+roomNameFor(cc)+' Incident';
+ const story='A serious incident has occurred in the '+roomNameFor(cc)+'. '+victim.name+' was found in this room, and investigators believe the culprit was also present. The room contained '+(featureObject?featureObject.label.toLowerCase():'several placed objects')+'. The remaining associates were elsewhere in the building. The room layout and its contents provide the physical setting for the investigation.';
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:solution.map(p=>({personId:p.personId,index:p.index,floor:cells[p.index].floor,roomId:cells[p.index].roomId})),evidence},clues:clueFacts,story};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
- $('case-result').textContent='Investigation generated from the current placement. Run Test clues to check whether the clues identify exactly one culprit/victim assignment.';
+ $('case-result').textContent='Investigation generated using room-level facts and placed objects. No grid coordinates are shown. Validate clues to check that every clue is supported by the generated board.';
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
- const facts=currentInvestigation.clues;
- const candidates=[];
- for(const culprit of people)for(const victim of people){
-  if(culprit.id===victim.id)continue;
-  const cp=currentInvestigation.truth.placements.find(p=>p.personId===culprit.id);
-  const vp=currentInvestigation.truth.placements.find(p=>p.personId===victim.id);
-  if(!cp||!vp)continue;
-  if(cp.coordinate!==facts.find(c=>c.role==='culprit').coordinate||cp.roomId!==facts.find(c=>c.role==='culprit').roomId)continue;
-  if(vp.coordinate!==facts.find(c=>c.role==='victim').coordinate||vp.roomId!==facts.find(c=>c.role==='victim').roomId)continue;
-  if(cp.roomId!==vp.roomId)continue;
-  candidates.push({culpritId:culprit.id,victimId:victim.id});
- }
- const unique=candidates.length===1&&candidates[0].culpritId===currentInvestigation.truth.culpritId&&candidates[0].victimId===currentInvestigation.truth.victimId;
- $('case-result').textContent=unique?'VALIDATION PASSED: exactly one culprit/victim assignment satisfies the generated clues. Solution: '+people.find(p=>p.id===candidates[0].culpritId).name+' is the culprit; '+people.find(p=>p.id===candidates[0].victimId).name+' is the victim. Candidate assignments tested: '+(people.length*(people.length-1))+'.':'VALIDATION FAILED: '+candidates.length+' candidate assignment(s) satisfy the clues. The investigation needs regeneration.';
- currentInvestigation.validation={passed:unique,candidateCount:candidates.length};
+ const facts=currentInvestigation.clues,truth=currentInvestigation.truth;
+ const culprit=truth.placements.find(p=>p.personId===truth.culpritId),victim=truth.placements.find(p=>p.personId===truth.victimId);
+ const sharedRoom=!!culprit&&!!victim&&culprit.roomId===victim.roomId&&facts.some(c=>c.type==='shared-room'&&c.roomId===culprit.roomId);
+ const feature=facts.find(c=>c.type==='room-feature');
+ const objectSupported=!feature?.objectId||truth.evidence.some(o=>o.objectId===feature.objectId&&o.roomId===feature.roomId);
+ const noCoordinates=facts.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
+ const passed=sharedRoom&&objectSupported&&noCoordinates;
+ $('case-result').textContent=passed?'CLUE VALIDATION PASSED: the shared-room clue and room-feature clue match the generated investigation facts. Player-facing story and clues contain no grid coordinates. This is a fact-consistency check, not yet an independent uniqueness solver.':'CLUE VALIDATION FAILED: one or more clues do not match the generated board facts, or a coordinate has leaked into player-facing text.';
+ currentInvestigation.validation={passed,sharedRoom,objectSupported,noCoordinates,independentSolver:false};
 }
 function say(t){$('status').textContent=t}
 function cancelLongPress(){if(longPressTimer!==null){clearTimeout(longPressTimer);longPressTimer=null}}
