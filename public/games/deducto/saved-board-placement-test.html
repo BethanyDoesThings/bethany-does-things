@@ -57,7 +57,7 @@ function placeObjects(){
     const indices=[];let valid=true;
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
      const r=row+y,c=column+x,index=r*cols+c,cell=cells[index];
-     if(r>=rows||c>=cols||!cell||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed||engine.objectCells.has(index)||engine.overlayCells.has(index)||characterIndices.has(index)||!remaining.has(index)){valid=false;continue;}
+     if(r>=rows||c>=cols||!cell||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed||engine.objectCells.has(index)||engine.overlayCells.has(index)||characterIndices.has(index)){valid=false;continue;}
      indices.push(index);
     }
     if(valid&&indices.includes(target))out.push({item,width,height,row,column,indices});
@@ -85,9 +85,7 @@ function placeObjects(){
   const result=engine.placeObject(spec);
   if(!result.ok){
    placementReport.placementFailures.push({objectId:chosen.item.id,reason:result.reason});
-   const blockedTarget=chosen.indices.find(index=>remaining.has(index));
-   if(blockedTarget!==undefined)remaining.delete(blockedTarget);
-   continue;
+   break;
   }
   objectMeta[spec.id]={...spec,cells:result.object.cells,image:chosen.item.image};
   placedLibraryIds.add(chosen.item.id);
