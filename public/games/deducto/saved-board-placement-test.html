@@ -18,37 +18,66 @@ let currentInvestigation=null;
 function roomNameFor(cell){return cell.roomName||cell.roomId||'an unidentified room'}
 function generateInvestigation(){
  if(!solution.length||people.length!==6)throw Error('Generate a valid six-character placement first.');
+ const roomObjects=new Map();
+ Object.values(objectMeta).forEach(o=>{
+  if(!roomObjects.has(o.roomId))roomObjects.set(o.roomId,[]);
+  roomObjects.get(o.roomId).push(o);
+ });
+ const rooms=[...new Map(cells.filter(c=>!c.blocked).map(c=>[c.roomId,{id:c.roomId,name:roomNameFor(c)}])).values()];
+ const characterFacts=solution.map(p=>{
+  const person=people.find(x=>x.id===p.personId),cell=cells[p.index];
+  if(!person||!cell)throw Error('A generated character placement is incomplete.');
+  return {personId:person.id,name:person.name,roomId:cell.roomId,roomName:roomNameFor(cell),objects:roomObjects.get(cell.roomId)||[]};
+ });
+ const clueFacts=[];
+ characterFacts.forEach(fact=>{
+  const targetLabels=[...new Set(fact.objects.map(o=>o.label).filter(Boolean))];
+  const selected=[];
+  let candidates=rooms.map(r=>r.id);
+  // Work backwards from the character's actual room. Add object clues until
+  // their combination distinguishes that room from every other room.
+  for(const label of targetLabels){
+   if(candidates.length<=1)break;
+   const roomsWithObject=rooms.filter(room=>(roomObjects.get(room.id)||[]).some(o=>o.label===label)).map(room=>room.id);
+   if(!roomsWithObject.includes(fact.roomId))continue;
+   const narrowed=candidates.filter(id=>roomsWithObject.includes(id));
+   if(narrowed.length<candidates.length){selected.push(label);candidates=narrowed;}
+  }
+  if(!selected.length&&fact.objects.length)selected.push(fact.objects[0].label);
+  if(!selected.length){
+   clueFacts.push({id:'C'+(clueFacts.length+1),type:'character-room',personId:fact.personId,roomId:fact.roomId,text:fact.name+' was in the '+fact.roomName+'.'});
+  }else{
+   selected.forEach(label=>clueFacts.push({id:'C'+(clueFacts.length+1),type:'character-object',personId:fact.personId,roomId:fact.roomId,objectLabel:label,text:fact.name+' was in a room containing '+label.toLowerCase()+'.'}));
+  }
+ });
  const culprit=people.find(p=>p.id==='security'),victim=people.find(p=>p.id==='chef');
- const cp=solution.find(p=>p.personId===culprit.id),vp=solution.find(p=>p.personId===victim.id);
- if(!cp||!vp)throw Error('The culprit or victim has no generated position.');
- const cc=cells[cp.index],vc=cells[vp.index];
- if(cc.roomId!==vc.roomId)throw Error('The selected culprit and victim are not in the same room. Cannot build this prototype case.');
- const roomObjects=Object.values(objectMeta).filter(o=>o.roomId===cc.roomId);
- const featureObject=roomObjects.find(o=>/book|bookcase|bookshelf|library/i.test(o.label))||roomObjects[0]||null;
- const clueFacts=[
-  {id:'C1',type:'shared-room',roles:['culprit','victim'],roomId:cc.roomId,text:'The victim and the culprit were in the same room.'},
-  {id:'C2',type:'room-feature',roomId:cc.roomId,objectId:featureObject?.id||null,text:featureObject?'The room where the incident occurred contained a '+featureObject.label+'.':'The incident took place in the '+roomNameFor(cc)+'.'}
- ];
+ const culpritFact=characterFacts.find(f=>f.personId===culprit?.id),victimFact=characterFacts.find(f=>f.personId===victim?.id);
+ if(!culpritFact||!victimFact||culpritFact.roomId!==victimFact.roomId)throw Error('The generated culprit and victim must share a room for this prototype investigation.');
+ clueFacts.push({id:'C'+(clueFacts.length+1),type:'shared-room',roles:['culprit','victim'],roomId:culpritFact.roomId,text:'The culprit and the victim were in the same room.'});
  const evidence=Object.values(objectMeta).map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId}));
- const title='The '+roomNameFor(cc)+' Incident';
- const story='A serious incident has occurred in the '+roomNameFor(cc)+'. '+victim.name+' was found in this room, and investigators believe the culprit was also present. The room contained '+(featureObject?featureObject.label.toLowerCase():'several placed objects')+'. The remaining associates were elsewhere in the building. The room layout and its contents provide the physical setting for the investigation.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:solution.map(p=>({personId:p.personId,index:p.index,floor:cells[p.index].floor,roomId:cells[p.index].roomId})),evidence},clues:clueFacts,story};
+ const title='The '+culpritFact.roomName+' Incident';
+ const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. The other associates were elsewhere in the building. Investigators must use the room contents and the character clues to work out where everyone was located.';
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName})),evidence},clues:clueFacts,story};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
- $('case-result').textContent='Investigation generated using room-level facts and placed objects. No grid coordinates are shown. Validate clues to check that every clue is supported by the generated board.';
+ $('case-result').textContent='Generated '+clueFacts.length+' clues from the actual six-character placement and room contents. Characters may require different numbers of clues depending on how distinctive the objects in their rooms are. Grid coordinates are kept out of player-facing text.';
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
- const facts=currentInvestigation.clues,truth=currentInvestigation.truth;
- const culprit=truth.placements.find(p=>p.personId===truth.culpritId),victim=truth.placements.find(p=>p.personId===truth.victimId);
- const sharedRoom=!!culprit&&!!victim&&culprit.roomId===victim.roomId&&facts.some(c=>c.type==='shared-room'&&c.roomId===culprit.roomId);
- const feature=facts.find(c=>c.type==='room-feature');
- const objectSupported=!feature?.objectId||truth.evidence.some(o=>o.objectId===feature.objectId&&o.roomId===feature.roomId);
- const noCoordinates=facts.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
- const passed=sharedRoom&&objectSupported&&noCoordinates;
- $('case-result').textContent=passed?'CLUE VALIDATION PASSED: the shared-room clue and room-feature clue match the generated investigation facts. Player-facing story and clues contain no grid coordinates. This is a fact-consistency check, not yet an independent uniqueness solver.':'CLUE VALIDATION FAILED: one or more clues do not match the generated board facts, or a coordinate has leaked into player-facing text.';
- currentInvestigation.validation={passed,sharedRoom,objectSupported,noCoordinates,independentSolver:false};
+ const truth=currentInvestigation.truth,clues=currentInvestigation.clues;
+ const roomCluesValid=clues.every(clue=>{
+  if(clue.type==='shared-room')return truth.placements.find(p=>p.personId===truth.culpritId)?.roomId===clue.roomId&&truth.placements.find(p=>p.personId===truth.victimId)?.roomId===clue.roomId;
+  const person=truth.placements.find(p=>p.personId===clue.personId);
+  if(!person||person.roomId!==clue.roomId)return false;
+  if(clue.type==='character-object')return truth.evidence.some(o=>o.roomId===clue.roomId&&o.label===clue.objectLabel);
+  return clue.type==='character-room';
+ });
+ const noCoordinates=clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
+ const allCharactersCovered=truth.placements.every(p=>clues.some(c=>c.personId===p.personId));
+ const passed=roomCluesValid&&noCoordinates&&allCharactersCovered;
+ $('case-result').textContent=passed?'CLUE VALIDATION PASSED: all six characters have at least one room-level clue, every object clue is supported by an object in that character’s actual room, and no coordinates appear. Clue count: '+clues.length+'. This remains a clue-fact check, not yet an independent square-level uniqueness solver.':'CLUE VALIDATION FAILED: a character is missing a clue, an object clue is unsupported, or a coordinate has leaked into player-facing text.';
+ currentInvestigation.validation={passed,roomCluesValid,noCoordinates,allCharactersCovered,clueCount:clues.length,independentSolver:false};
 }
 function say(t){$('status').textContent=t}
 function cancelLongPress(){if(longPressTimer!==null){clearTimeout(longPressTimer);longPressTimer=null}}
