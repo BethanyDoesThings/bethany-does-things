@@ -30,8 +30,6 @@ function chooseCharacterSolution(){const groups=new Map();cells.forEach((c,i)=>{
 function placeObjects(){
  const lib=window.DeductoInvestigationObjects?.items||[];
  const rows=mapData.board.dimensions.rows,cols=mapData.board.dimensions.columns;
- const floorKey=cells[0]?.floor??0;
- const placedLibraryIds=new Set();
  const placementReport={targets:0,covered:0,objectsPlaced:0,uncovered:[],noCompatibleObject:[],placementFailures:[]};
  const characterIndices=new Set(solution.map(p=>p.index));
  const excluded=new Set();
@@ -88,7 +86,6 @@ function placeObjects(){
    break;
   }
   objectMeta[spec.id]={...spec,cells:result.object.cells,image:chosen.item.image};
-  placedLibraryIds.add(chosen.item.id);
   placementReport.objectsPlaced++;
   chosen.indices.forEach(index=>remaining.delete(index));
  }
