@@ -13,7 +13,7 @@
 <section class="panel" style="margin-top:12px"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section></aside></div></main>
 <script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.1.5"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script>
 <script>
-const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[];
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
 function say(t){$('status').textContent=t}
 function cancelLongPress(){if(longPressTimer!==null){clearTimeout(longPressTimer);longPressTimer=null}}
 function confirmCharacterAt(index,source){if(!engine||!selectedPersonId||!engine.state.possible[selectedPersonId]?.has(index))return false;const result=engine.confirm(selectedPersonId,index);if(!result.ok){say(result.reason);return false}const person=people.find(p=>p.id===selectedPersonId);selectedCandidateIndex=null;say(person.name+' confirmed at '+String.fromCharCode(65+cells[index].column)+(cells[index].row+1)+(source==='hold'?' by holding for one second':'')+'. Candidate markers in the excluded row and column were cleared.');renderBoard();$('character-count').textContent=Object.keys(engine.state.confirmed).length;updatePlayControls();return true}
@@ -113,7 +113,16 @@ function placeObjects(){
   }
   const maxScore=Math.max(...best.map(option=>option.score));
   const top=best.filter(option=>option.score===maxScore);
-  const chosen=top[Math.floor(Math.random()*top.length)];
+  const varietyRank=option=>{
+   const key=option.item.id+'@'+option.row+','+option.column;
+   const sameItem=Object.values(objectMeta).filter(o=>o.sourceId===option.item.id).length;
+   const recentExact=recentObjectPlacementKeys.includes(key)?30:0;
+   const sameRoom=Object.values(objectMeta).filter(o=>o.roomId===cells[option.indices[0]].roomId).length;
+   return recentExact+sameItem*5+sameRoom*0.25;
+  };
+  const leastRepeated=Math.min(...top.map(varietyRank));
+  const varied=top.filter(option=>varietyRank(option)<=leastRepeated+0.5);
+  const chosen=varied[Math.floor(Math.random()*varied.length)];
   const spec={id:'test-'+chosen.item.id+'-'+(placementReport.objectsPlaced+1),label:chosen.item.name,sourceId:chosen.item.id,row:chosen.row,column:chosen.column,roomId:cells[chosen.indices[0]].roomId,width:chosen.width,height:chosen.height,rotation:0,occupiable:false,rotatable:!!chosen.item.rotatable};
   const result=engine.placeObject(spec);
   if(!result.ok){
@@ -121,6 +130,8 @@ function placeObjects(){
    break;
   }
   objectMeta[spec.id]={...spec,cells:result.object.cells,image:chosen.item.image};
+  recentObjectPlacementKeys.unshift(chosen.item.id+'@'+chosen.row+','+chosen.column);
+  recentObjectPlacementKeys=recentObjectPlacementKeys.slice(0,48);
   placementReport.objectsPlaced++;
   chosen.indices.forEach(index=>remaining.delete(index));
  }
