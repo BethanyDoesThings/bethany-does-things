@@ -28,24 +28,25 @@ function canFit(roomId,w,h){const rows=mapData.board.dimensions.rows,cols=mapDat
 function characterCellAvailable(i){const objectId=engine?.objectCells.get(i);if(!objectId)return true;const object=engine.objects.get(objectId);return !!object?.occupiable&&!Object.values(engine.state.confirmed).some(p=>p.objectId===objectId)}
 function chooseCharacterSolutionOnce(){const groups=new Map();cells.forEach((c,i)=>{if(c.characterAllowed){if(!groups.has(c.roomId))groups.set(c.roomId,[]);groups.get(c.roomId).push(i)}});const roomIds=[...groups.keys()];if(roomIds.length<5)return null;const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);for(const pairRoom of shuffle(roomIds)){const pair=shuffle(groups.get(pairRoom));for(let a=0;a<pair.length;a++)for(let b=a+1;b<pair.length;b++){const ca=cells[pair[a]],cb=cells[pair[b]];if(ca.row===cb.row||ca.column===cb.column||!characterCellAvailable(pair[a])||!characterCellAvailable(pair[b]))continue;const others=shuffle(roomIds.filter(x=>x!==pairRoom));function search(n,usedRows,usedCols,chosen){if(n===4)return chosen;for(const room of others){if(chosen.some(x=>x.roomId===room))continue;for(const i of shuffle(groups.get(room))){const c=cells[i];if(usedRows.has(c.row)||usedCols.has(c.column)||!characterCellAvailable(i))continue;const nr=new Set(usedRows);nr.add(c.row);const nc=new Set(usedCols);nc.add(c.column);const out=search(n+1,nr,nc,[...chosen,{roomId:room,index:i}]);if(out)return out}}return null}const rest=search(0,new Set([ca.row,cb.row]),new Set([ca.column,cb.column]),[]);if(rest)return[{personId:'security',index:pair[a]},{personId:'chef',index:pair[b]},...rest.map((x,i)=>({personId:['poppy','scientist','gardener','archivist'][i],index:x.index}))]}}return null}
 function chooseCharacterSolution(){
- const attempts=140,candidates=[];
- const rows=mapData.board.dimensions.rows,cols=mapData.board.dimensions.columns;
- const signatureOf=arr=>arr.map(p=>p.index).sort((a,b)=>a-b).join(',');
+ const attempts=240,candidates=[];
+ const signatureOf=arr=>arr.map(p=>p.personId+':'+p.index).sort().join('|');
  const scoreCandidate=arr=>{
-  const chosen=new Set(arr.map(p=>p.index)),excluded=new Set();
-  arr.forEach(p=>{const origin=cells[p.index];cells.forEach((cell,i)=>{if(i!==p.index&&!chosen.has(i)&&!cell.blocked&&cell.characterAllowed&&cell.floor===origin.floor&&(cell.row===origin.row||cell.column===origin.column))excluded.add(i)})});
-  const targets=cells.map((c,i)=>({c,i})).filter(x=>!x.c.blocked&&x.c.characterAllowed&&!chosen.has(x.i)&&!excluded.has(x.i));
+  const chosenCells=arr.map(p=>cells[p.index]);
+  const rooms=new Set(chosenCells.map(c=>c.roomId)).size;
   let spread=0;
-  for(let i=0;i<targets.length;i++)for(let j=i+1;j<targets.length;j++){
-   const a=targets[i].c,b=targets[j].c;
+  for(let i=0;i<chosenCells.length;i++)for(let j=i+1;j<chosenCells.length;j++){
+   const a=chosenCells[i],b=chosenCells[j];
    spread+=Math.abs(a.row-b.row)+Math.abs(a.column-b.column);
   }
-  const rooms=new Set(targets.map(x=>x.c.roomId)).size;
-  const rowSpan=targets.length?Math.max(...targets.map(x=>x.c.row))-Math.min(...targets.map(x=>x.c.row)):0;
-  const colSpan=targets.length?Math.max(...targets.map(x=>x.c.column))-Math.min(...targets.map(x=>x.c.column)):0;
+  const rowSpan=Math.max(...chosenCells.map(c=>c.row))-Math.min(...chosenCells.map(c=>c.row));
+  const colSpan=Math.max(...chosenCells.map(c=>c.column))-Math.min(...chosenCells.map(c=>c.column));
   const sig=signatureOf(arr);
-  const recentPenalty=recentSolutionSignatures.includes(sig)?100000:recentSolutionSignatures.reduce((n,old)=>n+arr.filter(p=>old.split(',').includes(String(p.index))).length,0)*3;
-  return spread+rooms*18+(rowSpan+colSpan)*4-recentPenalty;
+  const recentPenalty=recentSolutionSignatures.reduce((penalty,old)=>{
+   if(old===sig)return penalty+10000;
+   const previous=new Set(old.split('|').map(part=>part.split(':')[1]));
+   return penalty+arr.filter(p=>previous.has(String(p.index))).length*2;
+  },0);
+  return spread+rooms*32+(rowSpan+colSpan)*8-recentPenalty+Math.random()*5;
  };
  for(let i=0;i<attempts;i++){
   const candidate=chooseCharacterSolutionOnce();
@@ -55,17 +56,16 @@ function chooseCharacterSolution(){
  }
  if(!candidates.length)return null;
  candidates.sort((a,b)=>b.score-a.score);
- const topScore=candidates[0].score;
- const finalists=candidates.filter(x=>x.score>=topScore-8);
- const chosen=finalists[Math.floor(Math.random()*finalists.length)];
+ const shortlist=candidates.slice(0,Math.min(18,candidates.length));
+ const chosen=shortlist[Math.floor(Math.random()*shortlist.length)];
  recentSolutionSignatures.unshift(chosen.sig);
- recentSolutionSignatures=recentSolutionSignatures.slice(0,12);
+ recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
  return chosen.candidate;
 }
 function placeObjects(){
  const lib=window.DeductoInvestigationObjects?.items||[];
  const rows=mapData.board.dimensions.rows,cols=mapData.board.dimensions.columns;
- const placementReport={targets:0,covered:0,objectsPlaced:0,uncovered:[],noCompatibleObject:[],placementFailures:[]};
+ const report={targets:0,covered:0,objectsPlaced:0,requiredObjects:0,sceneryObjects:0,uncovered:[],noCompatibleObject:[],placementFailures:[]};
  const characterIndices=new Set(solution.map(p=>p.index));
  const excluded=new Set();
  solution.forEach(entry=>{
@@ -76,69 +76,96 @@ function placeObjects(){
   });
  });
  const remaining=new Set();
- cells.forEach((cell,index)=>{
-  if(!cell.blocked&&cell.characterAllowed&&!characterIndices.has(index)&&!excluded.has(index))remaining.add(index);
- });
- placementReport.targets=remaining.size;
- const roomAllowed=(item,room)=>{const type=String(item.room||'any').toLowerCase();return type==='any'||type===String(room.roomType||'').toLowerCase();};
- const footprintFor=item=>{const parts=String(item.footprint||'1x1').toLowerCase().split('x').map(Number);return{width:Number.isInteger(parts[0])&&parts[0]>0?parts[0]:1,height:Number.isInteger(parts[1])&&parts[1]>0?parts[1]:1};};
- const candidatesFor=(target)=>{
-  const targetCell=cells[target],roomId=targetCell.roomId,room=targetCell;
-  return lib.filter(item=>item.image&&item.occupiable===false&&!['mystery','spy','structural'].includes(String(item.category||'').toLowerCase())&&roomAllowed(item,room)).flatMap(item=>{
-   const {width,height}=footprintFor(item),out=[];
-   for(let row=0;row<rows;row++)for(let column=0;column<cols;column++){
-    const indices=[];let valid=true;
-    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-     const r=row+y,c=column+x,index=r*cols+c,cell=cells[index];
-     if(r>=rows||c>=cols||!cell||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed||engine.objectCells.has(index)||engine.overlayCells.has(index)||characterIndices.has(index)){valid=false;continue;}
-     indices.push(index);
+ cells.forEach((cell,index)=>{if(!cell.blocked&&cell.characterAllowed&&!characterIndices.has(index)&&!excluded.has(index))remaining.add(index)});
+ report.targets=remaining.size;
+ const roomAllowed=(item,room)=>{const type=String(item.room||'any').toLowerCase();return type==='any'||type===String(room.roomType||'').toLowerCase()};
+ const footprintFor=item=>{const parts=String(item.footprint||'1x1').toLowerCase().split('x').map(Number);return{width:Number.isInteger(parts[0])&&parts[0]>0?parts[0]:1,height:Number.isInteger(parts[1])&&parts[1]>0?parts[1]:1}};
+ const candidatesFor=targetSet=>{
+  const found=[];
+  for(const target of targetSet){
+   const targetCell=cells[target],roomId=targetCell.roomId;
+   for(const item of lib){
+    if(!item.image||item.occupiable!==false||['mystery','spy','structural'].includes(String(item.category||'').toLowerCase())||!roomAllowed(item,targetCell))continue;
+    const {width,height}=footprintFor(item);
+    for(let row=0;row<rows;row++)for(let column=0;column<cols;column++){
+     const indices=[];let valid=true;
+     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const r=row+y,c=column+x,index=r*cols+c,cell=cells[index];
+      if(r>=rows||c>=cols||!cell||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed||engine.objectCells.has(index)||engine.overlayCells.has(index)||characterIndices.has(index)){valid=false;continue}
+      indices.push(index);
+     }
+     if(valid&&indices.includes(target))found.push({item,width,height,row,column,indices,roomId});
     }
-    if(valid&&indices.includes(target))out.push({item,width,height,row,column,indices});
    }
-   return out;
-  });
+  }
+  const unique=new Map();
+  found.forEach(option=>unique.set(option.item.id+'@'+option.row+','+option.column,option));
+  return [...unique.values()];
  };
- while(remaining.size){
-  let best=[];
-  for(const target of remaining){
-   const options=candidatesFor(target);
-   for(const option of options){
-    const score=option.indices.filter(index=>remaining.has(index)).length;
-    if(score>0)best.push({...option,score});
-   }
-  }
-  if(!best.length){
-   placementReport.uncovered=[...remaining].map(index=>({index,coordinate:String.fromCharCode(65+cells[index].column)+(cells[index].row+1),roomId:cells[index].roomId,reason:cells[index].objectAllowed?'No compatible non-occupiable library object can fit this square.':'Saved square permissions do not allow object placement.'}));
-   break;
-  }
-  const maxScore=Math.max(...best.map(option=>option.score));
-  const top=best.filter(option=>option.score===maxScore);
-  const varietyRank=option=>{
-   const key=option.item.id+'@'+option.row+','+option.column;
-   const sameItem=Object.values(objectMeta).filter(o=>o.sourceId===option.item.id).length;
-   const recentExact=recentObjectPlacementKeys.includes(key)?30:0;
-   const sameRoom=Object.values(objectMeta).filter(o=>o.roomId===cells[option.indices[0]].roomId).length;
-   return recentExact+sameItem*5+sameRoom*0.25;
-  };
-  const leastRepeated=Math.min(...top.map(varietyRank));
-  const varied=top.filter(option=>varietyRank(option)<=leastRepeated+0.5);
-  const chosen=varied[Math.floor(Math.random()*varied.length)];
-  const spec={id:'test-'+chosen.item.id+'-'+(placementReport.objectsPlaced+1),label:chosen.item.name,sourceId:chosen.item.id,row:chosen.row,column:chosen.column,roomId:cells[chosen.indices[0]].roomId,width:chosen.width,height:chosen.height,rotation:0,occupiable:false,rotatable:!!chosen.item.rotatable};
+ const commitObject=chosen=>{
+  const spec={id:'test-'+chosen.item.id+'-'+(report.objectsPlaced+1),label:chosen.item.name,sourceId:chosen.item.id,row:chosen.row,column:chosen.column,roomId:chosen.roomId,width:chosen.width,height:chosen.height,rotation:0,occupiable:false,rotatable:!!chosen.item.rotatable};
   const result=engine.placeObject(spec);
-  if(!result.ok){
-   placementReport.placementFailures.push({objectId:chosen.item.id,reason:result.reason});
-   break;
-  }
+  if(!result.ok){report.placementFailures.push({objectId:chosen.item.id,reason:result.reason});return false}
   objectMeta[spec.id]={...spec,cells:result.object.cells,image:chosen.item.image};
   recentObjectPlacementKeys.unshift(chosen.item.id+'@'+chosen.row+','+chosen.column);
-  recentObjectPlacementKeys=recentObjectPlacementKeys.slice(0,48);
-  placementReport.objectsPlaced++;
+  recentObjectPlacementKeys=recentObjectPlacementKeys.slice(0,72);
+  report.objectsPlaced++;
+  return true;
+ };
+ // Phase 1: cover every square that remains a possible character location.
+ while(remaining.size){
+  const options=candidatesFor(remaining).map(option=>({...option,score:option.indices.filter(index=>remaining.has(index)).length})).filter(option=>option.score>0);
+  if(!options.length)break;
+  const maxCoverage=Math.max(...options.map(option=>option.score));
+  const best=options.filter(option=>option.score===maxCoverage);
+  const rank=option=>{
+   const key=option.item.id+'@'+option.row+','+option.column;
+   const sameItem=Object.values(objectMeta).filter(o=>o.sourceId===option.item.id).length;
+   const sameRoom=Object.values(objectMeta).filter(o=>o.roomId===option.roomId).length;
+   return (recentObjectPlacementKeys.includes(key)?40:0)+sameItem*7+sameRoom*1.5-Math.random()*2;
+  };
+  best.sort((a,b)=>rank(a)-rank(b));
+  const chosen=best[0];
+  if(!commitObject(chosen))break;
   chosen.indices.forEach(index=>remaining.delete(index));
+  report.requiredObjects++;
  }
- placementReport.covered=placementReport.targets-remaining.size;
- placementReport.uncovered=[...remaining].map(index=>({index,coordinate:String.fromCharCode(65+cells[index].column)+(cells[index].row+1),roomId:cells[index].roomId,reason:'No valid object placement covered this square.'}));
- window.DeductoPlacementReport=placementReport;
- return placementReport;
+ report.covered=report.targets-remaining.size;
+ report.uncovered=[...remaining].map(index=>({index,coordinate:String.fromCharCode(65+cells[index].column)+(cells[index].row+1),roomId:cells[index].roomId,reason:'No valid non-occupiable object placement covered this character-eligible square.'}));
+ // Phase 2: add optional scene objects on eliminated or non-character squares.
+ // These objects create visual variety but never substitute for required coverage.
+ const sceneryTargets=new Set();
+ cells.forEach((cell,index)=>{
+  if(cell.blocked||!cell.objectAllowed||characterIndices.has(index)||engine.objectCells.has(index)||engine.overlayCells.has(index))return;
+  if(excluded.has(index)||!cell.characterAllowed)sceneryTargets.add(index);
+ });
+ const availableScenery=candidatesFor(sceneryTargets);
+ const extraTarget=Math.min(5,Math.max(0,Math.floor(sceneryTargets.size/5)));
+ for(let n=0;n<extraTarget;n++){
+  const options=candidatesFor(sceneryTargets).filter(option=>option.indices.every(index=>!engine.objectCells.has(index)&&!engine.overlayCells.has(index)&&!characterIndices.has(index)));
+  if(!options.length)break;
+  const placedRooms=new Set(Object.values(objectMeta).map(o=>o.roomId));
+  const rank=option=>{
+   const key=option.item.id+'@'+option.row+','+option.column;
+   const repeatedItem=Object.values(objectMeta).filter(o=>o.sourceId===option.item.id).length;
+   const roomPenalty=placedRooms.has(option.roomId)?12:0;
+   const nearest=Object.values(objectMeta).reduce((min,o)=>{
+    const distance=Math.abs(option.row-o.row)+Math.abs(option.column-o.column);
+    return Math.min(min,distance);
+   },Infinity);
+   const distanceBonus=Number.isFinite(nearest)?Math.min(nearest,8)*2:0;
+   const recentPenalty=recentObjectPlacementKeys.includes(key)?35:0;
+   return roomPenalty+repeatedItem*5+recentPenalty-distanceBonus-Math.random()*5;
+  };
+  options.sort((a,b)=>rank(a)-rank(b));
+  const shortlist=options.slice(0,Math.min(12,options.length));
+  const chosen=shortlist[Math.floor(Math.random()*shortlist.length)];
+  if(!commitObject(chosen))break;
+  chosen.indices.forEach(index=>sceneryTargets.delete(index));
+  report.sceneryObjects++;
+ }
+ window.DeductoPlacementReport=report;
+ return report;
 }
 function roomTint(color,alpha=.18){const m=String(color||'').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return 'color-mix(in srgb,'+color+' 10%,transparent)';let h=m[1];if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+alpha+')'}
 function renderSolutionExclusionMarks(host,cols,rows){if(!solutionRevealed||!solution.length||!engine)return;const solutionCells=new Set(solution.map(entry=>entry.index));const objectCells=new Set();Object.values(objectMeta).forEach(o=>(o.cells||[]).forEach(i=>objectCells.add(i)));const excluded=new Set();solution.forEach(entry=>{const origin=cells[entry.index];if(!origin)return;cells.forEach((cell,i)=>{if(i===entry.index||solutionCells.has(i)||cell.blocked||!cell.characterAllowed||objectCells.has(i)||engine.objectCells.has(i)||engine.overlayCells.has(i))return;if(cell.row===origin.row||cell.column===origin.column)excluded.add(i)})});excluded.forEach(i=>{const current=engine.status(i);if(current.kind==='manual-x'||current.kind==='automatic-x')return;const mark=document.createElement('span');mark.className='x-marker solution-auto';mark.textContent='X';mark.title='Solution exclusion — same row or column as a revealed character';host.children[i].append(mark)})}
