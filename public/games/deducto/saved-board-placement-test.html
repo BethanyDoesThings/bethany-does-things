@@ -94,44 +94,36 @@ function generateInvestigation(){
  const selectedClues=[];
  const sameCell=(a,b)=>(a.row===b.row&&a.column===b.column&&(a.floor??'')===(b.floor??''));
  const remaining=[...cluePool].sort((a,b)=>(a.candidates?.length||999)-(b.candidates?.length||999));
- let solutionCount=countSolutions(clueFacts,2);
- // Keep adding clues when they narrow a person's candidate squares, even if
- // the total solution count remains "2+" for several iterations. The earlier
- // greedy version stopped in that situation and could leave easy clues unused.
+ let searchResult=countSolutions(clueFacts,2);
  const maxClues=Math.min(people.length*8,remaining.length);
- while(solutionCount!==1&&selectedClues.length<maxClues&&remaining.length){
-  let bestIndex=-1,bestCount=Infinity,bestReduction=-1;
+ while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
+  let bestIndex=-1,bestRank=Infinity,bestReduction=-1,bestResult=null;
   for(let i=0;i<remaining.length;i++){
-   const option=remaining[i];
-   const prior=selectedClues.filter(c=>c.personId===option.personId);
-   const base=domains.get(option.personId)||[];
-   const currentSet=prior.length
-    ?base.filter(cell=>prior.every(c=>(c.candidates||[]).some(candidate=>sameCell(candidate,cell))))
-    :base;
-   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(candidate=>sameCell(candidate,cell)));
-   const reduction=currentSet.length-nextSet.length;
+   const option=remaining[i],prior=selectedClues.filter(c=>c.personId===option.personId),base=domains.get(option.personId)||[];
+   const currentSet=prior.length?base.filter(cell=>prior.every(c=>(c.candidates||[]).some(candidate=>sameCell(candidate,cell)))):base;
+   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(candidate=>sameCell(candidate,cell))),reduction=currentSet.length-nextSet.length;
    if(reduction<=0)continue;
-   const trialCount=countSolutions([...clueFacts,...selectedClues,option],2);
-   if(trialCount<bestCount||(trialCount===bestCount&&reduction>bestReduction)){
-    bestIndex=i;bestCount=trialCount;bestReduction=reduction;
-   }
+   const trial=countSolutions([...clueFacts,...selectedClues,option],2);
+   const rank=trial.status==='UNIQUE'?0:trial.status==='MULTIPLE'?1:trial.status==='INCONCLUSIVE'?2:3;
+   if(rank<bestRank||(rank===bestRank&&reduction>bestReduction)){bestIndex=i;bestRank=rank;bestReduction=reduction;bestResult=trial;}
   }
   if(bestIndex<0)break;
-  const [chosen]=remaining.splice(bestIndex,1);
-  selectedClues.push(chosen);
-  solutionCount=bestCount;
+  selectedClues.push(remaining.splice(bestIndex,1)[0]);
+  searchResult=bestResult;
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
- const unresolved=solutionCount===1?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
+ searchResult=countSolutions(clueFacts,2);
+ const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
+ const unresolved=searchResult.status==='UNIQUE'?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
  const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. Use the object and directional clues, together with the one-character-per-row-and-column rule, to determine everyone’s location.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:solutionCount===1,solutionCount,unresolved}};
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
  $('case-result').textContent=solutionCount===1
   ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid ' + floorRows + '-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'
-  :solutionCount===0?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play.';
+  :searchResult.status==='NONE'?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':searchResult.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE: the search limit was reached. This investigation is not approved for play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play.';
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
