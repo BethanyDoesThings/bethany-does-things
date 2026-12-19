@@ -15,6 +15,14 @@ test('returns unique for one valid arrangement',()=>{
  const r=solve({...f,clues});assert.equal(r.status,'UNIQUE');assert.equal(r.solutionCount,1);
 });
 test('returns multiple when more than one arrangement exists',()=>assert.equal(solve(fixture(true)).status,'MULTIPLE'));
+test('comparative clues constrain one character relative to another',()=>{
+ const f=fixture();
+ const clues=[{type:'character-relative',personId:'security',otherPersonId:'chef',relation:'north'}];
+ const r=solve({...f,clues});
+ assert.equal(r.status,'UNIQUE');
+ const positions=new Map(r.solutions[0].map(x=>[x.personId,x.cell]));
+ assert.ok(positions.get('security').row<positions.get('chef').row);
+});
 test('exclusion clues remove rooms containing the excluded object type',()=>{
  const f=fixture(true);
  f.cells=f.cells.map(c=>({...c,roomId:c.column===0?'incident':c.column===1?'library':'garden'}));
