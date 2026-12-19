@@ -48,9 +48,11 @@ function validate(input){
   if(!roomMap.has(key))roomMap.set(key,[]);
   roomMap.get(key).push(p.personId);
  });
- const shared=[...roomMap.values()].filter(ids=>ids.length>1);
- const validPair=shared.length===1&&shared[0].length===2&&shared[0].includes(culpritId)&&shared[0].includes(victimId);
- if(!validPair)errors.push('The culprit and victim must be the only two characters sharing a room; the other four must each occupy separate rooms.');
+ const pairs=[...roomMap.values()].filter(ids=>ids.length===2);
+ const culpritPlacement=validPlacements.find(p=>p.personId===culpritId),victimPlacement=validPlacements.find(p=>p.personId===victimId);
+ const sameRoom=culpritPlacement&&victimPlacement&&floorOf(culpritPlacement.cell)===floorOf(victimPlacement.cell)&&culpritPlacement.cell.roomId===victimPlacement.cell.roomId;
+ const validPair=pairs.length===1&&pairs[0].includes(culpritId)&&pairs[0].includes(victimId)&&sameRoom;
+ if(!validPair)errors.push('The culprit and victim must be the only two characters in exactly one shared room. Other characters may share rooms, but no other room may contain exactly two characters.');
  const characterByIndex=new Map(validPlacements.map(p=>[p.index,p]));
  for(let index=0;index<cells.length;index++){
   const cell=cells[index];
