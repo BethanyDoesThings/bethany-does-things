@@ -130,38 +130,32 @@ function generateInvestigation(){
   visit(0);
   return count;
  };
- // Build a complementary clue set before asking whether it uniquely solves
- // the complete investigation. A single clue often cannot reduce a six-person
- // puzzle to one arrangement on its own.
- const selected=new Map();
- const candidateCount=(option)=>option.candidates?.length??Infinity;
+ // Select clues by their effect on the COMPLETE six-character solution space.
+ // A clue that looks weak for one person can become decisive when row/column
+ // elimination and the culprit/victim shared-room rule are applied.
+ const selectedClues=[];
  const clueKey=option=>option.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
- for(const fact of characterFacts){
-  const options=optionsByPerson.get(fact.personId)||[];
-  if(!options.length)continue;
-  const best=[...options].sort((a,b)=>candidateCount(a)-candidateCount(b))[0];
-  selected.set(clueKey(best),best);
- }
- let selectedClues=[...selected.values()];
- let solutionCount=countSolutions([...clueFacts,...selectedClues],2);
- const remaining=cluePool.filter(option=>!selected.has(clueKey(option)));
+ const remaining=[...cluePool];
+ let solutionCount=countSolutions(clueFacts,5000);
  while(solutionCount>1&&remaining.length){
-  let bestIndex=-1,bestScore=-Infinity;
+  let bestIndex=-1,bestCount=solutionCount,bestLocal=-1;
   for(let i=0;i<remaining.length;i++){
    const option=remaining[i];
+   const trial=[...clueFacts,...selectedClues,option];
+   const trialCount=countSolutions(trial,5000);
    const current=selectedClues.filter(c=>c.personId===option.personId);
    const base=domains.get(option.personId)||[];
    const currentSet=current.length?base.filter(cell=>current.every(c=>(c.candidates||[]).some(x=>x.row===cell.row&&x.column===cell.column&&x.floor===cell.floor))):base;
-   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(x=>x.row===cell.row&&x.column===cell.column&&x.floor===cell.floor));
-   const previous=currentSet.length,next=nextSet.length;
-   if(next>=previous)continue;
-   const score=(previous-next)/Math.max(1,previous);
-   if(score>bestScore){bestScore=score;bestIndex=i}
+   const nextSet=(option.candidates||[]);
+   const localReduction=currentSet.length-nextSet.filter(x=>currentSet.some(c=>c.row===x.row&&c.column===x.column&&c.floor===x.floor)).length;
+   if(trialCount<bestCount||(trialCount===bestCount&&localReduction>bestLocal)){
+    bestCount=trialCount;bestLocal=localReduction;bestIndex=i;
+   }
   }
-  if(bestIndex<0)break;
+  if(bestIndex<0||bestCount>=solutionCount)break;
   const [chosen]=remaining.splice(bestIndex,1);
   selectedClues.push(chosen);
-  solutionCount=countSolutions([...clueFacts,...selectedClues],2);
+  solutionCount=bestCount;
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+2),...option})));
  const unresolved=solutionCount===1?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
