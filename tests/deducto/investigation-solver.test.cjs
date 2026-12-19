@@ -15,6 +15,14 @@ test('returns unique for one valid arrangement',()=>{
  const r=solve({...f,clues});assert.equal(r.status,'UNIQUE');assert.equal(r.solutionCount,1);
 });
 test('returns multiple when more than one arrangement exists',()=>assert.equal(solve(fixture(true)).status,'MULTIPLE'));
+test('exclusion clues remove rooms containing the excluded object type',()=>{
+ const f=fixture(true);
+ f.cells=f.cells.map(c=>({...c,roomId:c.column===0?'incident':c.column===1?'library':'garden'}));
+ f.evidence=[{objectId:'book',label:'book',roomId:'library'}];
+ const clues=[{personId:'security',type:'character-not-object',objectLabel:'book',roomIds:['library']}];
+ const r=solve({...f,clues});
+ assert.ok(r.solutions.every(s=>s.find(x=>x.personId==='security').cell.roomId!=='library'));
+});
 test('returns none for impossible clue domains',()=>{const f=fixture();assert.equal(solve({...f,clues:f.people.map(p=>({personId:p.id,type:'character-room',roomId:'missing'}))}).status,'NONE');});
 test('returns inconclusive on search limit',()=>{const r=solve({...fixture(true),nodeLimit:1});assert.equal(r.status,'INCONCLUSIVE');assert.equal(r.nodes,1);});
 test('enforces one character per row and column',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
