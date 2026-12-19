@@ -16,67 +16,88 @@
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
 let currentInvestigation=null;
 function roomNameFor(cell){return cell.roomName||cell.roomId||'an unidentified room'}
+function objectRelation(characterCell,object){
+ const top=Number(object.row),left=Number(object.column),bottom=top+Math.max(1,Number(object.height)||1)-1,right=left+Math.max(1,Number(object.width)||1)-1;
+ const north=characterCell.row<top,south=characterCell.row>bottom,west=characterCell.column<left,east=characterCell.column>right;
+ const vertical=north?'north':south?'south':'',horizontal=west?'west':east?'east':'';
+ if(vertical&&horizontal)return vertical+'-'+horizontal;
+ if(vertical)return vertical;
+ if(horizontal)return horizontal;
+ const sharesRow=characterCell.row>=top&&characterCell.row<=bottom;
+ const sharesColumn=characterCell.column>=left&&characterCell.column<=right;
+ const edgeAdjacent=(sharesRow&&(characterCell.column===left-1||characterCell.column===right+1))||(sharesColumn&&(characterCell.row===top-1||characterCell.row===bottom+1));
+ return edgeAdjacent?'next-to':'overlaps-or-aligned';
+}
 function generateInvestigation(){
  if(!solution.length||people.length!==6)throw Error('Generate a valid six-character placement first.');
- const roomObjects=new Map();
- Object.values(objectMeta).forEach(o=>{
-  if(!roomObjects.has(o.roomId))roomObjects.set(o.roomId,[]);
-  roomObjects.get(o.roomId).push(o);
- });
+ const allObjects=Object.values(objectMeta),roomObjects=new Map();
+ allObjects.forEach(o=>{if(!roomObjects.has(o.roomId))roomObjects.set(o.roomId,[]);roomObjects.get(o.roomId).push(o)});
  const rooms=[...new Map(cells.filter(c=>!c.blocked).map(c=>[c.roomId,{id:c.roomId,name:roomNameFor(c)}])).values()];
  const characterFacts=solution.map(p=>{
   const person=people.find(x=>x.id===p.personId),cell=cells[p.index];
   if(!person||!cell)throw Error('A generated character placement is incomplete.');
-  return {personId:person.id,name:person.name,roomId:cell.roomId,roomName:roomNameFor(cell),objects:roomObjects.get(cell.roomId)||[]};
+  return {personId:person.id,name:person.name,roomId:cell.roomId,roomName:roomNameFor(cell),cell,objects:roomObjects.get(cell.roomId)||[]};
  });
  const clueFacts=[];
  characterFacts.forEach(fact=>{
-  const targetLabels=[...new Set(fact.objects.map(o=>o.label).filter(Boolean))];
-  const selected=[];
+  const targetLabels=[...new Set(fact.objects.map(o=>o.label).filter(Boolean))],selected=[];
   let candidates=rooms.map(r=>r.id);
-  // Work backwards from the character's actual room. Add object clues until
-  // their combination distinguishes that room from every other room.
   for(const label of targetLabels){
    if(candidates.length<=1)break;
    const roomsWithObject=rooms.filter(room=>(roomObjects.get(room.id)||[]).some(o=>o.label===label)).map(room=>room.id);
    if(!roomsWithObject.includes(fact.roomId))continue;
    const narrowed=candidates.filter(id=>roomsWithObject.includes(id));
-   if(narrowed.length<candidates.length){selected.push(label);candidates=narrowed;}
+   if(narrowed.length<candidates.length){selected.push(label);candidates=narrowed}
   }
   if(!selected.length&&fact.objects.length)selected.push(fact.objects[0].label);
-  if(!selected.length){
-   clueFacts.push({id:'C'+(clueFacts.length+1),type:'character-room',personId:fact.personId,roomId:fact.roomId,text:fact.name+' was in the '+fact.roomName+'.'});
-  }else{
-   selected.forEach(label=>clueFacts.push({id:'C'+(clueFacts.length+1),type:'character-object',personId:fact.personId,roomId:fact.roomId,objectLabel:label,text:fact.name+' was in a room containing '+label.toLowerCase()+'.'}));
+  if(selected.length)selected.forEach(label=>clueFacts.push({id:'C'+(clueFacts.length+1),type:'character-object',personId:fact.personId,roomId:fact.roomId,objectLabel:label,text:fact.name+' was in a room containing '+label.toLowerCase()+'.'}));
+  else clueFacts.push({id:'C'+(clueFacts.length+1),type:'character-room',personId:fact.personId,roomId:fact.roomId,text:fact.name+' was in the '+fact.roomName+'.'});
+  // Add a spatial relationship to an actual placed object. Prefer an object
+  // in the same room; fall back to any object on this floor.
+  const related=[...fact.objects,...allObjects.filter(o=>o.roomId!==fact.roomId)];
+  const options=related.map(o=>({object:o,relation:objectRelation(fact.cell,o)})).filter(x=>x.relation!=='overlaps-or-aligned');
+  options.sort((x,y)=>{
+   const rank=r=>r==='next-to'?0:r.includes('-')?1:2;
+   return rank(x.relation)-rank(y.relation);
+  });
+  const spatial=options[0];
+  if(spatial){
+   const relation=spatial.relation;
+   const wording=relation==='next-to'?'was next to '+spatial.object.label.toLowerCase():(relation.replace('-',' ')+' of '+spatial.object.label.toLowerCase());
+   clueFacts.push({id:'C'+(clueFacts.length+1),type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:spatial.object.id,objectLabel:spatial.object.label,relation,objectRoomId:spatial.object.roomId,text:fact.name+' was '+wording+'.'});
   }
  });
  const culprit=people.find(p=>p.id==='security'),victim=people.find(p=>p.id==='chef');
  const culpritFact=characterFacts.find(f=>f.personId===culprit?.id),victimFact=characterFacts.find(f=>f.personId===victim?.id);
  if(!culpritFact||!victimFact||culpritFact.roomId!==victimFact.roomId)throw Error('The generated culprit and victim must share a room for this prototype investigation.');
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'shared-room',roles:['culprit','victim'],roomId:culpritFact.roomId,text:'The culprit and the victim were in the same room.'});
- const evidence=Object.values(objectMeta).map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId}));
+ const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height}));
  const title='The '+culpritFact.roomName+' Incident';
- const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. The other associates were elsewhere in the building. Investigators must use the room contents and the character clues to work out where everyone was located.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName})),evidence},clues:clueFacts,story};
+ const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. The other associates were elsewhere in the building. Use room contents, object proximity and directional relationships to work out where everyone was located.';
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column})),evidence},clues:clueFacts,story};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
- $('case-result').textContent='Generated '+clueFacts.length+' clues from the actual six-character placement and room contents. Characters may require different numbers of clues depending on how distinctive the objects in their rooms are. Grid coordinates are kept out of player-facing text.';
+ $('case-result').textContent='Generated '+clueFacts.length+' clues using room contents, edge-adjacency and directional relationships (north, south, east, west and diagonals) wherever the board supports them. Coordinates are not shown.';
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
  const truth=currentInvestigation.truth,clues=currentInvestigation.clues;
  const roomCluesValid=clues.every(clue=>{
-  if(clue.type==='shared-room')return truth.placements.find(p=>p.personId===truth.culpritId)?.roomId===clue.roomId&&truth.placements.find(p=>p.personId===truth.victimId)?.roomId===clue.roomId;
   const person=truth.placements.find(p=>p.personId===clue.personId);
-  if(!person||person.roomId!==clue.roomId)return false;
-  if(clue.type==='character-object')return truth.evidence.some(o=>o.roomId===clue.roomId&&o.label===clue.objectLabel);
-  return clue.type==='character-room';
+  if(clue.type==='shared-room')return truth.placements.find(p=>p.personId===truth.culpritId)?.roomId===clue.roomId&&truth.placements.find(p=>p.personId===truth.victimId)?.roomId===clue.roomId;
+  if(!person)return false;
+  if(clue.type==='character-object')return person.roomId===clue.roomId&&truth.evidence.some(o=>o.roomId===clue.roomId&&o.label===clue.objectLabel);
+  if(clue.type==='character-room')return person.roomId===clue.roomId;
+  const object=truth.evidence.find(o=>o.objectId===clue.objectId);
+  if(!object)return false;
+  const relation=objectRelation({row:person.row,column:person.column},object);
+  return relation===clue.relation;
  });
  const noCoordinates=clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
  const allCharactersCovered=truth.placements.every(p=>clues.some(c=>c.personId===p.personId));
  const passed=roomCluesValid&&noCoordinates&&allCharactersCovered;
- $('case-result').textContent=passed?'CLUE VALIDATION PASSED: all six characters have at least one room-level clue, every object clue is supported by an object in that character’s actual room, and no coordinates appear. Clue count: '+clues.length+'. This remains a clue-fact check, not yet an independent square-level uniqueness solver.':'CLUE VALIDATION FAILED: a character is missing a clue, an object clue is unsupported, or a coordinate has leaked into player-facing text.';
+ $('case-result').textContent=passed?'CLUE VALIDATION PASSED: all six characters have clues; room, adjacency and directional relationships match the actual object footprints; no coordinates appear. Clue count: '+clues.length+'. This is still a fact-consistency check, not an independent uniqueness solver.':'CLUE VALIDATION FAILED: a clue is unsupported by the generated placements, a character is missing a clue, or a coordinate has leaked into player-facing text.';
  currentInvestigation.validation={passed,roomCluesValid,noCoordinates,allCharactersCovered,clueCount:clues.length,independentSolver:false};
 }
 function say(t){$('status').textContent=t}
