@@ -83,49 +83,75 @@ function generateInvestigation(){
   // have been narrowed and row/column elimination has been applied.
   optionsByPerson.set(fact.personId,options);
  });
- const clueFacts=[];
- const selectedKeys=new Set();
- const propagate=()=>{
-  let changed=true;
-  while(changed){
-   changed=false;
-   const fixed=[...domains.entries()].filter(([,d])=>d.length===1).map(([id,d])=>({id,cell:d[0]}));
-   for(const [id,domain] of domains){
-    if(domain.length<=1)continue;
-    const next=domain.filter(c=>!fixed.some(f=>f.id!==id&&(f.cell.floor??'')===(c.floor??'')&&(f.cell.row===c.row||f.cell.column===c.column)));
-    if(next.length&&next.length<domain.length){domains.set(id,next);changed=true}
+ const clueFacts=[{id:'C1',type:'shared-room',roles:['culprit','victim'],roomId:culpritFact.roomId,text:'The culprit and the victim were in the same room.'}];
+ const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
+ const countSolutions=(testClues,limit=2)=>{
+  const objectById=new Map(allObjects.map(o=>[o.id,o]));
+  const candidates=new Map();
+  for(const person of people){
+   let domain=playable.filter(c=>(c.floor??'')===(characterFacts.find(f=>f.personId===person.id)?.cell.floor??''));
+   for(const clue of testClues){
+    if(clue.personId!==person.id)continue;
+    if(clue.type==='character-room')domain=domain.filter(c=>c.roomId===clue.roomId);
+    else if(clue.type==='character-object')domain=domain.filter(c=>c.roomId===clue.roomId&&allObjects.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
+    else if(clue.type==='object-adjacency'||clue.type==='object-direction'){
+     const object=objectById.get(clue.objectId);
+     if(!object){domain=[];break}
+     domain=domain.filter(c=>objectRelation(c,object)===clue.relation);
+    }
    }
+   candidates.set(person.id,domain);
   }
- };
- propagate();
- // Add the clue that most reduces the remaining candidate space, then
- // propagate the game's one-character-per-row/column rule before choosing again.
- for(let guard=0;guard<120;guard++){
-  if([...domains.values()].every(d=>d.length===1))break;
-  let best=null;
-  for(const fact of characterFacts){
-   const current=domains.get(fact.personId);
-   for(let i=0;i<(optionsByPerson.get(fact.personId)||[]).length;i++){
-    const option=optionsByPerson.get(fact.personId)[i],key=fact.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
-    if(selectedKeys.has(key))continue;
-    const next=current.filter(c=>option.candidates.some(x=>x===c));
-    if(!next.length||next.length===current.length)continue;
-    const reduction=current.length-next.length;
-    if(!best||reduction>best.reduction||(reduction===best.reduction&&next.length<best.next.length))best={fact,option,key,next,reduction};
+  const culpritId=culprit.id,victimId=victim.id;
+  const ordered=[...people].sort((a,b)=>candidates.get(a.id).length-candidates.get(b.id).length);
+  let count=0;
+  const assigned=new Map(),usedRows=new Set(),usedCols=new Set();
+  const visit=depth=>{
+   if(count>=limit)return;
+   if(depth===ordered.length){
+    const c=assigned.get(culpritId),v=assigned.get(victimId);
+    if(c&&v&&c.roomId===v.roomId)count++;
+    return;
    }
+   const person=ordered[depth];
+   for(const cell of candidates.get(person.id)){
+    const floor=cell.floor??'',rowKey=floor+'|'+cell.row,colKey=floor+'|'+cell.column;
+    if(usedRows.has(rowKey)||usedCols.has(colKey))continue;
+    if((person.id===culpritId||person.id===victimId)){
+     const other=assigned.get(person.id===culpritId?victimId:culpritId);
+     if(other&&other.roomId!==cell.roomId)continue;
+    }
+    assigned.set(person.id,cell);usedRows.add(rowKey);usedCols.add(colKey);
+    visit(depth+1);
+    assigned.delete(person.id);usedRows.delete(rowKey);usedCols.delete(colKey);
+    if(count>=limit)return;
+   }
+  };
+  visit(0);
+  return count;
+ };
+ let solutionCount=countSolutions(clueFacts,2);
+ const chosenKeys=new Set();
+ for(let guard=0;guard<cluePool.length&&solutionCount>1;guard++){
+  let best=null;
+  for(const option of cluePool){
+   const key=option.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
+   if(chosenKeys.has(key))continue;
+   const trial=[...clueFacts,{...option}];
+   const count=countSolutions(trial,2);
+   if(count<solutionCount&&(!best||count<best.count))best={option,key,count};
+   if(best&&best.count===1)break;
   }
   if(!best)break;
-  selectedKeys.add(best.key);domains.set(best.fact.personId,best.next);
+  chosenKeys.add(best.key);
   clueFacts.push({id:'C'+(clueFacts.length+1),...best.option});
-  propagate();
+  solutionCount=best.count;
  }
- // Add the essential shared-room fact for the incident roles.
- clueFacts.push({id:'C'+(clueFacts.length+1),type:'shared-room',roles:['culprit','victim'],roomId:culpritFact.roomId,text:'The culprit and the victim were in the same room.'});
- const unresolved=[...domains.entries()].filter(([,d])=>d.length!==1).map(([id,d])=>({name:people.find(p=>p.id===id)?.name||id,count:d.length}));
+ const unresolved=solutionCount===1?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
  const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. Use the object and directional clues, together with the one-character-per-row-and-column rule, to determine everyone’s location.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:unresolved.length===0,unresolved}};
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:solutionCount===1,solutionCount,unresolved}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
  $('case-result').textContent=unresolved.length===0
@@ -135,23 +161,51 @@ function generateInvestigation(){
 }
 function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
- const truth=currentInvestigation.truth,clues=currentInvestigation.clues;
- const roomCluesValid=clues.every(clue=>{
-  const person=truth.placements.find(p=>p.personId===clue.personId);
-  if(clue.type==='shared-room')return truth.placements.find(p=>p.personId===truth.culpritId)?.roomId===clue.roomId&&truth.placements.find(p=>p.personId===truth.victimId)?.roomId===clue.roomId;
-  if(!person)return false;
-  if(clue.type==='character-object')return person.roomId===clue.roomId&&truth.evidence.some(o=>o.roomId===clue.roomId&&o.label===clue.objectLabel);
-  if(clue.type==='character-room')return person.roomId===clue.roomId;
-  const object=truth.evidence.find(o=>o.objectId===clue.objectId);
-  if(!object)return false;
-  const relation=objectRelation({row:person.row,column:person.column},object);
-  return relation===clue.relation;
+ const clues=currentInvestigation.clues,truth=currentInvestigation.truth;
+ const playable=cells.filter(c=>!c.blocked&&c.characterAllowed!==false);
+ const objectById=new Map(truth.evidence.map(o=>[o.objectId,o]));
+ const domains=new Map();
+ people.forEach(person=>{
+  let domain=playable.filter(c=>(c.floor??'')===(truth.placements.find(p=>p.personId===person.id)?.floor??''));
+  clues.forEach(clue=>{
+   if(clue.personId!==person.id)return;
+   if(clue.type==='character-room')domain=domain.filter(c=>c.roomId===clue.roomId);
+   else if(clue.type==='character-object')domain=domain.filter(c=>c.roomId===clue.roomId&&truth.evidence.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
+   else if(clue.type==='object-adjacency'||clue.type==='object-direction'){
+    const object=objectById.get(clue.objectId);
+    domain=object?domain.filter(c=>objectRelation(c,object)===clue.relation):[];
+   }
+  });
+  domains.set(person.id,domain);
  });
+ const culpritId=truth.culpritId,victimId=truth.victimId,ordered=[...people].sort((a,b)=>domains.get(a.id).length-domains.get(b.id).length);
+ const solutions=[];const assigned=new Map(),usedRows=new Set(),usedCols=new Set();
+ const visit=depth=>{
+  if(solutions.length>=2)return;
+  if(depth===ordered.length){
+   const culprit=assigned.get(culpritId),victim=assigned.get(victimId);
+   if(culprit&&victim&&culprit.roomId===victim.roomId)solutions.push([...assigned.entries()].map(([personId,cell])=>({personId,cell})));
+   return;
+  }
+  const person=ordered[depth];
+  for(const cell of domains.get(person.id)){
+   const floor=cell.floor??'',rk=floor+'|'+cell.row,ck=floor+'|'+cell.column;
+   if(usedRows.has(rk)||usedCols.has(ck))continue;
+   if(person.id===culpritId||person.id===victimId){
+    const other=assigned.get(person.id===culpritId?victimId:culpritId);
+    if(other&&other.roomId!==cell.roomId)continue;
+   }
+   assigned.set(person.id,cell);usedRows.add(rk);usedCols.add(ck);visit(depth+1);
+   assigned.delete(person.id);usedRows.delete(rk);usedCols.delete(ck);
+   if(solutions.length>=2)return;
+  }
+ };
+ visit(0);
  const noCoordinates=clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
- const allCharactersCovered=truth.placements.every(p=>clues.some(c=>c.personId===p.personId));
- const passed=roomCluesValid&&noCoordinates&&allCharactersCovered;
- $('case-result').textContent=passed?'CLUE VALIDATION PASSED: all six characters have clues; room, adjacency and directional relationships match the actual object footprints; no coordinates appear. Clue count: '+clues.length+'. This is still a fact-consistency check, not an independent uniqueness solver.':'CLUE VALIDATION FAILED: a clue is unsupported by the generated placements, a character is missing a clue, or a coordinate has leaked into player-facing text.';
- currentInvestigation.validation={passed,roomCluesValid,noCoordinates,allCharactersCovered,clueCount:clues.length,independentSolver:false};
+ const truthMatches=truth.placements.every(p=>solutions.length&&solutions[0].some(x=>x.personId===p.personId&&x.cell.row===p.row&&x.cell.column===p.column&&x.cell.roomId===p.roomId));
+ const passed=solutions.length===1&&truthMatches&&noCoordinates;
+ $('case-result').textContent=passed?'COMBINED-SOLUTION VALIDATION PASSED: exactly one complete arrangement satisfies every clue and the shared-room and row/column rules. The independently calculated arrangement matches the generated truth.':'COMBINED-SOLUTION VALIDATION FAILED: '+(solutions.length===0?'no complete arrangement satisfies the clues.':solutions.length>1?'multiple complete arrangements still satisfy the clues.':'the unique arrangement does not match the generated truth.')+' This investigation is not approved for play.';
+ currentInvestigation.validation={passed,solutionCount:solutions.length,truthMatches,noCoordinates,independentSolver:true};
 }
 function say(t){$('status').textContent=t}
 function cancelLongPress(){if(longPressTimer!==null){clearTimeout(longPressTimer);longPressTimer=null}}
