@@ -110,7 +110,9 @@ function generateInvestigation(){
    if(count>=limit)return;
    if(depth===ordered.length){
     const c=assigned.get(culpritId),v=assigned.get(victimId);
-    if(c&&v&&c.roomId===v.roomId)count++;
+    const roomCounts=new Map();for(const cell of assigned.values())roomCounts.set(cell.roomId,(roomCounts.get(cell.roomId)||0)+1);
+    const pairRooms=[...roomCounts].filter(([,n])=>n===2);
+    if(c&&v&&c.roomId===v.roomId&&pairRooms.length===1&&pairRooms[0][0]===c.roomId)count++;
     return;
    }
    const person=ordered[depth];
