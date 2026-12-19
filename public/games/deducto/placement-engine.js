@@ -68,8 +68,19 @@ function create(config){
   }
   return {ok:true,reason:'Room-sharing rule and complete board coverage are valid.'};
  }
+ function coverage(){
+  let eligible=0,accounted=0;const unresolved=[];
+  for(let i=0;i<cells.length;i++){
+   const cell=cells[i];if(!cell||cell.blocked||cell.characterAllowed===false)continue;
+   const object=objects.get(objectCells.get(i));if(object&&!object.occupiable)continue;
+   eligible++;const mark=status(i);
+   if(['confirmed','automatic-x','manual-x','possible'].includes(mark.kind))accounted++;
+   else unresolved.push({index:i,row:cell.row,column:cell.column,roomId:cell.roomId});
+  }
+  return {eligible,accounted,unresolved,percent:eligible?Math.round(accounted/eligible*100):100,complete:unresolved.length===0};
+ }
  function reset(){state.confirmed={};state.possible={};state.manualXs.clear();}
- return Object.freeze({rows,cols,cells,people,objects,state,objectCells,overlayCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,validateFinal,reset});
+ return Object.freeze({rows,cols,cells,people,objects,state,objectCells,overlayCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,coverage,validateFinal,reset});
 }
 root.DeductoPlacementEngine=Object.freeze({create,version:'0.1.0'});
 })(window);
