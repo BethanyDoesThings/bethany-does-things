@@ -12,7 +12,7 @@
 <section class="panel" style="margin-top:12px"><h2>Investigation prototype</h2><p class="muted">Each floor requires one character per row and column. Generate and validate the current floor’s investigation.</p><div class="actions"><button class="btn primary" id="generate-investigation" disabled>Generate investigation</button><button class="btn" id="solve-investigation" disabled>Validate clues</button></div><h3 id="case-title">No investigation generated</h3><div id="case-story" class="status">Generate placements first.</div><h3>Clues</h3><ol id="case-clues"></ol><div id="case-result" class="status">Waiting for investigation.</div></section>
 <section class="panel" style="margin-top:12px"><h2>Characters</h2><div id="people" class="list"></div></section>
 <section class="panel" style="margin-top:12px"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section></aside></div></main>
-<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.2.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script>
+<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.2.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=1.0.0"></script>
 <script>
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
 let currentInvestigation=null;
@@ -86,55 +86,8 @@ function generateInvestigation(){
  // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
  const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
- const countSolutions=(testClues,limit=2)=>{
-  const objectById=new Map(allObjects.map(o=>[o.id,o]));
-  const candidates=new Map();
-  for(const person of people){
-   let domain=playable.filter(c=>(c.floor??'')===(characterFacts.find(f=>f.personId===person.id)?.cell.floor??''));
-   for(const clue of testClues){
-    if(clue.personId!==person.id)continue;
-    if(clue.type==='character-room')domain=domain.filter(c=>c.roomId===clue.roomId);
-    else if(clue.type==='character-object')domain=domain.filter(c=>clue.roomIds?.includes(c.roomId)&&allObjects.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
-    else if(clue.type==='object-adjacency'||clue.type==='object-direction'){
-     const object=objectById.get(clue.objectId);
-     if(!object){domain=[];break}
-     domain=domain.filter(c=>objectRelation(c,object)===clue.relation);
-    }
-   }
-   candidates.set(person.id,domain);
-  }
-  const culpritId=culprit.id,victimId=victim.id;
-  const ordered=[...people].sort((a,b)=>candidates.get(a.id).length-candidates.get(b.id).length);
-  let count=0,nodes=0;
-  const NODE_LIMIT=12000;
-  const assigned=new Map(),usedRows=new Set(),usedCols=new Set();
-  const visit=depth=>{
-   if(count>=limit||nodes>=NODE_LIMIT)return;
-   nodes++;
-   if(depth===ordered.length){
-    const c=assigned.get(culpritId),v=assigned.get(victimId);
-    const roomCounts=new Map();for(const cell of assigned.values())roomCounts.set(cell.roomId,(roomCounts.get(cell.roomId)||0)+1);
-    const pairRooms=[...roomCounts].filter(([,n])=>n===2);
-    if(c&&v&&c.roomId===v.roomId&&pairRooms.length===1&&pairRooms[0][0]===c.roomId)count++;
-    return;
-   }
-   const person=ordered[depth];
-   for(const cell of candidates.get(person.id)){
-    const floor=cell.floor??'',rowKey=floor+'|'+cell.row,colKey=floor+'|'+cell.column;
-    if(usedRows.has(rowKey)||usedCols.has(colKey))continue;
-    if((person.id===culpritId||person.id===victimId)){
-     const other=assigned.get(person.id===culpritId?victimId:culpritId);
-     if(other&&other.roomId!==cell.roomId)continue;
-    }
-    assigned.set(person.id,cell);usedRows.add(rowKey);usedCols.add(colKey);
-    visit(depth+1);
-    assigned.delete(person.id);usedRows.delete(rowKey);usedCols.delete(colKey);
-    if(count>=limit)return;
-   }
-  };
-  visit(0);
-  return nodes>=NODE_LIMIT?2:count;
- };
+ const countSolutions=(testClues,limit=2)=>window.DeductoInvestigationSolver.solve({people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,objectRelation,nodeLimit:12000,maxSolutions:limit});
+ // Select clues by their effect on the complete solution space.
  // Select clues by their effect on the COMPLETE complete per-floor solution space.
  // A clue that looks weak for one person can become decisive when row/column
  // elimination and the culprit/victim shared-room rule are applied.
@@ -183,55 +136,13 @@ function generateInvestigation(){
 }
 function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
- const clues=currentInvestigation.clues,truth=currentInvestigation.truth;
- const playable=cells.filter(c=>!c.blocked&&c.characterAllowed!==false);
- const objectById=new Map(truth.evidence.map(o=>[o.objectId,o]));
- const domains=new Map();
- people.forEach(person=>{
-  let domain=playable.filter(c=>(c.floor??'')===activeFloorKey);
-  clues.forEach(clue=>{
-   if(clue.personId!==person.id)return;
-   if(clue.type==='character-room')domain=domain.filter(c=>c.roomId===clue.roomId);
-   else if(clue.type==='character-object')domain=domain.filter(c=>clue.roomIds?.includes(c.roomId)&&truth.evidence.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
-   else if(clue.type==='object-adjacency'||clue.type==='object-direction'){
-    const object=objectById.get(clue.objectId);
-    domain=object?domain.filter(c=>objectRelation(c,object)===clue.relation):[];
-   }
-  });
-  domains.set(person.id,domain);
- });
- const culpritId=truth.culpritId,victimId=truth.victimId,ordered=[...people].sort((a,b)=>domains.get(a.id).length-domains.get(b.id).length);
- const solutions=[];const assigned=new Map(),usedRows=new Set(),usedCols=new Set();
- const visit=depth=>{
-  if(solutions.length>=2)return;
-  if(depth===ordered.length){
-   const culprit=assigned.get(culpritId),victim=assigned.get(victimId);
-   const roomCounts=new Map();for(const cell of assigned.values())roomCounts.set(cell.roomId,(roomCounts.get(cell.roomId)||0)+1);
-   const pairs=[...roomCounts].filter(([,n])=>n===2);
-   if(culprit&&victim&&culprit.roomId===victim.roomId&&pairs.length===1&&pairs[0][0]===culprit.roomId)
-    solutions.push([...assigned.entries()].map(([personId,cell])=>({personId,cell})));
-   return;
-  }
-  const person=ordered[depth];
-  for(const cell of domains.get(person.id)){
-   const floor=cell.floor??'',rk=floor+'|'+cell.row,ck=floor+'|'+cell.column;
-   if(usedRows.has(rk)||usedCols.has(ck))continue;
-   if(person.id===culpritId||person.id===victimId){
-    const other=assigned.get(person.id===culpritId?victimId:culpritId);
-    if(other&&other.roomId!==cell.roomId)continue;
-   }
-   assigned.set(person.id,cell);usedRows.add(rk);usedCols.add(ck);visit(depth+1);
-   assigned.delete(person.id);usedRows.delete(rk);usedCols.delete(ck);
-   if(solutions.length>=2)return;
-  }
- };
- visit(0);
- const noCoordinates=clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
- const truthMatches=truth.placements.every(p=>solutions.length&&solutions[0].some(x=>x.personId===p.personId&&x.cell.row===p.row&&x.cell.column===p.column&&x.cell.roomId===p.roomId));
- const passed=solutions.length===1&&truthMatches&&noCoordinates;
- const outcome=solutions.length===0?'NO VALID SOLUTION — regenerate this investigation.':solutions.length>1?'MULTIPLE VALID SOLUTIONS — more clues are required.':truthMatches?'EXACTLY ONE VALID SOLUTION — investigation ready for play.':'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate this investigation.';
- $('case-result').textContent=outcome;
- currentInvestigation.validation={passed,solutionCount:solutions.length,truthMatches,noCoordinates,independentSolver:true};
+ const truth=currentInvestigation.truth,result=window.DeductoInvestigationSolver.solve({people,cells,clues:currentInvestigation.clues,evidence:truth.evidence,culpritId:truth.culpritId,victimId:truth.victimId,activeFloorKey,objectRelation,nodeLimit:30000,maxSolutions:2});
+ const noCoordinates=currentInvestigation.clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
+ const truthMatches=result.status==='UNIQUE'&&truth.placements.every(p=>result.solutions[0].some(x=>x.personId===p.personId&&x.cell.row===p.row&&x.cell.column===p.column&&x.cell.roomId===p.roomId&&(x.cell.floor??'')===(p.floor??'')));
+ const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates;
+ const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
+ $('case-result').textContent=outcome+' Search nodes: '+result.nodes+'.';
+ currentInvestigation.validation={passed,status:result.status,solutionCount:result.solutionCount,nodes:result.nodes,truthMatches,noCoordinates,independentSolver:true};
 }
 function say(t){$('status').textContent=t}
 function cancelLongPress(){if(longPressTimer!==null){clearTimeout(longPressTimer);longPressTimer=null}}
