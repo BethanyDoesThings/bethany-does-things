@@ -27,6 +27,10 @@ for (const [boardSize, size] of sizes) {
     assert.equal(board.cells.length, size * size);
     assert.equal(boardConfig.difficulty, difficulty);
     assert.equal(boardConfig.characterCount, null);
+    assert.equal(board.boardSize, boardSize);
+    assert.equal(board.difficulty, difficulty);
+    assert.equal(board.characterCount, null);
+    assert.deepEqual(board.playableSquareMask, board.footprint.maskRows);
     assert.equal(validator.validate(board).ok, true);
   }
 }
@@ -69,7 +73,11 @@ const sparseLargeBoard = config.createBoardConfig({
   characterCount: 24
 });
 assert.equal(sparseLargeBoard.characterCount, 24);
-assert.equal(sparseLargeBoard.dimensions.totalCells, 1600);
+const sparseLargeGenerated = generator.generate(sparseLargeBoard);
+assert.equal(sparseLargeGenerated.characterCount, 24);
+assert.equal(sparseLargeGenerated.difficulty, 'hard');
+assert.equal(sparseLargeGenerated.dimensions, undefined);
+assert.equal(sparseLargeGenerated.totalCells, 1600);
 assert.equal(config.validateBoardConfig(sparseLargeBoard).ok, true);
 assert.throws(() => config.createBoardConfig({ boardSize: '40x40', characterCount: 0 }), /Character count/);
 assert.throws(() => config.createBoardConfig({ boardSize: '40x40', characterCount: 1601 }), /Character count/);
