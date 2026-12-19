@@ -69,7 +69,7 @@ function generateInvestigation(){
   const roomObjectLabels=[...new Set(allObjects.filter(o=>o.roomId===fact.roomId).map(o=>o.label).filter(Boolean))];
   roomObjectLabels.forEach(label=>{
    const rooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
-   add({type:'character-object',personId:fact.personId,objectLabel:label,text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
+   add({type:'character-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
   });
   allObjects.forEach(o=>{
    const relation=objectRelation(fact.cell,o);
@@ -93,7 +93,7 @@ function generateInvestigation(){
    for(const clue of testClues){
     if(clue.personId!==person.id)continue;
     if(clue.type==='character-room')domain=domain.filter(c=>c.roomId===clue.roomId);
-    else if(clue.type==='character-object')domain=domain.filter(c=>c.roomId===clue.roomId&&allObjects.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
+    else if(clue.type==='character-object')domain=domain.filter(c=>clue.roomIds?.includes(c.roomId)&&allObjects.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
     else if(clue.type==='object-adjacency'||clue.type==='object-direction'){
      const object=objectById.get(clue.objectId);
      if(!object){domain=[];break}
@@ -170,7 +170,7 @@ function solveInvestigation(){
   clues.forEach(clue=>{
    if(clue.personId!==person.id)return;
    if(clue.type==='character-room')domain=domain.filter(c=>c.roomId===clue.roomId);
-   else if(clue.type==='character-object')domain=domain.filter(c=>c.roomId===clue.roomId&&truth.evidence.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
+   else if(clue.type==='character-object')domain=domain.filter(c=>clue.roomIds?.includes(c.roomId)&&truth.evidence.some(o=>o.roomId===c.roomId&&o.label===clue.objectLabel));
    else if(clue.type==='object-adjacency'||clue.type==='object-direction'){
     const object=objectById.get(clue.objectId);
     domain=object?domain.filter(c=>objectRelation(c,object)===clue.relation):[];
