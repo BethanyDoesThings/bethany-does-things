@@ -16,7 +16,20 @@ function solve(o){
   if(depth===order.length){const c=assigned.get(culpritId),v=assigned.get(victimId),counts=new Map();for(const x of assigned.values()){const k=(x.floor??'')+'|'+x.roomId;counts.set(k,(counts.get(k)||0)+1);}const pairs=[...counts].filter(([,n])=>n===2);
    if(c&&v&&c.roomId===v.roomId&&(c.floor??'')===(v.floor??'')&&pairs.length===1&&pairs[0][0]===(c.floor??'')+'|'+c.roomId)solutions.push([...assigned].map(([personId,cell])=>({personId,cell})));return;
   }
-  const p=order[depth];for(const cell of domains.get(p.id)){const f=cell.floor??'',rk=f+'|'+cell.row,ck=f+'|'+cell.column;if(rows.has(rk)||cols.has(ck))continue;
+  const p=order[depth];for(const cell of domains.get(p.id)){
+   let comparativeValid=true;
+   for(const q of clues){
+    if(q.type!=='character-relative')continue;
+    const subjectId=q.personId,otherId=q.otherPersonId;
+    if(subjectId!==p.id&&otherId!==p.id)continue;
+    const subject=subjectId===p.id?cell:assigned.get(subjectId),other=otherId===p.id?cell:assigned.get(otherId);
+    if(!subject||!other)continue;
+    const relation=q.relation;
+    const matches=relation==='north'?subject.row<other.row:relation==='south'?subject.row>other.row:relation==='east'?subject.column>other.column:relation==='west'?subject.column<other.column:false;
+    if(!matches){comparativeValid=false;break;}
+   }
+   if(!comparativeValid)continue;
+   const f=cell.floor??'',rk=f+'|'+cell.row,ck=f+'|'+cell.column;if(rows.has(rk)||cols.has(ck))continue;
    if(p.id===culpritId||p.id===victimId){const other=assigned.get(p.id===culpritId?victimId:culpritId);if(other&&(other.roomId!==cell.roomId||(other.floor??'')!==f))continue;}
    assigned.set(p.id,cell);rows.add(rk);cols.add(ck);visit(depth+1);assigned.delete(p.id);rows.delete(rk);cols.delete(ck);if(solutions.length>=max||exhausted)return;
   }
