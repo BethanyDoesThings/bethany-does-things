@@ -45,56 +45,92 @@ function objectRelation(characterCell,object){
 }
 function generateInvestigation(){
  if(!solution.length||people.length!==6)throw Error('Generate a valid six-character placement first.');
- const allObjects=Object.values(objectMeta),roomObjects=new Map();
- allObjects.forEach(o=>{if(!roomObjects.has(o.roomId))roomObjects.set(o.roomId,[]);roomObjects.get(o.roomId).push(o)});
+ const allObjects=Object.values(objectMeta);
  const playable=cells.filter(c=>!c.blocked&&c.characterAllowed!==false);
- const rooms=[...new Map(playable.map(c=>[c.roomId,{id:c.roomId,name:roomNameFor(c)}])).values()];
  const characterFacts=solution.map(p=>{
   const person=people.find(x=>x.id===p.personId),cell=cells[p.index];
   if(!person||!cell)throw Error('A generated character placement is incomplete.');
-  return {personId:person.id,name:person.name,roomId:cell.roomId,roomName:roomNameFor(cell),cell,objects:roomObjects.get(cell.roomId)||[]};
- });
- const clueFacts=[];
- characterFacts.forEach(fact=>{
-  const options=[];
-  // Candidate sets are evaluated against every playable square on the
-  // character's floor. The actual square must always remain in the set.
-  const floorCells=playable.filter(c=>(c.floor??'')===(fact.cell.floor??''));
-  const addOption=(clue,predicate)=>{
-   const candidates=floorCells.filter(predicate);
-   if(candidates.some(c=>c.row===fact.cell.row&&c.column===fact.cell.column))options.push({...clue,candidateCount:candidates.length});
-  };
-  addOption({type:'character-room',personId:fact.personId,roomId:fact.roomId,text:fact.name+' was in the '+fact.roomName+'.'},c=>c.roomId===fact.roomId);
-  const labels=[...new Set(allObjects.map(o=>o.label).filter(Boolean))];
-  labels.forEach(label=>{
-   const matchingRooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
-   if(matchingRooms.has(fact.roomId))addOption({type:'character-object',personId:fact.personId,roomId:fact.roomId,objectLabel:label,text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>matchingRooms.has(c.roomId));
-  });
-  allObjects.forEach(o=>{
-   const relation=objectRelation(fact.cell,o);
-   if(relation==='not-related'||relation==='outside-room')return;
-   const objectFloor=o.floor??cells.find(c=>c.roomId===o.roomId)?.floor??'';
-   if(objectFloor!==(fact.cell.floor??''))return;
-   const wording=relation==='next-to'?'was next to '+o.label.toLowerCase():(relation.replace('-',' ')+' of '+o.label.toLowerCase());
-   addOption({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:o.label,relation,objectRoomId:o.roomId,text:fact.name+' '+wording+'.'},c=>objectRelation(c,o)===relation);
-  });
-  // Prefer the clue that leaves the fewest possible squares. A room clue is
-  // retained only when it is genuinely more restrictive than spatial clues.
-  options.sort((x,y)=>x.candidateCount-y.candidateCount);
-  const best=options[0];
-  if(best){const {candidateCount,...clue}=best;clue.candidateCount=candidateCount;clueFacts.push({id:'C'+(clueFacts.length+1),...clue})}
+  return {personId:person.id,name:person.name,roomId:cell.roomId,roomName:roomNameFor(cell),cell};
  });
  const culprit=people.find(p=>p.id==='security'),victim=people.find(p=>p.id==='chef');
  const culpritFact=characterFacts.find(f=>f.personId===culprit?.id),victimFact=characterFacts.find(f=>f.personId===victim?.id);
  if(!culpritFact||!victimFact||culpritFact.roomId!==victimFact.roomId)throw Error('The generated culprit and victim must share a room for this prototype investigation.');
+ const optionsByPerson=new Map(),domains=new Map();
+ characterFacts.forEach(fact=>{
+  const floorCells=playable.filter(c=>(c.floor??'')===(fact.cell.floor??''));
+  domains.set(fact.personId,[...floorCells]);
+  const options=[];
+  const add=(clue,predicate)=>{
+   const matches=floorCells.filter(predicate);
+   if(matches.some(c=>c.row===fact.cell.row&&c.column===fact.cell.column)&&matches.length<floorCells.length)
+    options.push({...clue,candidates:matches});
+  };
+  add({type:'character-room',personId:fact.personId,roomId:fact.roomId,text:fact.name+' was in the '+fact.roomName+'.'},c=>c.roomId===fact.roomId);
+  const roomObjectLabels=[...new Set(allObjects.filter(o=>o.roomId===fact.roomId).map(o=>o.label).filter(Boolean))];
+  roomObjectLabels.forEach(label=>{
+   const rooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
+   add({type:'character-object',personId:fact.personId,objectLabel:label,text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
+  });
+  allObjects.forEach(o=>{
+   const relation=objectRelation(fact.cell,o);
+   if(['not-related','outside-room'].includes(relation))return;
+   const objectFloor=o.floor??cells.find(c=>c.roomId===o.roomId)?.floor??'';
+   if(objectFloor!==(fact.cell.floor??''))return;
+   const phrase=relation==='next-to'?'next to '+o.label.toLowerCase():relation.replace('-',' ')+' of '+o.label.toLowerCase();
+   add({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:o.label,relation,text:fact.name+' was '+phrase+'.'},c=>objectRelation(c,o)===relation);
+  });
+  // Keep the full menu: a second clue may be needed after other characters
+  // have been narrowed and row/column elimination has been applied.
+  optionsByPerson.set(fact.personId,options);
+ });
+ const clueFacts=[];
+ const selectedKeys=new Set();
+ const propagate=()=>{
+  let changed=true;
+  while(changed){
+   changed=false;
+   const fixed=[...domains.entries()].filter(([,d])=>d.length===1).map(([id,d])=>({id,cell:d[0]}));
+   for(const [id,domain] of domains){
+    if(domain.length<=1)continue;
+    const next=domain.filter(c=>!fixed.some(f=>f.id!==id&&(f.cell.floor??'')===(c.floor??'')&&(f.cell.row===c.row||f.cell.column===c.column)));
+    if(next.length&&next.length<domain.length){domains.set(id,next);changed=true}
+   }
+  }
+ };
+ propagate();
+ // Add the clue that most reduces the remaining candidate space, then
+ // propagate the game's one-character-per-row/column rule before choosing again.
+ for(let guard=0;guard<120;guard++){
+  if([...domains.values()].every(d=>d.length===1))break;
+  let best=null;
+  for(const fact of characterFacts){
+   const current=domains.get(fact.personId);
+   for(let i=0;i<(optionsByPerson.get(fact.personId)||[]).length;i++){
+    const option=optionsByPerson.get(fact.personId)[i],key=fact.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
+    if(selectedKeys.has(key))continue;
+    const next=current.filter(c=>option.candidates.some(x=>x===c));
+    if(!next.length||next.length===current.length)continue;
+    const reduction=current.length-next.length;
+    if(!best||reduction>best.reduction||(reduction===best.reduction&&next.length<best.next.length))best={fact,option,key,next,reduction};
+   }
+  }
+  if(!best)break;
+  selectedKeys.add(best.key);domains.set(best.fact.personId,best.next);
+  clueFacts.push({id:'C'+(clueFacts.length+1),...best.option});
+  propagate();
+ }
+ // Add the essential shared-room fact for the incident roles.
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'shared-room',roles:['culprit','victim'],roomId:culpritFact.roomId,text:'The culprit and the victim were in the same room.'});
+ const unresolved=[...domains.entries()].filter(([,d])=>d.length!==1).map(([id,d])=>({name:people.find(p=>p.id===id)?.name||id,count:d.length}));
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
- const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. The other associates were elsewhere in the building. Use the most informative room, proximity and directional clues to determine everyone’s location.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story};
+ const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. Use the object and directional clues, together with the one-character-per-row-and-column rule, to determine everyone’s location.';
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:unresolved.length===0,unresolved}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
- $('case-result').textContent='Generated '+clueFacts.length+' concise clues. For each character, the generator compares room, object and spatial clues and selects the one that leaves the fewest candidate squares. This is a clue-quality improvement, not yet a full combined-solution uniqueness test.';
+ $('case-result').textContent=unresolved.length===0
+  ?'CLUE SET GENERATED: combined clue constraints and row/column elimination reduce all six characters to one square each. '+clueFacts.length+' clues generated.'
+  :'CLUE SET INCOMPLETE: '+unresolved.map(x=>x.name+' ('+x.count+' possible squares)').join('; ')+'. The generator could not yet uniquely resolve every character from the available clue types. This puzzle should not be treated as fully validated.';
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
