@@ -110,6 +110,23 @@ function generateInvestigation(){
   });
   // Keep the full menu: a second clue may be needed after other characters
   // have been narrowed and row/column elimination has been applied.
+  // Comparative clues describe relative positions without revealing room membership.
+  // Do not compare the culprit directly with the victim.
+  characterFacts.forEach(other=>{
+   if(other.personId===fact.personId)return;
+   const isCulpritVictimPair=(fact.personId===culprit.id&&other.personId===victim.id)||(fact.personId===victim.id&&other.personId===culprit.id);
+   if(isCulpritVictimPair)return;
+   const comparisons=[
+    {relation:'north',phrase:'north of',test:(a,b)=>a.row<b.row},
+    {relation:'south',phrase:'south of',test:(a,b)=>a.row>b.row},
+    {relation:'east',phrase:'east of',test:(a,b)=>a.column>b.column},
+    {relation:'west',phrase:'west of',test:(a,b)=>a.column<b.column}
+   ];
+   comparisons.forEach(rule=>{
+    if(!rule.test(fact.cell,other.cell))return;
+    add({type:'character-relative',personId:fact.personId,otherPersonId:other.personId,relation:rule.relation,text:fact.name+' was '+rule.phrase+' '+other.name+'.'},candidate=>rule.test(candidate,other.cell));
+   });
+  });
   optionsByPerson.set(fact.personId,options);
  });
  // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
