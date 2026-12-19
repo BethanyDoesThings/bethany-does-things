@@ -130,23 +130,38 @@ function generateInvestigation(){
   visit(0);
   return count;
  };
- let solutionCount=countSolutions(clueFacts,2);
- const chosenKeys=new Set();
- for(let guard=0;guard<cluePool.length&&solutionCount>1;guard++){
-  let best=null;
-  for(const option of cluePool){
-   const key=option.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
-   if(chosenKeys.has(key))continue;
-   const trial=[...clueFacts,{...option}];
-   const count=countSolutions(trial,2);
-   if(count<solutionCount&&(!best||count<best.count))best={option,key,count};
-   if(best&&best.count===1)break;
-  }
-  if(!best)break;
-  chosenKeys.add(best.key);
-  clueFacts.push({id:'C'+(clueFacts.length+1),...best.option});
-  solutionCount=best.count;
+ // Build a complementary clue set before asking whether it uniquely solves
+ // the complete investigation. A single clue often cannot reduce a six-person
+ // puzzle to one arrangement on its own.
+ const selected=new Map();
+ const candidateCount=(option)=>option.candidates?.length??Infinity;
+ const clueKey=option=>option.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
+ for(const fact of characterFacts){
+  const options=optionsByPerson.get(fact.personId)||[];
+  if(!options.length)continue;
+  const best=[...options].sort((a,b)=>candidateCount(a)-candidateCount(b))[0];
+  selected.set(clueKey(best),best);
  }
+ let selectedClues=[...selected.values()];
+ let solutionCount=countSolutions([...clueFacts,...selectedClues],2);
+ const remaining=cluePool.filter(option=>!selected.has(clueKey(option)));
+ while(solutionCount>1&&remaining.length){
+  let bestIndex=-1,bestScore=-Infinity;
+  for(let i=0;i<remaining.length;i++){
+   const option=remaining[i];
+   const current=selectedClues.filter(c=>c.personId===option.personId);
+   const previous=current.length?current[current.length-1].candidates?.length:domains.get(option.personId)?.length??Infinity;
+   const next=option.candidates?.length??Infinity;
+   if(next>=previous)continue;
+   const score=(previous-next)/Math.max(1,previous);
+   if(score>bestScore){bestScore=score;bestIndex=i}
+  }
+  if(bestIndex<0)break;
+  const [chosen]=remaining.splice(bestIndex,1);
+  selectedClues.push(chosen);
+  solutionCount=countSolutions([...clueFacts,...selectedClues],2);
+ }
+ clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+2),...option})));
  const unresolved=solutionCount===1?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
