@@ -150,8 +150,10 @@ function generateInvestigation(){
   for(let i=0;i<remaining.length;i++){
    const option=remaining[i];
    const current=selectedClues.filter(c=>c.personId===option.personId);
-   const previous=current.length?current[current.length-1].candidates?.length:domains.get(option.personId)?.length??Infinity;
-   const next=option.candidates?.length??Infinity;
+   const base=domains.get(option.personId)||[];
+   const currentSet=current.length?base.filter(cell=>current.every(c=>(c.candidates||[]).some(x=>x.row===cell.row&&x.column===cell.column&&x.floor===cell.floor))):base;
+   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(x=>x.row===cell.row&&x.column===cell.column&&x.floor===cell.floor));
+   const previous=currentSet.length,next=nextSet.length;
    if(next>=previous)continue;
    const score=(previous-next)/Math.max(1,previous);
    if(score>bestScore){bestScore=score;bestIndex=i}
