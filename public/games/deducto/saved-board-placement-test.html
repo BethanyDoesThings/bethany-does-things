@@ -83,7 +83,8 @@ function generateInvestigation(){
   // have been narrowed and row/column elimination has been applied.
   optionsByPerson.set(fact.personId,options);
  });
- const clueFacts=[{id:'C1',type:'shared-room',roles:['culprit','victim'],roomId:culpritFact.roomId,text:'The culprit and the victim were in the same room.'}];
+ // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
+ const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
  const countSolutions=(testClues,limit=2)=>{
   const objectById=new Map(allObjects.map(o=>[o.id,o]));
@@ -161,7 +162,7 @@ function generateInvestigation(){
   selectedClues.push(chosen);
   solutionCount=bestCount;
  }
- clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+2),...option})));
+ clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  const unresolved=solutionCount===1?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
