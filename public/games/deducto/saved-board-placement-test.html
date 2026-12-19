@@ -86,8 +86,16 @@ function generateInvestigation(){
    if(matches.some(c=>c.row===fact.cell.row&&c.column===fact.cell.column)&&matches.length<floorCells.length)
     options.push({...clue,candidates:matches});
   };
-  add({type:'character-room',personId:fact.personId,roomId:fact.roomId,text:fact.name+' was in the '+fact.roomName+'.'},c=>c.roomId===fact.roomId);
+  // Direct room-name clues are intentionally excluded; room discovery must be indirect.
   const roomObjectLabels=[...new Set(allObjects.filter(o=>o.roomId===fact.roomId).map(o=>o.label).filter(Boolean))];
+  // Positive room association: the character was in a room containing this object type.
+  // Exclusion room association: rule out rooms containing an object type absent from the true room.
+  const allObjectLabels=[...new Set(allObjects.map(o=>o.label).filter(Boolean))];
+  allObjectLabels.forEach(label=>{
+   const rooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
+   if(rooms.has(fact.roomId))return;
+   add({type:'character-not-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was not in a room containing '+label.toLowerCase()+'.'},c=>!rooms.has(c.roomId));
+  });
   roomObjectLabels.forEach(label=>{
    const rooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
    add({type:'character-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
