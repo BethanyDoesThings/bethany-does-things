@@ -152,7 +152,7 @@ function generateInvestigation(){
     bestCount=trialCount;bestLocal=localReduction;bestIndex=i;
    }
   }
-  if(bestIndex<0||bestCount>=solutionCount)break;
+  if(bestIndex<0||(bestCount>=solutionCount&&bestLocal<=0))break;
   const [chosen]=remaining.splice(bestIndex,1);
   selectedClues.push(chosen);
   solutionCount=bestCount;
