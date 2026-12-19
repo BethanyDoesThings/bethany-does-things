@@ -43,6 +43,27 @@ function objectRelation(characterCell,object){
  const edgeAdjacent=(sameRow&&(column===left-1||column===right+1))||(sameColumn&&(row===top-1||row===bottom+1));
  return edgeAdjacent?'next-to':'not-related';
 }
+function buildAmbiguityReport(result,characterFacts,cluePool,selectedClues,boardCells){
+ if(result.status!=='MULTIPLE'||result.solutions.length<2)return {status:result.status,differingCharacters:[],distinguishingClues:[],solutionsCompared:result.solutions.length};
+ const first=new Map(result.solutions[0].map(x=>[x.personId,x.cell])),second=new Map(result.solutions[1].map(x=>[x.personId,x.cell]));
+ const coordinate=cell=>String.fromCharCode(65+cell.column)+(cell.row+1);
+ const differingCharacters=characterFacts.filter(f=>{
+  const a=first.get(f.personId),b=second.get(f.personId);
+  return a&&b&&(a.row!==b.row||a.column!==b.column||(a.floor??'')!==(b.floor??''));
+ }).map(f=>({personId:f.personId,name:f.name,solutionA:coordinate(first.get(f.personId)),solutionB:coordinate(second.get(f.personId)),roomA:roomNameFor(first.get(f.personId)),roomB:roomNameFor(second.get(f.personId))}));
+ const distinguishingClues=[];
+ for(const fact of characterFacts){
+  const a=first.get(fact.personId),b=second.get(fact.personId);
+  if(!a||!b||a.row===b.row&&a.column===b.column&&(a.floor??'')===(b.floor??''))continue;
+  const options=cluePool.filter(c=>c.personId===fact.personId);
+  for(const clue of options){
+   const matchesA=(clue.candidates||[]).some(c=>c.row===a.row&&c.column===a.column&&(c.floor??'')===(a.floor??''));
+   const matchesB=(clue.candidates||[]).some(c=>c.row===b.row&&c.column===b.column&&(c.floor??'')===(b.floor??''));
+   if(matchesA!==matchesB)distinguishingClues.push({personId:fact.personId,name:fact.name,text:clue.text,selected:selectedClues.some(s=>s.personId===clue.personId&&s.type===clue.type&&s.objectId===clue.objectId&&s.relation===clue.relation&&s.roomId===clue.roomId&&s.objectLabel===clue.objectLabel)});
+  }
+ }
+ return {status:'MULTIPLE',solutionsCompared:2,differingCharacters,distinguishingClues:distinguishingClues.slice(0,12)};
+}
 function generateInvestigation(){
  if(!solution.length||people.length!==mapData.board.dimensions.rows)throw Error('Generate a valid placement with one character per row and column on this floor.');
  const allObjects=Object.values(objectMeta);
@@ -114,16 +135,18 @@ function generateInvestigation(){
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  searchResult=countSolutions(clueFacts,2);
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const unresolved=searchResult.status==='UNIQUE'?[]:characterFacts.map(f=>({name:f.name,count:optionsByPerson.get(f.personId)?.length||0}));
+ const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
+ const unresolved=ambiguityReport.differingCharacters;
+
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
  const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. Use the object and directional clues, together with the one-character-per-row-and-column rule, to determine everyone’s location.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved}};
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
  $('case-result').textContent=solutionCount===1
   ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid ' + floorRows + '-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'
-  :searchResult.status==='NONE'?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':searchResult.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE: the search limit was reached. This investigation is not approved for play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play.';
+  :searchResult.status==='NONE'?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':searchResult.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE: the search limit was reached. This investigation is not approved for play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play. '+(ambiguityReport.differingCharacters.length?'Characters with different positions in the two solutions: '+ambiguityReport.differingCharacters.map(x=>x.name+' ('+x.solutionA+' or '+x.solutionB+')').join('; ')+'. ':'')+(ambiguityReport.distinguishingClues.length?'Potential distinguishing clues: '+ambiguityReport.distinguishingClues.slice(0,5).map(x=>x.text).join(' | '):'No currently available clue separates these two sampled solutions.') ;
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
