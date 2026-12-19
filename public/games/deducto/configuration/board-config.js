@@ -27,7 +27,7 @@
   // Compatibility for older callers. New code should use boardSize and difficulty separately.
   const LEGACY_PROFILE_TO_SIZE = Object.freeze({
     easy: '8x8',
-    standard: '12x12',
+    standard: '8x8',
     intermediate: '12x12',
     advanced: '16x16',
     large: '20x20',
