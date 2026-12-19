@@ -156,7 +156,19 @@ function solveInvestigation(){
  const truthMatches=result.status==='UNIQUE'&&truth.placements.every(p=>result.solutions[0].some(x=>x.personId===p.personId&&x.cell.row===p.row&&x.cell.column===p.column&&x.cell.roomId===p.roomId&&(x.cell.floor??'')===(p.floor??'')));
  const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates;
  const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
- $('case-result').textContent=outcome+' Search nodes: '+result.nodes+'.';
+ let reportText='';
+ if(result.status==='MULTIPLE'){
+  const report=currentInvestigation.diagnostics?.ambiguityReport;
+  if(report?.differingCharacters?.length){
+   reportText=' Characters with different positions in the two sampled solutions: '+report.differingCharacters.map(x=>x.name+' ('+x.solutionA+' or '+x.solutionB+')').join('; ')+'.';
+  }
+  if(report?.distinguishingClues?.length){
+   reportText+=' Potential distinguishing clues: '+report.distinguishingClues.slice(0,5).map(x=>x.text).join(' | ')+'.';
+  }else{
+   reportText+=' The current clue pool did not contain a clue that separates the two sampled arrangements.';
+  }
+ }
+ $('case-result').textContent=outcome+' Search nodes: '+result.nodes+'.'+reportText;
  currentInvestigation.validation={passed,status:result.status,solutionCount:result.solutionCount,nodes:result.nodes,truthMatches,noCoordinates,independentSolver:true};
 }
 function say(t){$('status').textContent=t}
