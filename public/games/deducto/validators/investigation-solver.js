@@ -1,0 +1,26 @@
+(function(root){'use strict';
+function solve(o){
+ const {people,cells,clues=[],evidence=[],culpritId,victimId}=o, floor=o.activeFloorKey??'',limit=Number.isInteger(o.nodeLimit)&&o.nodeLimit>0?o.nodeLimit:30000,max=Number.isInteger(o.maxSolutions)&&o.maxSolutions>0?o.maxSolutions:2;
+ const objects=new Map(evidence.map(x=>[x.objectId??x.id,x])),domains=new Map();
+ for(const p of people){let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&(c.floor??'')===floor);
+  for(const q of clues){if(q.personId!==p.id)continue;
+   if(q.type==='character-room')d=d.filter(c=>c.roomId===q.roomId);
+   else if(q.type==='character-object')d=d.filter(c=>q.roomIds?.includes(c.roomId)&&evidence.some(x=>x.roomId===c.roomId&&x.label===q.objectLabel));
+   else if(q.type==='object-adjacency'||q.type==='object-direction'){const obj=objects.get(q.objectId);d=obj?d.filter(c=>o.objectRelation(c,obj)===q.relation):[];}
+  }domains.set(p.id,d);
+ }
+ const order=[...people].sort((a,b)=>domains.get(a.id).length-domains.get(b.id).length),assigned=new Map(),rows=new Set(),cols=new Set(),solutions=[];let nodes=0,exhausted=false;
+ function visit(depth){
+  if(solutions.length>=max)return;if(nodes>=limit){exhausted=true;return;}nodes++;
+  if(depth===order.length){const c=assigned.get(culpritId),v=assigned.get(victimId),counts=new Map();for(const x of assigned.values()){const k=(x.floor??'')+'|'+x.roomId;counts.set(k,(counts.get(k)||0)+1);}const pairs=[...counts].filter(([,n])=>n===2);
+   if(c&&v&&c.roomId===v.roomId&&(c.floor??'')===(v.floor??'')&&pairs.length===1&&pairs[0][0]===(c.floor??'')+'|'+c.roomId)solutions.push([...assigned].map(([personId,cell])=>({personId,cell})));return;
+  }
+  const p=order[depth];for(const cell of domains.get(p.id)){const f=cell.floor??'',rk=f+'|'+cell.row,ck=f+'|'+cell.column;if(rows.has(rk)||cols.has(ck))continue;
+   if(p.id===culpritId||p.id===victimId){const other=assigned.get(p.id===culpritId?victimId:culpritId);if(other&&(other.roomId!==cell.roomId||(other.floor??'')!==f))continue;}
+   assigned.set(p.id,cell);rows.add(rk);cols.add(ck);visit(depth+1);assigned.delete(p.id);rows.delete(rk);cols.delete(ck);if(solutions.length>=max||exhausted)return;
+  }
+ }
+ visit(0);return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit};
+}
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.0.0'});
+})(window);
