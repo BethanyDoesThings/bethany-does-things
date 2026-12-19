@@ -104,10 +104,12 @@ function generateInvestigation(){
   }
   const culpritId=culprit.id,victimId=victim.id;
   const ordered=[...people].sort((a,b)=>candidates.get(a.id).length-candidates.get(b.id).length);
-  let count=0;
+  let count=0,nodes=0;
+  const NODE_LIMIT=12000;
   const assigned=new Map(),usedRows=new Set(),usedCols=new Set();
   const visit=depth=>{
-   if(count>=limit)return;
+   if(count>=limit||nodes>=NODE_LIMIT)return;
+   nodes++;
    if(depth===ordered.length){
     const c=assigned.get(culpritId),v=assigned.get(victimId);
     const roomCounts=new Map();for(const cell of assigned.values())roomCounts.set(cell.roomId,(roomCounts.get(cell.roomId)||0)+1);
@@ -138,13 +140,13 @@ function generateInvestigation(){
  const selectedClues=[];
  const clueKey=option=>option.personId+'|'+option.type+'|'+(option.objectId||option.objectLabel||option.roomId||'');
  const remaining=[...cluePool];
- let solutionCount=countSolutions(clueFacts,5000);
+ let solutionCount=countSolutions(clueFacts,2);
  while(solutionCount>1&&remaining.length){
   let bestIndex=-1,bestCount=solutionCount,bestLocal=-1;
   for(let i=0;i<remaining.length;i++){
    const option=remaining[i];
    const trial=[...clueFacts,...selectedClues,option];
-   const trialCount=countSolutions(trial,5000);
+   const trialCount=countSolutions(trial,2);
    const current=selectedClues.filter(c=>c.personId===option.personId);
    const base=domains.get(option.personId)||[];
    const currentSet=current.length?base.filter(cell=>current.every(c=>(c.candidates||[]).some(x=>x.row===cell.row&&x.column===cell.column&&x.floor===cell.floor))):base;
