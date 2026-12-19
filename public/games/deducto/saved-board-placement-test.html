@@ -18,15 +18,29 @@ let currentInvestigation=null;
 function roomNameFor(cell){return cell.roomName||cell.roomId||'an unidentified room'}
 function objectRelation(characterCell,object){
  const top=Number(object.row),left=Number(object.column),bottom=top+Math.max(1,Number(object.height)||1)-1,right=left+Math.max(1,Number(object.width)||1)-1;
- const north=characterCell.row<top,south=characterCell.row>bottom,west=characterCell.column<left,east=characterCell.column>right;
- const vertical=north?'north':south?'south':'',horizontal=west?'west':east?'east':'';
- if(vertical&&horizontal)return vertical+'-'+horizontal;
- if(vertical)return vertical;
- if(horizontal)return horizontal;
- const sharesRow=characterCell.row>=top&&characterCell.row<=bottom;
- const sharesColumn=characterCell.column>=left&&characterCell.column<=right;
- const edgeAdjacent=(sharesRow&&(characterCell.column===left-1||characterCell.column===right+1))||(sharesColumn&&(characterCell.row===top-1||characterCell.row===bottom+1));
- return edgeAdjacent?'next-to':'overlaps-or-aligned';
+ // Spatial clues are local to the room containing the object.
+ if(characterCell.roomId!==undefined&&object.roomId!==undefined&&characterCell.roomId!==object.roomId)return 'outside-room';
+ const row=Number(characterCell.row),column=Number(characterCell.column);
+ const sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom;
+ const north=row<top,south=row>bottom,west=column<left,east=column>right;
+ // Cardinal directions require a straight, shared row or column.
+ if(north&&sameColumn)return 'north';
+ if(south&&sameColumn)return 'south';
+ if(west&&sameRow)return 'west';
+ if(east&&sameRow)return 'east';
+ // Diagonal directions require a true 45-degree diagonal from the
+ // nearest corner of the object's footprint, not merely a quadrant.
+ const dr=north?top-row:south?row-bottom:0;
+ const dc=west?left-column:east?column-right:0;
+ if(dr>0&&dc>0&&dr===dc){
+  if(north&&west)return 'northwest';
+  if(north&&east)return 'northeast';
+  if(south&&west)return 'southwest';
+  if(south&&east)return 'southeast';
+ }
+ // "Next to" means sharing an edge; diagonal contact is excluded.
+ const edgeAdjacent=(sameRow&&(column===left-1||column===right+1))||(sameColumn&&(row===top-1||row===bottom+1));
+ return edgeAdjacent?'next-to':'not-related';
 }
 function generateInvestigation(){
  if(!solution.length||people.length!==6)throw Error('Generate a valid six-character placement first.');
@@ -57,7 +71,7 @@ function generateInvestigation(){
   });
   allObjects.forEach(o=>{
    const relation=objectRelation(fact.cell,o);
-   if(relation==='overlaps-or-aligned')return;
+   if(relation==='not-related'||relation==='outside-room')return;
    const objectFloor=o.floor??cells.find(c=>c.roomId===o.roomId)?.floor??'';
    if(objectFloor!==(fact.cell.floor??''))return;
    const wording=relation==='next-to'?'was next to '+o.label.toLowerCase():(relation.replace('-',' ')+' of '+o.label.toLowerCase());
