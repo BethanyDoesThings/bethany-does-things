@@ -232,63 +232,80 @@ function allowedTypes(item){const v=String(item.room||'').toLowerCase();return v
 function footprint(item){const [w,h]=String(item.footprint||'1x1').split('x').map(Number);return{width:w||1,height:h||1}}
 function canFit(roomId,w,h){const rows=mapData.board.dimensions.rows,cols=mapData.board.dimensions.columns;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let ok=true;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const cell=cells[(r+y)*cols+c+x];if(!cell||c+x>=cols||r+y>=rows||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed)ok=false}if(ok)return true}return false}
 function characterCellAvailable(i){const objectId=engine?.objectCells.get(i);if(!objectId)return true;const object=engine.objects.get(objectId);return !!object?.occupiable&&!Object.values(engine.state.confirmed).some(p=>p.objectId===objectId)}
-function chooseCharacterSolutionOnce(){
- const groups=new Map();cells.forEach((c,i)=>{if(c.characterAllowed&&characterCellAvailable(i)){if(!groups.has(c.roomId))groups.set(c.roomId,[]);groups.get(c.roomId).push(i)}});
- const roomIds=[...groups.keys()],shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function chooseCharacterSolution(){
+ // Bounded randomized backtracking: never let an impossible board lock the browser.
+ const groups=new Map();
+ cells.forEach((cell,index)=>{
+  if(cell.characterAllowed&&characterCellAvailable(index)){
+   if(!groups.has(cell.roomId))groups.set(cell.roomId,[]);
+   groups.get(cell.roomId).push(index);
+  }
+ });
+ const roomIds=[...groups.keys()];
  if(roomIds.length<2)return null;
  const associates=people.filter(p=>p.id!=='security'&&p.id!=='chef');
- for(const pairRoom of shuffle(roomIds)){
-  const pair=shuffle(groups.get(pairRoom));
-  for(let x=0;x<pair.length;x++)for(let y=x+1;y<pair.length;y++){
-   const first=cells[pair[x]],second=cells[pair[y]];if(first.row===second.row||first.column===second.column)continue;
-   const chosen=[{roomId:pairRoom,index:pair[x],personId:'security'},{roomId:pairRoom,index:pair[y],personId:'chef'}];
-   function search(n,rowsUsed,colsUsed){
-    if(n===associates.length){const pairs=[...new Map(chosen.map(p=>[p.roomId,chosen.filter(q=>q.roomId===p.roomId).length])).entries()].filter(([,count])=>count===2);return pairs.length===1&&pairs[0][0]===pairRoom?chosen.slice():null;}
-    for(const room of shuffle(roomIds.filter(id=>id!==pairRoom))){
-     for(const index of shuffle(groups.get(room))){const cell=cells[index];if(rowsUsed.has(cell.row)||colsUsed.has(cell.column))continue;
-      chosen.push({roomId:room,index,personId:associates[n].id});const nr=new Set(rowsUsed);nr.add(cell.row);const nc=new Set(colsUsed);nc.add(cell.column);
-      const found=search(n+1,nr,nc);if(found)return found;chosen.pop();
-     }
-    }return null;
-   }
-   const result=search(0,new Set([first.row,second.row]),new Set([first.column,second.column]));if(result)return result;
+ if(associates.length!==6)return null;
+ const shuffle=values=>values.map(value=>({value,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.value);
+ const pairs=[];
+ for(const roomId of roomIds){
+  const available=groups.get(roomId);
+  for(let a=0;a<available.length;a++)for(let b=a+1;b<available.length;b++){
+   const first=cells[available[a]],second=cells[available[b]];
+   if(first.row!==second.row&&first.column!==second.column)pairs.push({roomId,first:available[a],second:available[b]});
   }
- }return null;
-}
-function chooseCharacterSolution(){
- const attempts=240,candidates=[];
- const signatureOf=arr=>arr.map(p=>p.personId+':'+p.index).sort().join('|');
- const scoreCandidate=arr=>{
-  const chosenCells=arr.map(p=>cells[p.index]);
-  const rooms=new Set(chosenCells.map(c=>c.roomId)).size;
-  let spread=0;
-  for(let i=0;i<chosenCells.length;i++)for(let j=i+1;j<chosenCells.length;j++){
-   const a=chosenCells[i],b=chosenCells[j];
-   spread+=Math.abs(a.row-b.row)+Math.abs(a.column-b.column);
-  }
-  const rowSpan=Math.max(...chosenCells.map(c=>c.row))-Math.min(...chosenCells.map(c=>c.row));
-  const colSpan=Math.max(...chosenCells.map(c=>c.column))-Math.min(...chosenCells.map(c=>c.column));
-  const sig=signatureOf(arr);
-  const recentPenalty=recentSolutionSignatures.reduce((penalty,old)=>{
-   if(old===sig)return penalty+10000;
-   const previous=new Set(old.split('|').map(part=>part.split(':')[1]));
-   return penalty+arr.filter(p=>previous.has(String(p.index))).length*2;
-  },0);
-  return spread+rooms*32+(rowSpan+colSpan)*8-recentPenalty+Math.random()*5;
- };
- for(let i=0;i<attempts;i++){
-  const candidate=chooseCharacterSolutionOnce();
-  if(!candidate)break;
-  const sig=signatureOf(candidate);
-  if(!candidates.some(x=>x.sig===sig))candidates.push({candidate,sig,score:scoreCandidate(candidate)});
  }
- if(!candidates.length)return null;
- candidates.sort((a,b)=>b.score-a.score);
- const shortlist=candidates.slice(0,Math.min(18,candidates.length));
- const chosen=shortlist[Math.floor(Math.random()*shortlist.length)];
- recentSolutionSignatures.unshift(chosen.sig);
- recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
- return chosen.candidate;
+ const orderedPairs=shuffle(pairs);
+ let nodes=0;
+ const NODE_LIMIT=18000;
+ for(const pair of orderedPairs){
+  if(nodes>=NODE_LIMIT)break;
+  const first=cells[pair.first],second=cells[pair.second];
+  const chosen=[
+   {roomId:pair.roomId,index:pair.first,personId:'security'},
+   {roomId:pair.roomId,index:pair.second,personId:'chef'}
+  ];
+  const rowsUsed=new Set([first.row,second.row]);
+  const colsUsed=new Set([first.column,second.column]);
+  const roomCounts=new Map([[pair.roomId,2]]);
+  function search(n){
+   if(++nodes>NODE_LIMIT)return null;
+   if(n===associates.length){
+    for(const [roomId,count] of roomCounts)if(roomId!==pair.roomId&&count===2)return null;
+    return chosen.slice();
+   }
+   const person=associates[n];
+   const options=[];
+   for(const roomId of roomIds){
+    if(roomId===pair.roomId)continue;
+    for(const index of groups.get(roomId)){
+     const cell=cells[index];
+     if(rowsUsed.has(cell.row)||colsUsed.has(cell.column))continue;
+     options.push({roomId,index,cell});
+    }
+   }
+   for(const option of shuffle(options)){
+    chosen.push({roomId:option.roomId,index:option.index,personId:person.id});
+    rowsUsed.add(option.cell.row);colsUsed.add(option.cell.column);
+    roomCounts.set(option.roomId,(roomCounts.get(option.roomId)||0)+1);
+    const found=search(n+1);
+    if(found)return found;
+    const count=roomCounts.get(option.roomId)-1;
+    if(count)roomCounts.set(option.roomId,count);else roomCounts.delete(option.roomId);
+    rowsUsed.delete(option.cell.row);colsUsed.delete(option.cell.column);
+    chosen.pop();
+    if(nodes>NODE_LIMIT)return null;
+   }
+   return null;
+  }
+  const result=search(0);
+  if(result){
+   const signature=result.map(p=>p.personId+':'+p.index).sort().join('|');
+   recentSolutionSignatures.unshift(signature);
+   recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
+   return result;
+  }
+ }
+ return null;
 }
 function placeObjects(){
  const lib=window.DeductoInvestigationObjects?.items||[];
