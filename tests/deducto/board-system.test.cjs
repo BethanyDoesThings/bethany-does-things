@@ -90,6 +90,7 @@ assert.throws(() => generator.generate(config.createBoardConfig({ boardSize: '20
 
 // Legacy profile callers remain supported, but the obsolete 6x6 size is removed.
 assert.equal(config.createBoardConfig({ profile: 'easy' }).dimensions.width, 8);
+assert.equal(config.createBoardConfig({ profile: 'standard' }).dimensions.width, 8);
 assert.equal(config.createBoardConfig({ profile: 'extra-hard' }).dimensions.width, 40);
 
 const disconnected = { id: 'bad', width: 3, height: 1, maskRows: ['101'] };
