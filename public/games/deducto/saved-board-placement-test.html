@@ -154,9 +154,9 @@ function generateInvestigation(){
  currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:solutionCount===1,solutionCount,unresolved}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
- $('case-result').textContent=unresolved.length===0
-  ?'CLUE SET GENERATED: combined clue constraints and row/column elimination reduce all six characters to one square each. '+clueFacts.length+' clues generated.'
-  :'CLUE SET INCOMPLETE: '+unresolved.map(x=>x.name+' ('+x.count+' possible squares)').join('; ')+'. The generator could not yet uniquely resolve every character from the available clue types. This puzzle should not be treated as fully validated.';
+ $('case-result').textContent=solutionCount===1
+  ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid six-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'
+  :'COMBINED-SOLUTION TEST INCOMPLETE: multiple complete arrangements remain after applying all current clue types and placement rules. This investigation must not be treated as validated.';
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
