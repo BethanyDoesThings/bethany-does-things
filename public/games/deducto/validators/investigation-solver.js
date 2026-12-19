@@ -6,6 +6,7 @@ function solve(o){
   for(const q of clues){if(q.personId!==p.id)continue;
    if(q.type==='character-room')d=d.filter(c=>c.roomId===q.roomId);
    else if(q.type==='character-object')d=d.filter(c=>q.roomIds?.includes(c.roomId)&&evidence.some(x=>x.roomId===c.roomId&&x.label===q.objectLabel));
+   else if(q.type==='character-not-object')d=d.filter(c=>!q.roomIds?.includes(c.roomId));
    else if(q.type==='object-adjacency'||q.type==='object-direction'){const obj=objects.get(q.objectId);d=obj?d.filter(c=>o.objectRelation(c,obj)===q.relation):[];}
   }domains.set(p.id,d);
  }
