@@ -6,7 +6,10 @@ const vm = require('node:vm');
 
 const context = { window: {} };
 vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, 'character-square-coverage-validator.js'), 'utf8'),
+  fs.readFileSync(
+    path.join(__dirname, '../public/games/deducto/validators/character-square-coverage-validator.js'),
+    'utf8'
+  ),
   context
 );
 const validate = context.window.DeductoCharacterSquareValidator.validate;
