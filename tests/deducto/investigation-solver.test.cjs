@@ -2,10 +2,20 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const context={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/investigation-solver.js'),'utf8'),context);
 const solve=context.window.DeductoInvestigationSolver.solve;
-function fixture(){const cells=[];for(let row=0;row<3;row++)for(let column=0;column<3;column++)cells.push({row,column,floor:'GF',roomId:row===0?'incident':row===1?'library':'garden'});return {people:[{id:'security'},{id:'chef'},{id:'a'}],cells,evidence:[],culpritId:'security',victimId:'chef',activeFloorKey:'GF',objectRelation:()=> 'not-related'};}
-test('returns unique for one valid arrangement',()=>{const f=fixture(),clues=[{personId:'security',type:'character-room',roomId:'incident'},{personId:'chef',type:'character-room',roomId:'incident'},{personId:'a',type:'character-room',roomId:'garden'}];assert.equal(solve({...f,clues}).status,'UNIQUE');});
-test('returns multiple when more than one arrangement exists',()=>assert.equal(solve(fixture()).status,'MULTIPLE'));
+function fixture(full=false){
+ const cells=[];
+ for(let row=0;row<3;row++)for(let column=0;column<3;column++){
+  const index=row*3+column,active=full||[0,4,8].includes(index);
+  cells.push({row,column,floor:'GF',roomId:index===0||index===4?'incident':index===8?'garden':'other',blocked:!active,characterAllowed:active});
+ }
+ return {people:[{id:'security'},{id:'chef'},{id:'a'}],cells,evidence:[{objectId:'marker',roomId:'incident',row:0,column:0,width:1,height:1}],culpritId:'security',victimId:'chef',activeFloorKey:'GF',objectRelation:(cell)=>cell.row===1&&cell.column===1?'southeast':'not-related'};
+}
+test('returns unique for one valid arrangement',()=>{
+ const f=fixture(),clues=[{personId:'security',type:'object-direction',objectId:'marker',relation:'southeast'},{personId:'chef',type:'character-room',roomId:'incident'},{personId:'a',type:'character-room',roomId:'garden'}];
+ const r=solve({...f,clues});assert.equal(r.status,'UNIQUE');assert.equal(r.solutionCount,1);
+});
+test('returns multiple when more than one arrangement exists',()=>assert.equal(solve(fixture(true)).status,'MULTIPLE'));
 test('returns none for impossible clue domains',()=>{const f=fixture();assert.equal(solve({...f,clues:f.people.map(p=>({personId:p.id,type:'character-room',roomId:'missing'}))}).status,'NONE');});
-test('returns inconclusive on search limit',()=>{const r=solve({...fixture(),nodeLimit:1});assert.equal(r.status,'INCONCLUSIVE');assert.equal(r.nodes,1);});
-test('enforces row and column uniqueness',()=>{const f=fixture();f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
-test('enforces culprit and victim as the only pair in one room',()=>{const f=fixture();f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
+test('returns inconclusive on search limit',()=>{const r=solve({...fixture(true),nodeLimit:1});assert.equal(r.status,'INCONCLUSIVE');assert.equal(r.nodes,1);});
+test('enforces one character per row and column',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
+test('enforces culprit and victim as the only pair in a room',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
