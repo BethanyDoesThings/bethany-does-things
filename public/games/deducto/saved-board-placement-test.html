@@ -244,7 +244,7 @@ function chooseCharacterSolutionOnce(){
    const chosen=[{roomId:pairRoom,index:pair[x],personId:'security'},{roomId:pairRoom,index:pair[y],personId:'chef'}];
    function search(n,rowsUsed,colsUsed){
     if(n===associates.length){const pairs=[...new Map(chosen.map(p=>[p.roomId,chosen.filter(q=>q.roomId===p.roomId).length])).entries()].filter(([,count])=>count===2);return pairs.length===1&&pairs[0][0]===pairRoom?chosen.slice():null;}
-    for(const room of shuffle(roomIds.filter(id=>id!==pairRoom))){if(chosen.filter(p=>p.roomId===room).length===1)continue;
+    for(const room of shuffle(roomIds.filter(id=>id!==pairRoom))){
      for(const index of shuffle(groups.get(room))){const cell=cells[index];if(rowsUsed.has(cell.row)||colsUsed.has(cell.column))continue;
       chosen.push({roomId:room,index,personId:associates[n].id});const nr=new Set(rowsUsed);nr.add(cell.row);const nc=new Set(colsUsed);nc.add(cell.column);
       const found=search(n+1,nr,nc);if(found)return found;chosen.pop();
