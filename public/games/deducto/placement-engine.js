@@ -37,8 +37,6 @@ function create(config){
   const objId=objectCells.get(i),obj=objId&&objects.get(objId);
   if(obj){if(!obj.occupiable)return {ok:false,reason:'This object is not marked occupiable in the Preparation Lab.'};
    if(Object.values(state.confirmed).some(p=>p.objectId===objId&&p.personId!==personId))return {ok:false,reason:'Only one character may occupy this piece of furniture.'};}
-  const others=roomOccupants(cell.roomId,personId);
-  if(others.length){const pair=personId===config.victimId||personId===config.culpritId;const otherSpecial=others.every(([id])=>id===config.victimId||id===config.culpritId);if(!(pair&&otherSpecial&&others.length===1))return {ok:false,reason:'Only the culprit and victim may share a room.'};}
   return {ok:true};
  }
  function togglePossible(id,i){if(state.confirmed[id])return {ok:false,reason:'Unconfirm this character first.'};const check=canUse(id,i);if(!check.ok)return check;const set=state.possible[id]||(state.possible[id]=new Set());if(set.has(i))set.delete(i);else set.add(i);if(!set.size)delete state.possible[id];return {ok:true,marked:!!state.possible[id]?.has(i)};}
@@ -49,24 +47,13 @@ function create(config){
  function validateFinal(){
   const ids=people.map(p=>p.id);if(ids.some(id=>!state.confirmed[id]))return {ok:false,reason:'Confirm every character before final validation.'};
   const roomMap={};ids.forEach(id=>(roomMap[state.confirmed[id].roomId]??=[]).push(id));
-  const shared=Object.values(roomMap).filter(a=>a.length>1);
-  const roomRuleValid=shared.length===1&&shared[0].length===2&&shared[0].includes(config.victimId)&&shared[0].includes(config.culpritId)&&Object.values(roomMap).every(a=>a.length===1||(a.length===2&&a.includes(config.victimId)&&a.includes(config.culpritId)));
-  if(!roomRuleValid)return {ok:false,reason:'The only shared room must contain the culprit and victim, and no other room may be shared.'};
+  const pairs=Object.values(roomMap).filter(members=>members.length===2);
+  const validPair=pairs.length===1&&pairs[0].includes(config.victimId)&&pairs[0].includes(config.culpritId);
+  if(!validPair)return {ok:false,reason:'The culprit and victim must be the only two characters in exactly one shared room. Other characters may share rooms, but no other room may contain exactly two characters.'};
   const uncovered=[];
-  for(let i=0;i<cells.length;i++){
-   if(cells[i]?.blocked)continue;
-   const mark=status(i);
-   if(mark.kind==='confirmed'||mark.kind==='automatic-x'||mark.kind==='manual-x')continue;
-   const objectId=objectCells.get(i),object=objectId&&objects.get(objectId);
-   if(object&&!object.occupiable)continue;
-   const cell=at(i);
-   uncovered.push({index:i,row:cell.row,column:cell.column,roomId:cell.roomId});
-  }
-  if(uncovered.length){
-   const preview=uncovered.slice(0,8).map(c=>'('+c.row+','+c.column+')').join(', ');
-   return {ok:false,reason:uncovered.length+' grid square(s) remain uncovered. Every square must contain a confirmed character, an automatic/manual X, or a non-occupiable object. First uncovered: '+preview+(uncovered.length>8?'…':'')+'.',uncovered};
-  }
-  return {ok:true,reason:'Room-sharing rule and complete board coverage are valid.'};
+  for(let i=0;i<cells.length;i++){if(cells[i]?.blocked)continue;const mark=status(i);if(mark.kind==='confirmed'||mark.kind==='automatic-x'||mark.kind==='manual-x')continue;const objectId=objectCells.get(i),object=objectId&&objects.get(objectId);if(object&&!object.occupiable)continue;const cell=at(i);uncovered.push({index:i,row:cell.row,column:cell.column,roomId:cell.roomId});}
+  if(uncovered.length){const preview=uncovered.slice(0,8).map(c=>'('+c.row+','+c.column+')').join(', ');return {ok:false,reason:uncovered.length+' grid square(s) remain uncovered. Every square must contain a confirmed character, an automatic/manual X, or a non-occupiable object. First uncovered: '+preview+(uncovered.length>8?'…':'')+'.',uncovered};}
+  return {ok:true,reason:'The unique culprit/victim room rule and complete board coverage are valid.'};
  }
  function coverage(){
   let eligible=0,accounted=0;const unresolved=[];
