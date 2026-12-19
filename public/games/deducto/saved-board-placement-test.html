@@ -171,7 +171,7 @@ function generateInvestigation(){
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
  $('case-result').textContent=solutionCount===1
-  ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid six-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'
+  ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid ' + floorRows + '-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'
   :solutionCount===0?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play.';
  $('solve-investigation').disabled=false;
 }
@@ -251,7 +251,7 @@ function chooseCharacterSolution(){
  const roomIds=[...groups.keys()];
  if(roomIds.length<2)return null;
  const associates=people.filter(p=>p.id!=='security'&&p.id!=='chef');
- if(associates.length!==6)return null;
+ if(associates.length!==people.length-2)return null;
  const shuffle=values=>values.map(value=>({value,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.value);
  const pairs=[];
  for(const roomId of roomIds){
