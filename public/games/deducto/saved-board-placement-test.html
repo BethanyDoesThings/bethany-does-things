@@ -219,18 +219,17 @@ function footprint(item){const [w,h]=String(item.footprint||'1x1').split('x').ma
 function canFit(roomId,w,h){const rows=mapData.board.dimensions.rows,cols=mapData.board.dimensions.columns;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let ok=true;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const cell=cells[(r+y)*cols+c+x];if(!cell||c+x>=cols||r+y>=rows||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed)ok=false}if(ok)return true}return false}
 function characterCellAvailable(i){const objectId=engine?.objectCells.get(i);if(!objectId)return true;const object=engine.objects.get(objectId);return !!object?.occupiable&&!Object.values(engine.state.confirmed).some(p=>p.objectId===objectId)}
 function chooseCharacterSolution(){
- // Bounded randomized backtracking: never let an impossible board lock the browser.
- const groups=new Map();
+ // Constraint-guided bounded search. Select the most constrained remaining
+ // row first, rather than assigning people in a fixed order.
+ const rowCount=mapData.board.dimensions.rows,groups=new Map(),byRow=Array.from({length:rowCount},()=>[]);
  cells.forEach((cell,index)=>{
   if(cell.characterAllowed&&characterCellAvailable(index)){
    if(!groups.has(cell.roomId))groups.set(cell.roomId,[]);
-   groups.get(cell.roomId).push(index);
+   groups.get(cell.roomId).push(index);byRow[cell.row].push(index);
   }
  });
- const roomIds=[...groups.keys()];
- if(roomIds.length<2)return null;
- const associates=people.filter(p=>p.id!=='security'&&p.id!=='chef');
- if(associates.length!==people.length-2)return null;
+ const roomIds=[...groups.keys()],associates=people.filter(p=>p.id!=='security'&&p.id!=='chef');
+ if(roomIds.length<2||associates.length!==people.length-2)return null;
  const shuffle=values=>values.map(value=>({value,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.value);
  const pairs=[];
  for(const roomId of roomIds){
@@ -240,57 +239,61 @@ function chooseCharacterSolution(){
    if(first.row!==second.row&&first.column!==second.column)pairs.push({roomId,first:available[a],second:available[b]});
   }
  }
- const orderedPairs=shuffle(pairs);
- let nodes=0;
- const NODE_LIMIT=18000;
+ const orderedPairs=shuffle(pairs).slice(0,Math.min(160,pairs.length));
+ let nodes=0,pairsTested=0;const NODE_LIMIT=250000;
  for(const pair of orderedPairs){
-  if(nodes>=NODE_LIMIT)break;
+  if(nodes>=NODE_LIMIT)break;pairsTested++;
   const first=cells[pair.first],second=cells[pair.second];
-  const chosen=[
-   {roomId:pair.roomId,index:pair.first,personId:'security'},
-   {roomId:pair.roomId,index:pair.second,personId:'chef'}
-  ];
-  const rowsUsed=new Set([first.row,second.row]);
-  const colsUsed=new Set([first.column,second.column]);
-  const roomCounts=new Map([[pair.roomId,2]]);
-  function search(n){
+  const chosen=[{roomId:pair.roomId,index:pair.first,personId:'security'},{roomId:pair.roomId,index:pair.second,personId:'chef'}];
+  const rowsUsed=new Set([first.row,second.row]),colsUsed=new Set([first.column,second.column]),roomCounts=new Map([[pair.roomId,2]]);
+  function search(){
    if(++nodes>NODE_LIMIT)return null;
-   if(n===associates.length){
+   if(chosen.length===people.length){
     for(const [roomId,count] of roomCounts)if(roomId!==pair.roomId&&count===2)return null;
+    let associateIndex=0;
+    chosen.forEach(entry=>{if(entry.personId==='')entry.personId=associates[associateIndex++].id});
     return chosen.slice();
    }
-   const person=associates[n];
-   const options=[];
-   for(const roomId of roomIds){
-    if(roomId===pair.roomId)continue;
-    for(const index of groups.get(roomId)){
-     const cell=cells[index];
-     if(rowsUsed.has(cell.row)||colsUsed.has(cell.column))continue;
-     options.push({roomId,index,cell});
-    }
+   let bestRow=-1,bestOptions=null;
+   for(let row=0;row<rowCount;row++){
+    if(rowsUsed.has(row))continue;
+    const options=byRow[row].filter(index=>cells[index].roomId!==pair.roomId&&!colsUsed.has(cells[index].column));
+    if(!options.length)return null;
+    if(bestOptions===null||options.length<bestOptions.length){bestRow=row;bestOptions=options;if(options.length===1)break;}
    }
-   for(const option of shuffle(options)){
-    chosen.push({roomId:option.roomId,index:option.index,personId:person.id});
-    rowsUsed.add(option.cell.row);colsUsed.add(option.cell.column);
-    roomCounts.set(option.roomId,(roomCounts.get(option.roomId)||0)+1);
-    const found=search(n+1);
-    if(found)return found;
-    const count=roomCounts.get(option.roomId)-1;
-    if(count)roomCounts.set(option.roomId,count);else roomCounts.delete(option.roomId);
-    rowsUsed.delete(option.cell.row);colsUsed.delete(option.cell.column);
-    chosen.pop();
+   if(!bestOptions)return null;
+   const ranked=shuffle(bestOptions).sort((a,b)=>{
+    const score=count=>count===1?5:count===0?1:count===2?0:-1;
+    return score(roomCounts.get(cells[a].roomId)||0)-score(roomCounts.get(cells[b].roomId)||0);
+   });
+   for(const index of ranked){
+    const cell=cells[index],roomId=cell.roomId,nextCount=(roomCounts.get(roomId)||0)+1;
+    rowsUsed.add(bestRow);colsUsed.add(cell.column);roomCounts.set(roomId,nextCount);chosen.push({roomId,index,personId:''});
+    let viable=true;
+    for(const [candidateRoom,count] of roomCounts){
+     if(candidateRoom===pair.roomId||count!==2)continue;
+     let canReachThree=false;
+     for(let row=0;row<rowCount&&!canReachThree;row++){
+      if(rowsUsed.has(row))continue;
+      canReachThree=byRow[row].some(candidate=>cells[candidate].roomId===candidateRoom&&!colsUsed.has(cells[candidate].column));
+     }
+     if(!canReachThree){viable=false;break;}
+    }
+    if(viable){const found=search();if(found)return found;}
+    chosen.pop();rowsUsed.delete(bestRow);colsUsed.delete(cell.column);
+    if(nextCount===1)roomCounts.delete(roomId);else roomCounts.set(roomId,nextCount-1);
     if(nodes>NODE_LIMIT)return null;
    }
    return null;
   }
-  const result=search(0);
+  const result=search();
   if(result){
    const signature=result.map(p=>p.personId+':'+p.index).sort().join('|');
-   recentSolutionSignatures.unshift(signature);
-   recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
-   return result;
+   recentSolutionSignatures.unshift(signature);recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
+   window.DeductoPlacementSearchDiagnostics={status:'FOUND',nodes,pairsTested,pairCandidates:pairs.length};return result;
   }
  }
+ window.DeductoPlacementSearchDiagnostics={status:nodes>=NODE_LIMIT?'SEARCH_LIMIT_REACHED':'NO_SOLUTION_FOUND_WITHIN_SAMPLED_PAIRS',nodes,pairsTested,pairCandidates:pairs.length};
  return null;
 }
 function placeObjects(){
@@ -404,7 +407,7 @@ function renderBoard(){const host=$('placement-grid');host.replaceChildren();con
 function handleCellClick(index){if(longPressTriggered){longPressTriggered=false;return}if(!engine)return;if(!selectedPersonId){say('Select a character before placing candidate markers.');return}if(engine.state.confirmed[selectedPersonId]){say('This character is confirmed. Hold its confirmed square for one second to unconfirm it.');return}const result=engine.togglePossible(selectedPersonId,index);if(result.ok){const person=people.find(p=>p.id===selectedPersonId);if(result.marked){selectedCandidateIndex=index;say(person.name+' candidate marker added at '+String.fromCharCode(65+cells[index].column)+(cells[index].row+1)+'.')}else{selectedCandidateIndex=null;say(person.name+' candidate marker removed from '+String.fromCharCode(65+cells[index].column)+(cells[index].row+1)+'.')}}else say(result.reason);renderBoard();$('character-count').textContent=Object.keys(engine.state.confirmed).length;updatePlayControls();}
 function updatePlayControls(){const instant=$('instant-win');if(instant){instant.disabled=!engine||solution.length!==mapData.board.dimensions.rows;instant.textContent=solutionRevealed?'Solution revealed':'Instant Win'}const select=$('active-character');if(!select)return;const previous=selectedPersonId;select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Select a character';select.append(first);people.forEach(p=>{const option=document.createElement('option');option.value=p.id;const candidates=engine?.state.possible[p.id]?.size||0;option.textContent=p.name+(engine?.state.confirmed[p.id]?' · confirmed':candidates?' · '+candidates+' candidates':' · no candidates');select.append(option)});if(people.some(p=>p.id===previous))select.value=previous;document.querySelectorAll('.character-card').forEach(card=>{const active=card.dataset.personId===selectedPersonId;card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active));const person=people.find(p=>p.id===card.dataset.personId),small=card.querySelector('small'),count=engine?.state.possible[card.dataset.personId]?.size||0;if(small)small.textContent=engine?.state.confirmed[card.dataset.personId]?'Confirmed':count?count+' candidate squares':'Select to place markers'});const coverage=engine?.coverage();const coverageEl=$('coverage-status');if(coverageEl){coverageEl.textContent=coverage?('Board coverage: '+coverage.accounted+'/'+coverage.eligible+' squares ('+coverage.percent+'%). '+(coverage.complete?'All playable squares accounted for.':coverage.unresolved.length+' square(s) still need a character marker or X.')):'Board coverage: waiting for placements.';coverageEl.style.borderColor=coverage?.complete?'#4f9b72':'#a87942'}const confirmed=!!engine?.state.confirmed[selectedPersonId];$('confirm-candidate').disabled=!engine||!selectedPersonId||confirmed||selectedCandidateIndex===null||!engine.state.possible[selectedPersonId]?.has(selectedCandidateIndex);$('undo-confirmation').disabled=!confirmed;$('play-hint').textContent='Left-click a playable square to add/remove the selected character’s candidate marker. Right-click an eligible square with no object to add/remove an X. Hold an existing candidate marker for one second to confirm it; the other candidate markers for that character will disappear.'}
 function renderLists(){const peopleHost=$('people'),objectsHost=$('objects');peopleHost.replaceChildren();const rosterCount=$('character-roster-count');if(rosterCount)rosterCount.textContent=people.length+' characters · '+people.filter(p=>engine?.state.confirmed[p.id]).length+' confirmed';people.forEach(p=>{const row=document.createElement('button');row.type='button';row.className='item character-card'+(p.id===selectedPersonId?' selected':'');row.dataset.personId=p.id;row.setAttribute('aria-pressed',String(p.id===selectedPersonId));row.addEventListener('click',()=>{selectedPersonId=p.id;selectedCandidateIndex=null;updatePlayControls();renderBoard()});const img=document.createElement('img');img.src=window.DeductoCharacters.get(p.spriteId)?.src||'';img.alt='';const t=document.createElement('span');t.textContent=p.name;const small=document.createElement('small');const candidates=engine?.state.possible[p.id]?.size||0;small.textContent=engine?.state.confirmed[p.id]?'Confirmed':candidates?candidates+' candidate squares':'Select to place markers';t.append(small);row.append(img,t);peopleHost.append(row)});objectsHost.replaceChildren();Object.values(objectMeta).forEach(o=>{const row=document.createElement('div');row.className='item';const img=document.createElement('img');img.src=o.image;img.alt=o.label;const t=document.createElement('span');t.innerHTML='<strong>'+o.label+'</strong><small>'+o.width+' × '+o.height+' · '+(o.occupiable?'Occupiable':'Non-occupiable')+'</small>';row.append(img,t);objectsHost.append(row)})}
-async function generate(){if(!window.DeductoCharacters?.ready)throw Error('The Deducto character library did not load. Refresh the page after the latest deployment.');await window.DeductoCharacters.ready;solutionRevealed=false;coverageResult=null;$('instant-win').disabled=true;$('instant-win').textContent='Instant Win';if(!window.DeductoInvestigationObjects?.items?.length)throw Error('The Deducto object library did not load. Refresh the page after the latest deployment.');if(!cells.length)throw Error('Load a saved board first.');const floorRows=mapData.board.dimensions.rows,floorColumns=mapData.board.dimensions.columns;if(floorRows!==floorColumns)throw Error('Deducto requires a square grid on each floor so the character count can equal both rows and columns.');people=window.DeductoCharacterProfiles.generateSet(floorRows,window.DeductoCharacters).map((p,i)=>({id:i===1?'security':i===floorRows-1?'chef':'associate-'+(i+1),name:p.name,gender:p.gender,spriteId:p.spriteId}));selectedPersonId=people[0]?.id||'';selectedCandidateIndex=null;engine=DeductoPlacementEngine.create({rows:mapData.board.dimensions.rows,columns:mapData.board.dimensions.columns,cells,people,victimId:'chef',culpritId:'security'});objectMeta={};let placementReport=null;let bestAttempt=null;for(let attempt=0;attempt<4;attempt++){engine=DeductoPlacementEngine.create({rows:mapData.board.dimensions.rows,columns:mapData.board.dimensions.columns,cells,people,victimId:'chef',culpritId:'security'});objectMeta={};solution=chooseCharacterSolution();if(!solution)continue;const report=placeObjects();const score=report.objectsPlaced*100+report.covered;if(!bestAttempt||score>bestAttempt.score)bestAttempt={score,solution:solution.slice(),report,objects:{...objectMeta},engine};if(report.objectsPlaced>0&&report.uncovered.length===0)break;}if(bestAttempt){solution=bestAttempt.solution;placementReport=bestAttempt.report;objectMeta=bestAttempt.objects;engine=bestAttempt.engine;}if(!Array.isArray(solution)||solution.length===0){solution=[];solutionRevealed=false;renderBoard();renderLists();updatePlayControls();$('object-count').textContent=Object.keys(objectMeta).length;$('character-count').textContent='0';const eligible=cells.filter(cell=>!cell.blocked&&cell.characterAllowed);const missingRows=Array.from({length:floorRows},(_,row)=>row).filter(row=>!eligible.some(cell=>cell.row===row));const missingColumns=Array.from({length:floorColumns},(_,column)=>column).filter(column=>!eligible.some(cell=>cell.column===column));throw Error('The placement search could not find a valid arrangement for '+floorRows+' characters, one in every row and column, with the culprit and victim as the only pair in one room. This may mean the playable-square layout cannot support the rules, or the search limit was reached; it does not automatically mean the whole grid must be playable. Character-eligible squares: '+eligible.length+'. Rows with no eligible squares: '+(missingRows.length?missingRows.map(row=>row+1).join(', '):'none')+'. Columns with no eligible squares: '+(missingColumns.length?missingColumns.map(column=>String.fromCharCode(65+column)).join(', '):'none')+'. Check the playable/unavailable classifications and room assignments.')}if(!placementReport)placementReport=placeObjects();currentInvestigation=null;$('generate-investigation').disabled=false;$('solve-investigation').disabled=true;$('case-title').textContent='No investigation generated';$('case-story').textContent='Generate an investigation from these placements.';$('case-clues').replaceChildren();$('case-result').textContent='Waiting for investigation.';coverageResult=window.DeductoCharacterSquareValidator.validate({cells,placements:solution,people,objects:[...engine.objects.values()],culpritId:'security',victimId:'chef',expectedCharacterCount:floorRows});renderBoard();renderLists();$('object-count').textContent=Object.keys(objectMeta).length;$('character-count').textContent='0';updatePlayControls();say('Puzzle generated. '+Object.keys(objectMeta).length+' objects placed; '+placementReport.covered+' of '+placementReport.targets+' remaining character-eligible squares covered by objects. '+(placementReport.uncovered.length?'PLACEMENT GAPS: '+placementReport.uncovered.map(g=>g.coordinate+' ('+g.reason+')').join('; '):'Object coverage complete.')+' '+floorRows+' characters ready to investigate on this floor. The solution remains hidden.')}
+async function generate(){if(!window.DeductoCharacters?.ready)throw Error('The Deducto character library did not load. Refresh the page after the latest deployment.');await window.DeductoCharacters.ready;solutionRevealed=false;coverageResult=null;$('instant-win').disabled=true;$('instant-win').textContent='Instant Win';if(!window.DeductoInvestigationObjects?.items?.length)throw Error('The Deducto object library did not load. Refresh the page after the latest deployment.');if(!cells.length)throw Error('Load a saved board first.');const floorRows=mapData.board.dimensions.rows,floorColumns=mapData.board.dimensions.columns;if(floorRows!==floorColumns)throw Error('Deducto requires a square grid on each floor so the character count can equal both rows and columns.');people=window.DeductoCharacterProfiles.generateSet(floorRows,window.DeductoCharacters).map((p,i)=>({id:i===1?'security':i===floorRows-1?'chef':'associate-'+(i+1),name:p.name,gender:p.gender,spriteId:p.spriteId}));selectedPersonId=people[0]?.id||'';selectedCandidateIndex=null;engine=DeductoPlacementEngine.create({rows:mapData.board.dimensions.rows,columns:mapData.board.dimensions.columns,cells,people,victimId:'chef',culpritId:'security'});objectMeta={};let placementReport=null;let bestAttempt=null;for(let attempt=0;attempt<4;attempt++){engine=DeductoPlacementEngine.create({rows:mapData.board.dimensions.rows,columns:mapData.board.dimensions.columns,cells,people,victimId:'chef',culpritId:'security'});objectMeta={};solution=chooseCharacterSolution();if(!solution)continue;const report=placeObjects();const score=report.objectsPlaced*100+report.covered;if(!bestAttempt||score>bestAttempt.score)bestAttempt={score,solution:solution.slice(),report,objects:{...objectMeta},engine};if(report.objectsPlaced>0&&report.uncovered.length===0)break;}if(bestAttempt){solution=bestAttempt.solution;placementReport=bestAttempt.report;objectMeta=bestAttempt.objects;engine=bestAttempt.engine;}if(!Array.isArray(solution)||solution.length===0){solution=[];solutionRevealed=false;renderBoard();renderLists();updatePlayControls();$('object-count').textContent=Object.keys(objectMeta).length;$('character-count').textContent='0';const eligible=cells.filter(cell=>!cell.blocked&&cell.characterAllowed);const missingRows=Array.from({length:floorRows},(_,row)=>row).filter(row=>!eligible.some(cell=>cell.row===row));const missingColumns=Array.from({length:floorColumns},(_,column)=>column).filter(column=>!eligible.some(cell=>cell.column===column));const diagnostic=window.DeductoPlacementSearchDiagnostics||{};throw Error('The bounded placement search did not find a valid arrangement for '+floorRows+' characters, one in every row and column, with the culprit and victim as the only pair in one room. This is not proof that the board is impossible. Search: '+(diagnostic.status||'unknown')+'; '+(diagnostic.nodes||0)+' search nodes across '+(diagnostic.pairsTested||0)+' room-pair candidates ('+(diagnostic.pairCandidates||0)+' available). Character-eligible squares: '+eligible.length+'. Rows with no eligible squares: '+(missingRows.length?missingRows.map(row=>row+1).join(', '):'none')+'. Columns with no eligible squares: '+(missingColumns.length?missingColumns.map(column=>String.fromCharCode(65+column)).join(', '):'none')+'. Check playable/unavailable classifications and room assignments.')}if(!placementReport)placementReport=placeObjects();currentInvestigation=null;$('generate-investigation').disabled=false;$('solve-investigation').disabled=true;$('case-title').textContent='No investigation generated';$('case-story').textContent='Generate an investigation from these placements.';$('case-clues').replaceChildren();$('case-result').textContent='Waiting for investigation.';coverageResult=window.DeductoCharacterSquareValidator.validate({cells,placements:solution,people,objects:[...engine.objects.values()],culpritId:'security',victimId:'chef',expectedCharacterCount:floorRows});renderBoard();renderLists();$('object-count').textContent=Object.keys(objectMeta).length;$('character-count').textContent='0';updatePlayControls();say('Puzzle generated. '+Object.keys(objectMeta).length+' objects placed; '+placementReport.covered+' of '+placementReport.targets+' remaining character-eligible squares covered by objects. '+(placementReport.uncovered.length?'PLACEMENT GAPS: '+placementReport.uncovered.map(g=>g.coordinate+' ('+g.reason+')').join('; '):'Object coverage complete.')+' '+floorRows+' characters ready to investigate on this floor. The solution remains hidden.')}
 async function loadFloorArtwork(key){const asset=(mapData.artworkManifest||[]).find(a=>a.floorKey===key);const image=$('board-art');if(artworkUrl){URL.revokeObjectURL(artworkUrl);artworkUrl=''}image.hidden=true;image.removeAttribute('src');artworkRatio='1/1';if(!asset?.url)return;const response=await fetch(asset.url,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Could not load saved floor artwork ('+response.status+').');const blob=await response.blob();artworkUrl=URL.createObjectURL(blob);image.onload=()=>{artworkRatio=image.naturalWidth+'/'+image.naturalHeight;renderBoard()};image.src=artworkUrl;image.hidden=false;const association=(mapData.artworkAssociations||[]).find(a=>a.floorId===mapData.floors[key]?.floorId);const a=association?.alignment||{left:0,top:0,width:100,height:100};image.style.left=a.left+'%';image.style.top=a.top+'%';image.style.width=a.width+'%';image.style.height=a.height+'%';image.style.objectFit='fill';}async function boot(){const authResponse=await fetch('/api/admin/auth/status',{credentials:'same-origin',cache:'no-store'}),auth=await authResponse.json();if(!authResponse.ok||!auth.authenticated){location.replace('/admin/login.html?return='+encodeURIComponent(location.pathname+location.search));return;}if(!mapId)throw Error('No saved map ID was provided. Return to Map Library and choose Test placement on a board.');const result=await api('/api/deducto/maps/'+encodeURIComponent(mapId));mapData=result.map;const floors=Object.entries(mapData.floors||{}).filter(([,f])=>(f.squares||[]).length);if(!floors.length)throw Error('This map contains no saved floors.');$('floor').replaceChildren();floors.forEach(([key,f])=>{const o=document.createElement('option');o.value=key;o.textContent=f.name||key;$('floor').append(o)});const preferred=floors.find(([key,f])=>key==='GF'||/ground/i.test(f.name))||floors[0];$('floor').value=preferred[0];await loadFloorArtwork(preferred[0]);loadFloor(preferred[0]);}
 document.addEventListener('pointerup',()=>{cancelLongPress();if(longPressTriggered)setTimeout(()=>{longPressTriggered=false},250)});$('floor').addEventListener('change',async()=>{try{await loadFloorArtwork($('floor').value);loadFloor($('floor').value)}catch(e){say(e.message)}});document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));$('board').className='board mode-'+button.dataset.view;}));$('zoom-in').addEventListener('click',()=>setBoardZoom(boardZoom+25));$('zoom-out').addEventListener('click',()=>setBoardZoom(boardZoom-25));$('zoom-fit').addEventListener('click',()=>setBoardZoom(100));$('generate').addEventListener('click',()=>generate().catch(e=>say('PLACEMENT TEST FAILED: '+e.message)));$('generate-investigation').addEventListener('click',()=>{try{generateInvestigation()}catch(e){$('case-result').textContent='INVESTIGATION GENERATION FAILED: '+e.message}});$('solve-investigation').addEventListener('click',()=>{try{solveInvestigation()}catch(e){$('case-result').textContent='SOLVER FAILED: '+e.message}});$('instant-win').addEventListener('click',()=>{if(!engine||solution.length!==mapData.board.dimensions.rows)return;coverageResult=window.DeductoCharacterSquareValidator.validate({cells,placements:solution,people,objects:[...engine.objects.values()],culpritId:'security',victimId:'chef',expectedCharacterCount:mapData.board.dimensions.rows});solutionRevealed=true;renderBoard();const summary=solution.map(entry=>{const person=people.find(p=>p.id===entry.personId),cell=cells[entry.index];return person.name+' at '+String.fromCharCode(65+cell.column)+(cell.row+1)}).join('; ');if(coverageResult.ok){say('CHARACTER-SQUARE VALIDATION PASSED. All character-eligible squares are accounted for. '+summary+'.')}else{const gaps=coverageResult.uncoveredSquares.map(square=>square.coordinate);const errorText=coverageResult.errors.length?' Placement errors: '+coverageResult.errors.join(' '):'';say('CHARACTER-SQUARE VALIDATION FAILED. '+coverageResult.uncoveredCount+' uncovered square(s): '+gaps.join(', ')+'. Red ! markers identify the gaps.'+errorText)}$('instant-win').textContent='Solution revealed'});$('active-character').addEventListener('change',event=>{selectedPersonId=event.target.value;selectedCandidateIndex=null;updatePlayControls();renderBoard()});$('confirm-candidate').addEventListener('click',()=>{if(selectedCandidateIndex===null)return;confirmCharacterAt(selectedCandidateIndex,'button')});$('undo-confirmation').addEventListener('click',()=>{if(!engine||!selectedPersonId)return;const result=engine.unconfirm(selectedPersonId);if(!result.ok){say(result.reason);return}selectedCandidateIndex=null;say('Confirmation undone. Automatic row and column Xs recalculated; this character can receive new candidate markers.');renderBoard();$('character-count').textContent=Object.keys(engine.state.confirmed).length;updatePlayControls()});$('reset').addEventListener('click',()=>{if(!mapData)return;loadFloor(activeFloorKey)});boot().catch(e=>say('Could not load saved board: '+e.message));
 </script></body></html>
