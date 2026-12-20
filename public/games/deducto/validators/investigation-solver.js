@@ -2,7 +2,7 @@
 function spatialRelation(characterCell,object){
  const top=Number(object.row),left=Number(object.column),bottom=top+Math.max(1,Number(object.height)||1)-1,right=left+Math.max(1,Number(object.width)||1)-1;
  if(characterCell.roomId!==undefined&&object.roomId!==undefined&&characterCell.roomId!==object.roomId)return 'outside-room';
- const row=Number(characterCell.row),column=Number(characterCell.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=right;
+ const row=Number(characterCell.row),column=Number(characterCell.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom;
  const north=row<top,south=row>bottom,west=column<left,east=column>right;
  if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
  const dr=north?top-row:south?row-bottom:0,dc=west?left-column:east?column-right:0;
@@ -50,4 +50,4 @@ function solve(o){
  visit(0);return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid};
 }
 root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.1.0'});
-})(window);
+})(typeof self!=='undefined'?self:window);
