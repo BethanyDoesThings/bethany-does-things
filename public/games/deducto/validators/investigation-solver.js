@@ -1,6 +1,9 @@
 (function(root){'use strict';
 function solve(o){
  const {people,cells,clues=[],evidence=[],culpritId,victimId}=o, floor=o.activeFloorKey??'',limit=Number.isInteger(o.nodeLimit)&&o.nodeLimit>0?o.nodeLimit:30000,max=Number.isInteger(o.maxSolutions)&&o.maxSolutions>0?o.maxSolutions:2;
+ const victimClues=clues.filter(q=>q.type==='victim-identification');
+ const finalVictimClueValid=victimClues.length===1&&clues[clues.length-1]===victimClues[0]&&victimClues[0].personId===victimId;
+ if((victimClues.length>0&&!finalVictimClueValid)||(o.requireFinalVictimClue&&!finalVictimClueValid))return {status:'NONE',solutionCount:0,solutions:[],nodes:0,nodeLimit:limit,finalVictimClueValid:false,validationError:'The final clue must identify the configured victim exactly once and must be the last clue.'};
  const objects=new Map(evidence.map(x=>[x.objectId??x.id,x])),domains=new Map();
  for(const p of people){let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&(c.floor??'')===floor);
   for(const q of clues){if(q.personId!==p.id)continue;
@@ -34,7 +37,7 @@ function solve(o){
    assigned.set(p.id,cell);rows.add(rk);cols.add(ck);visit(depth+1);assigned.delete(p.id);rows.delete(rk);cols.delete(ck);if(solutions.length>=max||exhausted)return;
   }
  }
- visit(0);return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit};
+ visit(0);return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid};
 }
 root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.0.0'});
 })(window);
