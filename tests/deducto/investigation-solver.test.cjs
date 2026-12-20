@@ -32,6 +32,35 @@ test('exclusion clues remove rooms containing the excluded object type',()=>{
  assert.ok(r.solutions.every(s=>s.find(x=>x.personId==='security').cell.roomId!=='library'));
 });
 test('returns none for impossible clue domains',()=>{const f=fixture();assert.equal(solve({...f,clues:f.people.map(p=>({personId:p.id,type:'character-room',roomId:'missing'}))}).status,'NONE');});
+
+test('accepts a correctly ordered final clue identifying the configured victim',()=>{
+ const f=fixture(),clues=[
+  {personId:'security',type:'object-direction',objectId:'marker',relation:'southeast'},
+  {personId:'chef',type:'character-room',roomId:'incident'},
+  {personId:'a',type:'character-room',roomId:'garden'},
+  {id:'C4',type:'victim-identification',personId:'chef',text:'The victim was the chef.'}
+ ];
+ const r=solve({...f,clues,requireFinalVictimClue:true});
+ assert.equal(r.status,'UNIQUE');assert.equal(r.finalVictimClueValid,true);
+});
+test('rejects a final clue that identifies someone other than the configured victim',()=>{
+ const f=fixture(),clues=[{id:'C1',type:'victim-identification',personId:'security',text:'The victim was security.'}];
+ const r=solve({...f,clues,requireFinalVictimClue:true});
+ assert.equal(r.status,'NONE');assert.equal(r.finalVictimClueValid,false);
+});
+test('rejects a victim-identification clue when it is not the last clue',()=>{
+ const f=fixture(),clues=[
+  {id:'C1',type:'victim-identification',personId:'chef',text:'The victim was the chef.'},
+  {id:'C2',type:'character-room',personId:'a',roomId:'garden'}
+ ];
+ const r=solve({...f,clues,requireFinalVictimClue:true});
+ assert.equal(r.status,'NONE');assert.equal(r.finalVictimClueValid,false);
+});
+test('requires a final victim-identification clue for player-facing validation',()=>{
+ const r=solve({...fixture(),requireFinalVictimClue:true});
+ assert.equal(r.status,'NONE');assert.equal(r.finalVictimClueValid,false);
+});
+
 test('returns inconclusive on search limit',()=>{const r=solve({...fixture(true),nodeLimit:1});assert.equal(r.status,'INCONCLUSIVE');assert.equal(r.nodes,1);});
 test('enforces one character per row and column',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
 test('enforces culprit and victim as the only pair in a room',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
