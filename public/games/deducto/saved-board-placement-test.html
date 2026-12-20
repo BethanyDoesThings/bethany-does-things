@@ -76,6 +76,8 @@ function generateInvestigation(){
  const culprit=people.find(p=>p.id==='security'),victim=people.find(p=>p.id==='chef');
  const culpritFact=characterFacts.find(f=>f.personId===culprit?.id),victimFact=characterFacts.find(f=>f.personId===victim?.id);
  if(!culpritFact||!victimFact||culpritFact.roomId!==victimFact.roomId)throw Error('The generated culprit and victim must share a room for this prototype investigation.');
+ const incidentRoomCount=characterFacts.filter(f=>f.roomId===culpritFact.roomId&&(f.cell.floor??'')===(culpritFact.cell.floor??'')).length;
+ if(incidentRoomCount!==2)throw Error('The culprit and victim must be the only two characters in their shared room.');
  const optionsByPerson=new Map(),domains=new Map();
  characterFacts.forEach(fact=>{
   const floorCells=playable.filter(c=>(c.floor??'')===(fact.cell.floor??''));
@@ -158,6 +160,8 @@ function generateInvestigation(){
   searchResult=bestResult;
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
+ // The victim is deliberately identified only in the final player-facing clue.
+ clueFacts.push({id:'C'+(clueFacts.length+1),type:'victim-identification',personId:victim.id,text:'The victim was '+victim.name+'.'});
  searchResult=countSolutions(clueFacts,2);
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
@@ -165,7 +169,7 @@ function generateInvestigation(){
 
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
- const story='A serious incident has occurred in the '+culpritFact.roomName+'. '+victim.name+' was found in this room. Investigators believe the culprit was also present. Use the object and directional clues, together with the one-character-per-row-and-column rule, to determine everyone’s location.';
+ const story='A serious incident has occurred in the '+culpritFact.roomName+'. The victim and culprit were both present in this room. Investigators need you to determine everyone’s location using the object and directional clues, together with the one-character-per-row-and-column rule. The final clue will identify the victim.';
  currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach(clue=>{const li=document.createElement('li');li.textContent=clue.text;list.append(li)});
@@ -176,11 +180,11 @@ function generateInvestigation(){
 }
 function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
- const truth=currentInvestigation.truth,result=window.DeductoInvestigationSolver.solve({people,cells,clues:currentInvestigation.clues,evidence:truth.evidence,culpritId:truth.culpritId,victimId:truth.victimId,activeFloorKey,objectRelation,nodeLimit:30000,maxSolutions:2});
+ const truth=currentInvestigation.truth,result=window.DeductoInvestigationSolver.solve({people,cells,clues:currentInvestigation.clues,evidence:truth.evidence,culpritId:truth.culpritId,victimId:truth.victimId,activeFloorKey,objectRelation,nodeLimit:30000,maxSolutions:2,requireFinalVictimClue:true});
  const noCoordinates=currentInvestigation.clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
  const truthMatches=result.status==='UNIQUE'&&truth.placements.every(p=>result.solutions[0].some(x=>x.personId===p.personId&&x.cell.row===p.row&&x.cell.column===p.column&&x.cell.roomId===p.roomId&&(x.cell.floor??'')===(p.floor??'')));
- const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates;
- const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
+ const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates&&result.finalVictimClueValid===true;
+ const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':result.finalVictimClueValid!==true?'VALIDATION FAILED — the final clue must identify the victim by name and appear last.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
  let reportText='';
  if(result.status==='MULTIPLE'){
   const report=currentInvestigation.diagnostics?.ambiguityReport;
