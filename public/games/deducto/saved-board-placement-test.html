@@ -151,19 +151,28 @@ function generateInvestigation(){
  let searchResult=countSolutions(clueFacts,2);
  const maxClues=Math.min(people.length*8,remaining.length);
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
-  let bestIndex=-1,bestRank=Infinity,bestReduction=-1,bestResult=null;
+  // Rank candidates cheaply using their direct domain reduction first.
+  // The former loop ran a full backtracking solve for EVERY remaining clue
+  // on EVERY selection round. On 40x40 boards that meant thousands of
+  // synchronous solver runs and froze the browser before generation finished.
+  let bestIndex=-1,bestReduction=-1,bestRatio=-1;
   for(let i=0;i<remaining.length;i++){
    const option=remaining[i],prior=selectedClues.filter(c=>c.personId===option.personId),base=domains.get(option.personId)||[];
    const currentSet=prior.length?base.filter(cell=>prior.every(c=>(c.candidates||[]).some(candidate=>sameCell(candidate,cell)))):base;
-   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(candidate=>sameCell(candidate,cell))),reduction=currentSet.length-nextSet.length;
-   if(reduction<=0)continue;
-   const trial=countSolutions([...clueFacts,...selectedClues,option],2);
-   const rank=trial.status==='UNIQUE'?0:trial.status==='MULTIPLE'?1:trial.status==='INCONCLUSIVE'?2:3;
-   if(rank<bestRank||(rank===bestRank&&reduction>bestReduction)){bestIndex=i;bestRank=rank;bestReduction=reduction;bestResult=trial;}
+   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(candidate=>sameCell(candidate,cell)));
+   const reduction=currentSet.length-nextSet.length,ratio=currentSet.length?reduction/currentSet.length:0;
+   if(reduction>bestReduction||(reduction===bestReduction&&ratio>bestRatio)){bestIndex=i;bestReduction=reduction;bestRatio=ratio;}
   }
-  if(bestIndex<0)break;
-  selectedClues.push(remaining.splice(bestIndex,1)[0]);
-  searchResult=bestResult;
+  if(bestIndex<0||bestReduction<=0)break;
+  const chosen=remaining.splice(bestIndex,1)[0];
+  selectedClues.push(chosen);
+  // One independent solver run per accepted clue, rather than one per candidate.
+  searchResult=countSolutions([...clueFacts,...selectedClues],2);
+  if(searchResult.status==='NONE'){
+   selectedClues.pop();
+   searchResult=countSolutions([...clueFacts,...selectedClues],2);
+   break;
+  }
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  // The victim is deliberately identified only in the final player-facing clue.
