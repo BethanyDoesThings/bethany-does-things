@@ -141,41 +141,53 @@ async function generateInvestigation(){
  const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
  const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=1.0.1');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else pending.resolve(event.data.result)});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
- // Select clues by their effect on the complete solution space.
- // Select clues by their effect on the COMPLETE complete per-floor solution space.
- // A clue that looks weak for one person can become decisive when row/column
- // elimination and the culprit/victim shared-room rule are applied.
+ // Select clues using incrementally maintained candidate domains.
+ // Precompute each clue's candidate indices once. The previous implementation
+ // repeatedly scanned every cell and then linearly searched every clue's
+ // candidate array for every selection round. That work grew explosively on
+ // 40x40 floors and could freeze the page before the worker was called.
  const selectedClues=[];
- const sameCell=(a,b)=>(a.row===b.row&&a.column===b.column&&(a.floor??'')===(b.floor??''));
  const remaining=[...cluePool].sort((a,b)=>(a.candidates?.length||999)-(b.candidates?.length||999));
+ const currentDomains=new Map([...domains].map(([personId,domain])=>[
+  personId,new Set(domain.map(cell=>cell.row*floorColumns+cell.column))
+ ]));
+ const candidateSets=new Map(remaining.map(option=>[
+  option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
+ ]));
  let searchResult=await countSolutions(clueFacts,2);
  const maxClues=Math.min(people.length*3,remaining.length);
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
-  // Rank candidates cheaply using their direct domain reduction first.
-  // The former loop ran a full backtracking solve for EVERY remaining clue
-  // on EVERY selection round. On 40x40 boards that meant thousands of
-  // synchronous solver runs and froze the browser before generation finished.
   let bestIndex=-1,bestReduction=-1,bestRatio=-1;
   for(let i=0;i<remaining.length;i++){
-   const option=remaining[i],prior=selectedClues.filter(c=>c.personId===option.personId),base=domains.get(option.personId)||[];
-   const currentSet=prior.length?base.filter(cell=>prior.every(c=>(c.candidates||[]).some(candidate=>sameCell(candidate,cell)))):base;
-   const nextSet=currentSet.filter(cell=>(option.candidates||[]).some(candidate=>sameCell(candidate,cell)));
-   const reduction=currentSet.length-nextSet.length,ratio=currentSet.length?reduction/currentSet.length:0;
-   if(reduction>bestReduction||(reduction===bestReduction&&ratio>bestRatio)){bestIndex=i;bestReduction=reduction;bestRatio=ratio;}
+   const option=remaining[i],currentSet=currentDomains.get(option.personId)||new Set(),candidateSet=candidateSets.get(option);
+   let nextCount=0;
+   if(candidateSet)for(const index of candidateSet)if(currentSet.has(index))nextCount++;
+   const reduction=currentSet.size-nextCount,ratio=currentSet.size?reduction/currentSet.size:0;
+   if(reduction>bestReduction||(reduction===bestReduction&&ratio>bestRatio)){
+    bestIndex=i;bestReduction=reduction;bestRatio=ratio;
+   }
   }
   if(bestIndex<0||bestReduction<=0)break;
-  const chosen=remaining.splice(bestIndex,1)[0];
+  const chosen=remaining.splice(bestIndex,1)[0],candidateSet=candidateSets.get(chosen);
+  const currentSet=currentDomains.get(chosen.personId)||new Set();
+  currentDomains.set(chosen.personId,new Set([...currentSet].filter(index=>candidateSet?.has(index))));
   selectedClues.push(chosen);
-  // Batch expensive uniqueness checks. Candidate ranking is cheap; running
-  // the full backtracking solver after every clue made large boards stall.
-  if(selectedClues.length%4===0){
+  // Check uniqueness in batches. The solver runs in a Web Worker; less frequent
+  // checks reduce message/solver overhead while preserving the final full test.
+  if(selectedClues.length%8===0){
    searchResult=await countSolutions([...clueFacts,...selectedClues],2);
    if(searchResult.status==='NONE'){
     selectedClues.pop();
+    const restored=domains.get(chosen.personId)||[];
+    currentDomains.set(chosen.personId,new Set(restored.map(cell=>cell.row*floorColumns+cell.column)));
+    for(const prior of selectedClues.filter(clue=>clue.personId===chosen.personId)){
+     const allowed=new Set((prior.candidates||[]).map(cell=>cell.row*floorColumns+cell.column));
+     currentDomains.set(chosen.personId,new Set([...currentDomains.get(chosen.personId)].filter(index=>allowed.has(index))));
+    }
     searchResult=await countSolutions([...clueFacts,...selectedClues],2);
     break;
    }
-   // Yield between solver batches so the browser can process input and paint.
+   // Give the browser a chance to paint and process input between batches.
    await new Promise(resolve=>setTimeout(resolve,0));
   }
  }
