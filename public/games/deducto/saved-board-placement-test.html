@@ -204,7 +204,10 @@ async function generateInvestigation(){
      currentDomains.set(chosen.personId,new Set([...currentDomains.get(chosen.personId)].filter(index=>allowed.has(index))));
     }
     searchResult=await countSolutions([...clueFacts,...selectedClues],2);
-    break;
+    // Reject this clue, but keep building the investigation with the remaining
+    // candidates. Stopping here left large-board cases with only the first
+    // seven accepted clues plus the final victim clue.
+    continue;
    }
    // Give the browser a chance to paint and process input between batches.
    await new Promise(resolve=>setTimeout(resolve,0));
