@@ -70,6 +70,7 @@ function buildAmbiguityReport(result,characterFacts,cluePool,selectedClues,board
  return {status:'MULTIPLE',solutionsCompared:2,differingCharacters,distinguishingClues:distinguishingClues.slice(0,12)};
 }
 async function generateInvestigation(){
+ const profilingStarted=performance.now(),stageTimes={candidateGeneration:0,solver:0};let solverCalls=0,solverNodes=0,solverMaxNodes=0;
  const floorRows=mapData.board.dimensions.rows,floorColumns=mapData.board.dimensions.columns;
  if(!solution.length||people.length!==floorRows)throw Error('Generate a valid placement with one character per row and column on this floor.');
  const allObjects=Object.values(objectMeta);
@@ -85,6 +86,12 @@ async function generateInvestigation(){
  const incidentRoomCount=characterFacts.filter(f=>f.roomId===culpritFact.roomId&&(f.cell.floor??'')===(culpritFact.cell.floor??'')).length;
  if(incidentRoomCount!==2)throw Error('The culprit and victim must be the only two characters in their shared room.');
  const optionsByPerson=new Map(),domains=new Map();
+ // Build object indexes once. The former per-character nested filters repeatedly
+ // scanned the complete object list for each label and room.
+ const objectsByRoom=new Map(),roomsByLabel=new Map(),objectFloorById=new Map();
+ allObjects.forEach(o=>{if(!objectsByRoom.has(o.roomId))objectsByRoom.set(o.roomId,[]);objectsByRoom.get(o.roomId).push(o);if(!roomsByLabel.has(o.label))roomsByLabel.set(o.label,new Set());roomsByLabel.get(o.label).add(o.roomId);objectFloorById.set(o.id,o.floor??cells.find(c=>c.roomId===o.roomId)?.floor??'')});
+ const allObjectLabels=[...roomsByLabel.keys()].filter(Boolean);
+ const candidateGenerationStarted=performance.now();
  characterFacts.forEach(fact=>{
   const floorCells=playable.filter(c=>(c.floor??'')===(fact.cell.floor??''));
   domains.set(fact.personId,[...floorCells]);
@@ -95,23 +102,22 @@ async function generateInvestigation(){
     options.push({...clue,candidates:matches});
   };
   // Direct room-name clues are intentionally excluded; room discovery must be indirect.
-  const roomObjectLabels=[...new Set(allObjects.filter(o=>o.roomId===fact.roomId).map(o=>o.label).filter(Boolean))];
+  const roomObjectLabels=[...new Set((objectsByRoom.get(fact.roomId)||[]).map(o=>o.label).filter(Boolean))];
   // Positive room association: the character was in a room containing this object type.
   // Exclusion room association: rule out rooms containing an object type absent from the true room.
-  const allObjectLabels=[...new Set(allObjects.map(o=>o.label).filter(Boolean))];
   allObjectLabels.forEach(label=>{
-   const rooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
+   const rooms=roomsByLabel.get(label)||new Set();
    if(rooms.has(fact.roomId))return;
    add({type:'character-not-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was not in a room containing '+label.toLowerCase()+'.'},c=>!rooms.has(c.roomId));
   });
   roomObjectLabels.forEach(label=>{
-   const rooms=new Set(allObjects.filter(o=>o.label===label).map(o=>o.roomId));
+   const rooms=roomsByLabel.get(label)||new Set();
    add({type:'character-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
   });
   allObjects.forEach(o=>{
    const relation=objectRelation(fact.cell,o);
    if(['not-related','outside-room'].includes(relation))return;
-   const objectFloor=o.floor??cells.find(c=>c.roomId===o.roomId)?.floor??'';
+   const objectFloor=objectFloorById.get(o.id)??'';
    if(objectFloor!==(fact.cell.floor??''))return;
    const phrase=relation==='next-to'?'next to '+o.label.toLowerCase():relation.replace('-',' ')+' of '+o.label.toLowerCase();
    add({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:o.label,relation,text:fact.name+' was '+phrase+'.'},c=>objectRelation(c,o)===relation);
@@ -138,9 +144,10 @@ async function generateInvestigation(){
   optionsByPerson.set(fact.personId,options);
  });
  // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
+ stageTimes.candidateGeneration=performance.now()-candidateGenerationStarted;
  const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
- const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=1.0.4');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else pending.resolve(event.data.result)});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
+ const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=1.0.4');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
  // Adaptive clue selection: validate after each meaningful clue and use the
  // two currently discovered valid arrangements to choose evidence that
  // actually separates them. This avoids spending the clue budget on repeated
@@ -158,6 +165,9 @@ async function generateInvestigation(){
   'character-not-object':2.4,
   'character-relative':0.7
  };
+ // Prefer object evidence that meaningfully narrows a person's candidate domain.
+ const informationGain=clue=>{const base=(domains.get(clue.personId)||[]).length,allowed=candidateSets.get(clue);if(!base||!allowed)return 0;const remainingCount=clue.type==='character-relative'?base:Math.max(1,allowed.size);return Math.max(0,Math.log2(base/remainingCount))};
+ const objectUseCount=new Map();
  const selectedByPerson=new Map(),selectedByType=new Map();
  const maxClues=Math.min(people.length*3,remaining.length);
  const cellKey=cell=>cell?cell.row*floorColumns+cell.column:-1;
@@ -186,7 +196,8 @@ async function generateInvestigation(){
     if(matchesA===matchesB)continue;
     const personCount=selectedByPerson.get(clue.personId)||0;
     const typeCount=selectedByType.get(clue.type)||0;
-    const score=(clueWeights[clue.type]??1)-(personCount*.45)-(typeCount*.12);
+    const gain=informationGain(clue),objectRepeat=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0):0;
+    const score=(clueWeights[clue.type]??1)+gain*2.2-(personCount*.45)-(typeCount*.12)-(objectRepeat*.35);
     if(score>bestScore){bestIndex=i;bestScore=score;}
    }
   }
@@ -198,7 +209,7 @@ async function generateInvestigation(){
    for(let i=0;i<remaining.length;i++){
     const clue=remaining[i],base=domains.get(clue.personId)||[],allowed=candidateSets.get(clue);
     const reduction=base.length-(clue.type==='character-relative'?0:base.filter(cell=>allowed?.has(cellKey(cell))).length);
-    const score=reduction*(clueWeights[clue.type]??1)-(selectedByPerson.get(clue.personId)||0)*3;
+    const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.2-(selectedByPerson.get(clue.personId)||0)*3;
     if(reduction>0&&score>bestScore){bestIndex=i;bestScore=score;bestReduction=reduction;}
    }
    if(bestIndex<0||bestReduction<=0)break;
@@ -207,6 +218,7 @@ async function generateInvestigation(){
   selectedClues.push(chosen);
   selectedByPerson.set(chosen.personId,(selectedByPerson.get(chosen.personId)||0)+1);
   selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
+  if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
   $('case-result').textContent='Selecting clue '+selectedClues.length+' of up to '+maxClues+' · checking remaining arrangements…';
   searchResult=await countSolutions([...clueFacts,...selectedClues],2);
   if(searchResult.status==='NONE'){
@@ -228,16 +240,17 @@ async function generateInvestigation(){
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
  const unresolved=ambiguityReport.differingCharacters;
 
- const clueSelectionSummary={selected:selectedClues.length,byType:Object.fromEntries(selectedByType),objectAndRoomClues:selectedClues.filter(c=>c.type!=='character-relative').length,characterRelativeClues:selectedClues.filter(c=>c.type==='character-relative').length,selectionCap:maxClues};
+ const clueSelectionSummary={selected:selectedClues.length,byType:Object.fromEntries(selectedByType),objectAndRoomClues:selectedClues.filter(c=>c.type!=='character-relative').length,characterRelativeClues:selectedClues.filter(c=>c.type==='character-relative').length,selectionCap:maxClues,objectCount:allObjects.length,candidateClueCount:cluePool.length,solverCalls,solverNodes,solverMaxNodes,stageTimes:{candidateGenerationMs:Math.round(stageTimes.candidateGeneration),solverMs:Math.round(stageTimes.solver),totalMs:Math.round(performance.now()-profilingStarted)}};
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
  const story='A serious incident has occurred in the '+culpritFact.roomName+'. The victim and culprit were both present in this room. Investigators need you to determine everyone’s location using the object and directional clues, together with the one-character-per-row-and-column rule. The final clue will identify the victim.';
  currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport,clueSelectionSummary}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach((clue,index)=>{const li=document.createElement('li');const check=document.createElement('input');check.type='checkbox';check.className='clue-complete';check.setAttribute('aria-label','Mark clue '+(index+1)+' as completed');const text=document.createElement('span');text.textContent=clue.text;check.addEventListener('change',()=>{li.classList.toggle('clue-done',check.checked)});li.append(check,text);list.append(li)});
+ const profileText=' Profiling: '+allObjects.length+' objects, '+cluePool.length+' candidate clues, '+solverCalls+' solver checks; candidate generation '+Math.round(stageTimes.candidateGeneration)+' ms, solver '+Math.round(stageTimes.solver)+' ms, total '+Math.round(performance.now()-profilingStarted)+' ms.';
  $('case-result').textContent=solutionCount===1
-  ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid ' + floorRows + '-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'
-  :searchResult.status==='NONE'?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':searchResult.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE: the search limit was reached. This investigation is not approved for play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play. '+(ambiguityReport.differingCharacters.length?'Characters with different positions in the two solutions: '+ambiguityReport.differingCharacters.map(x=>x.name+' ('+x.solutionA+' or '+x.solutionB+')').join('; ')+'. ':'')+(ambiguityReport.distinguishingClues.length?'Potential distinguishing clues: '+ambiguityReport.distinguishingClues.slice(0,5).map(x=>x.text).join(' | '):'No currently available clue separates these two sampled solutions.') ;
+  ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid ' + floorRows + '-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'+profileText
+  :searchResult.status==='NONE'?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':searchResult.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE: the search limit was reached. This investigation is not approved for play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play. '+profileText+(ambiguityReport.differingCharacters.length?'Characters with different positions in the two solutions: '+ambiguityReport.differingCharacters.map(x=>x.name+' ('+x.solutionA+' or '+x.solutionB+')').join('; ')+'. ':'')+(ambiguityReport.distinguishingClues.length?'Potential distinguishing clues: '+ambiguityReport.distinguishingClues.slice(0,5).map(x=>x.text).join(' | '):'No currently available clue separates these two sampled solutions.') ;
  $('solve-investigation').disabled=false;
 }
 function solveInvestigation(){
