@@ -247,6 +247,7 @@ async function generateInvestigation(){
  clueSelectionRounds++;
  $('case-result').textContent='Character coverage: '+coverageClues.length+'/'+people.length+' characters have a starting clue. Checking the first clue set…';
  searchResult=await countSolutions([...clueFacts,...selectedClues],2);
+ if(searchResult.status==='MULTIPLE'||searchResult.status==='UNIQUE')coverageClues.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(index+1)},index));
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
   const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
