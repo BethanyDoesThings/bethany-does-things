@@ -16,6 +16,8 @@ function validate(input){
  const floorOf=cell=>cell?.floor??0;
  objects.forEach(object=>{
   if(object?.walkableOverlay)return;
+  const footprint=Array.isArray(object?.cells)?object.cells:[];
+  footprint.forEach(index=>{const cell=cells[index];if(!cell||cell.blocked||cell.objectAllowed===false||cell.roomType==='corridor')errors.push('Object '+(object.label||object.id||'unknown')+' is placed outside an object-permitted room ('+(cell?coordinate(cell):'unknown square')+').');});
   (Array.isArray(object?.cells)?object.cells:[]).forEach(index=>{
    if(!objectByCell.has(index))objectByCell.set(index,[]);
    objectByCell.get(index).push(object);
