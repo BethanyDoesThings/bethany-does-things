@@ -69,8 +69,19 @@ function solve(o){
     if(!na.length||!nb.length)return null;
     if(na.length!==a.length){d.set(o.culpritId,na);changed=true;}
     if(nb.length!==b.length){d.set(o.victimId,nb);changed=true;}
-    const possiblePairRooms=new Set([...na,...nb].map(x=>(x.floor??'')+'|'+x.roomId));
-    for(const id of ids){if(id===o.culpritId||id===o.victimId)continue;const list=d.get(id),next=list.filter(x=>!possiblePairRooms.has((x.floor??'')+'|'+x.roomId));if(!next.length)return null;if(next.length!==list.length){d.set(id,next);changed=true;}}
+    // A room is certainly the culprit/victim room only when it is the
+    // sole room still shared by both of their domains. When several rooms
+    // remain possible, excluding other characters from all of them is
+    // unsound: only one of those rooms will ultimately be the incident room.
+    if(common.size===1){
+     const definitePairRoom=common.values().next().value;
+     for(const id of ids){
+      if(id===o.culpritId||id===o.victimId)continue;
+      const list=d.get(id),next=list.filter(x=>(x.floor??'')+'|'+x.roomId!==definitePairRoom);
+      if(!next.length)return null;
+      if(next.length!==list.length){d.set(id,next);changed=true;}
+     }
+    }
    }
    propagations++;
   }
@@ -95,5 +106,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.1'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.2'});
 })(typeof self!=='undefined'?self:window);
