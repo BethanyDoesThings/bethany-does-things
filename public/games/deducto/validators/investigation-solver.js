@@ -36,16 +36,36 @@ function solve(o){
    const usedRows=new Map(),usedCols=new Map();
    for(const [id,list] of d)if(list.length===1){const c=list[0],rk=String(c.row),ck=String(c.column);if(usedRows.has(rk)&&usedRows.get(rk)!==id)return null;if(usedCols.has(ck)&&usedCols.get(ck)!==id)return null;usedRows.set(rk,id);usedCols.set(ck,id);}
    for(const [id,list] of d)if(list.length>1&&!prune(id,list.filter(c=>!usedRows.has(String(c.row))&&!usedCols.has(String(c.column)))))return null;
-   // Pair Hall sets: if two characters collectively have only two rows or
-   // columns available, those coordinates are reserved for that pair.
+   // Row/column propagation uses coordinate ownership indexes rather than
+   // comparing every character pair. Hidden singles are found in one pass.
+   // Pair Hall sets are indexed by their two-coordinate signature, avoiding
+   // the previous O(people²) pairwise union scan on every propagation round.
    for(const axis of ['row','column']){
-    const entries=[...d].map(([id,list])=>({id,keys:new Set(list.map(c=>c[axis]))}));
-    for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
-     const a=entries[i],b=entries[j],union=new Set(a.keys);b.keys.forEach(k=>union.add(k));if(union.size!==2)continue;
-     const reserved=union;for(const [id,list] of d){if(id===a.id||id===b.id||list.length===1)continue;if(!prune(id,list.filter(c=>!reserved.has(c[axis]))))return null;}
+    const owners=new Map(),pairOwners=new Map();
+    for(const [id,list] of d){
+     const keys=[...new Set(list.map(c=>c[axis]))];
+     for(const key of keys){if(!owners.has(key))owners.set(key,[]);owners.get(key).push(id);}
+     if(keys.length===2){
+      const ordered=keys[0]<keys[1]?[keys[0],keys[1]]:[keys[1],keys[0]];
+      const signature=ordered[0]+'|'+ordered[1];
+      if(!pairOwners.has(signature))pairOwners.set(signature,{keys:new Set(ordered),ids:[]});
+      pairOwners.get(signature).ids.push(id);
+     }
     }
-    const owners=new Map();for(const [id,list] of d){const keys=new Set(list.map(c=>c[axis]));for(const key of keys){if(!owners.has(key))owners.set(key,new Set());owners.get(key).add(id);}}
-    for(const [key,set] of owners)if(set.size===1){const id=set.values().next().value;if(!prune(id,d.get(id).filter(c=>c[axis]===Number(key))))return null;}
+    // A coordinate with one possible owner is a hidden single.
+    for(const [key,set] of owners)if(set.length===1){
+     const id=set[0];
+     if(!prune(id,d.get(id).filter(c=>c[axis]===key)))return null;
+    }
+    // Two characters restricted to the same two coordinates reserve both.
+    for(const pair of pairOwners.values()){
+     if(pair.ids.length>2)return null;
+     if(pair.ids.length!==2)continue;
+     for(const [id,list] of d){
+      if(pair.ids.includes(id)||list.length===1)continue;
+      if(!prune(id,list.filter(c=>!pair.keys.has(c[axis]))))return null;
+     }
+    }
    }
    // Arc-consistency for directional character relationships. For strict
    // north/south/east/west, a candidate survives only if the other character
@@ -100,5 +120,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.1.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.2.0'});
 })(typeof self!=='undefined'?self:window);
