@@ -140,7 +140,7 @@ async function generateInvestigation(){
  // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
  const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
- const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=1.0.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else pending.resolve(event.data.result)});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
+ const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=1.0.1');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else pending.resolve(event.data.result)});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
  // Select clues by their effect on the complete solution space.
  // Select clues by their effect on the COMPLETE complete per-floor solution space.
  // A clue that looks weak for one person can become decisive when row/column
@@ -166,12 +166,17 @@ async function generateInvestigation(){
   if(bestIndex<0||bestReduction<=0)break;
   const chosen=remaining.splice(bestIndex,1)[0];
   selectedClues.push(chosen);
-  // One independent solver run per accepted clue, rather than one per candidate.
-  searchResult=await countSolutions([...clueFacts,...selectedClues],2);
-  if(searchResult.status==='NONE'){
-   selectedClues.pop();
-   searchResult=countSolutions([...clueFacts,...selectedClues],2);
-   break;
+  // Batch expensive uniqueness checks. Candidate ranking is cheap; running
+  // the full backtracking solver after every clue made large boards stall.
+  if(selectedClues.length%4===0){
+   searchResult=await countSolutions([...clueFacts,...selectedClues],2);
+   if(searchResult.status==='NONE'){
+    selectedClues.pop();
+    searchResult=await countSolutions([...clueFacts,...selectedClues],2);
+    break;
+   }
+   // Yield between solver batches so the browser can process input and paint.
+   await new Promise(resolve=>setTimeout(resolve,0));
   }
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
