@@ -62,8 +62,16 @@ function buildAmbiguityReport(result,characterFacts,cluePool,selectedClues,board
   if(!a||!b||a.row===b.row&&a.column===b.column&&(a.floor??'')===(b.floor??''))continue;
   const options=cluePool.filter(c=>c.personId===fact.personId);
   for(const clue of options){
-   const matchesA=(clue.candidates||[]).some(c=>c.row===a.row&&c.column===a.column&&(c.floor??'')===(a.floor??''));
-   const matchesB=(clue.candidates||[]).some(c=>c.row===b.row&&c.column===b.column&&(c.floor??'')===(b.floor??''));
+   let matchesA=false,matchesB=false;
+   if(clue.type==='character-relative'){
+    const otherA=first.get(clue.otherPersonId),otherB=second.get(clue.otherPersonId);
+    if(!otherA||!otherB)continue;
+    const test=(x,y)=>clue.relation==='north'?x.row<y.row:clue.relation==='south'?x.row>y.row:clue.relation==='east'?x.column>y.column:clue.relation==='west'?x.column<y.column:false;
+    matchesA=test(a,otherA);matchesB=test(b,otherB);
+   }else{
+    matchesA=(clue.candidates||[]).some(c=>c.row===a.row&&c.column===a.column&&(c.floor??'')===(a.floor??''));
+    matchesB=(clue.candidates||[]).some(c=>c.row===b.row&&c.column===b.column&&(c.floor??'')===(b.floor??''));
+   }
    if(matchesA!==matchesB)distinguishingClues.push({personId:fact.personId,name:fact.name,text:clue.text,selected:selectedClues.some(s=>s.personId===clue.personId&&s.type===clue.type&&s.objectId===clue.objectId&&s.relation===clue.relation&&s.roomId===clue.roomId&&s.objectLabel===clue.objectLabel)});
   }
  }
@@ -128,8 +136,7 @@ async function generateInvestigation(){
   // Do not compare the culprit directly with the victim.
   characterFacts.forEach(other=>{
    if(other.personId===fact.personId)return;
-   const isCulpritVictimPair=(fact.personId===culprit.id&&other.personId===victim.id)||(fact.personId===victim.id&&other.personId===culprit.id);
-   if(isCulpritVictimPair)return;
+   // Culprit/victim comparisons are valid evidence and may resolve the final ambiguity.
    const comparisons=[
     {relation:'north',phrase:'north of',test:(a,b)=>a.row<b.row},
     {relation:'south',phrase:'south of',test:(a,b)=>a.row>b.row},
@@ -158,7 +165,7 @@ async function generateInvestigation(){
   check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
   li.append(check,text);list.append(li);
  };
- const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=2.2.1');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
+ const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=2.3.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
  const selectedClues=[];
