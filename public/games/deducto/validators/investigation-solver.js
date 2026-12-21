@@ -45,6 +45,13 @@ function solve(o){
    for(const [id,list] of d){if(list.length===1)continue;const next=list.filter(c=>![...usedRows].some(([r,owner])=>owner!==id&&r===String(c.row))&&![...usedCols].some(([col,owner])=>owner!==id&&col===String(c.column)));
     if(!next.length)return null;if(next.length!==list.length){d.set(id,next);changed=true;}
    }
+   // Hidden singles: if a row or column can be occupied by only one
+   // remaining character, restrict that character to the relevant cells.
+   for(const axis of ['row','column']){
+    const owners=new Map();
+    for(const [id,list] of d){const keys=new Set(list.map(c=>String(c[axis])));for(const key of keys){if(!owners.has(key))owners.set(key,new Set());owners.get(key).add(id);}}
+    for(const [key,set] of owners){if(set.size!==1)continue;const id=[...set][0],list=d.get(id),next=list.filter(c=>String(c[axis])===key);if(!next.length)return null;if(next.length!==list.length){d.set(id,next);changed=true;}}
+   }
    // Binary arc consistency: every candidate must have support in the other
    // character's current domain for each directional clue.
    for(const q of relative){const a=d.get(q.personId),b=d.get(q.otherPersonId);if(!a||!b)return null;
@@ -88,5 +95,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.1'});
 })(typeof self!=='undefined'?self:window);
