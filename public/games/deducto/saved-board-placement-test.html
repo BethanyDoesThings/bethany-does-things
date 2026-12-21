@@ -326,28 +326,26 @@ function placeObjects(){
  report.targets=remaining.size;
  const roomAllowed=(item,room)=>{const type=String(item.room||'any').toLowerCase();return type==='any'||type===String(room.roomType||'').toLowerCase()};
  const footprintFor=item=>{const parts=String(item.footprint||'1x1').toLowerCase().split('x').map(Number);return{width:Number.isInteger(parts[0])&&parts[0]>0?parts[0]:1,height:Number.isInteger(parts[1])&&parts[1]>0?parts[1]:1}};
- const candidatesFor=targetSet=>{
-  const found=[];
-  for(const target of targetSet){
-   const targetCell=cells[target],roomId=targetCell.roomId;
-   for(const item of lib){
-    if(!item.image||item.occupiable!==false||['mystery','spy','structural'].includes(String(item.category||'').toLowerCase())||!roomAllowed(item,targetCell))continue;
-    const {width,height}=footprintFor(item);
-    for(let row=0;row<rows;row++)for(let column=0;column<cols;column++){
-     const indices=[];let valid=true;
-     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-      const r=row+y,c=column+x,index=r*cols+c,cell=cells[index];
-      if(r>=rows||c>=cols||!cell||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed||engine.objectCells.has(index)||engine.overlayCells.has(index)||characterIndices.has(index)){valid=false;continue}
-      indices.push(index);
-     }
-     if(valid&&indices.includes(target))found.push({item,width,height,row,column,indices,roomId});
-    }
+ // Build the legal object placements once. The previous implementation rescanned
+ // every board square for every uncovered target on every placement iteration,
+ // multiplying the work dramatically on 40x40 boards.
+ const placementOptions=[];
+ for(const item of lib){
+  if(!item.image||item.occupiable!==false||['mystery','spy','structural'].includes(String(item.category||'').toLowerCase()))continue;
+  const {width,height}=footprintFor(item);
+  for(let row=0;row<rows;row++)for(let column=0;column<cols;column++){
+   const first=cells[row*cols+column],roomId=first?.roomId;
+   if(!first||first.blocked||!first.objectAllowed||!roomAllowed(item,first))continue;
+   const indices=[];let valid=true;
+   for(let y=0;y<height&&valid;y++)for(let x=0;x<width;x++){
+    const r=row+y,c=column+x,index=r*cols+c,cell=cells[index];
+    if(r>=rows||c>=cols||!cell||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed||engine.objectCells.has(index)||engine.overlayCells.has(index)||characterIndices.has(index)){valid=false;break;}
+    indices.push(index);
    }
+   if(valid)placementOptions.push({item,width,height,row,column,indices,roomId});
   }
-  const unique=new Map();
-  found.forEach(option=>unique.set(option.item.id+'@'+option.row+','+option.column,option));
-  return [...unique.values()];
- };
+ }
+ const candidatesFor=targetSet=>placementOptions.filter(option=>option.indices.some(index=>targetSet.has(index))&&option.indices.every(index=>!engine.objectCells.has(index)&&!engine.overlayCells.has(index)&&!characterIndices.has(index)));
  const commitObject=chosen=>{
   const spec={id:'test-'+chosen.item.id+'-'+(report.objectsPlaced+1),label:chosen.item.name,sourceId:chosen.item.id,row:chosen.row,column:chosen.column,roomId:chosen.roomId,width:chosen.width,height:chosen.height,rotation:0,occupiable:false,rotatable:!!chosen.item.rotatable};
   const result=engine.placeObject(spec);
