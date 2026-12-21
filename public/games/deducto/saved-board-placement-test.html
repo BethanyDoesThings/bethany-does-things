@@ -165,7 +165,7 @@ async function generateInvestigation(){
   check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
   li.append(check,text);list.append(li);
  };
- const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=2.4.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
+ const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=2.4.1');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
  const selectedClues=[];
@@ -245,6 +245,7 @@ async function generateInvestigation(){
  };
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
   const batch=[];
+  const domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
   // Select several clues against the latest known ambiguity sample. The
   // independent solver is deliberately not called until the batch is ready.
@@ -295,7 +296,9 @@ async function generateInvestigation(){
    $('case-result').textContent='Released '+selectedClues.length+' approved clues · batch '+clueSelectionRounds+' checked ('+batch.length+' clues). '+(searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':'Searching for the next batch…');
   }
   if(searchResult.status==='NONE'){
-   // A batch must never exclude the known generated arrangement.
+   // A batch must never exclude the known generated arrangement. Roll back
+   // both the selected clues and their cumulative domain reductions.
+   for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,list);
    selectedClues.splice(selectedClues.length-batch.length,batch.length);
    for(const chosen of batch){
     selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
