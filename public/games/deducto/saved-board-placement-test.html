@@ -70,7 +70,7 @@ function buildAmbiguityReport(result,characterFacts,cluePool,selectedClues,board
  return {status:'MULTIPLE',solutionsCompared:2,differingCharacters,distinguishingClues:distinguishingClues.slice(0,12)};
 }
 async function generateInvestigation(){
- const floorRows=mapData.board.dimensions.rows;
+ const floorRows=mapData.board.dimensions.rows,floorColumns=mapData.board.dimensions.columns;
  if(!solution.length||people.length!==floorRows)throw Error('Generate a valid placement with one character per row and column on this floor.');
  const allObjects=Object.values(objectMeta);
  const playable=cells.filter(c=>!c.blocked&&c.characterAllowed!==false);
