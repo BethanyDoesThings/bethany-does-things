@@ -285,8 +285,16 @@ function chooseCharacterSolution(){
  const shuffle=values=>{const out=values.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
  const pairs=[];
  for(const roomId of roomIds){const available=groups.get(roomId);for(let a=0;a<available.length;a++)for(let b=a+1;b<available.length;b++){const first=cells[available[a]],second=cells[available[b]];if(first.row!==second.row&&first.column!==second.column)pairs.push({roomId,first:available[a],second:available[b],roomSize:available.length})}}
- // Try pairs from rooms with enough flexibility first; shuffle ties to vary solutions.
- const orderedPairs=shuffle(pairs).sort((a,b)=>b.roomSize-a.roomSize).slice(0,48);
+ // Spread the bounded search across rooms instead of letting the largest room
+ // consume all 48 pair slots. A room contributes one shuffled pair per round,
+ // so the search tests different possible incident rooms before revisiting one.
+ const pairsByRoom=new Map();
+ shuffle(pairs).forEach(pair=>{if(!pairsByRoom.has(pair.roomId))pairsByRoom.set(pair.roomId,[]);pairsByRoom.get(pair.roomId).push(pair)});
+ const roomPairQueues=shuffle([...pairsByRoom.entries()].map(([roomId,list])=>({roomId,list})));
+ const orderedPairs=[];
+ while(orderedPairs.length<48&&roomPairQueues.some(entry=>entry.list.length)){
+  for(const entry of roomPairQueues){if(orderedPairs.length>=48)break;if(entry.list.length)orderedPairs.push(entry.list.pop());}
+ }
  let attempts=0,matchingNodes=0;const ATTEMPT_LIMIT=384;
  for(const pair of orderedPairs){
   const first=cells[pair.first],second=cells[pair.second],usedRows=new Set([first.row,second.row]),usedCols=new Set([first.column,second.column]);
