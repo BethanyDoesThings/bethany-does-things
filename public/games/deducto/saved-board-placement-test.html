@@ -376,7 +376,16 @@ function placeObjects(){
    if(valid)placementOptions.push({item,width,height,row,column,indices,roomId});
   }
  }
- const candidatesFor=targetSet=>placementOptions.filter(option=>option.indices.some(index=>targetSet.has(index))&&option.indices.every(index=>!engine.objectCells.has(index)&&!engine.overlayCells.has(index)&&!characterIndices.has(index)));
+ // Index each legal footprint by the squares it covers. Later placement rounds
+ // only inspect options touching a target square instead of rescanning every
+ // possible object/position combination on the entire 40x40 board.
+ const optionsByCell=Array.from({length:cells.length},()=>[]);
+ placementOptions.forEach(option=>option.indices.forEach(index=>optionsByCell[index].push(option)));
+ const candidatesFor=targetSet=>{
+  const seen=new Set(),options=[];
+  targetSet.forEach(index=>{for(const option of optionsByCell[index]){if(seen.has(option))continue;seen.add(option);if(option.indices.every(square=>!engine.objectCells.has(square)&&!engine.overlayCells.has(square)&&!characterIndices.has(square)))options.push(option)}});
+  return options;
+ };
  const commitObject=chosen=>{
   const spec={id:'test-'+chosen.item.id+'-'+(report.objectsPlaced+1),label:chosen.item.name,sourceId:chosen.item.id,row:chosen.row,column:chosen.column,roomId:chosen.roomId,width:chosen.width,height:chosen.height,rotation:0,occupiable:false,rotatable:!!chosen.item.rotatable};
   const result=engine.placeObject(spec);
@@ -393,11 +402,11 @@ function placeObjects(){
   if(!options.length)break;
   const maxCoverage=Math.max(...options.map(option=>option.score));
   const best=options.filter(option=>option.score===maxCoverage);
+  const placedObjects=Object.values(objectMeta),itemCounts=new Map(),roomCounts=new Map(),recentKeys=new Set(recentObjectPlacementKeys);
+  placedObjects.forEach(object=>{itemCounts.set(object.sourceId,(itemCounts.get(object.sourceId)||0)+1);roomCounts.set(object.roomId,(roomCounts.get(object.roomId)||0)+1)});
   const rank=option=>{
    const key=option.item.id+'@'+option.row+','+option.column;
-   const sameItem=Object.values(objectMeta).filter(o=>o.sourceId===option.item.id).length;
-   const sameRoom=Object.values(objectMeta).filter(o=>o.roomId===option.roomId).length;
-   return (recentObjectPlacementKeys.includes(key)?40:0)+sameItem*7+sameRoom*1.5-Math.random()*2;
+   return (recentKeys.has(key)?40:0)+(itemCounts.get(option.item.id)||0)*7+(roomCounts.get(option.roomId)||0)*1.5-Math.random()*2;
   };
   best.sort((a,b)=>rank(a)-rank(b));
   const chosen=best[0];
@@ -424,18 +433,14 @@ function placeObjects(){
  for(let n=0;n<extraTarget;n++){
   const options=candidatesFor(sceneryTargets).filter(option=>option.indices.every(index=>!engine.objectCells.has(index)&&!engine.overlayCells.has(index)&&!characterIndices.has(index)));
   if(!options.length)break;
-  const placedRooms=new Set(Object.values(objectMeta).map(o=>o.roomId));
+  const placedObjects=Object.values(objectMeta),placedRooms=new Set(placedObjects.map(o=>o.roomId)),itemCounts=new Map(),recentKeys=new Set(recentObjectPlacementKeys);
+  placedObjects.forEach(object=>itemCounts.set(object.sourceId,(itemCounts.get(object.sourceId)||0)+1));
   const rank=option=>{
    const key=option.item.id+'@'+option.row+','+option.column;
-   const repeatedItem=Object.values(objectMeta).filter(o=>o.sourceId===option.item.id).length;
-   const roomPenalty=placedRooms.has(option.roomId)?12:0;
-   const nearest=Object.values(objectMeta).reduce((min,o)=>{
-    const distance=Math.abs(option.row-o.row)+Math.abs(option.column-o.column);
-    return Math.min(min,distance);
-   },Infinity);
+   let nearest=Infinity;
+   for(const object of placedObjects){const distance=Math.abs(option.row-object.row)+Math.abs(option.column-object.column);if(distance<nearest)nearest=distance}
    const distanceBonus=Number.isFinite(nearest)?Math.min(nearest,8)*2:0;
-   const recentPenalty=recentObjectPlacementKeys.includes(key)?35:0;
-   return roomPenalty+repeatedItem*5+recentPenalty-distanceBonus-Math.random()*5;
+   return (placedRooms.has(option.roomId)?12:0)+(itemCounts.get(option.item.id)||0)*5+(recentKeys.has(key)?35:0)-distanceBonus-Math.random()*5;
   };
   options.sort((a,b)=>rank(a)-rank(b));
   const shortlist=options.slice(0,Math.min(12,options.length));
