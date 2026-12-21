@@ -400,8 +400,9 @@ function placeObjects(){
   if(cell.blocked||!cell.objectAllowed||characterIndices.has(index)||engine.objectCells.has(index)||engine.overlayCells.has(index))return;
   if(excluded.has(index)||!cell.characterAllowed)sceneryTargets.add(index);
  });
- const availableScenery=candidatesFor(sceneryTargets);
- const extraTarget=Math.min(5,Math.max(0,Math.floor(sceneryTargets.size/5)));
+ // Scale optional landmark density with the number of eligible squares.
+ // Large boards should receive a substantial spread of clue landmarks, not a fixed handful.
+ const extraTarget=Math.min(80,Math.max(5,Math.floor(sceneryTargets.size/4)));
  for(let n=0;n<extraTarget;n++){
   const options=candidatesFor(sceneryTargets).filter(option=>option.indices.every(index=>!engine.objectCells.has(index)&&!engine.overlayCells.has(index)&&!characterIndices.has(index)));
   if(!options.length)break;
