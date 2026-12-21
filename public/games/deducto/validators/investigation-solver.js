@@ -41,20 +41,18 @@ function solve(o){
    // Pair Hall sets are indexed by their two-coordinate signature, avoiding
    // the previous O(people²) pairwise union scan on every propagation round.
    for(const axis of ['row','column']){
-    const owners=new Map(),pairOwners=new Map(),axisUniverse=new Set();
-    const axisKeys=new Map();
+    const owners=new Map(),pairOwners=new Map();
     for(const [id,list] of d){
-     const keys=[...new Set(list.map(c=>c[axis]))];axisKeys.set(id,keys);
-     for(const key of keys){axisUniverse.add(key);if(!owners.has(key))owners.set(key,[]);owners.get(key).push(id);}
-    }
-    for(const [id,keys] of axisKeys){
-     if(keys.length>2)continue;
-     const pairs=keys.length===2?[[keys[0],keys[1]]]:[...axisUniverse].filter(key=>key!==keys[0]).map(key=>[keys[0],key]);
-     for(const pairKeys of pairs){
-      const ordered=pairKeys[0]<pairKeys[1]?[pairKeys[0],pairKeys[1]]:[pairKeys[1],pairKeys[0]];
+     const keys=[...new Set(list.map(c=>c[axis]))];
+     for(const key of keys){if(!owners.has(key))owners.set(key,[]);owners.get(key).push(id);}
+     // Only a domain containing exactly two coordinates reserves that pair.
+     // Singleton domains are already handled by usedRows/usedCols above and
+     // must never be expanded into artificial coordinate pairs.
+     if(keys.length===2){
+      const ordered=keys[0]<keys[1]?[keys[0],keys[1]]:[keys[1],keys[0]];
       const signature=ordered[0]+'|'+ordered[1];
       if(!pairOwners.has(signature))pairOwners.set(signature,{keys:new Set(ordered),ids:[]});
-      if(!pairOwners.get(signature).ids.includes(id))pairOwners.get(signature).ids.push(id);
+      pairOwners.get(signature).ids.push(id);
      }
     }
     // A coordinate with one possible owner is a hidden single.
@@ -125,5 +123,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.2.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.2.1'});
 })(typeof self!=='undefined'?self:window);
