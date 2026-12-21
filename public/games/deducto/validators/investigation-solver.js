@@ -49,10 +49,10 @@ function solve(o){
    // If k characters collectively have exactly k available row/column values,
    // those values are reserved for that group and removed from all other domains.
    function enforceSmallHallSets(axis){
-    const entries=[...d].map(([id,list])=>({id,values:new Set(list.map(c=>String(c[axis])))})).filter(x=>x.values.size>0);
+    const entries=[...d.keys()].map(id=>({id}));
     let pruned=false;
     const apply=(group)=>{
-     const union=new Set();group.forEach(entry=>entry.values.forEach(value=>union.add(value)));
+     const union=new Set();group.forEach(entry=>(d.get(entry.id)||[]).forEach(cell=>union.add(String(cell[axis]))));
      if(union.size<group.length)return false;
      if(union.size!==group.length)return true;
      const members=new Set(group.map(entry=>entry.id));
