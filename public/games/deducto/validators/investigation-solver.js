@@ -75,8 +75,7 @@ function solve(o){
    if(solutions.length>=max||exhausted)return;
   }
  }
- }
- visit(0);return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid};
+ visit();return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid};
 }
 root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.1.0'});
 })(typeof self!=='undefined'?self:window);
