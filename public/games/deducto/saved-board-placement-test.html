@@ -155,16 +155,33 @@ async function generateInvestigation(){
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
  let searchResult=await countSolutions(clueFacts,2);
- const maxClues=Math.min(people.length*3,remaining.length);
+ // Prefer clues grounded in visible room/object landmarks. Character-relative
+ // directions remain available as a fallback, but should not dominate the case.
+ const clueWeights={
+  'character-object':3.2,
+  'object-adjacency':2.8,
+  'object-direction':2.2,
+  'character-not-object':1.7,
+  'character-relative':0.45
+ };
+ const selectedByPerson=new Map();
+ const selectedByType=new Map();
+ const maxClues=Math.min(people.length*2,remaining.length);
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
-  let bestIndex=-1,bestReduction=-1,bestRatio=-1;
+  let bestIndex=-1,bestScore=-1,bestReduction=-1;
   for(let i=0;i<remaining.length;i++){
    const option=remaining[i],currentSet=currentDomains.get(option.personId)||new Set(),candidateSet=candidateSets.get(option);
    let nextCount=0;
    if(candidateSet)for(const index of candidateSet)if(currentSet.has(index))nextCount++;
    const reduction=currentSet.size-nextCount,ratio=currentSet.size?reduction/currentSet.size:0;
-   if(reduction>bestReduction||(reduction===bestReduction&&ratio>bestRatio)){
-    bestIndex=i;bestReduction=reduction;bestRatio=ratio;
+   const weight=clueWeights[option.type]??1;
+   const personCount=selectedByPerson.get(option.personId)||0;
+   const typeCount=selectedByType.get(option.type)||0;
+   // Reward meaningful elimination, landmark-based evidence and category variety.
+   // Reduce repeated clues about one character so the case develops broadly.
+   const score=(reduction*weight)+(ratio*18)-(personCount*5)-(typeCount*0.35);
+   if(reduction>0&&score>bestScore){
+    bestIndex=i;bestScore=score;bestReduction=reduction;
    }
   }
   if(bestIndex<0||bestReduction<=0)break;
@@ -172,6 +189,8 @@ async function generateInvestigation(){
   const currentSet=currentDomains.get(chosen.personId)||new Set();
   currentDomains.set(chosen.personId,new Set([...currentSet].filter(index=>candidateSet?.has(index))));
   selectedClues.push(chosen);
+  selectedByPerson.set(chosen.personId,(selectedByPerson.get(chosen.personId)||0)+1);
+  selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
   // Check uniqueness in batches. The solver runs in a Web Worker; less frequent
   // checks reduce message/solver overhead while preserving the final full test.
   if(selectedClues.length%8===0){
@@ -199,10 +218,11 @@ async function generateInvestigation(){
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
  const unresolved=ambiguityReport.differingCharacters;
 
+ const clueSelectionSummary={selected:selectedClues.length,byType:Object.fromEntries(selectedByType),objectAndRoomClues:selectedClues.filter(c=>c.type!=='character-relative').length,characterRelativeClues:selectedClues.filter(c=>c.type==='character-relative').length,selectionCap:maxClues};
  const evidence=allObjects.map(o=>({objectId:o.id,libraryId:o.sourceId,label:o.label,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
  const story='A serious incident has occurred in the '+culpritFact.roomName+'. The victim and culprit were both present in this room. Investigators need you to determine everyone’s location using the object and directional clues, together with the one-character-per-row-and-column rule. The final clue will identify the victim.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport}};
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport,clueSelectionSummary}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const list=$('case-clues');list.replaceChildren();clueFacts.forEach((clue,index)=>{const li=document.createElement('li');const check=document.createElement('input');check.type='checkbox';check.className='clue-complete';check.setAttribute('aria-label','Mark clue '+(index+1)+' as completed');const text=document.createElement('span');text.textContent=clue.text;check.addEventListener('change',()=>{li.classList.toggle('clue-done',check.checked)});li.append(check,text);list.append(li)});
  $('case-result').textContent=solutionCount===1
