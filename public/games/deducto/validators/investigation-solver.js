@@ -55,7 +55,16 @@ function solve(o){
    // Binary arc consistency: every candidate must have support in the other
    // character's current domain for each directional clue.
    for(const q of relative){const a=d.get(q.personId),b=d.get(q.otherPersonId);if(!a||!b)return null;
-    const na=a.filter(x=>b.some(y=>relation(q,x,y))),nb=b.filter(y=>a.some(x=>relation(q,x,y)));
+    // Directional support can be tested with domain bounds rather than
+    // comparing every candidate in A with every candidate in B.
+    const axis=q.relation==='north'||q.relation==='south'?'row':'column';
+    const minA=Math.min(...a.map(x=>x[axis])),maxA=Math.max(...a.map(x=>x[axis]));
+    const minB=Math.min(...b.map(x=>x[axis])),maxB=Math.max(...b.map(x=>x[axis]));
+    let na,nb;
+    if(q.relation==='north'){na=a.filter(x=>x.row<maxB);nb=b.filter(y=>y.row>minA);}
+    else if(q.relation==='south'){na=a.filter(x=>x.row>minB);nb=b.filter(y=>y.row<maxA);}
+    else if(q.relation==='east'){na=a.filter(x=>x.column>minB);nb=b.filter(y=>y.column<maxA);}
+    else {na=a.filter(x=>x.column<maxB);nb=b.filter(y=>y.column>minA);}
     if(!na.length||!nb.length)return null;
     if(na.length!==a.length){d.set(q.personId,na);changed=true;}
     if(nb.length!==b.length){d.set(q.otherPersonId,nb);changed=true;}
@@ -106,5 +115,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.2'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.3'});
 })(typeof self!=='undefined'?self:window);
