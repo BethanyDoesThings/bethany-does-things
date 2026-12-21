@@ -180,92 +180,86 @@ async function generateInvestigation(){
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
  let searchResult={status:'UNASSESSED',solutions:[],nodes:0};
- const clueWeights={
-  'character-object':5,
-  'object-adjacency':4.5,
-  'object-direction':3.5,
-  'character-not-object':2.4,
-  'character-relative':0.7
- };
- // Maintain cumulative candidate domains as each clue is selected.
- // Object clues intersect a character's domain; relative clues use arc
- // consistency so both characters retain only positions with supporting
- // positions for the stated directional relationship.
+ const clueWeights={'character-object':5,'object-adjacency':4.5,'object-direction':3.5,'character-not-object':2.4,'character-relative':0.7};
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
   relation==='south'?a.row>b.row:relation==='east'?a.column>b.column:
   relation==='west'?a.column<b.column:false;
- const applyCumulativeClue=clue=>{
-  if(clue.type==='character-relative'){
-   const left=workingDomains.get(clue.personId),right=workingDomains.get(clue.otherPersonId);
-   if(!left||!right)return 0;
-   const before=left.length+right.length;
-   let changed=true,passes=0;
-   while(changed&&passes++<8){
-    changed=false;
-    const nextLeft=left.filter(a=>right.some(b=>relativeHolds(a,b,clue.relation)));
-    const nextRight=right.filter(b=>nextLeft.some(a=>relativeHolds(a,b,clue.relation)));
-    if(nextLeft.length!==left.length){left.splice(0,left.length,...nextLeft);changed=true;}
-    if(nextRight.length!==right.length){right.splice(0,right.length,...nextRight);changed=true;}
-   }
-   return before-left.length-right.length;
-  }
-  const current=workingDomains.get(clue.personId),allowed=candidateSets.get(clue);
-  if(!current||!allowed)return 0;
-  const before=current.length;
-  const next=current.filter(cell=>allowed.has(cellKey(cell)));
-  current.splice(0,current.length,...next);
-  return before-current.length;
- };
- const informationGain=clue=>{
-  const base=(workingDomains.get(clue.personId)||[]).length;
-  if(!base)return 0;
-  if(clue.type==='character-relative'){
-   const other=(workingDomains.get(clue.otherPersonId)||[]).length;
-   return other?Math.log2(Math.max(1,base*other)/Math.max(1,base*other)):0;
-  }
-  const allowed=candidateSets.get(clue);
-  if(!allowed)return 0;
-  const remainingCount=(workingDomains.get(clue.personId)||[]).filter(cell=>allowed.has(cellKey(cell))).length;
-  return Math.max(0,Math.log2(base/Math.max(1,remainingCount)));
- };
- const objectUseCount=new Map();
- const selectedByPerson=new Map(),selectedByType=new Map();
- const maxClues=Math.min(people.length*3,remaining.length);
- const batchSize=4;
- let clueSelectionRounds=0;
  const cellKey=cell=>cell?cell.row*floorColumns+cell.column:-1;
  const solutionPosition=(assignment,id)=>assignment.find(entry=>entry.personId===id)?.cell;
  const clueMatchesSolution=(clue,assignment)=>{
-  const target=solutionPosition(assignment,clue.personId);
-  if(!target)return false;
-  if(clue.type==='character-relative'){
-   const other=solutionPosition(assignment,clue.otherPersonId);
-   if(!other)return false;
-   return clue.relation==='north'?target.row<other.row:
-    clue.relation==='south'?target.row>other.row:
-    clue.relation==='east'?target.column>other.column:
-    clue.relation==='west'?target.column<other.column:false;
-  }
+  const target=solutionPosition(assignment,clue.personId);if(!target)return false;
+  if(clue.type==='character-relative'){const other=solutionPosition(assignment,clue.otherPersonId);return !!other&&relativeHolds(target,other,clue.relation);}
   return candidateSets.get(clue)?.has(cellKey(target))||false;
  };
+ const applyCumulativeClue=clue=>{
+  if(clue.type==='character-relative'){
+   const left=workingDomains.get(clue.personId),right=workingDomains.get(clue.otherPersonId);if(!left||!right)return 0;
+   const before=left.length+right.length;let changed=true,passes=0;
+   while(changed&&passes++<floorRows*2){
+    changed=false;const nextLeft=left.filter(a=>right.some(b=>relativeHolds(a,b,clue.relation)));
+    const nextRight=right.filter(b=>nextLeft.some(a=>relativeHolds(a,b,clue.relation)));
+    if(nextLeft.length!==left.length){left.splice(0,left.length,...nextLeft);changed=true;}
+    if(nextRight.length!==right.length){right.splice(0,right.length,...nextRight);changed=true;}
+   }return before-left.length-right.length;
+  }
+  const current=workingDomains.get(clue.personId),allowed=candidateSets.get(clue);if(!current||!allowed)return 0;
+  const before=current.length,next=current.filter(cell=>allowed.has(cellKey(cell)));current.splice(0,current.length,...next);return before-current.length;
+ };
+ const informationGain=clue=>{
+  const base=(workingDomains.get(clue.personId)||[]).length;if(!base)return 0;
+  if(clue.type==='character-relative'){
+   const left=workingDomains.get(clue.personId)||[],right=workingDomains.get(clue.otherPersonId)||[];
+   const supported=left.filter(a=>right.some(b=>relativeHolds(a,b,clue.relation))).length;
+   return Math.max(0,Math.log2(base/Math.max(1,supported)));
+  }
+  const allowed=candidateSets.get(clue);if(!allowed)return 0;
+  const remainingCount=(workingDomains.get(clue.personId)||[]).filter(cell=>allowed.has(cellKey(cell))).length;
+  return Math.max(0,Math.log2(base/Math.max(1,remainingCount)));
+ };
+ const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map();
+ const maxClues=Math.min(people.length*3,remaining.length);
+ const batchSize=4;let clueSelectionRounds=0;
+ // Mandatory coverage pass: choose one true, informative object-anchored clue
+ // for every character before attempting to solve the whole investigation.
+ // This prevents a low clue count from leaving a character with no evidence.
+ const coverageClues=[];
+ for(const fact of characterFacts){
+  const candidates=remaining.filter(clue=>clue.personId===fact.personId);
+  if(!candidates.length)throw Error('Character coverage failed: no valid object-anchored clue could be generated for '+fact.name+'.');
+  let best=null,bestScore=-Infinity;
+  for(const clue of candidates){
+   const before=(workingDomains.get(clue.personId)||[]).length;
+   const allowed=candidateSets.get(clue);
+   const after=(workingDomains.get(clue.personId)||[]).filter(cell=>allowed?.has(cellKey(cell))).length;
+   const score=(clueWeights[clue.type]??1)*2+Math.log2(before/Math.max(1,after));
+   if(after>0&&score>bestScore){best=clue;bestScore=score;}
+  }
+  if(!best)throw Error('Character coverage failed: no clue preserves the generated location for '+fact.name+'.');
+  remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);applyCumulativeClue(best);
+ }
+ if(coverageClues.length>maxClues)throw Error('Character coverage requires '+coverageClues.length+' clues, but the candidate pool cannot support that minimum.');
+ selectedClues.push(...coverageClues);
+ for(const chosen of coverageClues){
+  selectedByPerson.set(chosen.personId,1);selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
+  if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
+ }
+ clueSelectionRounds++;
+ $('case-result').textContent='Character coverage: '+coverageClues.length+'/'+people.length+' characters have a starting clue. Checking the first clue set…';
+ searchResult=await countSolutions([...clueFacts,...selectedClues],2);
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
-  const batch=[];
-  const domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
+  const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
-  // Select several clues against the latest known ambiguity sample. The
-  // independent solver is deliberately not called until the batch is ready.
   while(batch.length<batchLimit&&remaining.length){
    let bestIndex=-1,bestScore=-Infinity;
    if(searchResult.status==='MULTIPLE'&&searchResult.solutions.length>=2){
     const [solutionA,solutionB]=searchResult.solutions;
     for(let i=0;i<remaining.length;i++){
-     const clue=remaining[i],matchesA=clueMatchesSolution(clue,solutionA),matchesB=clueMatchesSolution(clue,solutionB);
-     if(matchesA===matchesB)continue;
-     const personCount=(selectedByPerson.get(clue.personId)||0)+(batch.filter(item=>item.personId===clue.personId).length);
-     const typeCount=(selectedByType.get(clue.type)||0)+(batch.filter(item=>item.type===clue.type).length);
-     const objectRepeat=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(item=>item.objectLabel===clue.objectLabel).length:0;
-     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.2-(personCount*.45)-(typeCount*.12)-(objectRepeat*.35);
+     const clue=remaining[i];if(clueMatchesSolution(clue,solutionA)===clueMatchesSolution(clue,solutionB))continue;
+     const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
+     const typeCount=(selectedByType.get(clue.type)||0)+batch.filter(x=>x.type===clue.type).length;
+     const repeated=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(x=>x.objectLabel===clue.objectLabel).length:0;
+     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25;
      if(score>bestScore){bestIndex=i;bestScore=score;}
     }
    }
@@ -276,16 +270,15 @@ async function generateInvestigation(){
      let reduction=0;
      if(clue.type==='character-relative'){
       const other=workingDomains.get(clue.otherPersonId)||[];
-      reduction=base.filter(a=>!other.some(b=>relativeHolds(a,b,clue.relation))).length;
+      reduction=base.length+other.length-base.filter(a=>other.some(b=>relativeHolds(a,b,clue.relation))).length-other.filter(b=>base.some(a=>relativeHolds(a,b,clue.relation))).length;
      }else reduction=base.length-base.filter(cell=>allowed?.has(cellKey(cell))).length;
-     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.2-((selectedByPerson.get(clue.personId)||0)+batch.filter(item=>item.personId===clue.personId).length)*3;
+     const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
+     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*2;
      if(reduction>0&&score>bestScore){bestIndex=i;bestScore=score;bestReduction=reduction;}
     }
     if(bestIndex<0||bestReduction<=0)break;
    }
-   const chosen=remaining.splice(bestIndex,1)[0];
-   batch.push(chosen);
-   applyCumulativeClue(chosen);
+   const chosen=remaining.splice(bestIndex,1)[0];batch.push(chosen);applyCumulativeClue(chosen);
   }
   if(!batch.length)break;
   selectedClues.push(...batch);
@@ -295,27 +288,21 @@ async function generateInvestigation(){
    if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
   }
   clueSelectionRounds++;
-  $('case-result').textContent='Selecting clues '+selectedClues.length+' of up to '+maxClues+' · checking batch '+clueSelectionRounds+' ('+batch.length+' clues)…';
+  $('case-result').textContent='All characters covered · selecting additional clues '+selectedClues.length+' of up to '+maxClues+' · checking batch '+clueSelectionRounds+'…';
   searchResult=await countSolutions([...clueFacts,...selectedClues],2);
   if(searchResult.status==='MULTIPLE'||searchResult.status==='UNIQUE'){
    batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
-   $('case-result').textContent='Released '+selectedClues.length+' approved clues · batch '+clueSelectionRounds+' checked ('+batch.length+' clues). '+(searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':'Searching for the next batch…');
+   $('case-result').textContent=searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':'Released '+selectedClues.length+' clues; checking the next batch…';
   }
   if(searchResult.status==='NONE'){
-   // A batch must never exclude the known generated arrangement. Roll back
-   // both the selected clues and their cumulative domain reductions.
    for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,list);
    selectedClues.splice(selectedClues.length-batch.length,batch.length);
    for(const chosen of batch){
     selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
     selectedByType.set(chosen.type,Math.max(0,(selectedByType.get(chosen.type)||1)-1));
     if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,Math.max(0,(objectUseCount.get(chosen.objectLabel)||1)-1));
-   }
-   break;
+   }break;
   }
-  // INCONCLUSIVE is not approval: retain the truthful batch internally and
-  // add more evidence before retrying the independent solver. Nothing from
-  // this batch is shown until a later check returns MULTIPLE or UNIQUE.
   await new Promise(resolve=>setTimeout(resolve,0));
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
