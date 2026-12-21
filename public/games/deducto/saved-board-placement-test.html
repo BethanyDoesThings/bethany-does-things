@@ -367,7 +367,9 @@ function placeObjects(){
  });
  // Scale optional landmark density with the number of eligible squares.
  // Large boards should receive a substantial spread of clue landmarks, not a fixed handful.
- // Keep optional landmark placement bounded: candidatesFor() evaluates room/item footprints,\n // so an aggressive target multiplies expensive full-board scans on 40x40 floors.\n const extraTarget=Math.min(12,Math.max(5,Math.floor(sceneryTargets.size/20)));
+ // Keep optional landmark placement bounded: candidatesFor() evaluates room/item footprints,
+ // so an aggressive target multiplies expensive full-board scans on 40x40 floors.
+ const extraTarget=Math.min(12,Math.max(5,Math.floor(sceneryTargets.size/20)));
  for(let n=0;n<extraTarget;n++){
   const options=candidatesFor(sceneryTargets).filter(option=>option.indices.every(index=>!engine.objectCells.has(index)&&!engine.overlayCells.has(index)&&!characterIndices.has(index)));
   if(!options.length)break;
