@@ -45,6 +45,30 @@ function solve(o){
    for(const [id,list] of d){if(list.length===1)continue;const next=list.filter(c=>![...usedRows].some(([r,owner])=>owner!==id&&r===String(c.row))&&![...usedCols].some(([col,owner])=>owner!==id&&col===String(c.column)));
     if(!next.length)return null;if(next.length!==list.length){d.set(id,next);changed=true;}
    }
+   // Hall-set propagation for the all-different row and column constraints.
+   // If k characters collectively have exactly k available row/column values,
+   // those values are reserved for that group and removed from all other domains.
+   function enforceSmallHallSets(axis){
+    const entries=[...d].map(([id,list])=>({id,values:new Set(list.map(c=>String(c[axis])))})).filter(x=>x.values.size>0);
+    let pruned=false;
+    const apply=(group)=>{
+     const union=new Set();group.forEach(entry=>entry.values.forEach(value=>union.add(value)));
+     if(union.size<group.length)return false;
+     if(union.size!==group.length)return true;
+     const members=new Set(group.map(entry=>entry.id));
+     for(const [id,list] of d){if(members.has(id))continue;const next=list.filter(cell=>!union.has(String(cell[axis])));if(!next.length)return false;if(next.length!==list.length){d.set(id,next);pruned=true;}}
+     return true;
+    };
+    for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
+     if(!apply([entries[i],entries[j]]))return false;
+    }
+    for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++)for(let k=j+1;k<entries.length;k++){
+     if(!apply([entries[i],entries[j],entries[k]]))return false;
+    }
+    if(pruned)changed=true;
+    return true;
+   }
+   if(!enforceSmallHallSets('row')||!enforceSmallHallSets('column'))return null;
    // Hidden singles: if a row or column can be occupied by only one
    // remaining character, restrict that character to the relevant cells.
    for(const axis of ['row','column']){
@@ -115,5 +139,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.3.3'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.4.0'});
 })(typeof self!=='undefined'?self:window);
