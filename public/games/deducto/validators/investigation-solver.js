@@ -24,7 +24,6 @@ function solve(o){
   }domains.set(p.id,d);
  }
  const assigned=new Map(),rows=new Set(),cols=new Set(),roomCounts=new Map(),solutions=[];let nodes=0,exhausted=false;
- const personById=new Map(people.map(p=>[p.id,p]));
  const relativeClues=clues.filter(q=>q.type==='character-relative');
  function relationMatches(q,subject,other){
   return q.relation==='north'?subject.row<other.row:q.relation==='south'?subject.row>other.row:q.relation==='east'?subject.column>other.column:q.relation==='west'?subject.column<other.column:false;
@@ -44,12 +43,6 @@ function solve(o){
     else if(q.otherPersonId===person.id){const subject=assigned.get(q.personId);if(subject&&!relationMatches(q,subject,cell)){valid=false;break;}}
    }
    if(!valid)continue;
-   // The culprit/victim are the only pair allowed to share a room as exactly two.
-   const roomKey=f+'|'+cell.roomId,count=roomCounts.get(roomKey)||0;
-   if(count===1){
-    const existing=[...assigned].find(([,placed])=>(placed.floor??'')===f&&placed.roomId===cell.roomId);
-    if(existing&&!(new Set([person.id,existing[0]]).has(culpritId)&&new Set([person.id,existing[0]]).has(victimId)))continue;
-   }
    out.push(cell);
   }
   return out;
