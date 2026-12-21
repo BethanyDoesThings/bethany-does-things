@@ -23,29 +23,65 @@ function solve(o){
    else if(q.type==='object-adjacency'||q.type==='object-direction'){const obj=objects.get(q.objectId);d=obj?d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];}
   }domains.set(p.id,d);
  }
- const order=[...people].sort((a,b)=>domains.get(a.id).length-domains.get(b.id).length),assigned=new Map(),rows=new Set(),cols=new Set(),solutions=[];let nodes=0,exhausted=false;
- function visit(depth){
-  if(solutions.length>=max)return;if(nodes>=limit){exhausted=true;return;}nodes++;
-  if(depth===order.length){const c=assigned.get(culpritId),v=assigned.get(victimId),counts=new Map();for(const x of assigned.values()){const k=(x.floor??'')+'|'+x.roomId;counts.set(k,(counts.get(k)||0)+1);}const pairs=[...counts].filter(([,n])=>n===2);
-   if(c&&v&&c.roomId===v.roomId&&(c.floor??'')===(v.floor??'')&&pairs.length===1&&pairs[0][0]===(c.floor??'')+'|'+c.roomId)solutions.push([...assigned].map(([personId,cell])=>({personId,cell})));return;
-  }
-  const p=order[depth];for(const cell of domains.get(p.id)){
-   let comparativeValid=true;
-   for(const q of clues){
-    if(q.type!=='character-relative')continue;
-    const subjectId=q.personId,otherId=q.otherPersonId;
-    if(subjectId!==p.id&&otherId!==p.id)continue;
-    const subject=subjectId===p.id?cell:assigned.get(subjectId),other=otherId===p.id?cell:assigned.get(otherId);
-    if(!subject||!other)continue;
-    const relation=q.relation;
-    const matches=relation==='north'?subject.row<other.row:relation==='south'?subject.row>other.row:relation==='east'?subject.column>other.column:relation==='west'?subject.column<other.column:false;
-    if(!matches){comparativeValid=false;break;}
+ const assigned=new Map(),rows=new Set(),cols=new Set(),roomCounts=new Map(),solutions=[];let nodes=0,exhausted=false;
+ const personById=new Map(people.map(p=>[p.id,p]));
+ const relativeClues=clues.filter(q=>q.type==='character-relative');
+ function relationMatches(q,subject,other){
+  return q.relation==='north'?subject.row<other.row:q.relation==='south'?subject.row>other.row:q.relation==='east'?subject.column>other.column:q.relation==='west'?subject.column<other.column:false;
+ }
+ function availableDomain(person){
+  const domain=domains.get(person.id)||[],out=[];
+  for(const cell of domain){
+   const f=cell.floor??'',rk=f+'|'+cell.row,ck=f+'|'+cell.column;
+   if(rows.has(rk)||cols.has(ck))continue;
+   if(person.id===culpritId||person.id===victimId){
+    const other=assigned.get(person.id===culpritId?victimId:culpritId);
+    if(other&&(other.roomId!==cell.roomId||(other.floor??'')!==f))continue;
    }
-   if(!comparativeValid)continue;
-   const f=cell.floor??'',rk=f+'|'+cell.row,ck=f+'|'+cell.column;if(rows.has(rk)||cols.has(ck))continue;
-   if(p.id===culpritId||p.id===victimId){const other=assigned.get(p.id===culpritId?victimId:culpritId);if(other&&(other.roomId!==cell.roomId||(other.floor??'')!==f))continue;}
-   assigned.set(p.id,cell);rows.add(rk);cols.add(ck);visit(depth+1);assigned.delete(p.id);rows.delete(rk);cols.delete(ck);if(solutions.length>=max||exhausted)return;
+   let valid=true;
+   for(const q of relativeClues){
+    if(q.personId===person.id){const other=assigned.get(q.otherPersonId);if(other&&!relationMatches(q,cell,other)){valid=false;break;}}
+    else if(q.otherPersonId===person.id){const subject=assigned.get(q.personId);if(subject&&!relationMatches(q,subject,cell)){valid=false;break;}}
+   }
+   if(!valid)continue;
+   // The culprit/victim are the only pair allowed to share a room as exactly two.
+   const roomKey=f+'|'+cell.roomId,count=roomCounts.get(roomKey)||0;
+   if(count===1){
+    const existing=[...assigned].find(([,placed])=>(placed.floor??'')===f&&placed.roomId===cell.roomId);
+    if(existing&&!(new Set([person.id,existing[0]]).has(culpritId)&&new Set([person.id,existing[0]]).has(victimId)))continue;
+   }
+   out.push(cell);
   }
+  return out;
+ }
+ function visit(){
+  if(solutions.length>=max)return;
+  if(nodes>=limit){exhausted=true;return;}
+  nodes++;
+  if(assigned.size===people.length){
+   const c=assigned.get(culpritId),v=assigned.get(victimId),pairs=[...roomCounts].filter(([,n])=>n===2);
+   if(c&&v&&c.roomId===v.roomId&&(c.floor??'')===(v.floor??'')&&pairs.length===1&&pairs[0][0]===(c.floor??'')+'|'+c.roomId)
+    solutions.push([...assigned].map(([personId,cell])=>({personId,cell})));
+   return;
+  }
+  // Dynamic MRV: recalculate every remaining character's legal domain after
+  // each assignment, then branch on the character with the fewest choices.
+  let nextPerson=null,nextDomain=null;
+  for(const person of people){
+   if(assigned.has(person.id))continue;
+   const candidateDomain=availableDomain(person);
+   if(candidateDomain.length===0)return;
+   if(nextDomain===null||candidateDomain.length<nextDomain.length){nextPerson=person;nextDomain=candidateDomain;if(candidateDomain.length===1)break;}
+  }
+  for(const cell of nextDomain){
+   const f=cell.floor??'',rk=f+'|'+cell.row,ck=f+'|'+cell.column,roomKey=f+'|'+cell.roomId;
+   assigned.set(nextPerson.id,cell);rows.add(rk);cols.add(ck);roomCounts.set(roomKey,(roomCounts.get(roomKey)||0)+1);
+   visit();
+   assigned.delete(nextPerson.id);rows.delete(rk);cols.delete(ck);
+   const count=roomCounts.get(roomKey)-1;if(count)roomCounts.set(roomKey,count);else roomCounts.delete(roomKey);
+   if(solutions.length>=max||exhausted)return;
+  }
+ }
  }
  visit(0);return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid};
 }
