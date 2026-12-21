@@ -77,5 +77,5 @@ function solve(o){
  }
  visit();return {status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.1.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'1.2.0'});
 })(typeof self!=='undefined'?self:window);
