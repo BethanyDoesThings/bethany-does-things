@@ -246,82 +246,47 @@ function footprint(item){const [w,h]=String(item.footprint||'1x1').split('x').ma
 function canFit(roomId,w,h){const rows=mapData.board.dimensions.rows,cols=mapData.board.dimensions.columns;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let ok=true;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const cell=cells[(r+y)*cols+c+x];if(!cell||c+x>=cols||r+y>=rows||cell.roomId!==roomId||cell.blocked||!cell.objectAllowed)ok=false}if(ok)return true}return false}
 function characterCellAvailable(i){const objectId=engine?.objectCells.get(i);if(!objectId)return true;const object=engine.objects.get(objectId);return !!object?.occupiable&&!Object.values(engine.state.confirmed).some(p=>p.objectId===objectId)}
 function chooseCharacterSolution(){
- // Constraint-guided bounded search. Select the most constrained remaining
- // row first, rather than assigning people in a fixed order.
- const rowCount=mapData.board.dimensions.rows,groups=new Map(),byRow=Array.from({length:rowCount},()=>[]);
- cells.forEach((cell,index)=>{
-  if(cell.characterAllowed&&characterCellAvailable(index)){
-   if(!groups.has(cell.roomId))groups.set(cell.roomId,[]);
-   groups.get(cell.roomId).push(index);byRow[cell.row].push(index);
-  }
- });
+ // Randomized bipartite matching: assign one eligible square per row and column,
+ // then validate the special room-occupancy rule. This avoids deep exponential DFS.
+ const rowCount=mapData.board.dimensions.rows,colCount=mapData.board.dimensions.columns,groups=new Map(),byRow=Array.from({length:rowCount},()=>[]);
+ cells.forEach((cell,index)=>{if(cell.characterAllowed&&characterCellAvailable(index)){if(!groups.has(cell.roomId))groups.set(cell.roomId,[]);groups.get(cell.roomId).push(index);byRow[cell.row].push(index)}});
  const roomIds=[...groups.keys()],associates=people.filter(p=>p.id!=='security'&&p.id!=='chef');
- if(roomIds.length<2||associates.length!==people.length-2)return null;
- const shuffle=values=>values.map(value=>({value,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.value);
+ if(rowCount!==people.length||colCount!==rowCount||roomIds.length<2||associates.length!==people.length-2)return null;
+ const shuffle=values=>{const out=values.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
  const pairs=[];
- for(const roomId of roomIds){
-  const available=groups.get(roomId);
-  for(let a=0;a<available.length;a++)for(let b=a+1;b<available.length;b++){
-   const first=cells[available[a]],second=cells[available[b]];
-   if(first.row!==second.row&&first.column!==second.column)pairs.push({roomId,first:available[a],second:available[b]});
-  }
- }
- const orderedPairs=shuffle(pairs).slice(0,Math.min(160,pairs.length));
- let nodes=0,pairsTested=0;const NODE_LIMIT=250000;
+ for(const roomId of roomIds){const available=groups.get(roomId);for(let a=0;a<available.length;a++)for(let b=a+1;b<available.length;b++){const first=cells[available[a]],second=cells[available[b]];if(first.row!==second.row&&first.column!==second.column)pairs.push({roomId,first:available[a],second:available[b],roomSize:available.length})}}
+ // Try pairs from rooms with enough flexibility first; shuffle ties to vary solutions.
+ const orderedPairs=shuffle(pairs).sort((a,b)=>b.roomSize-a.roomSize).slice(0,48);
+ let attempts=0,matchingNodes=0;const ATTEMPT_LIMIT=384;
  for(const pair of orderedPairs){
-  if(nodes>=NODE_LIMIT)break;pairsTested++;
-  const first=cells[pair.first],second=cells[pair.second];
-  const chosen=[{roomId:pair.roomId,index:pair.first,personId:'security'},{roomId:pair.roomId,index:pair.second,personId:'chef'}];
-  const rowsUsed=new Set([first.row,second.row]),colsUsed=new Set([first.column,second.column]),roomCounts=new Map([[pair.roomId,2]]);
-  function search(){
-   if(++nodes>NODE_LIMIT)return null;
-   if(chosen.length===people.length){
-    for(const [roomId,count] of roomCounts)if(roomId!==pair.roomId&&count===2)return null;
-    let associateIndex=0;
-    chosen.forEach(entry=>{if(entry.personId==='')entry.personId=associates[associateIndex++].id});
-    return chosen.slice();
+  const first=cells[pair.first],second=cells[pair.second],usedRows=new Set([first.row,second.row]),usedCols=new Set([first.column,second.column]);
+  const remainingRows=Array.from({length:rowCount},(_,i)=>i).filter(row=>!usedRows.has(row));
+  const baseEdges=new Map();
+  for(const row of remainingRows){const edges=byRow[row].filter(index=>cells[index].roomId!==pair.roomId&&!usedCols.has(cells[index].column));if(!edges.length){baseEdges.set(row,[]);continue}baseEdges.set(row,edges)}
+  if(remainingRows.some(row=>!baseEdges.get(row).length))continue;
+  for(let attempt=0;attempt<8&&attempts<ATTEMPT_LIMIT;attempt++){
+   attempts++;const edges=new Map();for(const row of remainingRows)edges.set(row,shuffle(baseEdges.get(row)));
+   const rowOrder=shuffle(remainingRows).sort((a,b)=>edges.get(a).length-edges.get(b).length);
+   const columnMatch=new Map(),rowCell=new Map();let failed=false;
+   function augment(row,seen){
+    for(const index of edges.get(row)){matchingNodes++;const col=cells[index].column;if(seen.has(col))continue;seen.add(col);
+     const previous=columnMatch.get(col);if(previous===undefined||augment(previous.row,seen)){columnMatch.set(col,{row,index});rowCell.set(row,index);return true}
+    }return false;
    }
-   let bestRow=-1,bestOptions=null;
-   for(let row=0;row<rowCount;row++){
-    if(rowsUsed.has(row))continue;
-    const options=byRow[row].filter(index=>cells[index].roomId!==pair.roomId&&!colsUsed.has(cells[index].column));
-    if(!options.length)return null;
-    if(bestOptions===null||options.length<bestOptions.length){bestRow=row;bestOptions=options;if(options.length===1)break;}
-   }
-   if(!bestOptions)return null;
-   const ranked=shuffle(bestOptions).sort((a,b)=>{
-    const score=count=>count===1?5:count===0?1:count===2?0:-1;
-    return score(roomCounts.get(cells[a].roomId)||0)-score(roomCounts.get(cells[b].roomId)||0);
-   });
-   for(const index of ranked){
-    const cell=cells[index],roomId=cell.roomId,nextCount=(roomCounts.get(roomId)||0)+1;
-    rowsUsed.add(bestRow);colsUsed.add(cell.column);roomCounts.set(roomId,nextCount);chosen.push({roomId,index,personId:''});
-    let viable=true;
-    for(const [candidateRoom,count] of roomCounts){
-     if(candidateRoom===pair.roomId||count!==2)continue;
-     let canReachThree=false;
-     for(let row=0;row<rowCount&&!canReachThree;row++){
-      if(rowsUsed.has(row))continue;
-      canReachThree=byRow[row].some(candidate=>cells[candidate].roomId===candidateRoom&&!colsUsed.has(cells[candidate].column));
-     }
-     if(!canReachThree){viable=false;break;}
-    }
-    if(viable){const found=search();if(found)return found;}
-    chosen.pop();rowsUsed.delete(bestRow);colsUsed.delete(cell.column);
-    if(nextCount===1)roomCounts.delete(roomId);else roomCounts.set(roomId,nextCount-1);
-    if(nodes>NODE_LIMIT)return null;
-   }
-   return null;
+   for(const row of rowOrder){if(!augment(row,new Set())){failed=true;break}}
+   if(failed)continue;
+   const chosen=[{roomId:pair.roomId,index:pair.first,personId:'security'},{roomId:pair.roomId,index:pair.second,personId:'chef'}];
+   for(const row of remainingRows){const index=rowCell.get(row);if(index===undefined){failed=true;break}chosen.push({roomId:cells[index].roomId,index,personId:''})}
+   if(failed)continue;
+   const roomCounts=new Map();chosen.forEach(entry=>roomCounts.set(entry.roomId,(roomCounts.get(entry.roomId)||0)+1));
+   if([...roomCounts].some(([roomId,count])=>roomId!==pair.roomId&&count===2))continue;
+   let associateIndex=0;chosen.forEach(entry=>{if(!entry.personId)entry.personId=associates[associateIndex++].id});
+   const signature=chosen.map(p=>p.personId+':'+p.index).sort().join('|');recentSolutionSignatures.unshift(signature);recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
+   window.DeductoPlacementSearchDiagnostics={status:'FOUND',nodes:matchingNodes,pairsTested:attempts,pairCandidates:pairs.length,algorithm:'randomized-bipartite-matching'};return chosen;
   }
-  const result=search();
-  if(result){
-   const signature=result.map(p=>p.personId+':'+p.index).sort().join('|');
-   recentSolutionSignatures.unshift(signature);recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
-   window.DeductoPlacementSearchDiagnostics={status:'FOUND',nodes,pairsTested,pairCandidates:pairs.length};return result;
-  }
+  if(attempts>=ATTEMPT_LIMIT)break;
  }
- window.DeductoPlacementSearchDiagnostics={status:nodes>=NODE_LIMIT?'SEARCH_LIMIT_REACHED':'NO_SOLUTION_FOUND_WITHIN_SAMPLED_PAIRS',nodes,pairsTested,pairCandidates:pairs.length};
- return null;
+ window.DeductoPlacementSearchDiagnostics={status:'SEARCH_LIMIT_REACHED',nodes:matchingNodes,pairsTested:attempts,pairCandidates:pairs.length,algorithm:'randomized-bipartite-matching'};return null;
 }
 function placeObjects(){
  const lib=window.DeductoInvestigationObjects?.items||[];
