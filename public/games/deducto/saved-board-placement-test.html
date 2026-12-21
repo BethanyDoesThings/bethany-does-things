@@ -147,6 +147,17 @@ async function generateInvestigation(){
  stageTimes.candidateGeneration=performance.now()-candidateGenerationStarted;
  const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
+ const list=$('case-clues');
+ list.replaceChildren();
+ const appendVisibleClue=(clue,index)=>{
+  const li=document.createElement('li');
+  const check=document.createElement('input');
+  check.type='checkbox';check.className='clue-complete';
+  check.setAttribute('aria-label','Mark clue '+(index+1)+' as completed');
+  const text=document.createElement('span');text.textContent=clue.text;
+  check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
+  li.append(check,text);list.append(li);
+ };
  const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=2.0.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
@@ -226,9 +237,13 @@ async function generateInvestigation(){
   clueSelectionRounds++;
   $('case-result').textContent='Selecting clues '+selectedClues.length+' of up to '+maxClues+' · checking batch '+clueSelectionRounds+' ('+batch.length+' clues)…';
   searchResult=await countSolutions([...clueFacts,...selectedClues],2);
-  if(searchResult.status==='NONE'){
-   // A batch must never exclude the known generated arrangement. If a
-   // conflict appears, discard the newest batch and stop rather than approve it.
+  if(searchResult.status==='MULTIPLE'||searchResult.status==='UNIQUE'){
+   batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
+   $('case-result').textContent='Released '+selectedClues.length+' approved clues · batch '+clueSelectionRounds+' checked ('+batch.length+' clues). '+(searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':'Searching for the next batch…');
+  }
+  if(searchResult.status==='NONE'||searchResult.status==='INCONCLUSIVE'){
+   // A batch must never exclude the known generated arrangement. An
+   // inconclusive solver result is also not approved for release.
    selectedClues.splice(selectedClues.length-batch.length,batch.length);
    for(const chosen of batch){
     selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
@@ -253,7 +268,7 @@ async function generateInvestigation(){
  const story='A serious incident has occurred in the '+culpritFact.roomName+'. The victim and culprit were both present in this room. Investigators need you to determine everyone’s location using the object and directional clues, together with the one-character-per-row-and-column rule. The final clue will identify the victim.';
  currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:searchResult.status==='UNIQUE',solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport,clueSelectionSummary}};
  $('case-title').textContent=title;$('case-story').textContent=story;
- const list=$('case-clues');list.replaceChildren();clueFacts.forEach((clue,index)=>{const li=document.createElement('li');const check=document.createElement('input');check.type='checkbox';check.className='clue-complete';check.setAttribute('aria-label','Mark clue '+(index+1)+' as completed');const text=document.createElement('span');text.textContent=clue.text;check.addEventListener('change',()=>{li.classList.toggle('clue-done',check.checked)});li.append(check,text);list.append(li)});
+ appendVisibleClue(clueFacts[clueFacts.length-1],clueFacts.length-1);
  const profileText=' Profiling: '+allObjects.length+' objects, '+cluePool.length+' candidate clues, '+clueSelectionRounds+' batches of up to '+batchSize+' clues, '+solverCalls+' solver checks; candidate generation '+Math.round(stageTimes.candidateGeneration)+' ms, solver '+Math.round(stageTimes.solver)+' ms, total '+Math.round(performance.now()-profilingStarted)+' ms.';
  $('case-result').textContent=solutionCount===1
   ?'COMBINED-SOLUTION TEST PASSED: the complete clue set leaves exactly one valid ' + floorRows + '-character arrangement after applying room, object, direction, adjacency, shared-room and row/column rules. '+clueFacts.length+' clues generated.'+profileText
