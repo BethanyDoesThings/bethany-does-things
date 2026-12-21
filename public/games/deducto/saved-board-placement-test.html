@@ -141,77 +141,83 @@ async function generateInvestigation(){
  const clueFacts=[];
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[]).map(option=>({personId:f.personId,...option})));
  const countSolutions=(testClues,limit=2)=>new Promise((resolve,reject)=>{try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=1.0.3');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else pending.resolve(event.data.result)});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit:2500,maxSolutions:limit}})}catch(error){reject(error)}});
- // Select clues using incrementally maintained candidate domains.
- // Precompute each clue's candidate indices once. The previous implementation
- // repeatedly scanned every cell and then linearly searched every clue's
- // candidate array for every selection round. That work grew explosively on
- // 40x40 floors and could freeze the page before the worker was called.
+ // Adaptive clue selection: validate after each meaningful clue and use the
+ // two currently discovered valid arrangements to choose evidence that
+ // actually separates them. This avoids spending the clue budget on repeated
+ // clues that shrink one person's raw domain but do not resolve the puzzle.
  const selectedClues=[];
- const remaining=[...cluePool].sort((a,b)=>(a.candidates?.length||999)-(b.candidates?.length||999));
- const currentDomains=new Map([...domains].map(([personId,domain])=>[
-  personId,new Set(domain.map(cell=>cell.row*floorColumns+cell.column))
- ]));
+ const remaining=[...cluePool];
  const candidateSets=new Map(remaining.map(option=>[
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
  let searchResult=await countSolutions(clueFacts,2);
- // Prefer clues grounded in visible room/object landmarks. Character-relative
- // directions remain available as a fallback, but should not dominate the case.
  const clueWeights={
-  'character-object':3.2,
-  'object-adjacency':2.8,
-  'object-direction':2.2,
-  'character-not-object':1.7,
-  'character-relative':0.45
+  'character-object':5,
+  'object-adjacency':4.5,
+  'object-direction':3.5,
+  'character-not-object':2.4,
+  'character-relative':0.7
  };
- const selectedByPerson=new Map();
- const selectedByType=new Map();
- const maxClues=Math.min(people.length*2,remaining.length);
+ const selectedByPerson=new Map(),selectedByType=new Map();
+ const maxClues=Math.min(people.length*3,remaining.length);
+ const cellKey=cell=>cell?cell.row*floorColumns+cell.column:-1;
+ const solutionPosition=(assignment,id)=>assignment.find(entry=>entry.personId===id)?.cell;
+ const clueMatchesSolution=(clue,assignment)=>{
+  const target=solutionPosition(assignment,clue.personId);
+  if(!target)return false;
+  if(clue.type==='character-relative'){
+   const other=solutionPosition(assignment,clue.otherPersonId);
+   if(!other)return false;
+   return clue.relation==='north'?target.row<other.row:
+    clue.relation==='south'?target.row>other.row:
+    clue.relation==='east'?target.column>other.column:
+    clue.relation==='west'?target.column<other.column:false;
+  }
+  return candidateSets.get(clue)?.has(cellKey(target))||false;
+ };
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
-  let bestIndex=-1,bestScore=-1,bestReduction=-1;
-  for(let i=0;i<remaining.length;i++){
-   const option=remaining[i],currentSet=currentDomains.get(option.personId)||new Set(),candidateSet=candidateSets.get(option);
-   let nextCount=0;
-   if(candidateSet)for(const index of candidateSet)if(currentSet.has(index))nextCount++;
-   const reduction=currentSet.size-nextCount,ratio=currentSet.size?reduction/currentSet.size:0;
-   const weight=clueWeights[option.type]??1;
-   const personCount=selectedByPerson.get(option.personId)||0;
-   const typeCount=selectedByType.get(option.type)||0;
-   // Reward meaningful elimination, landmark-based evidence and category variety.
-   // Reduce repeated clues about one character so the case develops broadly.
-   const score=(reduction*weight)+(ratio*18)-(personCount*5)-(typeCount*0.35);
-   if(reduction>0&&score>bestScore){
-    bestIndex=i;bestScore=score;bestReduction=reduction;
+  let bestIndex=-1,bestScore=-Infinity;
+  // First choice: a clue that is true in one sampled solution and false in
+  // the other. Prefer object/room evidence over character-to-character clues.
+  if(searchResult.status==='MULTIPLE'&&searchResult.solutions.length>=2){
+   const [solutionA,solutionB]=searchResult.solutions;
+   for(let i=0;i<remaining.length;i++){
+    const clue=remaining[i],matchesA=clueMatchesSolution(clue,solutionA),matchesB=clueMatchesSolution(clue,solutionB);
+    if(matchesA===matchesB)continue;
+    const personCount=selectedByPerson.get(clue.personId)||0;
+    const typeCount=selectedByType.get(clue.type)||0;
+    const score=(clueWeights[clue.type]??1)-(personCount*.45)-(typeCount*.12);
+    if(score>bestScore){bestIndex=i;bestScore=score;}
    }
   }
-  if(bestIndex<0||bestReduction<=0)break;
-  const chosen=remaining.splice(bestIndex,1)[0],candidateSet=candidateSets.get(chosen);
-  const currentSet=currentDomains.get(chosen.personId)||new Set();
-  currentDomains.set(chosen.personId,new Set([...currentSet].filter(index=>candidateSet?.has(index))));
+  // If the sampled pair cannot be separated by a remaining clue, choose the
+  // strongest truthful domain reduction and let the independent solver
+  // propagate its consequences before selecting again.
+  if(bestIndex<0){
+   let bestReduction=0;
+   for(let i=0;i<remaining.length;i++){
+    const clue=remaining[i],base=domains.get(clue.personId)||[],allowed=candidateSets.get(clue);
+    const reduction=base.length-(clue.type==='character-relative'?0:base.filter(cell=>allowed?.has(cellKey(cell))).length);
+    const score=reduction*(clueWeights[clue.type]??1)-(selectedByPerson.get(clue.personId)||0)*3;
+    if(reduction>0&&score>bestScore){bestIndex=i;bestScore=score;bestReduction=reduction;}
+   }
+   if(bestIndex<0||bestReduction<=0)break;
+  }
+  const chosen=remaining.splice(bestIndex,1)[0];
   selectedClues.push(chosen);
   selectedByPerson.set(chosen.personId,(selectedByPerson.get(chosen.personId)||0)+1);
   selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
-  // Check uniqueness in batches. The solver runs in a Web Worker; less frequent
-  // checks reduce message/solver overhead while preserving the final full test.
-  if(selectedClues.length%8===0){
-   searchResult=await countSolutions([...clueFacts,...selectedClues],2);
-   if(searchResult.status==='NONE'){
-    selectedClues.pop();
-    const restored=domains.get(chosen.personId)||[];
-    currentDomains.set(chosen.personId,new Set(restored.map(cell=>cell.row*floorColumns+cell.column)));
-    for(const prior of selectedClues.filter(clue=>clue.personId===chosen.personId)){
-     const allowed=new Set((prior.candidates||[]).map(cell=>cell.row*floorColumns+cell.column));
-     currentDomains.set(chosen.personId,new Set([...currentDomains.get(chosen.personId)].filter(index=>allowed.has(index))));
-    }
-    searchResult=await countSolutions([...clueFacts,...selectedClues],2);
-    // Reject this clue, but keep building the investigation with the remaining
-    // candidates. Stopping here left large-board cases with only the first
-    // seven accepted clues plus the final victim clue.
-    continue;
-   }
-   // Give the browser a chance to paint and process input between batches.
-   await new Promise(resolve=>setTimeout(resolve,0));
+  searchResult=await countSolutions([...clueFacts,...selectedClues],2);
+  if(searchResult.status==='NONE'){
+   // A clue must never make the known generated arrangement unsatisfiable.
+   selectedClues.pop();
+   selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
+   selectedByType.set(chosen.type,Math.max(0,(selectedByType.get(chosen.type)||1)-1));
+   continue;
   }
+  // Yield after each independent validation so the large-board UI remains
+  // responsive and the solver can report progress between search batches.
+  await new Promise(resolve=>setTimeout(resolve,0));
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  // The victim is deliberately identified only in the final player-facing clue.
