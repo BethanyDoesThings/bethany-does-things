@@ -164,7 +164,8 @@ async function generateInvestigation(){
  // statements can be logically redundant and are hard to act on before either
  // character has an independently established candidate location.
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[])
-  .filter(option=>option.type!=='character-relative')
+  // Keep character-relative clues in the pool: they are valid positive whereabouts
+  // evidence when no suitable object is close enough to anchor a clue.
   .map(option=>({personId:f.personId,...option})));
  const list=$('case-clues');
  list.replaceChildren();
