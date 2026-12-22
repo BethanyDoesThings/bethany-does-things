@@ -136,36 +136,16 @@ async function generateInvestigation(){
    const phrase=relation==='next-to'?'next to '+o.label.toLowerCase():relation.replace('-',' ')+' of '+o.label.toLowerCase();
    add({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:o.label,relation,text:fact.name+' was '+phrase+'.'},c=>objectRelation(c,o)===relation);
   });
-  // Keep the full menu: a second clue may be needed after other characters
-  // have been narrowed and row/column elimination has been applied.
-  // Comparative clues describe relative positions without revealing room membership.
-  // Do not compare the culprit directly with the victim.
-  characterFacts.forEach(other=>{
-   if(other.personId===fact.personId)return;
-   // Culprit/victim comparisons are valid evidence and may resolve the final ambiguity.
-   const comparisons=[
-    {relation:'north',phrase:'north of',test:(a,b)=>a.row<b.row},
-    {relation:'south',phrase:'south of',test:(a,b)=>a.row>b.row},
-    {relation:'east',phrase:'east of',test:(a,b)=>a.column>b.column},
-    {relation:'west',phrase:'west of',test:(a,b)=>a.column<b.column}
-   ];
-   comparisons.forEach(rule=>{
-    if(!rule.test(fact.cell,other.cell))return;
-    add({type:'character-relative',personId:fact.personId,otherPersonId:other.personId,relation:rule.relation,text:fact.name+' was '+rule.phrase+' '+other.name+'.'},candidate=>rule.test(candidate,other.cell));
-   });
-  });
+  // Character-to-character comparisons are deliberately disabled in this
+  // baseline. Every generated clue must be anchored to a placed object.
   optionsByPerson.set(fact.personId,options);
  });
  // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
  stageTimes.candidateGeneration=performance.now()-candidateGenerationStarted;
  const clueFacts=[];
- // Current baseline difficulty uses object-anchored clues only. Character-to-character
- // comparisons are reserved for a later advanced difficulty profile: reciprocal
- // statements can be logically redundant and are hard to act on before either
- // character has an independently established candidate location.
+ // Baseline investigations use object-anchored clues exclusively.
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[])
-  // Keep character-relative clues in the pool: they are valid positive whereabouts
-  // evidence when no suitable object is close enough to anchor a clue.
+  .filter(option=>option.type!=='character-relative')
   .map(option=>({personId:f.personId,...option})));
  const list=$('case-clues');
  list.replaceChildren();
@@ -228,13 +208,13 @@ async function generateInvestigation(){
  const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map();
  const maxClues=Math.min(people.length*3,remaining.length);
  const batchSize=4;let clueSelectionRounds=0;
- // Mandatory coverage pass: establish at least one board-anchored starting
- // clue, then let relative clues extend that known location to other characters.
- // This avoids requiring an object to be immediately adjacent/aligned with every
- // character while preventing unsupported person-to-person clue chains.
+ // Seed the investigation with the strongest available object-based clue
+ // for each character that has one. Characters without a direct object clue
+ // remain eligible to be deduced through row/column constraints and the other
+ // object-based clues; they do not trigger a generation failure.
  const coverageClues=[];
  const coveredPeople=new Set();
- const directCoverageTypes=new Set(['object-adjacency','object-direction','character-object']);
+ const directCoverageTypes=new Set(['object-adjacency','object-direction','character-object','character-not-object']);
  const chooseCoverageClue=(candidates)=>{
   let best=null,bestScore=-Infinity;
   for(const clue of candidates){
@@ -246,31 +226,11 @@ async function generateInvestigation(){
   }
   return best;
  };
- // First select one direct object/room anchor for as many characters as possible.
  for(const fact of characterFacts){
   const candidates=remaining.filter(clue=>clue.personId===fact.personId&&directCoverageTypes.has(clue.type));
   const best=chooseCoverageClue(candidates);
   if(!best)continue;
   remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);coveredPeople.add(fact.personId);applyCumulativeClue(best);
- }
- // Every remaining character must be connected to an already anchored character.
- // Relative clues are therefore useful only when their reference character has
- // an established starting clue; no blind, circular comparisons are selected.
- let coverageProgress=true;
- while(coveredPeople.size<people.length&&coverageProgress){
-  coverageProgress=false;
-  for(const fact of characterFacts){
-   if(coveredPeople.has(fact.personId))continue;
-   const candidates=remaining.filter(clue=>clue.personId===fact.personId&&clue.type==='character-relative'&&coveredPeople.has(clue.otherPersonId));
-   const best=chooseCoverageClue(candidates);
-   if(!best)continue;
-   remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);coveredPeople.add(fact.personId);applyCumulativeClue(best);coverageProgress=true;
-  }
- }
- if(!coverageClues.length)throw Error('Character coverage failed: no object-anchored starting clue could be generated. Add or reposition objects near character-eligible squares before generating this investigation.');
- if(coveredPeople.size<people.length){
-  const missing=characterFacts.filter(f=>!coveredPeople.has(f.personId)).map(f=>f.name);
-  throw Error('Character coverage failed: these characters have neither a nearby object clue nor a directional clue linked to an anchored character: '+missing.join(', ')+'. Reposition nearby objects or regenerate placements.');
  }
  if(coverageClues.length>maxClues)throw Error('Character coverage requires '+coverageClues.length+' clues, but the candidate pool cannot support that minimum.');
  selectedClues.push(...coverageClues);
@@ -279,7 +239,7 @@ async function generateInvestigation(){
   if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
  }
  clueSelectionRounds++;
- $('case-result').textContent='Character coverage: '+coverageClues.length+'/'+people.length+' characters have a starting clue. Checking the first clue set…';
+ $('case-result').textContent='Object-based starting clues: '+coverageClues.length+'/'+people.length+' characters directly referenced. Checking the first clue set…';
  searchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],2);
  coverageClues.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(index+1)},index));
  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
