@@ -206,7 +206,7 @@ async function generateInvestigation(){
   return Math.max(0,Math.log2(base/Math.max(1,remainingCount)));
  };
  const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map();
- const maxClues=Math.min(people.length*3,remaining.length);
+ const maxClues=Math.min(200,remaining.length);
  const batchSize=4;let clueSelectionRounds=0;
  // Seed the investigation with the strongest available object-based clue
  // for each character that has one. Characters without a direct object clue
