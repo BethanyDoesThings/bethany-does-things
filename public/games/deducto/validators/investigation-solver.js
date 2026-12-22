@@ -92,15 +92,11 @@ function solve(o){
     if(!common.size)return null;
     if(!prune(o.culpritId,a.filter(c=>common.has(roomKey(c))))||!prune(o.victimId,b.filter(c=>common.has(roomKey(c)))))return null;
     if(common.size===1){const room=common.values().next().value;for(const id of ids){if(id===o.culpritId||id===o.victimId)continue;if(!prune(id,d.get(id).filter(c=>roomKey(c)!==room)))return null;}}
-    // A room with exactly two possible occupants is guaranteed to contain
-    // exactly two characters. It can only be the culprit/victim room.
-    const roomPeople=new Map();for(const [id,list] of d){const rooms=new Set(list.map(roomKey));for(const room of rooms){if(!roomPeople.has(room))roomPeople.set(room,new Set());roomPeople.get(room).add(id);}}
-    for(const [room,possibleIds] of roomPeople){
-     if(possibleIds.size!==2)continue;
-     const pair=[...possibleIds];const valid=pair.includes(o.culpritId)&&pair.includes(o.victimId)&&common.has(room);
-     if(!valid)return null;
-     for(const id of pair){const list=d.get(id);if(!prune(id,list.filter(c=>roomKey(c)===room)))return null;}
-    }
+    // Do not infer actual room occupancy from possible-domain membership.
+    // A room with two characters who could enter it may ultimately contain
+    // only one of them. Only the culprit/victim shared-room constraint above
+    // is safe to propagate here; exact room counts are checked on complete
+    // assignments in the final validation below.
    }
    propagations++;
   }
@@ -123,5 +119,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.2.1'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.2.2'});
 })(typeof self!=='undefined'?self:window);
