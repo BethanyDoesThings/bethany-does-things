@@ -228,21 +228,14 @@ async function generateInvestigation(){
  const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map();
  const maxClues=Math.min(people.length*3,remaining.length);
  const batchSize=4;let clueSelectionRounds=0;
- // Mandatory coverage pass: choose one true, informative object-anchored clue
- // for every character before attempting to solve the whole investigation.
- // This prevents a low clue count from leaving a character with no evidence.
+ // Mandatory coverage pass: establish at least one board-anchored starting
+ // clue, then let relative clues extend that known location to other characters.
+ // This avoids requiring an object to be immediately adjacent/aligned with every
+ // character while preventing unsupported person-to-person clue chains.
  const coverageClues=[];
- for(const fact of characterFacts){
-  // Each character must receive a positive whereabouts clue: an object
-  // adjacency/direction clue, or a constrained small-room object association.
-  // Negative room exclusions do not satisfy coverage because they do not tell
-  // the player where to begin looking for that character.
-  // Every character's opening whereabouts clue must be anchored to the board,
-  // not to another character whose location the player may not yet know.
-  // Relative clues remain available later, after object clues establish anchors.
-  const coverageTypes=new Set(['object-adjacency','object-direction','character-object']);
-  const candidates=remaining.filter(clue=>clue.personId===fact.personId&&coverageTypes.has(clue.type));
-  if(!candidates.length)throw Error('Character coverage failed: no positive object or character-relative whereabouts clue could be generated for '+fact.name+'. Add or reposition a suitable nearby object before generating this investigation.');
+ const coveredPeople=new Set();
+ const directCoverageTypes=new Set(['object-adjacency','object-direction','character-object']);
+ const chooseCoverageClue=(candidates)=>{
   let best=null,bestScore=-Infinity;
   for(const clue of candidates){
    const before=(workingDomains.get(clue.personId)||[]).length;
@@ -251,8 +244,33 @@ async function generateInvestigation(){
    const score=(clueWeights[clue.type]??1)*2+Math.log2(before/Math.max(1,after));
    if(after>0&&score>bestScore){best=clue;bestScore=score;}
   }
-  if(!best)throw Error('Character coverage failed: no clue preserves the generated location for '+fact.name+'.');
-  remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);applyCumulativeClue(best);
+  return best;
+ };
+ // First select one direct object/room anchor for as many characters as possible.
+ for(const fact of characterFacts){
+  const candidates=remaining.filter(clue=>clue.personId===fact.personId&&directCoverageTypes.has(clue.type));
+  const best=chooseCoverageClue(candidates);
+  if(!best)continue;
+  remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);coveredPeople.add(fact.personId);applyCumulativeClue(best);
+ }
+ // Every remaining character must be connected to an already anchored character.
+ // Relative clues are therefore useful only when their reference character has
+ // an established starting clue; no blind, circular comparisons are selected.
+ let coverageProgress=true;
+ while(coveredPeople.size<people.length&&coverageProgress){
+  coverageProgress=false;
+  for(const fact of characterFacts){
+   if(coveredPeople.has(fact.personId))continue;
+   const candidates=remaining.filter(clue=>clue.personId===fact.personId&&clue.type==='character-relative'&&coveredPeople.has(clue.otherPersonId));
+   const best=chooseCoverageClue(candidates);
+   if(!best)continue;
+   remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);coveredPeople.add(fact.personId);applyCumulativeClue(best);coverageProgress=true;
+  }
+ }
+ if(!coverageClues.length)throw Error('Character coverage failed: no object-anchored starting clue could be generated. Add or reposition objects near character-eligible squares before generating this investigation.');
+ if(coveredPeople.size<people.length){
+  const missing=characterFacts.filter(f=>!coveredPeople.has(f.personId)).map(f=>f.name);
+  throw Error('Character coverage failed: these characters have neither a nearby object clue nor a directional clue linked to an anchored character: '+missing.join(', ')+'. Reposition nearby objects or regenerate placements.');
  }
  if(coverageClues.length>maxClues)throw Error('Character coverage requires '+coverageClues.length+' clues, but the candidate pool cannot support that minimum.');
  selectedClues.push(...coverageClues);
