@@ -113,21 +113,10 @@ async function generateInvestigation(){
   const roomObjects=objectsByRoom.get(fact.roomId)||[];
   const roomObjectLabels=[...new Set(roomObjects.map(o=>o.label).filter(Boolean))];
   const roomPlayableCount=floorCells.filter(c=>c.roomId===fact.roomId).length;
-  // Broad room-association clues are reserved for genuinely constrained rooms.
-  // On large rooms, object-specific adjacency/direction clues give players a
-  // usable set of squares instead of merely identifying a large room.
-  const allowRoomAssociation=roomPlayableCount<=8&&roomObjects.length>=2;
-  // Exclusion clues remain available because they can eliminate entire rooms
-  // without claiming that a character is near a particular object.
-  allObjectLabels.forEach(label=>{
-   const rooms=roomsByLabel.get(label)||new Set();
-   if(rooms.has(fact.roomId))return;
-   add({type:'character-not-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was not in a room containing '+label.toLowerCase()+'.'},c=>!rooms.has(c.roomId));
-  });
-  if(allowRoomAssociation)roomObjectLabels.forEach(label=>{
-   const rooms=roomsByLabel.get(label)||new Set();
-   add({type:'character-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
-  });
+  // Use positive spatial clues anchored to visible objects only. Exclusion
+  // clues and broad room associations are omitted because they do not give
+  // players a useful starting area around a particular object. Characters
+  // without a suitable nearby object can still be deduced by row/column rules.
   allObjects.forEach(o=>{
    const relation=objectRelation(fact.cell,o);
    if(['not-related','outside-room'].includes(relation))return;
@@ -145,7 +134,7 @@ async function generateInvestigation(){
  const clueFacts=[];
  // Baseline investigations use object-anchored clues exclusively.
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[])
-  .filter(option=>option.type!=='character-relative')
+  .filter(option=>option.type==='object-adjacency'||option.type==='object-direction')
   .map(option=>({personId:f.personId,...option})));
  const list=$('case-clues');
  list.replaceChildren();
@@ -159,7 +148,7 @@ async function generateInvestigation(){
   li.append(check,text);list.append(li);
  };
  const countSolutions=(testClues,limit=2,nodeLimit=2500)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=2.7.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allObjects.map(o=>({...o,objectId:o.id})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit}})}catch(error){reject(error)}});
- const countSolutionsAdaptive=async(testClues,limit=2,budgets=[2500,10000])=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget);if(result.status!=='INCONCLUSIVE')return result;}return result;};
+ const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000])=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget);if(result.status!=='INCONCLUSIVE')return result;}return result;};
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
  const selectedClues=[];
@@ -168,7 +157,7 @@ async function generateInvestigation(){
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
  let searchResult={status:'UNASSESSED',solutions:[],nodes:0};
- const clueWeights={'character-object':5,'object-adjacency':4.5,'object-direction':3.5,'character-not-object':2.4,'character-relative':0.7};
+ const clueWeights={'object-adjacency':5,'object-direction':4.5};
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
   relation==='south'?a.row>b.row:relation==='east'?a.column>b.column:
@@ -207,42 +196,12 @@ async function generateInvestigation(){
  };
  const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map();
  const maxClues=Math.min(200,remaining.length);
- const batchSize=4;let clueSelectionRounds=0;
- // Seed the investigation with the strongest available object-based clue
- // for each character that has one. Characters without a direct object clue
- // remain eligible to be deduced through row/column constraints and the other
- // object-based clues; they do not trigger a generation failure.
- const coverageClues=[];
- const coveredPeople=new Set();
- const directCoverageTypes=new Set(['object-adjacency','object-direction','character-object','character-not-object']);
- const chooseCoverageClue=(candidates)=>{
-  let best=null,bestScore=-Infinity;
-  for(const clue of candidates){
-   const before=(workingDomains.get(clue.personId)||[]).length;
-   const allowed=candidateSets.get(clue);
-   const after=(workingDomains.get(clue.personId)||[]).filter(cell=>allowed?.has(cellKey(cell))).length;
-   const score=(clueWeights[clue.type]??1)*2+Math.log2(before/Math.max(1,after));
-   if(after>0&&score>bestScore){best=clue;bestScore=score;}
-  }
-  return best;
- };
- for(const fact of characterFacts){
-  const candidates=remaining.filter(clue=>clue.personId===fact.personId&&directCoverageTypes.has(clue.type));
-  const best=chooseCoverageClue(candidates);
-  if(!best)continue;
-  remaining.splice(remaining.indexOf(best),1);coverageClues.push(best);coveredPeople.add(fact.personId);applyCumulativeClue(best);
- }
- if(coverageClues.length>maxClues)throw Error('Character coverage requires '+coverageClues.length+' clues, but the candidate pool cannot support that minimum.');
- selectedClues.push(...coverageClues);
- for(const chosen of coverageClues){
-  selectedByPerson.set(chosen.personId,1);selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
-  if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
- }
- clueSelectionRounds++;
- $('case-result').textContent='Object-based starting clues: '+coverageClues.length+'/'+people.length+' characters directly referenced. Checking the first clue set…';
- searchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],2);
- coverageClues.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(index+1)},index));
- while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
+ const batchSize=8;let clueSelectionRounds=0;
+ // Do not force one clue per character. Select the most informative positive
+ // object-relative clues across the board; row/column propagation can deduce
+ // other characters without a clue naming each one.
+ $('case-result').textContent='Selecting positive object-relative starting clues…';
+  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
   const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
   while(batch.length<batchLimit&&remaining.length){
@@ -301,9 +260,9 @@ async function generateInvestigation(){
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  // The victim is deliberately identified only in the final player-facing clue.
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'victim-identification',personId:victim.id,text:'The victim was '+victim.name+'.'});
- searchResult=await countSolutionsAdaptive(clueFacts,2,[2500,10000,30000,100000]);
+ searchResult=await countSolutionsAdaptive(clueFacts,2,[10000,30000,100000,250000]);
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const coverageComplete=characterFacts.every(f=>selectedClues.some(clue=>clue.personId===f.personId&&['object-adjacency','object-direction','character-object','character-relative'].includes(clue.type)));
+ const coverageComplete=selectedClues.length>0&&selectedClues.every(clue=>clue.type==='object-adjacency'||clue.type==='object-direction');
  const generatedTruthMatches=searchResult.status==='UNIQUE'&&characterFacts.every(f=>searchResult.solutions[0]?.some(entry=>entry.personId===f.personId&&entry.cell.row===f.cell.row&&entry.cell.column===f.cell.column&&entry.cell.roomId===f.cell.roomId&&(entry.cell.floor??'')===(f.cell.floor??'')));
  const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches&&searchResult.finalVictimClueValid===true;
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
