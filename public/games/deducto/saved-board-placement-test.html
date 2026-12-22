@@ -236,9 +236,9 @@ async function generateInvestigation(){
   // adjacency/direction clue, or a constrained small-room object association.
   // Negative room exclusions do not satisfy coverage because they do not tell
   // the player where to begin looking for that character.
-  const coverageTypes=new Set(['object-adjacency','object-direction','character-object']);
+  const coverageTypes=new Set(['object-adjacency','object-direction','character-object','character-relative']);
   const candidates=remaining.filter(clue=>clue.personId===fact.personId&&coverageTypes.has(clue.type));
-  if(!candidates.length)throw Error('Character coverage failed: no positive whereabouts clue could be generated for '+fact.name+'. Add or reposition a suitable nearby object before generating this investigation.');
+  if(!candidates.length)throw Error('Character coverage failed: no positive object or character-relative whereabouts clue could be generated for '+fact.name+'. Add or reposition a suitable nearby object before generating this investigation.');
   let best=null,bestScore=-Infinity;
   for(const clue of candidates){
    const before=(workingDomains.get(clue.personId)||[]).length;
@@ -321,7 +321,7 @@ async function generateInvestigation(){
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'victim-identification',personId:victim.id,text:'The victim was '+victim.name+'.'});
  searchResult=await countSolutionsAdaptive(clueFacts,2,[2500,10000,30000,100000]);
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const coverageComplete=characterFacts.every(f=>selectedClues.some(clue=>clue.personId===f.personId&&['object-adjacency','object-direction','character-object'].includes(clue.type)));
+ const coverageComplete=characterFacts.every(f=>selectedClues.some(clue=>clue.personId===f.personId&&['object-adjacency','object-direction','character-object','character-relative'].includes(clue.type)));
  const generatedTruthMatches=searchResult.status==='UNIQUE'&&characterFacts.every(f=>searchResult.solutions[0]?.some(entry=>entry.personId===f.personId&&entry.cell.row===f.cell.row&&entry.cell.column===f.cell.column&&entry.cell.roomId===f.cell.roomId&&(entry.cell.floor??'')===(f.cell.floor??'')));
  const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches&&searchResult.finalVictimClueValid===true;
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
