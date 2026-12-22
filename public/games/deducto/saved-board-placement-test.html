@@ -110,15 +110,21 @@ async function generateInvestigation(){
     options.push({...clue,candidates:matches});
   };
   // Direct room-name clues are intentionally excluded; room discovery must be indirect.
-  const roomObjectLabels=[...new Set((objectsByRoom.get(fact.roomId)||[]).map(o=>o.label).filter(Boolean))];
-  // Positive room association: the character was in a room containing this object type.
-  // Exclusion room association: rule out rooms containing an object type absent from the true room.
+  const roomObjects=objectsByRoom.get(fact.roomId)||[];
+  const roomObjectLabels=[...new Set(roomObjects.map(o=>o.label).filter(Boolean))];
+  const roomPlayableCount=floorCells.filter(c=>c.roomId===fact.roomId).length;
+  // Broad room-association clues are reserved for genuinely constrained rooms.
+  // On large rooms, object-specific adjacency/direction clues give players a
+  // usable set of squares instead of merely identifying a large room.
+  const allowRoomAssociation=roomPlayableCount<=8&&roomObjects.length>=2;
+  // Exclusion clues remain available because they can eliminate entire rooms
+  // without claiming that a character is near a particular object.
   allObjectLabels.forEach(label=>{
    const rooms=roomsByLabel.get(label)||new Set();
    if(rooms.has(fact.roomId))return;
    add({type:'character-not-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was not in a room containing '+label.toLowerCase()+'.'},c=>!rooms.has(c.roomId));
   });
-  roomObjectLabels.forEach(label=>{
+  if(allowRoomAssociation)roomObjectLabels.forEach(label=>{
    const rooms=roomsByLabel.get(label)||new Set();
    add({type:'character-object',personId:fact.personId,objectLabel:label,roomIds:[...rooms],text:fact.name+' was in a room containing '+label.toLowerCase()+'.'},c=>rooms.has(c.roomId));
   });
