@@ -237,7 +237,10 @@ async function generateInvestigation(){
   // adjacency/direction clue, or a constrained small-room object association.
   // Negative room exclusions do not satisfy coverage because they do not tell
   // the player where to begin looking for that character.
-  const coverageTypes=new Set(['object-adjacency','object-direction','character-object','character-relative']);
+  // Every character's opening whereabouts clue must be anchored to the board,
+  // not to another character whose location the player may not yet know.
+  // Relative clues remain available later, after object clues establish anchors.
+  const coverageTypes=new Set(['object-adjacency','object-direction','character-object']);
   const candidates=remaining.filter(clue=>clue.personId===fact.personId&&coverageTypes.has(clue.type));
   if(!candidates.length)throw Error('Character coverage failed: no positive object or character-relative whereabouts clue could be generated for '+fact.name+'. Add or reposition a suitable nearby object before generating this investigation.');
   let best=null,bestScore=-Infinity;
