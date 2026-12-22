@@ -28,6 +28,22 @@ function solve(o){
  }
  const relative=clues.filter(q=>q.type==='character-relative'&&byId.has(q.personId)&&byId.has(q.otherPersonId));
  const solutions=[];let nodes=0,exhausted=false,propagations=0,domainPrunes=0;
+ function hasAxisMatching(domains,axis,forcedId=null,forcedKey=null){
+  const entries=[...domains].filter(([id])=>id!==forcedId);
+  const match=new Map();
+  if(forcedId!==null)match.set(String(forcedKey),forcedId);
+  function assign(id,seen){
+   const keys=[...new Set(domains.get(id).map(cell=>String(cell[axis])))];
+   for(const key of keys){
+    if(seen.has(key))continue;seen.add(key);
+    const owner=match.get(key);
+    if(owner===undefined||owner!==forcedId&&assign(owner,seen)){match.set(key,id);return true;}
+   }
+   return false;
+  }
+  for(const [id] of entries)if(!assign(id,new Set()))return false;
+  return true;
+ }
  function propagate(input){
   const d=new Map([...input].map(([id,list])=>[id,list.slice()]));let changed=true,round=0;
   const prune=(id,next)=>{const old=d.get(id);if(!next.length)return false;if(next.length!==old.length){domainPrunes+=old.length-next.length;d.set(id,next);changed=true;}return true;};
@@ -68,6 +84,20 @@ function solve(o){
       if(pair.ids.includes(id)||list.length===1)continue;
       if(!prune(id,list.filter(c=>!pair.keys.has(c[axis]))))return null;
      }
+    }
+   }
+   // Generalized all-different propagation for rows and columns.
+   // A candidate coordinate is retained only if it can participate in a
+   // complete matching that assigns every character a distinct coordinate.
+   for(const axis of ['row','column']){
+    if(!hasAxisMatching(d,axis))return null;
+    for(const [id,list] of [...d]){
+     const keys=[...new Set(list.map(cell=>String(cell[axis])))];
+     if(keys.length<2)continue;
+     const supported=new Set();
+     for(const key of keys)if(hasAxisMatching(d,axis,id,key))supported.add(key);
+     if(!supported.size)return null;
+     if(supported.size!==keys.length&&!prune(id,list.filter(cell=>supported.has(String(cell[axis])))))return null;
     }
    }
    // Arc-consistency for directional character relationships. For strict
@@ -119,5 +149,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.2.2'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.3.0'});
 })(typeof self!=='undefined'?self:window);
