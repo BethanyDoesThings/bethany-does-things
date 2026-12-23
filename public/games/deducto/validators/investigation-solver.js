@@ -28,21 +28,30 @@ function solve(o){
  }
  const relative=clues.filter(q=>q.type==='character-relative'&&byId.has(q.personId)&&byId.has(q.otherPersonId));
  const solutions=[];let nodes=0,exhausted=false,propagations=0,domainPrunes=0;
- function hasAxisMatching(domains,axis,forcedId=null,forcedKey=null){
-  const entries=[...domains].filter(([id])=>id!==forcedId);
-  const match=new Map();
-  if(forcedId!==null)match.set(String(forcedKey),forcedId);
-  function assign(id,seen){
-   const keys=[...new Set(domains.get(id).map(cell=>String(cell[axis])))];
-   for(const key of keys){
-    if(seen.has(key))continue;seen.add(key);
-    const owner=match.get(key);
-    if(owner===undefined||owner!==forcedId&&assign(owner,seen)){match.set(key,id);return true;}
-   }
-   return false;
+ function filterAllDifferent(domains,axis){
+  const ids=[...domains.keys()],keys=[...new Set(ids.flatMap(id=>domains.get(id).map(cell=>String(cell[axis]))))];
+  const owner=new Map(),assigned=new Map(),adj=new Map(ids.map(id=>[id,[...new Set(domains.get(id).map(cell=>String(cell[axis])))] ]));
+  function augment(id,seen){
+   for(const key of adj.get(id)){
+    if(seen.has(key))continue;seen.add(key);const previous=owner.get(key);
+    if(previous===undefined||augment(previous,seen)){owner.set(key,id);assigned.set(id,key);return true;}
+   }return false;
   }
-  for(const [id] of entries)if(!assign(id,new Set()))return false;
-  return true;
+  for(const id of ids)if(!augment(id,new Set()))return null;
+  const count=ids.length+keys.length,indexOf=new Map(),rev=Array.from({length:count},()=>[]),graph=Array.from({length:count},()=>[]);
+  ids.forEach((id,i)=>indexOf.set('p:'+id,i));keys.forEach((key,i)=>indexOf.set('v:'+key,ids.length+i));
+  for(const id of ids){const p=indexOf.get('p:'+id);for(const key of adj.get(id)){const v=indexOf.get('v:'+key);if(assigned.get(id)===key){graph[v].push(p);rev[p].push(v);}else{graph[p].push(v);rev[v].push(p);}}}
+  const component=new Array(count).fill(-1),seen=new Array(count).fill(false),order=[];
+  function visit(v){seen[v]=true;for(const w of graph[v])if(!seen[w])visit(w);order.push(v);}
+  for(let v=0;v<count;v++)if(!seen[v])visit(v);
+  function mark(v,label){component[v]=label;for(const w of rev[v])if(component[w]===-1)mark(w,label);}
+  let label=0;for(let i=order.length-1;i>=0;i--){const v=order[i];if(component[v]===-1)mark(v,label++);}
+  const canReachFree=new Array(count).fill(false),queue=[];
+  keys.forEach(key=>{if(!owner.has(key)){const v=indexOf.get('v:'+key);canReachFree[v]=true;queue.push(v);}});
+  while(queue.length){const v=queue.shift();for(const prior of rev[v])if(!canReachFree[prior]){canReachFree[prior]=true;queue.push(prior);}}
+  const supported=new Map();
+  for(const id of ids){const p=indexOf.get('p:'+id),ok=new Set();for(const key of adj.get(id)){const v=indexOf.get('v:'+key);if(assigned.get(id)===key||component[p]===component[v]||canReachFree[v])ok.add(key);}if(!ok.size)return null;supported.set(id,ok);}
+  return supported;
  }
  function propagate(input){
   const d=new Map([...input].map(([id,list])=>[id,list.slice()]));let changed=true,round=0;
@@ -86,19 +95,11 @@ function solve(o){
      }
     }
    }
-   // Generalized all-different propagation for rows and columns.
-   // A candidate coordinate is retained only if it can participate in a
-   // complete matching that assigns every character a distinct coordinate.
+   // Generalized all-different filtering: one maximum matching and one
+   // alternating-graph analysis per axis, rather than a full matching per edge.
    for(const axis of ['row','column']){
-    if(!hasAxisMatching(d,axis))return null;
-    for(const [id,list] of [...d]){
-     const keys=[...new Set(list.map(cell=>String(cell[axis])))];
-     if(keys.length<2)continue;
-     const supported=new Set();
-     for(const key of keys)if(hasAxisMatching(d,axis,id,key))supported.add(key);
-     if(!supported.size)return null;
-     if(supported.size!==keys.length&&!prune(id,list.filter(cell=>supported.has(String(cell[axis])))))return null;
-    }
+    const supported=filterAllDifferent(d,axis);if(!supported)return null;
+    for(const [id,list] of [...d]){const allowed=supported.get(id);if(!prune(id,list.filter(cell=>allowed.has(String(cell[axis])))))return null;}
    }
    // Arc-consistency for directional character relationships. For strict
    // north/south/east/west, a candidate survives only if the other character
@@ -149,5 +150,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'2.3.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.0.0'});
 })(typeof self!=='undefined'?self:window);
