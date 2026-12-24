@@ -5,54 +5,152 @@
   "description": "Authoritative coordinate and placement-permission data for a Deducto board floor.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "board", "floors", "artworkAssociations"],
+  "required": [
+    "schemaVersion",
+    "board",
+    "floors",
+    "artworkAssociations"
+  ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "standard": { "const": "Deducto Playable Square Data Standard" },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "standard": {
+      "const": "Deducto Playable Square Data Standard"
+    },
     "board": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["boardId", "configurationId", "version", "status", "boardProfile", "dimensions", "coordinateSystem", "squareGeometry"],
+      "required": [
+        "boardId",
+        "configurationId",
+        "version",
+        "status",
+        "boardProfile",
+        "dimensions",
+        "coordinateSystem",
+        "squareGeometry"
+      ],
       "properties": {
-        "boardId": { "type": "string", "minLength": 1 },
-        "configurationId": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "minLength": 1 },
-        "status": { "enum": ["draft", "validated", "approved", "retired"] },
-        "boardProfile": { "enum": ["8x8", "12x12", "16x16", "20x20", "extra-hard"] },
+        "boardId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configurationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "validated",
+            "approved",
+            "retired"
+          ]
+        },
+        "boardProfile": {
+          "enum": [
+            "8x8",
+            "12x12",
+            "16x16",
+            "20x20",
+            "extra-hard"
+          ]
+        },
         "dimensions": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["columns", "rows", "totalSquares"],
+          "required": [
+            "columns",
+            "rows",
+            "totalSquares"
+          ],
           "properties": {
-            "columns": { "enum": [8, 12, 16, 20, 40] },
-            "rows": { "enum": [8, 12, 16, 20, 40] },
-            "totalSquares": { "type": "integer", "minimum": 64 }
+            "columns": {
+              "enum": [
+                8,
+                12,
+                16,
+                20,
+                40
+              ]
+            },
+            "rows": {
+              "enum": [
+                8,
+                12,
+                16,
+                20,
+                40
+              ]
+            },
+            "totalSquares": {
+              "type": "integer",
+              "minimum": 64
+            }
           }
         },
         "coordinateSystem": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["format", "origin", "columnDirection", "rowDirection", "rowIndexing"],
+          "required": [
+            "format",
+            "origin",
+            "columnDirection",
+            "rowDirection",
+            "rowIndexing"
+          ],
           "properties": {
-            "format": { "const": "excel-column-row" },
-            "origin": { "const": "top-left" },
-            "columnDirection": { "const": "left-to-right" },
-            "rowDirection": { "const": "top-to-bottom" },
-            "rowIndexing": { "const": "one-based" }
+            "format": {
+              "const": "excel-column-row"
+            },
+            "origin": {
+              "const": "top-left"
+            },
+            "columnDirection": {
+              "const": "left-to-right"
+            },
+            "rowDirection": {
+              "const": "top-to-bottom"
+            },
+            "rowIndexing": {
+              "const": "one-based"
+            }
           }
         },
         "squareGeometry": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["uniform", "width", "height", "unit"],
+          "required": [
+            "uniform",
+            "width",
+            "height",
+            "unit"
+          ],
           "properties": {
-            "uniform": { "const": true },
-            "width": { "type": "number", "exclusiveMinimum": 0 },
-            "height": { "type": "number", "exclusiveMinimum": 0 },
-            "unit": { "type": "string" }
+            "uniform": {
+              "const": true
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "type": "string"
+            }
           }
         },
-        "sourceNote": { "type": "string" }
+        "sourceNote": {
+          "type": "string"
+        }
       }
     },
     "floors": {
@@ -61,58 +159,172 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["floorId", "name", "spaces", "squares"],
+        "required": [
+          "floorId",
+          "name",
+          "spaces",
+          "squares"
+        ],
         "properties": {
-          "floorId": { "type": "string" },
-          "name": { "type": "string" },
+          "floorId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
           "spaces": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["id", "name", "type", "color"],
+              "required": [
+                "id",
+                "name",
+                "type",
+                "color"
+              ],
               "properties": {
-                "id": { "type": "string" },
-                "name": { "type": "string" },
-                "type": { "enum": ["room", "corridor"] },
-                "color": { "type": "string" }
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "room",
+                    "corridor",
+                    "exterior"
+                  ]
+                },
+                "color": {
+                  "type": "string"
+                }
               }
             }
           },
-          "squares": { "type": "array", "items": { "$ref": "#/$defs/square" } }
+          "squares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/square"
+            }
+          }
         }
       }
     },
-    "validation": { "type": "object" },
+    "validation": {
+      "type": "object"
+    },
     "artworkAssociations": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["artworkId", "fileName", "floorId", "boardId", "boardDimensions", "alignment", "authority"],
+        "required": [
+          "artworkId",
+          "fileName",
+          "floorId",
+          "boardId",
+          "boardDimensions",
+          "alignment",
+          "authority"
+        ],
         "properties": {
-          "artworkId": { "type": "string" },
-          "fileName": { "type": "string" },
-          "floorId": { "type": "string" },
-          "boardId": { "type": "string" },
+          "artworkId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "floorId": {
+            "type": "string"
+          },
+          "boardId": {
+            "type": "string"
+          },
           "boardDimensions": {
             "type": "object",
-            "required": ["columns", "rows"],
-            "properties": { "columns": { "type": "integer" }, "rows": { "type": "integer" } }
+            "required": [
+              "columns",
+              "rows"
+            ],
+            "properties": {
+              "columns": {
+                "type": "integer"
+              },
+              "rows": {
+                "type": "integer"
+              }
+            }
           },
           "alignment": {
             "type": "object",
-            "required": ["unit", "left", "top", "width", "height", "opacity", "fit"],
+            "required": [
+              "unit",
+              "left",
+              "top",
+              "width",
+              "height",
+              "opacity",
+              "fit"
+            ],
             "properties": {
-              "unit": { "const": "percent-of-board-stage" },
-              "left": { "type": "number" },
-              "top": { "type": "number" },
-              "width": { "type": "number", "exclusiveMinimum": 0 },
-              "height": { "type": "number", "exclusiveMinimum": 0 },
-              "opacity": { "type": "number", "minimum": 0, "maximum": 100 },
-              "fit": { "const": "stretch-to-calibration-frame" }
+              "unit": {
+                "const": "percent-of-board-stage"
+              },
+              "left": {
+                "type": "number"
+              },
+              "top": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "fit": {
+                "const": "stretch-to-calibration-frame"
+              }
             }
           },
-          "authority": { "const": "playable-square-data" }
+          "authority": {
+            "const": "playable-square-data"
+          }
+        }
+      }
+    },
+    "architecturalFeatures": {
+      "type": "object",
+      "description": "Separate AFMS registry of permanent architectural features; does not alter Playable Square Data.",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "standard",
+        "floors"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "standard": {
+          "const": "Deducto Architectural Feature Mapping Standard"
+        },
+        "floors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/architecturalFeature"
+            }
+          }
         }
       }
     }
@@ -121,46 +333,281 @@
     "square": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["squareId", "coordinate", "x", "y", "spaceId", "spaceType", "playable", "classification", "fixedFeature", "placementPermissions", "occupancy"],
+      "required": [
+        "squareId",
+        "coordinate",
+        "x",
+        "y",
+        "spaceId",
+        "spaceType",
+        "playable",
+        "classification",
+        "fixedFeature",
+        "placementPermissions",
+        "occupancy"
+      ],
       "properties": {
-        "squareId": { "type": "string" },
+        "squareId": {
+          "type": "string"
+        },
         "coordinate": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["column", "row"],
+          "required": [
+            "column",
+            "row"
+          ],
           "properties": {
-            "column": { "type": "string", "pattern": "^[A-Z]+$" },
-            "row": { "type": "integer", "minimum": 1 }
+            "column": {
+              "type": "string",
+              "pattern": "^[A-Z]+$"
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         },
-        "x": { "type": "integer", "minimum": 0 },
-        "y": { "type": "integer", "minimum": 0 },
-        "spaceId": { "type": ["string", "null"] },
-        "spaceType": { "enum": ["room", "corridor", "void"] },
-        "playable": { "type": "boolean" },
-        "classification": { "enum": ["open-floor", "walkable", "external-empty", "structural", "reserved"] },
-        "fixedFeature": { "type": ["string", "null"] },
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spaceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spaceType": {
+          "enum": [
+            "room",
+            "corridor",
+            "exterior",
+            "void"
+          ]
+        },
+        "playable": {
+          "type": "boolean"
+        },
+        "classification": {
+          "enum": [
+            "open-floor",
+            "walkable",
+            "external-empty",
+            "structural",
+            "reserved"
+          ]
+        },
+        "fixedFeature": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "placementPermissions": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["character", "occupyingObject", "blockingObject", "walkableObject", "wallMountedObject", "structuralObject"],
+          "required": [
+            "character",
+            "occupyingObject",
+            "blockingObject",
+            "walkableObject",
+            "wallMountedObject",
+            "structuralObject"
+          ],
           "properties": {
-            "character": { "type": "boolean" },
-            "occupyingObject": { "type": "boolean" },
-            "blockingObject": { "type": "boolean" },
-            "walkableObject": { "type": "boolean" },
-            "wallMountedObject": { "type": "boolean" },
-            "structuralObject": { "type": "boolean" }
+            "character": {
+              "type": "boolean"
+            },
+            "occupyingObject": {
+              "type": "boolean"
+            },
+            "blockingObject": {
+              "type": "boolean"
+            },
+            "walkableObject": {
+              "type": "boolean"
+            },
+            "wallMountedObject": {
+              "type": "boolean"
+            },
+            "structuralObject": {
+              "type": "boolean"
+            }
           }
         },
         "occupancy": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["status", "entityId"],
+          "required": [
+            "status",
+            "entityId"
+          ],
           "properties": {
-            "status": { "enum": ["empty", "occupied", "reserved"] },
-            "entityId": { "type": ["string", "null"] }
+            "status": {
+              "enum": [
+                "empty",
+                "occupied",
+                "reserved"
+              ]
+            },
+            "entityId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
+        }
+      }
+    },
+    "architecturalFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "name",
+        "footprint",
+        "areaAssociation",
+        "orientation",
+        "notes",
+        "mappingMethod",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "fireplace",
+            "staircase",
+            "entrance",
+            "exit",
+            "doorway",
+            "archway",
+            "column",
+            "garden",
+            "courtyard",
+            "fountain",
+            "landmark",
+            "other"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "footprint": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "squareId",
+              "coordinate",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "squareId": {
+                "type": "string"
+              },
+              "coordinate": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "column",
+                  "row"
+                ],
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "pattern": "^[A-Z]+$"
+                  },
+                  "row": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "areaAssociation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "spaceIds"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "room",
+                "corridor",
+                "exterior",
+                "mixed",
+                "unassigned",
+                "board-wide"
+              ]
+            },
+            "spaceIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "orientation": {
+          "enum": [
+            "unspecified",
+            "north",
+            "east",
+            "south",
+            "west",
+            "northeast",
+            "southeast",
+            "southwest",
+            "northwest"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "mappingMethod": {
+          "enum": [
+            "single-square",
+            "drag-rectangle",
+            "shift-click-multi"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     }
