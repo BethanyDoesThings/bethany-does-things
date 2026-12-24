@@ -24,7 +24,7 @@ let currentInvestigation=null,investigationWorker=null,investigationRequestId=0,
 function roomNameFor(cell){return cell.roomName||cell.roomId||'an unidentified room'}
 function objectRelation(characterCell,object){
  if(Array.isArray(object.footprint)&&object.footprint.length){
-  if(object.spaceIds?.length&&!object.spaceIds.includes(characterCell.roomId))return 'outside-room';
+  
   const cells=object.footprint,top=Math.min(...cells.map(p=>p.row)),left=Math.min(...cells.map(p=>p.column)),bottom=Math.max(...cells.map(p=>p.row)),right=Math.max(...cells.map(p=>p.column));
   const row=Number(characterCell.row),column=Number(characterCell.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom,north=row<top,south=row>bottom,west=column<left,east=column>right;
   if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
@@ -136,10 +136,10 @@ async function generateInvestigation(){
    const objectFloor=objectFloorById.get(o.id)??'';
    if(objectFloor!==(fact.cell.floor??''))return;
    const isFeature=o.sourceType==='architectural-feature';
-   if(isFeature&&o.spaceIds?.length&&!o.spaceIds.includes(fact.cell.roomId))return;
+   // Architectural features may sit in corridors, exterior zones or on room boundaries; spatial clues may cross those geographic labels.
    const label=String(o.label||o.name||'architectural feature');
    const phrase=relation==='next-to'?'next to '+label.toLowerCase():relation.replace('-',' ')+' of '+label.toLowerCase();
-   add({type:isFeature?(relation==='next-to'?'architectural-adjacency':'architectural-direction'):(relation==='next-to'?'object-adjacency':'object-direction'),personId:fact.personId,objectId:isFeature?undefined:o.id,featureId:isFeature?o.id:undefined,objectLabel:label,featureName:isFeature?label:undefined,relation,text:fact.name+' was '+phrase+'.'},c=>(!isFeature||!o.spaceIds?.length||o.spaceIds.includes(c.roomId))&&objectRelation(c,o)===relation);
+   add({type:isFeature?(relation==='next-to'?'architectural-adjacency':'architectural-direction'):(relation==='next-to'?'object-adjacency':'object-direction'),personId:fact.personId,objectId:isFeature?undefined:o.id,featureId:isFeature?o.id:undefined,objectLabel:label,featureName:isFeature?label:undefined,relation,text:fact.name+' was '+phrase+'.'},c=>objectRelation(c,o)===relation);
   });
   // Character-to-character comparisons are deliberately disabled in this
   // baseline. Every generated clue must be anchored to a placed object.
