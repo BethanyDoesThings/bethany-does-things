@@ -15,7 +15,7 @@
 ## Data layers
 
 - Board definition: identity, profile, dimensions, coordinate origin and uniform square geometry.
-- Floor/space map: floor IDs, rooms, corridors and stable IDs.
+- Floor/space map: floor IDs, rooms, corridors, exterior areas and stable IDs.
 - Playable square map: one record for every coordinate, including non-playable external cells and fixed structural cells.
 - Artwork association: artwork identity and coordinate-alignment metadata, stored independently for each floor.
 - Runtime state: current placements and occupancy remain separate from static configuration.
@@ -50,3 +50,14 @@ The editor can load a local PNG, JPEG, WebP or AVIF board image beneath the coor
 The exported artwork association records the source filename, floor and board IDs, board dimensions, normalized position and size percentages, opacity, and the authority rule. The image bytes are not embedded in the JSON export; retain the source image separately and keep its filename or asset reference stable.
 
 Initial alignment is a manual calibration aid. It does not yet validate architectural features against room boundaries, detect perspective distortion, or certify that artwork and board coordinates match. Use top-down artwork with a clear board footprint; the alignment controls currently stretch the image into the calibration frame, so avoid non-uniform resizing where preserving proportions is important.
+
+
+## Exterior geographic areas
+
+The editor now supports Exterior as a third geographic-area type alongside Room and Corridor. Exterior squares remain ordinary coordinates in the fixed grid; their playability and placement permissions are still determined by their individual PSDS records. Exterior is not equivalent to an unassigned or void square.
+
+## Architectural Feature Mapping extension
+
+Permanent architectural landmarks are recorded separately under the top-level `architecturalFeatures` registry. They are not written into or substituted for the PSDS square record's `fixedFeature` field. The registry stores named feature footprints and references back to authoritative square IDs and coordinates.
+
+See [Deducto Architectural Feature Mapping Standard (AFMS) v1.0](deducto-architectural-feature-mapping-standard-v1.md) for the feature record, selection workflow, area associations, validation and future spatial semantics for clue generation. This extension preserves the existing PSDS authority boundary: feature edits must not alter square ownership, playability, classification or placement permissions.
