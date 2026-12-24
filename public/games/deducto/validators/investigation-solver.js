@@ -1,7 +1,7 @@
 (function(root){'use strict';
 function spatialRelation(c,o){
  if(Array.isArray(o.footprint)&&o.footprint.length){
-  if(o.spaceIds?.length&&!o.spaceIds.includes(c.roomId))return 'outside-room';
+  
   const cells=o.footprint,top=Math.min(...cells.map(p=>p.row)),left=Math.min(...cells.map(p=>p.column)),bottom=Math.max(...cells.map(p=>p.row)),right=Math.max(...cells.map(p=>p.column));
   const row=Number(c.row),column=Number(c.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom,north=row<top,south=row>bottom,west=column<left,east=column>right;
   if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
