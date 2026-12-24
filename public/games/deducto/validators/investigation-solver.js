@@ -1,5 +1,15 @@
 (function(root){'use strict';
 function spatialRelation(c,o){
+ if(Array.isArray(o.footprint)&&o.footprint.length){
+  if(o.spaceIds?.length&&!o.spaceIds.includes(c.roomId))return 'outside-room';
+  const cells=o.footprint,top=Math.min(...cells.map(p=>p.row)),left=Math.min(...cells.map(p=>p.column)),bottom=Math.max(...cells.map(p=>p.row)),right=Math.max(...cells.map(p=>p.column));
+  const row=Number(c.row),column=Number(c.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom,north=row<top,south=row>bottom,west=column<left,east=column>right;
+  if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
+  const dr=north?top-row:south?row-bottom:0,dc=west?left-column:east?column-right:0;
+  if(dr>0&&dc>0){if(north&&west)return 'northwest';if(north&&east)return 'northeast';if(south&&west)return 'southwest';if(south&&east)return 'southeast';}
+  const occupied=new Set(cells.map(p=>p.row+','+p.column));
+  return cells.some(p=>Math.abs(row-p.row)+Math.abs(column-p.column)===1)&&!occupied.has(row+','+column)?'next-to':'not-related';
+ }
  const top=Number(o.row),left=Number(o.column),bottom=top+Math.max(1,Number(o.height)||1)-1,right=left+Math.max(1,Number(o.width)||1)-1;
  if(c.roomId!==undefined&&o.roomId!==undefined&&c.roomId!==o.roomId)return 'outside-room';
  const row=Number(c.row),column=Number(c.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom;
@@ -14,7 +24,7 @@ function solve(o){
  const limit=Number.isInteger(o.nodeLimit)&&o.nodeLimit>0?o.nodeLimit:30000,max=Number.isInteger(o.maxSolutions)&&o.maxSolutions>0?o.maxSolutions:2;
  const victimClues=clues.filter(q=>q.type==='victim-identification'),finalVictimClueValid=victimClues.length===1&&clues[clues.length-1]===victimClues[0]&&victimClues[0].personId===o.victimId;
  if((victimClues.length&&!finalVictimClueValid)||(o.requireFinalVictimClue&&!finalVictimClueValid))return{status:'NONE',solutionCount:0,solutions:[],nodes:0,nodeLimit:limit,finalVictimClueValid:false,validationError:'The final clue must identify the configured victim exactly once and must be the last clue.'};
- const objectMap=new Map(evidence.map(x=>[x.objectId??x.id,x])),ids=people.map(p=>p.id),byId=new Map(people.map(p=>[p.id,p])),base=new Map();
+ const objectMap=new Map(evidence.map(x=>[x.objectId??x.featureId??x.id,x])),ids=people.map(p=>p.id),byId=new Map(people.map(p=>[p.id,p])),base=new Map();
  const cellKey=c=>(c.floor??'')+'|'+c.row+'|'+c.column,roomKey=c=>(c.floor??'')+'|'+String(c.roomId??'');
  for(const p of people){
   let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&(c.floor??'')===floor);
@@ -22,7 +32,7 @@ function solve(o){
    if(q.type==='character-room')d=d.filter(c=>c.roomId===q.roomId);
    else if(q.type==='character-object')d=d.filter(c=>q.roomIds?.includes(c.roomId)&&evidence.some(x=>x.roomId===c.roomId&&x.label===q.objectLabel));
    else if(q.type==='character-not-object')d=d.filter(c=>!q.roomIds?.includes(c.roomId));
-   else if(q.type==='object-adjacency'||q.type==='object-direction'){const obj=objectMap.get(q.objectId);d=obj?d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];}
+   else if(['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(q.type)){const obj=objectMap.get(q.objectId??q.featureId);d=obj?d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];}
   }
   base.set(p.id,d);
  }
@@ -150,5 +160,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.1.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.2.0'});
 })(typeof self!=='undefined'?self:window);
