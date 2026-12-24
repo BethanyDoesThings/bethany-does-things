@@ -104,7 +104,78 @@ if(!result.ok||!result.id)throw new Error('Server did not return a confirmed sav
 editingMapId=result.id;editingMapStatus=result.status;$('map-name').value=result.name;$('save-map').textContent='Update saved map';setStatus('Saved successfully: “'+result.name+'”. Existing Map Library record updated. Map ID: '+result.id+'. Status: '+result.status+'. Artwork files retained: '+Number(result.artworkCount||0)+'.');
 }catch(error){setStatus('SAVE FAILED: '+(error&&error.message?error.message:String(error))+' No successful save has been confirmed.')}
 }
-async function loadSavedMap(mapId){setStatus('Loading saved map…');try{const response=await fetch('/api/deducto/maps/'+encodeURIComponent(mapId),{credentials:'same-origin',cache:'no-store'});const body=await response.text();let result={};try{result=JSON.parse(body)}catch{throw new Error('The map service returned an unreadable response (HTTP '+response.status+').')}if(!response.ok||!result.map)throw new Error(result.error||'Saved map could not be loaded (HTTP '+response.status+').');const map=result.map,dimensions=map.board?.dimensions;if(!dimensions||!map.floors||typeof map.floors!=='object')throw new Error('Saved map is missing its board dimensions or floor data.');const nextColumns=Number(dimensions.columns),nextRows=Number(dimensions.rows);if(!Number.isInteger(nextColumns)||!Number.isInteger(nextRows)||nextColumns<1||nextRows<1||nextColumns>100||nextRows>100)throw new Error('Saved map has invalid board dimensions.');columns=nextColumns;rows=nextRows;editingMapId=mapId;editingMapStatus=map.board.status||result.record?.status||'draft';$('board-size').value=String(columns);$('map-name').value=map.board.name||result.record?.name||'Untitled Deducto Map';spaces={};cells={};const floorSelect=$('floor-select');floorSelect.replaceChildren();const floorEntries=Object.entries(map.floors);if(!floorEntries.length)throw new Error('Saved map contains no floors.');for(const [key,floor] of floorEntries){floorDefs[key]={id:floor.floorId||key,name:floor.name||key,prefix:key,spaces:[]};spaces[key]=(Array.isArray(floor.spaces)?floor.spaces:[]).map(x=>({...x}));cells[key]=blankMap(key);const squareList=Array.isArray(floor.squares)?floor.squares:Object.values(floor.squares||{});for(const square of squareList){const x=Number(square.x),y=Number(square.y);if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=columns||y>=rows)continue;const base=makeCell(key,x,y);cells[key][y+','+x]={...base,...square,x,y,placementPermissions:{...base.placementPermissions,...(square.placementPermissions||{})},occupancy:{...(base.occupancy||{status:'empty',entityId:null}),...(square.occupancy||{})}};}const option=document.createElement('option');option.value=key;option.textContent=floor.name||key;floorSelect.append(option);}Object.keys(architecturalFeatures).forEach(k=>architecturalFeatures[k]=[]);const savedFeatures=map.architecturalFeatures?.floors||{};Object.keys(savedFeatures).forEach(k=>{if(!architecturalFeatures[k])architecturalFeatures[k]=[];architecturalFeatures[k]=(savedFeatures[k]||[]).map(x=>({...x,footprint:(x.footprint||[]).map(p=>({...p,coordinate:{...(p.coordinate||{})}}))}));});activeFloor=floorEntries[0][0];floorSelect.value=activeFloor;Object.assign(gridAlignment,{x:Number(map.gridAlignment?.x??10),y:Number(map.gridAlignment?.y??10),scale:Number(map.gridAlignment?.scale??80)});Object.keys(artworkByFloor).forEach(k=>artworkByFloor[k]=null);for(const asset of map.artworkManifest||[]){const floorKey=asset.floorKey;if(!Object.prototype.hasOwnProperty.call(artworkByFloor,floorKey))artworkByFloor[floorKey]=null;const assoc=(map.artworkAssociations||[]).find(a=>a.floorId===(floorDefs[floorKey]?.id||asset.floorId));const a=assoc?.alignment||{left:0,top:0,width:100,height:100,opacity:75};artworkByFloor[floorKey]={fileName:asset.fileName||'Saved floor artwork',file:null,url:asset.url,x:Number(a.left??0),y:Number(a.top??0),width:Number(a.width??100),height:Number(a.height??100),opacity:Number(a.opacity??75),naturalWidth:0,naturalHeight:0};}selected.clear();selectedFeatureId=null;lastValidation=null;renderAll();loadArtworkControls();applyArtwork();for(const key of Object.keys(artworkByFloor)){const a=artworkByFloor[key];if(!a?.url)continue;const img=new Image();img.onload=()=>{a.naturalWidth=img.naturalWidth;a.naturalHeight=img.naturalHeight;if(key===activeFloor)applyArtwork()};img.onerror=()=>{if(key===activeFloor)$('art-status').textContent='Saved artwork could not be loaded: '+a.fileName};img.src=a.url;}$('editor-mode').value='features';setEditorMode('features');$('save-map').textContent='Update saved map';setStatus('Loaded saved map: '+$('map-name').value+'. '+floorEntries.length+' floor(s), '+Object.values(cells[activeFloor]).length+' grid squares restored. Existing assignments, artwork alignment and architectural features are ready to edit.');}catch(error){setStatus('MAP LOAD FAILED: '+(error?.message||String(error)));console.error('Deducto saved-map load failed',error);}}
+async function loadSavedMap(mapId){
+ setStatus('Loading saved map from Map Library…');
+ try{
+  const response=await fetch('/api/deducto/maps/'+encodeURIComponent(mapId),{credentials:'same-origin',cache:'no-store'});
+  const body=await response.text();let result={};
+  try{result=JSON.parse(body)}catch{throw new Error('Map service returned unreadable data (HTTP '+response.status+').')}
+  if(!response.ok||!result.map)throw new Error(result.error||result.detail||'Map could not be loaded (HTTP '+response.status+').');
+  const map=result.map,dimensions=map.board&&map.board.dimensions;
+  if(!dimensions||!map.floors||typeof map.floors!=='object')throw new Error('Saved map is missing dimensions or floor records.');
+  const nextColumns=Number(dimensions.columns),nextRows=Number(dimensions.rows);
+  if(![8,12,16,20,40].includes(nextColumns)||nextRows!==nextColumns)throw new Error('Saved map dimensions are not one of the supported square grids.');
+  const floorEntries=Object.entries(map.floors);
+  if(!floorEntries.length)throw new Error('Saved map contains no floors.');
+  columns=nextColumns;rows=nextRows;editingMapId=mapId;
+  editingMapStatus=(map.board.status||result.record&&result.record.status||'draft');
+  $('board-size').value=String(columns);$('map-name').value=map.board.name||(result.record&&result.record.name)||'Untitled Deducto Map';
+  cells={};spaces={};floorDefs={};
+  const floorSelect=$('floor-select');floorSelect.replaceChildren();
+  for(const [key,floor] of floorEntries){
+   floorDefs[key]={id:floor.floorId||key,name:floor.name||key,prefix:key,spaces:[]};
+   spaces[key]=Array.isArray(floor.spaces)?floor.spaces.map(x=>({...x})):[];
+   const grid=blankMap(key);
+   const squareList=Array.isArray(floor.squares)?floor.squares:Object.values(floor.squares||{});
+   for(const square of squareList){
+    let x=Number(square.x),y=Number(square.y);
+    if(!Number.isInteger(x)||!Number.isInteger(y)){
+     const col=String(square.coordinate&&square.coordinate.column||'').toUpperCase();
+     let parsed=0;for(const ch of col)parsed=parsed*26+ch.charCodeAt(0)-64;
+     x=parsed-1;y=Number(square.coordinate&&square.coordinate.row)-1;
+    }
+    if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=columns||y>=rows)continue;
+    const base=makeCell(key,x,y);
+    grid[y+','+x]={...base,...square,x,y,placementPermissions:{...base.placementPermissions,...(square.placementPermissions||{})},occupancy:{...(base.occupancy||{status:'empty',entityId:null}),...(square.occupancy||{})}};
+   }
+   cells[key]=grid;
+   const option=document.createElement('option');option.value=key;option.textContent=floor.name||key;floorSelect.append(option);
+  }
+  Object.keys(architecturalFeatures).forEach(k=>architecturalFeatures[k]=[]);
+  const savedFeatures=map.architecturalFeatures&&map.architecturalFeatures.floors||{};
+  for(const [key,list] of Object.entries(savedFeatures)){
+   architecturalFeatures[key]=(Array.isArray(list)?list:[]).map(f=>({...f,footprint:(Array.isArray(f.footprint)?f.footprint:[]).map(p=>({...p,coordinate:{...(p.coordinate||{})}})),areaAssociation:f.areaAssociation||{type:'board-wide'}}));
+  }
+  activeFloor=floorEntries.some(([key])=>key==='GF')?'GF':floorEntries[0][0];floorSelect.value=activeFloor;
+  const alignment=map.gridAlignment||{};
+  gridAlignment.x=Number.isFinite(Number(alignment.x))?Number(alignment.x):10;
+  gridAlignment.y=Number.isFinite(Number(alignment.y))?Number(alignment.y):10;
+  gridAlignment.scale=Number.isFinite(Number(alignment.scale))?Number(alignment.scale):80;
+  Object.keys(artworkByFloor).forEach(k=>artworkByFloor[k]=null);
+  for(const asset of (Array.isArray(map.artworkManifest)?map.artworkManifest:[])){
+   const key=asset.floorKey;if(!key)continue;
+   const assoc=(map.artworkAssociations||[]).find(a=>a.floorId===(floorDefs[key]&&floorDefs[key].id||asset.floorId));
+   const a=assoc&&assoc.alignment||{left:0,top:0,width:100,height:100,opacity:75};
+   artworkByFloor[key]={fileName:asset.fileName||'Saved floor artwork',file:null,url:asset.url,x:Number(a.left??0),y:Number(a.top??0),width:Number(a.width??100),height:Number(a.height??100),opacity:Number(a.opacity??75),naturalWidth:0,naturalHeight:0};
+  }
+  selected.clear();selectedFeatureId=null;lastValidation=null;
+  $('editor-mode').value='squares';editorMode='squares';
+  renderAll();loadArtworkControls();applyArtwork();
+  for(const key of Object.keys(artworkByFloor)){
+   const a=artworkByFloor[key];if(!a||!a.url)continue;
+   const img=new Image();
+   img.onload=()=>{a.naturalWidth=img.naturalWidth;a.naturalHeight=img.naturalHeight;if(key===activeFloor){applyArtwork();$('art-status').textContent='Floor plan image loaded: '+a.fileName+' ('+img.naturalWidth+' × '+img.naturalHeight+' px).'}};
+   img.onerror=()=>{if(key===activeFloor)$('art-status').textContent='Grid loaded, but floor-plan image failed to load: '+a.fileName;};
+   img.src=a.url;
+  }
+  $('save-map').textContent='Update saved map';
+  const count=Object.keys(cells[activeFloor]).length;
+  setStatus('Map loaded: '+$('map-name').value+' · '+columns+' × '+rows+' grid · '+floorEntries.length+' floor(s) · '+count+' grid squares on '+floorDefs[activeFloor].name+'.');
+ }catch(error){
+  console.error('Deducto saved-map load failed',error);
+  setStatus('MAP LOAD FAILED: '+(error&&error.message?error.message:String(error)));
+ }
+}
 function clearFloor(){if(!confirm('Clear all room, playable-square and architectural-feature mappings on this floor?'))return;cells[activeFloor]=blankMap(activeFloor);architecturalFeatures[activeFloor]=[];selectedFeatureId=null;selected.clear();lastValidation=null;renderAll();setStatus('Active floor cleared.')}function changeSize(){const next=Number($('board-size').value);if(next===columns)return;if(!confirm('Changing board size clears both floor maps. Continue?')){$('board-size').value=String(columns);return}columns=next;rows=next;cells={};spaces={};Object.keys(floorDefs).forEach(f=>{cells[f]=blankMap(f);spaces[f]=[];architecturalFeatures[f]=[]});selectedFeatureId=null;selected.clear();lastValidation=null;renderAll();setStatus('Blank '+columns+' × '+rows+' board created. Reload the MNS-001 starter to restore its 40 × 40 geometry.')}
 function applyBoardZoom(){const shell=document.querySelector('.board-shell'),stage=$('board-stage');if(!shell||!stage)return;const base=Math.max(320,Math.min(1100,shell.clientWidth-24));stage.style.width=(base*boardZoom)+'px';stage.style.margin=boardZoom<=1?'0 auto':'0';$('zoom-value').textContent=Math.round(boardZoom*100)+'%';$('zoom-out').disabled=boardZoom<=0.5;$('zoom-in').disabled=boardZoom>=3;}function changeBoardZoom(delta){boardZoom=Math.max(0.5,Math.min(3,Math.round((boardZoom+delta)*100)/100));applyBoardZoom()}function fitBoardView(){const shell=document.querySelector('.board-shell');if(!shell)return;const base=Math.max(320,Math.min(1100,shell.clientWidth-24));const byWidth=base/Math.min(1100,base);boardZoom=Math.max(0.5,Math.min(3,byWidth));applyBoardZoom();shell.scrollTo({left:0,top:0,behavior:'smooth'});}
 $('zoom-out').addEventListener('click',()=>changeBoardZoom(-0.25));$('zoom-in').addEventListener('click',()=>changeBoardZoom(0.25));$('zoom-reset').addEventListener('click',()=>{boardZoom=1;applyBoardZoom()});$('zoom-fit').addEventListener('click',fitBoardView);window.addEventListener('resize',applyBoardZoom);$('board-size').value=String(columns);$('floor-select').value=activeFloor;$('editor-mode').addEventListener('change',()=>setEditorMode($('editor-mode').value));$('board').addEventListener('pointerdown',beginCellDrag);document.addEventListener('pointerup',finishCellDrag);$('save-feature').addEventListener('click',saveArchitecturalFeature);$('new-feature').addEventListener('click',clearFeatureForm);$('delete-feature').addEventListener('click',deleteArchitecturalFeature);setEditorMode('squares');$('board-size').addEventListener('change',changeSize);$('floor-select').addEventListener('change',()=>{activeFloor=$('floor-select').value;selected.clear();selectedFeatureId=null;lastValidation=null;renderAll();loadArtworkControls()});$('reload-starter').addEventListener('click',()=>{try{setStatus('Restoring MNS-001 starter geometry…');loadStarter()}catch(error){setStatus('Starter reload failed: '+(error&&error.message?error.message:String(error)))}});$('clear-floor').addEventListener('click',clearFloor);$('clear-selection').addEventListener('click',()=>{selected.clear();renderAll()});$('select-all').addEventListener('click',()=>{selected.clear();Object.values(activeMap()).forEach(c=>selected.add(c.y+','+c.x));renderAll()});$('assign-space').addEventListener('click',assignSpace);$('make-void').addEventListener('click',()=>setPlayable(false));$('make-playable').addEventListener('click',()=>setPlayable(true));$('add-space').addEventListener('click',addSpace);$('apply-permissions').addEventListener('click',applyPermissions);$('mark-structural').addEventListener('click',markStructural);$('validate').addEventListener('click',()=>{const r=validate();setStatus(r.ok?'Validation passed for '+floorDefs[activeFloor].name+'.':'Validation found '+r.errors.length+' issue(s).')});$('export').addEventListener('click',exportData);$('save-map').addEventListener('click',saveMapToLibrary);
