@@ -6,7 +6,7 @@ function spatialRelation(c,o){
  const north=row<top,south=row>bottom,west=column<left,east=column>right;
  if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
  const dr=north?top-row:south?row-bottom:0,dc=west?left-column:east?column-right:0;
- if(dr>0&&dc>0&&dr===dc){if(north&&west)return 'northwest';if(north&&east)return 'northeast';if(south&&west)return 'southwest';if(south&&east)return 'southeast';}
+ if(dr>0&&dc>0){if(north&&west)return 'northwest';if(north&&east)return 'northeast';if(south&&west)return 'southwest';if(south&&east)return 'southeast';}
  return (sameRow&&(column===left-1||column===right+1))||(sameColumn&&(row===top-1||row===bottom+1))?'next-to':'not-related';
 }
 function solve(o){
@@ -150,5 +150,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.0.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.1.0'});
 })(typeof self!=='undefined'?self:window);
