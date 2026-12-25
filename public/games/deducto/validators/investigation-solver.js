@@ -1,5 +1,10 @@
 (function(root){'use strict';
 function spatialRelation(c,o){
+ // Match the generator: spatial clues cannot cross room boundaries.
+ if(c.roomId!==undefined){
+  if(o.roomId!==undefined&&c.roomId!==o.roomId)return 'outside-room';
+  if(Array.isArray(o.spaceIds)&&o.spaceIds.length&&!o.spaceIds.includes(c.roomId))return 'outside-room';
+ }
  if(Array.isArray(o.footprint)&&o.footprint.length){
   
   const cells=o.footprint,top=Math.min(...cells.map(p=>p.row)),left=Math.min(...cells.map(p=>p.column)),bottom=Math.max(...cells.map(p=>p.row)),right=Math.max(...cells.map(p=>p.column));
