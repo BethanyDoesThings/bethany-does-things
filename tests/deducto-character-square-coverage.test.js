@@ -68,3 +68,9 @@ test('rejects character placements that share a row or column', () => {
   assert.equal(result.ok, false);
   assert.ok(Array.from(result.errors).some(error => error.includes('share a row or column')));
 });
+test('formats board coordinates beyond column Z using Excel-style columns', () => {
+  const input = fixture();
+  input.cells[63].column = 39;
+  const result = validate(input);
+  assert.ok(Array.from(result.uncoveredSquares).some(square => square.coordinate === 'AN8'));
+});
