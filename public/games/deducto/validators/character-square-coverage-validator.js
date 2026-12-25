@@ -1,7 +1,8 @@
 (function(root){
 'use strict';
+function excelColumn(index){let n=Number(index)+1,result='';if(!Number.isInteger(n)||n<1)return'?';while(n){const remainder=(n-1)%26;result=String.fromCharCode(65+remainder)+result;n=Math.floor((n-1)/26)}return result}
 function coordinate(cell){
- const column=Number.isInteger(cell?.column)?String.fromCharCode(65+cell.column):'?';
+ const column=Number.isInteger(cell?.column)?excelColumn(cell.column):'?';
  const row=Number.isInteger(cell?.row)?String(cell.row+1):'?';
  return column+row;
 }
