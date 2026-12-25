@@ -43,6 +43,18 @@ function solve(o){
       ?d.filter(c=>c.roomId===q.roomId&&(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];
     }else d=d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation);
    }
+  }
+  base.set(p.id,d);
+ }
+ const relative=clues.filter(q=>q.type==='character-relative'&&byId.has(q.personId)&&byId.has(q.otherPersonId));
+ const solutions=[];let nodes=0,exhausted=false,propagations=0,domainPrunes=0;
+ function filterAllDifferent(domains,axis){
+  const ids=[...domains.keys()],keys=[...new Set(ids.flatMap(id=>domains.get(id).map(cell=>String(cell[axis]))))];
+  const owner=new Map(),assigned=new Map(),adj=new Map(ids.map(id=>[id,[...new Set(domains.get(id).map(cell=>String(cell[axis])))] ]));
+  function augment(id,seen){
+   for(const key of adj.get(id)){
+    if(seen.has(key))continue;seen.add(key);const previous=owner.get(key);
+    if(previous===undefined||augment(previous,seen)){owner.set(key,id);assigned.set(id,key);return true;}
    }return false;
   }
   for(const id of ids)if(!augment(id,new Set()))return null;
@@ -158,5 +170,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.3.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.3.1'});
 })(typeof self!=='undefined'?self:window);
