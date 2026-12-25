@@ -111,7 +111,30 @@ async function generateInvestigation(){
  // Build object indexes once. The former per-character nested filters repeatedly
  // scanned the complete object list for each label and room.
  const objectsByRoom=new Map(),roomsByLabel=new Map(),objectFloorById=new Map();
- allEvidence.forEach(o=>{
+ allEvidence.forEach(o=>{if(!objectsByRoom.has(o.roomId))objectsByRoom.set(o.roomId,[]);objectsByRoom.get(o.roomId).push(o);if(!roomsByLabel.has(o.label))roomsByLabel.set(o.label,new Set());roomsByLabel.get(o.label).add(o.roomId);objectFloorById.set(o.id,o.floor??cells.find(c=>c.roomId===o.roomId)?.floor??'')});
+ const allObjectLabels=[...roomsByLabel.keys()].filter(Boolean);
+ const candidateGenerationStarted=performance.now();
+ characterFacts.forEach(fact=>{
+  const floorCells=playable.filter(c=>(c.floor??'')===(fact.cell.floor??''));
+  domains.set(fact.personId,[...floorCells]);
+  const options=[];
+  const add=(clue,predicate)=>{
+   const matches=floorCells.filter(predicate);
+   // A single clue narrows the search but never names one exact square.
+   // Reject clues that barely reduce the full floor's candidate space.
+   const usefulRange=matches.length>=2&&matches.length<=Math.ceil(floorCells.length*.85);
+   if(usefulRange&&matches.some(c=>c.row===fact.cell.row&&c.column===fact.cell.column))
+    options.push({...clue,candidates:matches});
+  };
+  // Direct room-name clues are intentionally excluded; room discovery must be indirect.
+  const roomObjects=objectsByRoom.get(fact.roomId)||[];
+  const roomObjectLabels=[...new Set(roomObjects.map(o=>o.label).filter(Boolean))];
+  const roomPlayableCount=floorCells.filter(c=>c.roomId===fact.roomId).length;
+  // Use positive spatial clues anchored to visible objects only. Exclusion
+  // clues and broad room associations are omitted because they do not give
+  // players a useful starting area around a particular object. Characters
+  // without a suitable nearby object can still be deduced by row/column rules.
+  allEvidence.forEach(o=>{
    const relation=objectRelation(fact.cell,o);
    if(['not-related','outside-room'].includes(relation))return;
    const objectFloor=objectFloorById.get(o.id)??'';
@@ -131,7 +154,7 @@ async function generateInvestigation(){
      });
     }
     if(!featureRooms.has(fact.roomId))return;
-    const anchors=roomObjects.filter(anchor=>anchor.sourceType!=='architectural-feature'&&anchor.id!==o.id&&anchor.roomId===fact.roomId&&anchor.label);
+    const anchors=roomObjects.filter(anchor=>anchor.sourceType!=='architectural-feature'&&anchor.id!==o.id&&anchor.roomId===fact.roomId&&anchor.label&&(objectFloorById.get(anchor.id)??'')===(fact.cell.floor??''));
     if(!anchors.length)return;
     anchors.slice(0,3).forEach(anchor=>{
      const anchorLabel=String(anchor.label||anchor.name||'object');
