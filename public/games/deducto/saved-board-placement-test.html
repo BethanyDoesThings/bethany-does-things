@@ -17,7 +17,7 @@ main{width:min(1900px,98vw);margin:16px auto}.control-bar{display:flex;align-ite
 <details id="board-render-diagnostics" class="status"><summary>Board rendering diagnostics</summary><pre id="board-render-diagnostics-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:10px 0 0">Waiting for board render.</pre></details></section>
 <section class="panel people-panel"><div class="section-heading"><div><h2>Characters</h2><p class="muted">Select a character to place candidate markers on the board.</p></div><span id="character-roster-count" class="muted">No characters loaded</span></div><div id="people" class="people-grid"></div></section>
 <div class="bottom-panels"><section class="panel"><h2>Placement results</h2><div class="stats"><div class="stat"><strong id="room-count">0</strong><small>Rooms/spaces</small></div><div class="stat"><strong id="object-count">0</strong><small>Objects placed</small></div><div class="stat"><strong id="character-count">0</strong><small>Characters placed</small></div></div><div id="status" class="status" role="status">Waiting for board data.</div><details id="placement-diagnostics" class="status"><summary>Placement diagnostics</summary><pre id="placement-diagnostics-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:10px 0 0">Diagnostics will appear after a placement attempt.</pre></details><div id="coverage-status" class="status" role="status" style="margin-top:8px">Board coverage: waiting for placements.</div></section><section class="panel"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section></div></main>
-<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.2.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=3.3.1"></script>
+<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.2.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=3.3.2"></script>
 <script>
 let boardZoom=100;function setBoardZoom(value){boardZoom=Math.max(75,Math.min(200,value));const board=document.getElementById('board');if(board){board.style.width=boardZoom+'%';board.classList.toggle('zoomed',boardZoom>100)}const label=document.getElementById('zoom-level');if(label)label.textContent=boardZoom+'%'}
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
@@ -166,6 +166,42 @@ async function generateInvestigation(){
    add({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:label,relation,text:fact.name+' was '+phrase+'.'},c=>objectRelation(c,o)===relation);
   });
   
+  // When one room anchor plus one positional relationship is still too broad,
+  // offer a combined clue that intersects two independent object/feature relations.
+  const featureRoomCache=new Map();
+  const featureRoomsFor=feature=>{
+   if(featureRoomCache.has(feature.id))return featureRoomCache.get(feature.id);
+   const ids=new Set(feature.spaceIds||[]);
+   if(!ids.size){
+    const footprint=Array.isArray(feature.footprint)?feature.footprint:[];
+    playable.forEach(cell=>{
+     if((cell.floor??'')===(fact.cell.floor??'')&&cell.roomId&&footprint.some(point=>Math.abs(Number(cell.row)-Number(point.row))+Math.abs(Number(cell.column)-Number(point.column))<=1))ids.add(cell.roomId);
+    });
+   }
+   featureRoomCache.set(feature.id,ids);return ids;
+  };
+  const positionalEvidence=allEvidence.filter(e=>{
+   if((objectFloorById.get(e.id)??'')!==(fact.cell.floor??''))return false;
+   const relation=objectRelation(fact.cell,e);
+   if(['not-related','outside-room'].includes(relation))return false;
+   return e.sourceType!=='architectural-feature'||featureRoomsFor(e).has(fact.roomId);
+  }).map(e=>({evidence:e,relation:objectRelation(fact.cell,e)}));
+  const featureRelations=positionalEvidence.filter(x=>x.evidence.sourceType==='architectural-feature');
+  const objectRelations=positionalEvidence.filter(x=>x.evidence.sourceType!=='architectural-feature');
+  const roomAnchors=roomObjects.filter(anchor=>anchor.sourceType!=='architectural-feature'&&anchor.label);
+  for(const featureEntry of featureRelations){
+   for(const objectEntry of objectRelations){
+    if(featureEntry.evidence.id===objectEntry.evidence.id)continue;
+    const feature=featureEntry.evidence,object=objectEntry.evidence;
+    const featurePhrase=featureEntry.relation==='next-to'?'next to '+String(feature.label||feature.name).toLowerCase():featureEntry.relation.replace('-',' ')+' of '+String(feature.label||feature.name).toLowerCase();
+    const objectPhrase=objectEntry.relation==='next-to'?'next to '+String(object.label||object.name).toLowerCase():objectEntry.relation.replace('-',' ')+' of '+String(object.label||object.name).toLowerCase();
+    roomAnchors.slice(0,2).forEach(anchor=>{
+     const anchorLabel=String(anchor.label||anchor.name||'object');
+     const text=fact.name+' was in the room containing '+anchorLabel.toLowerCase()+', '+featurePhrase+', and '+objectPhrase+'.';
+     add({type:'combined-spatial',personId:fact.personId,roomId:fact.roomId,anchorObjectId:anchor.id,anchorObjectLabel:anchorLabel,constraints:[{objectId:feature.id,relation:featureEntry.relation},{objectId:object.id,relation:objectEntry.relation}],text},c=>c.roomId===fact.roomId&&objectRelation(c,feature)===featureEntry.relation&&objectRelation(c,object)===objectEntry.relation);
+    });
+   }
+  }
   // Character-to-character comparisons are deliberately disabled in this
   // baseline. Every generated clue must be anchored to a placed object.
   optionsByPerson.set(fact.personId,options);
@@ -175,7 +211,7 @@ async function generateInvestigation(){
  const clueFacts=[];
  // Baseline investigations use object-anchored clues exclusively.
  const cluePool=characterFacts.flatMap(f=>(optionsByPerson.get(f.personId)||[])
-  .filter(option=>['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(option.type))
+  .filter(option=>['object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(option.type))
   .map(option=>({personId:f.personId,...option})));
  const list=$('case-clues');
  list.replaceChildren();
@@ -188,7 +224,7 @@ async function generateInvestigation(){
   check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
   li.append(check,text);list.append(li);
  };
- const countSolutions=(testClues,limit=2,nodeLimit=2500)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=3.3.1');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit}})}catch(error){reject(error)}});
+ const countSolutions=(testClues,limit=2,nodeLimit=2500)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=3.3.2');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit}})}catch(error){reject(error)}});
  const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000])=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget);if(result.status!=='INCONCLUSIVE')return result;}return result;};
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
@@ -198,7 +234,7 @@ async function generateInvestigation(){
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
  let searchResult={status:'UNASSESSED',solutions:[],nodes:0};
- const clueWeights={'object-adjacency':5,'object-direction':4.5,'architectural-adjacency':5.5,'architectural-direction':5};
+ const clueWeights={'object-adjacency':5,'object-direction':4.5,'architectural-adjacency':5.5,'architectural-direction':5,'combined-spatial':7};
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
   relation==='south'?a.row>b.row:relation==='east'?a.column>b.column:
@@ -303,7 +339,7 @@ async function generateInvestigation(){
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'victim-identification',personId:victim.id,text:'The victim was '+victim.name+'.'});
  searchResult=await countSolutionsAdaptive(clueFacts,2,[10000,30000,100000,250000]);
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const coverageComplete=selectedClues.length>0&&selectedClues.every(clue=>['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(clue.type));
+ const coverageComplete=selectedClues.length>0&&selectedClues.every(clue=>['object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(clue.type));
  const generatedTruthMatches=searchResult.status==='UNIQUE'&&characterFacts.every(f=>searchResult.solutions[0]?.some(entry=>entry.personId===f.personId&&entry.cell.row===f.cell.row&&entry.cell.column===f.cell.column&&entry.cell.roomId===f.cell.roomId&&(entry.cell.floor??'')===(f.cell.floor??'')));
  const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches&&searchResult.finalVictimClueValid===true;
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
