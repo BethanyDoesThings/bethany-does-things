@@ -32,13 +32,16 @@ function solve(o){
    if(q.type==='character-room')d=d.filter(c=>c.roomId===q.roomId);
    else if(q.type==='character-object')d=d.filter(c=>q.roomIds?.includes(c.roomId)&&evidence.some(x=>x.roomId===c.roomId&&x.label===q.objectLabel));
    else if(q.type==='character-not-object')d=d.filter(c=>!q.roomIds?.includes(c.roomId));
+   else if(q.type==='combined-spatial'){
+    const anchor=objectMap.get(q.anchorObjectId),constraints=Array.isArray(q.constraints)?q.constraints:[];
+    d=anchor&&anchor.roomId===q.roomId&&constraints.length>=2
+     ?d.filter(c=>c.roomId===q.roomId&&constraints.every(rule=>{const obj=objectMap.get(rule.objectId);return !!obj&&(o.objectRelation||spatialRelation)(c,obj)===rule.relation;})):[];
+   }
    else if(['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(q.type)){
     const obj=objectMap.get(q.objectId??q.featureId);
     if(!obj)d=[];
     else if(q.anchorObjectId){
      const anchor=objectMap.get(q.anchorObjectId);
-     // Combined architectural clues require the room anchor and feature
-     // relationship to hold for every surviving candidate.
      d=anchor&&anchor.roomId===q.roomId
       ?d.filter(c=>c.roomId===q.roomId&&(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];
     }else d=d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation);
@@ -170,5 +173,5 @@ function solve(o){
  visit(initial);
  return{status:exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.3.1'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.3.2'});
 })(typeof self!=='undefined'?self:window);
