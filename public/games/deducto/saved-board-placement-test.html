@@ -378,15 +378,23 @@ async function chooseCharacterSolution(){
  for(const entry of pairsByRoom){
   const room=roomStats.get(entry.roomId);
   if(!entry.pairs.length)continue;
+  const eliminatedByRow=Array.from({length:rowCount},()=>0),eliminationExamples=[];
   const viable=entry.pairs.filter(pair=>{
    const first=cells[pair.first],second=cells[pair.second],usedRows=new Set([first.row,second.row]),usedCols=new Set([first.column,second.column]);
+   const blockingRows=[];
    for(let row=0;row<rowCount;row++){
     if(usedRows.has(row))continue;
-    if(!byRow[row].some(index=>cells[index].roomId!==pair.roomId&&!usedCols.has(cells[index].column)))return false;
+    if(!byRow[row].some(index=>cells[index].roomId!==pair.roomId&&!usedCols.has(cells[index].column))){blockingRows.push(row);eliminatedByRow[row]++;}
+   }
+   if(blockingRows.length){
+    if(eliminationExamples.length<8)eliminationExamples.push({pair:[String.fromCharCode(65+first.column)+(first.row+1),String.fromCharCode(65+second.column)+(second.row+1)],blockedRows:blockingRows.map(row=>row+1)});
+    return false;
    }
    return true;
   });
   room.structurallyViablePairs=viable.length;
+  room.eliminatedByRow=eliminatedByRow.map((count,index)=>({row:index+1,pairCount:count})).filter(x=>x.pairCount>0).sort((a,b)=>b.pairCount-a.pairCount);
+  room.eliminationExamples=eliminationExamples;
   diagnostics.structurallyViablePairs+=viable.length;
   shuffle(viable).forEach(pair=>orderedPairs.push(pair));
  }
@@ -495,7 +503,9 @@ function renderPlacementDiagnostics(){
  (d.rooms||[]).forEach(room=>{
   lines.push('',room.name+' — '+room.eligibleSquares+' eligible squares; '+room.pairCandidates+' possible pairs; '+(room.structurallyViablePairs??0)+' structurally viable pairs');
   const blocked=(room.rowsWithNoOutsideSquares||[]);
-  lines.push(blocked.length?'Rows with no eligible square outside this room: '+blocked.join(', '):'Every row has at least one eligible square outside this room.');
+  lines.push(blocked.length?'Rows with no eligible square outside this room (before pair columns are reserved): '+blocked.join(', '):'Every row has at least one eligible square outside this room.');
+  if(room.eliminatedByRow?.length)lines.push('Rows that eliminate candidate pairs after the pair columns are reserved: '+room.eliminatedByRow.map(x=>'Row '+x.row+' eliminates '+x.pairCount).join(' · '));
+  if(room.eliminationExamples?.length)lines.push('Examples of eliminated pairs: '+room.eliminationExamples.map(x=>x.pair.join(' + ')+' blocked by rows '+x.blockedRows.join(', ')).join(' | '));
   lines.push('Per-row availability (outside / inside room): '+(room.rowAvailability||[]).map(x=>(x.row)+': '+x.outsideRoom+'/'+x.insideRoom).join(' · '));
  });
  if(d.topBlockedRows?.length){
