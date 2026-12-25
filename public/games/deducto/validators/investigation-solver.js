@@ -32,19 +32,17 @@ function solve(o){
    if(q.type==='character-room')d=d.filter(c=>c.roomId===q.roomId);
    else if(q.type==='character-object')d=d.filter(c=>q.roomIds?.includes(c.roomId)&&evidence.some(x=>x.roomId===c.roomId&&x.label===q.objectLabel));
    else if(q.type==='character-not-object')d=d.filter(c=>!q.roomIds?.includes(c.roomId));
-   else if(['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(q.type)){const obj=objectMap.get(q.objectId??q.featureId);d=obj?d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];}
-  }
-  base.set(p.id,d);
- }
- const relative=clues.filter(q=>q.type==='character-relative'&&byId.has(q.personId)&&byId.has(q.otherPersonId));
- const solutions=[];let nodes=0,exhausted=false,propagations=0,domainPrunes=0;
- function filterAllDifferent(domains,axis){
-  const ids=[...domains.keys()],keys=[...new Set(ids.flatMap(id=>domains.get(id).map(cell=>String(cell[axis]))))];
-  const owner=new Map(),assigned=new Map(),adj=new Map(ids.map(id=>[id,[...new Set(domains.get(id).map(cell=>String(cell[axis])))] ]));
-  function augment(id,seen){
-   for(const key of adj.get(id)){
-    if(seen.has(key))continue;seen.add(key);const previous=owner.get(key);
-    if(previous===undefined||augment(previous,seen)){owner.set(key,id);assigned.set(id,key);return true;}
+   else if(['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(q.type)){
+    const obj=objectMap.get(q.objectId??q.featureId);
+    if(!obj)d=[];
+    else if(q.anchorObjectId){
+     const anchor=objectMap.get(q.anchorObjectId);
+     // Combined architectural clues require the room anchor and feature
+     // relationship to hold for every surviving candidate.
+     d=anchor&&anchor.roomId===q.roomId
+      ?d.filter(c=>c.roomId===q.roomId&&(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];
+    }else d=d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation);
+   }
    }return false;
   }
   for(const id of ids)if(!augment(id,new Set()))return null;
