@@ -379,7 +379,6 @@ async function chooseCharacterSolution(){
     const signature=chosen.map(p=>p.personId+':'+p.index).sort().join('|');recentSolutionSignatures.unshift(signature);recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
     window.DeductoPlacementSearchDiagnostics={status:'FOUND',nodes:matchingNodes,pairsTested:attempts,pairCandidates:pairs.length,algorithm:'room-aware-randomized-bipartite-matching-v2'};return chosen;
    }
-  }
   if(attempts>=ATTEMPT_LIMIT)break;
   if(attempts%32===0){window.DeductoPlacementSearchDiagnostics={status:'SEARCHING',nodes:matchingNodes,pairsTested:attempts,pairCandidates:pairs.length,algorithm:'room-aware-randomized-bipartite-matching-v2'};await new Promise(resolve=>setTimeout(resolve,0));}
  }
