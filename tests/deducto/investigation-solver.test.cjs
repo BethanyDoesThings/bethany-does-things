@@ -31,6 +31,20 @@ test('exclusion clues remove rooms containing the excluded object type',()=>{
  const r=solve({...f,clues});
  assert.ok(r.solutions.every(s=>s.find(x=>x.personId==='security').cell.roomId!=='library'));
 });
+test('combined architectural clues enforce both the room anchor and feature relationship',()=>{
+ const f=fixture();
+ f.evidence.push({featureId:'door',id:'door',roomId:'incident',footprint:[{row:0,column:0}]});
+ const clues=[
+  {personId:'security',type:'architectural-adjacency',featureId:'door',anchorObjectId:'marker',roomId:'incident',relation:'southeast'},
+  {personId:'chef',type:'character-room',roomId:'incident'},
+  {personId:'a',type:'character-room',roomId:'garden'}
+ ];
+ const r=solve({...f,clues});
+ assert.equal(r.status,'UNIQUE');
+ const security=r.solutions[0].find(x=>x.personId==='security').cell;
+ assert.equal(security.roomId,'incident');
+ assert.equal(security.row,1);assert.equal(security.column,1);
+});
 test('returns none for impossible clue domains',()=>{const f=fixture();assert.equal(solve({...f,clues:f.people.map(p=>({personId:p.id,type:'character-room',roomId:'missing'}))}).status,'NONE');});
 
 test('accepts a correctly ordered final clue identifying the configured victim',()=>{
