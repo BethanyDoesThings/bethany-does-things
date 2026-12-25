@@ -374,7 +374,7 @@ async function chooseCharacterSolution(){
    for(const row of remainingRows){const index=rowCell.get(row);if(index===undefined){failed=true;break}chosen.push({roomId:cells[index].roomId,index,personId:''})}
    if(failed)continue;
    const roomCounts=new Map();chosen.forEach(entry=>roomCounts.set(entry.roomId,(roomCounts.get(entry.roomId)||0)+1));
-   if(![...roomCounts].some(([roomId,count])=>roomId!==pair.roomId&&count===2)){
+   if([...roomCounts].some(([roomId,count])=>roomId!==pair.roomId&&count===2))continue;
     let associateIndex=0;chosen.forEach(entry=>{if(!entry.personId)entry.personId=associates[associateIndex++].id});
     const signature=chosen.map(p=>p.personId+':'+p.index).sort().join('|');recentSolutionSignatures.unshift(signature);recentSolutionSignatures=recentSolutionSignatures.slice(0,24);
     window.DeductoPlacementSearchDiagnostics={status:'FOUND',nodes:matchingNodes,pairsTested:attempts,pairCandidates:pairs.length,algorithm:'room-aware-randomized-bipartite-matching-v2'};return chosen;
