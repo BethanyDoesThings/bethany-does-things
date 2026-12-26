@@ -17,7 +17,7 @@ main{width:min(1900px,98vw);margin:16px auto}.control-bar{display:flex;align-ite
 <details id="board-render-diagnostics" class="status"><summary>Board rendering diagnostics</summary><pre id="board-render-diagnostics-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:10px 0 0">Waiting for board render.</pre></details></section>
 <section class="panel people-panel"><div class="section-heading"><div><h2>Characters</h2><p class="muted">Select a character to place candidate markers on the board.</p></div><span id="character-roster-count" class="muted">No characters loaded</span></div><div id="people" class="people-grid"></div></section>
 <div class="bottom-panels"><section class="panel"><h2>Placement results</h2><div class="stats"><div class="stat"><strong id="room-count">0</strong><small>Rooms/spaces</small></div><div class="stat"><strong id="object-count">0</strong><small>Objects placed</small></div><div class="stat"><strong id="character-count">0</strong><small>Characters placed</small></div></div><div id="status" class="status" role="status">Waiting for board data.</div><details id="placement-diagnostics" class="status"><summary>Placement diagnostics</summary><pre id="placement-diagnostics-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:10px 0 0">Diagnostics will appear after a placement attempt.</pre></details><div id="coverage-status" class="status" role="status" style="margin-top:8px">Board coverage: waiting for placements.</div></section><section class="panel"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section></div></main>
-<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.2.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=3.3.3"></script>
+<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.2.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=3.3.4"></script>
 <script>
 let boardZoom=100;function setBoardZoom(value){boardZoom=Math.max(75,Math.min(200,value));const board=document.getElementById('board');if(board){board.style.width=boardZoom+'%';board.classList.toggle('zoomed',boardZoom>100)}const label=document.getElementById('zoom-level');if(label)label.textContent=boardZoom+'%'}
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
@@ -138,7 +138,7 @@ async function generateInvestigation(){
   // A compact room can be identified by one distinctive object without
   // disclosing a square. Keep this clue family limited to genuinely small
   // rooms so the wording remains geographically useful rather than generic.
-  const roomOnlyClueLimit=Math.min(12,Math.max(4,Math.floor(floorCells.length*.12)));
+  const roomOnlyClueLimit=Math.min(16,Math.max(6,Math.floor(floorCells.length*.04)));
   if(roomPlayableCount>=2&&roomPlayableCount<=roomOnlyClueLimit){
    roomObjectLabels.forEach(objectLabel=>{
     const anchor=roomObjects.find(o=>o.sourceType!=='architectural-feature'&&o.label===objectLabel);
@@ -241,7 +241,7 @@ async function generateInvestigation(){
   check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
   li.append(check,text);list.append(li);
  };
- const countSolutions=(testClues,limit=2,nodeLimit=2500)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=3.3.3');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit}})}catch(error){reject(error)}});
+ const countSolutions=(testClues,limit=2,nodeLimit=2500)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=3.3.4');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit}})}catch(error){reject(error)}});
  const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000])=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget);if(result.status!=='INCONCLUSIVE')return result;}return result;};
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
@@ -252,6 +252,41 @@ async function generateInvestigation(){
  ]));
  let searchResult={status:'UNASSESSED',solutions:[],nodes:0};
  const clueWeights={'character-object':6.25,'object-adjacency':5,'object-direction':4.5,'architectural-adjacency':5.5,'architectural-direction':5,'combined-spatial':7};
+ const clueFamily=clue=>clue.type==='character-object'?'compact-room':
+  ['object-adjacency','object-direction'].includes(clue.type)?'object-spatial':
+  ['architectural-adjacency','architectural-direction'].includes(clue.type)?'architectural':'combined-spatial';
+ const candidateFamilyCounts=cluePool.reduce((counts,clue)=>{const family=clueFamily(clue);counts[family]=(counts[family]||0)+1;return counts;},{});
+ const familyTargets={'compact-room':.15,'object-spatial':.25,'architectural':.25,'combined-spatial':.35};
+ const selectedFamilyCounts=new Map();
+ const redundancyThreshold=.95;
+ const redundancyPrevention={exactRejected:0,nearRejected:0};
+ const candidateSetSimilarity=(a,b)=>{
+  const A=candidateSets.get(a)||new Set(),B=candidateSets.get(b)||new Set();
+  if(!A.size&&!B.size)return 1;
+  let intersection=0;for(const value of A)if(B.has(value))intersection++;
+  return intersection/Math.max(1,A.size+B.size-intersection);
+ };
+ const isRedundantWithSelected=clue=>{
+  for(const prior of selectedClues){
+   if(prior.personId!==clue.personId)continue;
+   const similarity=candidateSetSimilarity(prior,clue);
+   if(similarity>=redundancyThreshold){
+    if(similarity===1)redundancyPrevention.exactRejected++;
+    else redundancyPrevention.nearRejected++;
+    return true;
+   }
+  }
+  return false;
+ };
+ const diversityAdjustment=clue=>{
+  const family=clueFamily(clue),available=cluePool.filter(item=>clueFamily(item)===family).length;
+  const totalAvailable=cluePool.length||1;
+  const feasibleTarget=Math.min(familyTargets[family]||0,available/totalAvailable);
+  const selectedTotal=selectedClues.length+1;
+  const familyAfter=(selectedFamilyCounts.get(family)||0)+1;
+  const actualShare=familyAfter/selectedTotal;
+  return (feasibleTarget-actualShare)*12;
+ };
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
   relation==='south'?a.row>b.row:relation==='east'?a.column>b.column:
@@ -288,7 +323,7 @@ async function generateInvestigation(){
   const remainingCount=(workingDomains.get(clue.personId)||[]).filter(cell=>allowed.has(cellKey(cell))).length;
   return Math.max(0,Math.log2(base/Math.max(1,remainingCount)));
  };
- const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map();
+ const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map(),marginalReductionByClue=new Map();
  const maxClues=Math.min(200,remaining.length);
  const batchSize=8;let clueSelectionRounds=0;
  // Do not force one clue per character. Select the most informative positive
@@ -303,36 +338,37 @@ async function generateInvestigation(){
    if(searchResult.status==='MULTIPLE'&&searchResult.solutions.length>=2){
     const [solutionA,solutionB]=searchResult.solutions;
     for(let i=0;i<remaining.length;i++){
-     const clue=remaining[i];if(clueMatchesSolution(clue,solutionA)===clueMatchesSolution(clue,solutionB))continue;
+     const clue=remaining[i];if(isRedundantWithSelected(clue))continue;if(clueMatchesSolution(clue,solutionA)===clueMatchesSolution(clue,solutionB))continue;
      const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
      const typeCount=(selectedByType.get(clue.type)||0)+batch.filter(x=>x.type===clue.type).length;
      const repeated=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(x=>x.objectLabel===clue.objectLabel).length:0;
-     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25;
+     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25+diversityAdjustment(clue);
      if(score>bestScore){bestIndex=i;bestScore=score;}
     }
    }
    if(bestIndex<0){
     let bestReduction=0;
     for(let i=0;i<remaining.length;i++){
-     const clue=remaining[i],base=workingDomains.get(clue.personId)||[],allowed=candidateSets.get(clue);
+     const clue=remaining[i],base=workingDomains.get(clue.personId)||[],allowed=candidateSets.get(clue);if(isRedundantWithSelected(clue))continue;
      let reduction=0;
      if(clue.type==='character-relative'){
       const other=workingDomains.get(clue.otherPersonId)||[];
       reduction=base.length+other.length-base.filter(a=>other.some(b=>relativeHolds(a,b,clue.relation))).length-other.filter(b=>base.some(a=>relativeHolds(a,b,clue.relation))).length;
      }else reduction=base.length-base.filter(cell=>allowed?.has(cellKey(cell))).length;
      const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
-     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*2;
+     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*2+diversityAdjustment(clue);
      if(reduction>0&&score>bestScore){bestIndex=i;bestScore=score;bestReduction=reduction;}
     }
     if(bestIndex<0||bestReduction<=0)break;
    }
-   const chosen=remaining.splice(bestIndex,1)[0];batch.push(chosen);applyCumulativeClue(chosen);
+   const chosen=remaining.splice(bestIndex,1)[0];batch.push(chosen);marginalReductionByClue.set(chosen,applyCumulativeClue(chosen));
   }
   if(!batch.length)break;
   selectedClues.push(...batch);
   for(const chosen of batch){
    selectedByPerson.set(chosen.personId,(selectedByPerson.get(chosen.personId)||0)+1);
    selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
+   const family=clueFamily(chosen);selectedFamilyCounts.set(family,(selectedFamilyCounts.get(family)||0)+1);
    if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
   }
   clueSelectionRounds++;
@@ -346,6 +382,7 @@ async function generateInvestigation(){
    for(const chosen of batch){
     selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
     selectedByType.set(chosen.type,Math.max(0,(selectedByType.get(chosen.type)||1)-1));
+    const family=clueFamily(chosen);selectedFamilyCounts.set(family,Math.max(0,(selectedFamilyCounts.get(family)||1)-1));
     if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,Math.max(0,(objectUseCount.get(chosen.objectLabel)||1)-1));
    }break;
   }
@@ -370,8 +407,14 @@ async function generateInvestigation(){
  const familySelectedCounts=familyCounts(selectedClues);
  const selectedByPersonCoverage=Object.fromEntries(characterFacts.map(f=>[f.name,selectedClues.filter(c=>c.personId===f.personId).length]));
  const candidateByPersonCoverage=Object.fromEntries(characterFacts.map(f=>[f.name,(optionsByPerson.get(f.personId)||[]).length]));
- const candidateReductions=cluePool.map(clue=>{const total=(domains.get(clue.personId)||[]).length;return total?Math.max(0,total-(clue.candidates||[]).length):0;});
- const selectedReductions=selectedClues.map(clue=>{const total=(domains.get(clue.personId)||[]).length;return total?Math.max(0,total-(clue.candidates||[]).length):0;});
+ const initialDomainKeys=new Map([...domains].map(([id,list])=>[id,new Set(list.map(cell=>cell.floor+'|'+cell.row+'|'+cell.column))]));
+ const reductionFor=clue=>{
+  const initial=initialDomainKeys.get(clue.personId)||new Set(),allowed=candidateSets.get(clue)||new Set();
+  let retained=0;for(const cell of initial)if(allowed.has(Number(cell.split('|')[1])*floorColumns+Number(cell.split('|')[2])))retained++;
+  return {initial:initial.size,retained,eliminated:Math.max(0,initial.size-retained),percent:initial.size?Number((100*(initial.size-retained)/initial.size).toFixed(1)):0};
+ };
+ const candidateReductions=cluePool.map(reductionFor);
+ const selectedReductions=selectedClues.map(clue=>({eliminated:marginalReductionByClue.get(clue)||0}));
  const overlapAudit={exactDuplicatePairs:0,nearDuplicatePairs:0,examples:[]};
  for(let i=0;i<selectedClues.length;i++)for(let j=i+1;j<selectedClues.length;j++){
   const a=selectedClues[i],b=selectedClues[j];if(a.personId!==b.personId)continue;
@@ -382,7 +425,7 @@ async function generateInvestigation(){
   if(similarity===1){overlapAudit.exactDuplicatePairs++;if(overlapAudit.examples.length<8)overlapAudit.examples.push({kind:'exact',personId:a.personId,clues:[a.text,b.text]});}
   else if(similarity>=.9){overlapAudit.nearDuplicatePairs++;if(overlapAudit.examples.length<8)overlapAudit.examples.push({kind:'near',similarity:Number(similarity.toFixed(3)),personId:a.personId,clues:[a.text,b.text]});}
  }
- const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts},characterCoverage:{withCandidateClues:characterFacts.length-charactersWithoutObjectClues.length,total:people.length,selectedCharacterCount:selectedByPerson.size,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues},candidateReduction:{averagePerClue:candidateReductions.length?Number((candidateReductions.reduce((a,b)=>a+b,0)/candidateReductions.length).toFixed(2)):0,averageSelectedPerClue:selectedReductions.length?Number((selectedReductions.reduce((a,b)=>a+b,0)/selectedReductions.length).toFixed(2)):0},redundancy:overlapAudit,solver:{status:searchResult.status,solutionsFound:searchResult.solutionCount,nodes:searchResult.nodes,calls:solverCalls},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
+ const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},characterCoverage:{withCandidateClues:characterFacts.length-charactersWithoutObjectClues.length,total:people.length,selectedCharacterCount:selectedByPerson.size,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues},candidateReduction:{averageCandidatesEliminated:candidateReductions.length?Number((candidateReductions.reduce((a,b)=>a+b.eliminated,0)/candidateReductions.length).toFixed(2)):0,averageCandidateReductionPercent:candidateReductions.length?Number((candidateReductions.reduce((a,b)=>a+b.percent,0)/candidateReductions.length).toFixed(1)):0,averageSelectedMarginalReduction:selectedReductions.length?Number((selectedReductions.reduce((a,b)=>a+b,0)/selectedReductions.length).toFixed(2)):0},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:redundancyPrevention},solver:{status:searchResult.status,solutionsFound:searchResult.solutionCount,nodes:searchResult.nodes,calls:solverCalls},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
  $('clue-audit-content').textContent=JSON.stringify(clueAuditReport,null,2);
  const evidence=allEvidence.map(o=>({objectId:o.id,featureId:o.featureId,sourceType:o.sourceType,libraryId:o.sourceId,label:o.label||o.name,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,footprint:o.footprint,spaceIds:o.spaceIds||[],floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
