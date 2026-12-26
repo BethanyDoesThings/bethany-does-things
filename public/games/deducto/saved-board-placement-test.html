@@ -278,19 +278,31 @@ async function generateInvestigation(){
   }
   return false;
  };
- const diversityAdjustment=(clue,pending=[])=>{
-  const family=clueFamily(clue),available=candidateFamilyCounts[family]||0;
-  const totalAvailable=cluePool.length||1;
-  // Candidate-pool share is not a measure of usable supply. Cap a family's
-  // target only when it lacks enough candidates to fill its share of the
-  // actual selection capacity.
-  const feasibleTarget=Math.min(familyTargets[family]||0,available/Math.max(1,maxClues));
-  const pendingFamily=pending.filter(item=>clueFamily(item)===family).length;
-  const selectedTotal=selectedClues.length+pending.length+1;
-  const familyAfter=(selectedFamilyCounts.get(family)||0)+pendingFamily+1;
-  const actualShare=familyAfter/selectedTotal;
-  // Correct family imbalance during batch construction, not only between solver calls.
-  return (feasibleTarget-actualShare)*100;
+ const preferredFamilyPool=(pending=[])=>{
+  const families=['object-direction','architectural-direction','combined-spatial'];
+  const uncovered=new Set(people.filter(person=>(selectedByPerson.get(person.id)||0)===0&&!pending.some(clue=>clue.personId===person.id)).map(person=>person.id));
+  const eligible=remaining.map((clue,index)=>({clue,index})).filter(({clue})=>!isRedundantWithSelected(clue,pending));
+  const familyAvailability=families.map(family=>{
+   const all=eligible.filter(entry=>clueFamily(entry.clue)===family);
+   const coverage=uncovered.size?all.filter(entry=>uncovered.has(entry.clue.personId)):[];
+   return {family,all,coverage,available:all.length>0};
+  }).filter(item=>item.available);
+  if(!familyAvailability.length)return [];
+  const totalCapacity=Math.max(1,maxClues);
+  const targetFor=family=>{
+   const supply=candidateFamilyCounts[family]||0;
+   return Math.max(1,Math.min(supply,Math.ceil(totalCapacity/3)));
+  };
+  familyAvailability.sort((a,b)=>{
+   const aCount=(selectedFamilyCounts.get(a.family)||0)+pending.filter(c=>clueFamily(c)===a.family).length;
+   const bCount=(selectedFamilyCounts.get(b.family)||0)+pending.filter(c=>clueFamily(c)===b.family).length;
+   const aRatio=aCount/targetFor(a.family),bRatio=bCount/targetFor(b.family);
+   return aRatio-bRatio||aCount-bCount;
+  });
+  const preferred=familyAvailability[0];
+  // Coverage is a first-pass requirement: prefer an uncovered character
+  // within the currently underrepresented family whenever one exists.
+  return preferred.coverage.length?preferred.coverage:preferred.all;
  };
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
@@ -331,42 +343,46 @@ async function generateInvestigation(){
  const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map(),marginalReductionByClue=new Map();
  const maxClues=Math.min(200,remaining.length);
  const batchSize=8;let clueSelectionRounds=0;
- // Do not force one clue per character. Select the most informative positive
- // object-relative clues across the board; row/column propagation can deduce
- // other characters without a clue naming each one.
- $('case-result').textContent='Selecting a balanced mix of object, architectural-direction and combined-spatial clues…';
-  while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
+ $('case-result').textContent='Selecting a balanced mix of object-direction, architectural-direction and combined-spatial clues while covering every character…';
+ while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
   const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
   while(batch.length<batchLimit&&remaining.length){
-   let bestIndex=-1,bestScore=-Infinity;
+   const pool=preferredFamilyPool(batch);
+   if(!pool.length)break;
+   let bestEntry=null,bestScore=-Infinity;
    if(searchResult.status==='MULTIPLE'&&searchResult.solutions.length>=2){
     const [solutionA,solutionB]=searchResult.solutions;
-    for(let i=0;i<remaining.length;i++){
-     const clue=remaining[i];if(isRedundantWithSelected(clue,batch))continue;if(clueMatchesSolution(clue,solutionA)===clueMatchesSolution(clue,solutionB))continue;
+    for(const entry of pool){
+     const clue=entry.clue;
+     if(clueMatchesSolution(clue,solutionA)===clueMatchesSolution(clue,solutionB))continue;
      const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
      const typeCount=(selectedByType.get(clue.type)||0)+batch.filter(x=>x.type===clue.type).length;
      const repeated=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(x=>x.objectLabel===clue.objectLabel).length:0;
-     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25+diversityAdjustment(clue,batch);
-     if(score>bestScore){bestIndex=i;bestScore=score;}
+     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25;
+     if(score>bestScore){bestEntry=entry;bestScore=score;}
     }
    }
-   if(bestIndex<0){
-    let bestReduction=0;
-    for(let i=0;i<remaining.length;i++){
-     const clue=remaining[i],base=workingDomains.get(clue.personId)||[],allowed=candidateSets.get(clue);if(isRedundantWithSelected(clue,batch))continue;
+   if(!bestEntry){
+    for(const entry of pool){
+     const clue=entry.clue,base=workingDomains.get(clue.personId)||[],allowed=candidateSets.get(clue);
      let reduction=0;
      if(clue.type==='character-relative'){
       const other=workingDomains.get(clue.otherPersonId)||[];
       reduction=base.length+other.length-base.filter(a=>other.some(b=>relativeHolds(a,b,clue.relation))).length-other.filter(b=>base.some(a=>relativeHolds(a,b,clue.relation))).length;
      }else reduction=base.length-base.filter(cell=>allowed?.has(cellKey(cell))).length;
      const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
-     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*2+diversityAdjustment(clue,batch);
-     if(reduction>0&&score>bestScore){bestIndex=i;bestScore=score;bestReduction=reduction;}
+     const typeCount=(selectedByType.get(clue.type)||0)+batch.filter(x=>x.type===clue.type).length;
+     const repeated=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(x=>x.objectLabel===clue.objectLabel).length:0;
+     // A zero-marginal clue may still distinguish complete arrangements or
+     // add a different clue family; do not let that silently end selection.
+     const score=Math.max(0,reduction)*2+(informationGain(clue)*2.5)+(clueWeights[clue.type]??1)-personCount*.65-typeCount*.1-repeated*.25;
+     if(score>bestScore){bestEntry=entry;bestScore=score;}
     }
-    if(bestIndex<0||bestReduction<=0)break;
    }
-   const chosen=remaining.splice(bestIndex,1)[0];batch.push(chosen);marginalReductionByClue.set(chosen,applyCumulativeClue(chosen));
+   if(!bestEntry)break;
+   const chosen=remaining.splice(bestEntry.index,1)[0];
+   batch.push(chosen);marginalReductionByClue.set(chosen,applyCumulativeClue(chosen));
   }
   if(!batch.length)break;
   selectedClues.push(...batch);
@@ -377,10 +393,10 @@ async function generateInvestigation(){
    if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
   }
   clueSelectionRounds++;
-  $('case-result').textContent='All characters covered · selecting additional clues '+selectedClues.length+' of up to '+maxClues+' · checking batch '+clueSelectionRounds+'…';
+  $('case-result').textContent='Character coverage and family balance · '+selectedClues.length+' of up to '+maxClues+' clues · checking batch '+clueSelectionRounds+'…';
   searchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],2);
   batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
-  $('case-result').textContent=searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':searchResult.status==='INCONCLUSIVE'?'Search budget reached; retaining these clues and continuing clue selection…':'Released '+selectedClues.length+' clues; checking the next batch…';
+  $('case-result').textContent=searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':searchResult.status==='INCONCLUSIVE'?'Search budget reached; retaining these clues and continuing balanced clue selection…':'Released '+selectedClues.length+' clues; checking the next batch…';
   if(searchResult.status==='NONE'){
    for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,list);
    selectedClues.splice(selectedClues.length-batch.length,batch.length);
