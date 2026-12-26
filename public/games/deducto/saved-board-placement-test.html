@@ -315,25 +315,36 @@ async function generateInvestigation(){
   if(clue.type==='character-relative'){const other=solutionPosition(assignment,clue.otherPersonId);return !!other&&relativeHolds(target,other,clue.relation);}
   return candidateSets.get(clue)?.has(cellKey(target))||false;
  };
- const applyCumulativeClue=clue=>{
-  if(clue.type==='character-relative'){
-   const left=workingDomains.get(clue.personId),right=workingDomains.get(clue.otherPersonId);if(!left||!right)return 0;
-   const before=left.length+right.length;let changed=true,passes=0;
-   while(changed&&passes++<floorRows*2){
-    changed=false;const nextLeft=left.filter(a=>right.some(b=>relativeHolds(a,b,clue.relation)));
-    const nextRight=right.filter(b=>nextLeft.some(a=>relativeHolds(a,b,clue.relation)));
-    if(nextLeft.length!==left.length){left.splice(0,left.length,...nextLeft);changed=true;}
-    if(nextRight.length!==right.length){right.splice(0,right.length,...nextRight);changed=true;}
-   }return before-left.length-right.length;
+ const cloneWorkingDomains=source=>new Map([...source].map(([id,list])=>[id,[...list]]));
+ const totalDomainSize=source=>[...source.values()].reduce((sum,list)=>sum+list.length,0);
+ // Propagate the shared one-character-per-row-and-column rule across every
+ // character domain. A character confined to one row/column reserves it.
+ const propagateWorkingDomains=target=>{
+  let changed=true,passes=0;
+  while(changed&&passes++<people.length*2){
+   changed=false;
+   const reservedRows=new Map(),reservedColumns=new Map();
+   for(const [id,list] of target){
+    if(!list.length)continue;
+    const rows=new Set(list.map(cell=>cell.row)),columns=new Set(list.map(cell=>cell.column));
+    if(rows.size===1){const row=list[0].row;if(!reservedRows.has(row))reservedRows.set(row,new Set());reservedRows.get(row).add(id);}
+    if(columns.size===1){const column=list[0].column;if(!reservedColumns.has(column))reservedColumns.set(column,new Set());reservedColumns.get(column).add(id);}
+   }
+   for(const [id,list] of target){
+    const next=list.filter(cell=>{
+     const rowOwners=reservedRows.get(cell.row),columnOwners=reservedColumns.get(cell.column);
+     return (!rowOwners||rowOwners.size===1&&rowOwners.has(id))&&
+            (!columnOwners||columnOwners.size===1&&columnOwners.has(id));
+    });
+    if(next.length!==list.length){target.set(id,next);changed=true;}
+   }
   }
-  const current=workingDomains.get(clue.personId),allowed=candidateSets.get(clue);if(!current||!allowed)return 0;
-  const before=current.length,next=current.filter(cell=>allowed.has(cellKey(cell)));current.splice(0,current.length,...next);return before-current.length;
+  return target;
  };
- const measureMarginalReduction=clue=>{
+ const applyClueToDomains=(clue,target)=>{
   if(clue.type==='character-relative'){
-   const left=[...(workingDomains.get(clue.personId)||[])],right=[...(workingDomains.get(clue.otherPersonId)||[])];
-   if(!left.length||!right.length)return 0;
-   const before=left.length+right.length;let changed=true,passes=0;
+   const left=target.get(clue.personId),right=target.get(clue.otherPersonId);if(!left||!right)return;
+   let changed=true,passes=0;
    while(changed&&passes++<floorRows*2){
     changed=false;
     const nextLeft=left.filter(a=>right.some(b=>relativeHolds(a,b,clue.relation)));
@@ -341,10 +352,25 @@ async function generateInvestigation(){
     if(nextLeft.length!==left.length){left.splice(0,left.length,...nextLeft);changed=true;}
     if(nextRight.length!==right.length){right.splice(0,right.length,...nextRight);changed=true;}
    }
-   return before-left.length-right.length;
+   return;
   }
-  const base=workingDomains.get(clue.personId)||[],allowed=candidateSets.get(clue);
-  return allowed?base.length-base.filter(cell=>allowed.has(cellKey(cell))).length:0;
+  const current=target.get(clue.personId),allowed=candidateSets.get(clue);
+  if(!current||!allowed)return;
+  const next=current.filter(cell=>allowed.has(cellKey(cell)));
+  current.splice(0,current.length,...next);
+ };
+ const measureMarginalReduction=clue=>{
+  const trial=cloneWorkingDomains(workingDomains);
+  const before=totalDomainSize(trial);
+  applyClueToDomains(clue,trial);
+  propagateWorkingDomains(trial);
+  return Math.max(0,before-totalDomainSize(trial));
+ };
+ const applyCumulativeClue=clue=>{
+  const before=totalDomainSize(workingDomains);
+  applyClueToDomains(clue,workingDomains);
+  propagateWorkingDomains(workingDomains);
+  return Math.max(0,before-totalDomainSize(workingDomains));
  };
  const informationGain=clue=>{
   const base=(workingDomains.get(clue.personId)||[]).length;if(!base)return 0;
