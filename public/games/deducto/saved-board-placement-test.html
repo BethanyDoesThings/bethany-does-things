@@ -293,16 +293,19 @@ async function generateInvestigation(){
    const supply=candidateFamilyCounts[family]||0;
    return Math.max(1,Math.min(supply,Math.ceil(totalCapacity/3)));
   };
-  familyAvailability.sort((a,b)=>{
+  // Mandatory character coverage outranks family balance. First restrict
+  // the choice to clues for still-uncovered characters across ALL families;
+  // only then use family quotas to choose among those coverage candidates.
+  const coverageFamilies=familyAvailability.filter(item=>item.coverage.length>0);
+  const priorityFamilies=coverageFamilies.length?coverageFamilies:familyAvailability;
+  priorityFamilies.sort((a,b)=>{
    const aCount=(selectedFamilyCounts.get(a.family)||0)+pending.filter(c=>clueFamily(c)===a.family).length;
    const bCount=(selectedFamilyCounts.get(b.family)||0)+pending.filter(c=>clueFamily(c)===b.family).length;
    const aRatio=aCount/targetFor(a.family),bRatio=bCount/targetFor(b.family);
    return aRatio-bRatio||aCount-bCount;
   });
-  const preferred=familyAvailability[0];
-  // Coverage is a first-pass requirement: prefer an uncovered character
-  // within the currently underrepresented family whenever one exists.
-  return preferred.coverage.length?preferred.coverage:preferred.all;
+  const preferred=priorityFamilies[0];
+  return coverageFamilies.length?preferred.coverage:preferred.all;
  };
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
@@ -383,7 +386,9 @@ async function generateInvestigation(){
  const maxClues=Math.min(200,remaining.length);
  const batchSize=8;let clueSelectionRounds=0;
  $('case-result').textContent='Selecting a balanced mix of object-direction, architectural-direction and combined-spatial clues while covering every character…';
- while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
+ // A unique solver result does not waive mandatory character coverage.
+ // Continue selecting until every required character has at least one clue.
+ while((searchResult.status!=='UNIQUE'||people.some(person=>(selectedByPerson.get(person.id)||0)===0))&&selectedClues.length<maxClues&&remaining.length){
   const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
   while(batch.length<batchLimit&&remaining.length){
@@ -449,7 +454,9 @@ async function generateInvestigation(){
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'victim-identification',personId:victim.id,text:'The victim was '+victim.name+'.'});
  searchResult=await countSolutionsAdaptive(clueFacts,2,[10000,30000,100000,250000]);
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const coverageComplete=selectedClues.length>0&&selectedClues.every(clue=>['character-object','object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(clue.type));
+ const charactersMissingSelectedClues=people.filter(person=>(selectedByPerson.get(person.id)||0)===0).map(person=>person.name||person.id);
+ const characterCoverageComplete=charactersMissingSelectedClues.length===0;
+ const coverageComplete=selectedClues.length>0&&characterCoverageComplete&&selectedClues.every(clue=>['character-object','object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(clue.type));
  const generatedTruthMatches=searchResult.status==='UNIQUE'&&characterFacts.every(f=>searchResult.solutions[0]?.some(entry=>entry.personId===f.personId&&entry.cell.row===f.cell.row&&entry.cell.column===f.cell.column&&entry.cell.roomId===f.cell.roomId&&(entry.cell.floor??'')===(f.cell.floor??'')));
  const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches&&searchResult.finalVictimClueValid===true;
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
