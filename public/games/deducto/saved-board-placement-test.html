@@ -277,14 +277,16 @@ async function generateInvestigation(){
   }
   return false;
  };
- const diversityAdjustment=clue=>{
-  const family=clueFamily(clue),available=cluePool.filter(item=>clueFamily(item)===family).length;
+ const diversityAdjustment=(clue,pending=[])=>{
+  const family=clueFamily(clue),available=candidateFamilyCounts[family]||0;
   const totalAvailable=cluePool.length||1;
   const feasibleTarget=Math.min(familyTargets[family]||0,available/totalAvailable);
-  const selectedTotal=selectedClues.length+1;
-  const familyAfter=(selectedFamilyCounts.get(family)||0)+1;
+  const pendingFamily=pending.filter(item=>clueFamily(item)===family).length;
+  const selectedTotal=selectedClues.length+pending.length+1;
+  const familyAfter=(selectedFamilyCounts.get(family)||0)+pendingFamily+1;
   const actualShare=familyAfter/selectedTotal;
-  return (feasibleTarget-actualShare)*12;
+  // Correct family imbalance during batch construction, not only between solver calls.
+  return (feasibleTarget-actualShare)*100;
  };
  const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
  const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
@@ -341,7 +343,7 @@ async function generateInvestigation(){
      const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
      const typeCount=(selectedByType.get(clue.type)||0)+batch.filter(x=>x.type===clue.type).length;
      const repeated=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(x=>x.objectLabel===clue.objectLabel).length:0;
-     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25+diversityAdjustment(clue);
+     const score=(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*.65-typeCount*.1-repeated*.25+diversityAdjustment(clue,batch);
      if(score>bestScore){bestIndex=i;bestScore=score;}
     }
    }
@@ -355,7 +357,7 @@ async function generateInvestigation(){
       reduction=base.length+other.length-base.filter(a=>other.some(b=>relativeHolds(a,b,clue.relation))).length-other.filter(b=>base.some(a=>relativeHolds(a,b,clue.relation))).length;
      }else reduction=base.length-base.filter(cell=>allowed?.has(cellKey(cell))).length;
      const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
-     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*2+diversityAdjustment(clue);
+     const score=reduction*(clueWeights[clue.type]??1)+informationGain(clue)*2.5-personCount*2+diversityAdjustment(clue,batch);
      if(reduction>0&&score>bestScore){bestIndex=i;bestScore=score;bestReduction=reduction;}
     }
     if(bestIndex<0||bestReduction<=0)break;
@@ -406,6 +408,9 @@ async function generateInvestigation(){
  const familySelectedCounts=familyCounts(selectedClues);
  const selectedByPersonCoverage=Object.fromEntries(characterFacts.map(f=>[f.name,selectedClues.filter(c=>c.personId===f.personId).length]));
  const candidateByPersonCoverage=Object.fromEntries(characterFacts.map(f=>[f.name,(optionsByPerson.get(f.personId)||[]).length]));
+ const charactersWithSelectedClues=Object.entries(selectedByPersonCoverage).filter(([,count])=>count>0).map(([name])=>name);
+ const charactersWithoutSelectedClues=Object.entries(selectedByPersonCoverage).filter(([,count])=>count===0).map(([name])=>name);
+ const charactersWithCandidateClues=Object.entries(candidateByPersonCoverage).filter(([,count])=>count>0).map(([name])=>name);
  const initialDomainKeys=new Map([...domains].map(([id,list])=>[id,new Set(list.map(cell=>cell.floor+'|'+cell.row+'|'+cell.column))]));
  const reductionFor=clue=>{
   const initial=initialDomainKeys.get(clue.personId)||new Set(),allowed=candidateSets.get(clue)||new Set();
@@ -413,7 +418,10 @@ async function generateInvestigation(){
   return {initial:initial.size,retained,eliminated:Math.max(0,initial.size-retained),percent:initial.size?Number((100*(initial.size-retained)/initial.size).toFixed(1)):0};
  };
  const candidateReductions=cluePool.map(reductionFor);
- const selectedReductions=selectedClues.map(clue=>({eliminated:marginalReductionByClue.get(clue)||0}));
+ const selectedReductions=selectedClues.map(clue=>({eliminated:Number(marginalReductionByClue.get(clue))||0}));
+ const average=(items,key)=>items.length?Number((items.reduce((sum,item)=>sum+(Number(item[key])||0),0)/items.length).toFixed(2)):0;
+ const selectedMarginalTotal=selectedReductions.reduce((sum,item)=>sum+item.eliminated,0);
+ const foundationalOnlyCharacters=charactersWithoutSelectedClues.filter(name=>!charactersWithoutObjectClues.includes(name));
  const overlapAudit={exactDuplicatePairs:0,nearDuplicatePairs:0,examples:[]};
  for(let i=0;i<selectedClues.length;i++)for(let j=i+1;j<selectedClues.length;j++){
   const a=selectedClues[i],b=selectedClues[j];if(a.personId!==b.personId)continue;
@@ -424,7 +432,7 @@ async function generateInvestigation(){
   if(similarity===1){overlapAudit.exactDuplicatePairs++;if(overlapAudit.examples.length<8)overlapAudit.examples.push({kind:'exact',personId:a.personId,clues:[a.text,b.text]});}
   else if(similarity>=.9){overlapAudit.nearDuplicatePairs++;if(overlapAudit.examples.length<8)overlapAudit.examples.push({kind:'near',similarity:Number(similarity.toFixed(3)),personId:a.personId,clues:[a.text,b.text]});}
  }
- const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},characterCoverage:{withCandidateClues:characterFacts.length-charactersWithoutObjectClues.length,total:people.length,selectedCharacterCount:selectedByPerson.size,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues},candidateReduction:{averageCandidatesEliminated:candidateReductions.length?Number((candidateReductions.reduce((a,b)=>a+b.eliminated,0)/candidateReductions.length).toFixed(2)):0,averageCandidateReductionPercent:candidateReductions.length?Number((candidateReductions.reduce((a,b)=>a+b.percent,0)/candidateReductions.length).toFixed(1)):0,averageSelectedMarginalReduction:selectedReductions.length?Number((selectedReductions.reduce((a,b)=>a+b,0)/selectedReductions.length).toFixed(2)):0},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:{exactRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='exact').length,nearRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='near').length,totalRejected:redundancyRejectedCandidates.size}},solver:{status:searchResult.status,solutionsFound:searchResult.solutionCount,nodes:searchResult.nodes,calls:solverCalls},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
+ const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},characterCoverage:{total:characterFacts.length,withCandidateClues:charactersWithCandidateClues.length,withSelectedClues:charactersWithSelectedClues.length,withNoSelectedClue:charactersWithoutSelectedClues.length,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues,withoutSelectedClues:charactersWithoutSelectedClues,foundationalOnlyCharacters},candidateReduction:{candidateClues:candidateReductions.length,averageCandidatesEliminatedPerCandidate:average(candidateReductions,'eliminated'),averageCandidateReductionPercent:average(candidateReductions,'percent'),selectedClues:selectedReductions.length,totalSelectedMarginalCandidatesEliminated:selectedMarginalTotal,averageSelectedMarginalReductionPerClue:average(selectedReductions,'eliminated'),selectedMarginalReductions:selectedReductions.map(item=>item.eliminated)},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:{exactRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='exact').length,nearRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='near').length,totalRejected:redundancyRejectedCandidates.size}},solver:{status:searchResult.status,solutionsFound:searchResult.solutionCount,nodes:searchResult.nodes,calls:solverCalls},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
  $('clue-audit-content').textContent=JSON.stringify(clueAuditReport,null,2);
  const evidence=allEvidence.map(o=>({objectId:o.id,featureId:o.featureId,sourceType:o.sourceType,libraryId:o.sourceId,label:o.label||o.name,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,footprint:o.footprint,spaceIds:o.spaceIds||[],floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
