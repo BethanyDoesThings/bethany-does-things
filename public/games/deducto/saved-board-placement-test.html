@@ -252,11 +252,12 @@ async function generateInvestigation(){
  ]));
  let searchResult={status:'UNASSESSED',solutions:[],nodes:0};
  const clueWeights={'character-object':6.25,'object-adjacency':5,'object-direction':4.5,'architectural-adjacency':5.5,'architectural-direction':5,'combined-spatial':7};
- const clueFamily=clue=>clue.type==='character-object'?'compact-room':
-  ['object-adjacency','object-direction'].includes(clue.type)?'object-spatial':
-  ['architectural-adjacency','architectural-direction'].includes(clue.type)?'architectural':'combined-spatial';
+ const clueFamily=clue=>['character-object','object-adjacency','object-direction'].includes(clue.type)?'object-direction':
+  ['architectural-adjacency','architectural-direction'].includes(clue.type)?'architectural-direction':'combined-spatial';
  const candidateFamilyCounts=cluePool.reduce((counts,clue)=>{const family=clueFamily(clue);counts[family]=(counts[family]||0)+1;return counts;},{});
- const familyTargets={'compact-room':.15,'object-spatial':.25,'architectural':.25,'combined-spatial':.35};
+ // Aim for an even three-way mix. Simple character-in-room-with-object clues
+ // belong to the object family; they are not a separate fourth family.
+ const familyTargets={'object-direction':1/3,'architectural-direction':1/3,'combined-spatial':1/3};
  const selectedFamilyCounts=new Map();
  const redundancyThreshold=.95;
  const redundancyRejectedCandidates=new Map();
@@ -280,7 +281,10 @@ async function generateInvestigation(){
  const diversityAdjustment=(clue,pending=[])=>{
   const family=clueFamily(clue),available=candidateFamilyCounts[family]||0;
   const totalAvailable=cluePool.length||1;
-  const feasibleTarget=Math.min(familyTargets[family]||0,available/totalAvailable);
+  // Candidate-pool share is not a measure of usable supply. Cap a family's
+  // target only when it lacks enough candidates to fill its share of the
+  // actual selection capacity.
+  const feasibleTarget=Math.min(familyTargets[family]||0,available/Math.max(1,maxClues));
   const pendingFamily=pending.filter(item=>clueFamily(item)===family).length;
   const selectedTotal=selectedClues.length+pending.length+1;
   const familyAfter=(selectedFamilyCounts.get(family)||0)+pendingFamily+1;
@@ -330,7 +334,7 @@ async function generateInvestigation(){
  // Do not force one clue per character. Select the most informative positive
  // object-relative clues across the board; row/column propagation can deduce
  // other characters without a clue naming each one.
- $('case-result').textContent='Selecting a varied mix of compact-room, object-relative and architecture-relative starting clues…';
+ $('case-result').textContent='Selecting a balanced mix of object, architectural-direction and combined-spatial clues…';
   while(searchResult.status!=='UNIQUE'&&selectedClues.length<maxClues&&remaining.length){
   const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
   const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
