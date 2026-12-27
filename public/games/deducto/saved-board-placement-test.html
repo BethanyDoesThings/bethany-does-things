@@ -508,12 +508,12 @@ async function generateInvestigation(){
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  // The victim is deliberately identified only in the final player-facing clue.
  clueFacts.push({id:'C'+(clueFacts.length+1),type:'victim-identification',personId:victim.id,text:'The victim was '+victim.name+'.'});
+ const charactersMissingSelectedClues=people.filter(person=>(selectedByPerson.get(person.id)||0)===0).map(person=>person.name||person.id);
+ const characterCoverageComplete=charactersMissingSelectedClues.length===0;
  searchResult=characterCoverageComplete&&!selectionStoppedReason
   ?await countSolutionsAdaptive(clueFacts,2,[5000,20000,50000])
   :{status:'INCONCLUSIVE',solutionCount:null,solutions:[],nodes:0,nodeLimit:5000,reason:selectionStoppedReason||'Character coverage is incomplete; final solver search deferred.'};
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const charactersMissingSelectedClues=people.filter(person=>(selectedByPerson.get(person.id)||0)===0).map(person=>person.name||person.id);
- const characterCoverageComplete=charactersMissingSelectedClues.length===0;
  const coverageComplete=selectedClues.length>0&&characterCoverageComplete&&selectedClues.every(clue=>['character-object','object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(clue.type));
  const generatedTruthMatches=searchResult.status==='UNIQUE'&&characterFacts.every(f=>searchResult.solutions[0]?.some(entry=>entry.personId===f.personId&&entry.cell.row===f.cell.row&&entry.cell.column===f.cell.column&&entry.cell.roomId===f.cell.roomId&&(entry.cell.floor??'')===(f.cell.floor??'')));
  const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches&&searchResult.finalVictimClueValid===true;
