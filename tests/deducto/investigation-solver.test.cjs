@@ -75,6 +75,7 @@ test('requires a final victim-identification clue for player-facing validation',
  assert.equal(r.status,'NONE');assert.equal(r.finalVictimClueValid,false);
 });
 
+test('returns a satisfiable first solution without claiming uniqueness',()=>{const r=solve({...fixture(true),nodeLimit:1000,maxSolutions:1,stopAfterFirst:true});assert.equal(r.status,'SAT');assert.equal(r.solutionCount,1);});
 test('returns inconclusive on search limit',()=>{const r=solve({...fixture(true),nodeLimit:1});assert.equal(r.status,'INCONCLUSIVE');assert.equal(r.nodes,1);});
 test('enforces one character per row and column',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
 test('enforces culprit and victim as the only pair in a room',()=>{const f=fixture(true);f.cells=f.cells.map(c=>({...c,roomId:'incident'}));assert.notEqual(solve(f).status,'UNIQUE');});
