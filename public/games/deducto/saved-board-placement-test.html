@@ -241,8 +241,8 @@ async function generateInvestigation(){
   check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
   li.append(check,text);list.append(li);
  };
- const countSolutions=(testClues,limit=2,nodeLimit=2500)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=3.3.4');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit}})}catch(error){reject(error)}});
- const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000])=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget);if(result.status!=='INCONCLUSIVE')return result;}return result;};
+ const countSolutions=(testClues,limit=2,nodeLimit=2500,stopAfterFirst=false)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=3.3.5');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),culpritId:culprit.id,victimId:victim.id,activeFloorKey,nodeLimit,maxSolutions:limit,stopAfterFirst}})}catch(error){reject(error)}});
+ const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000],stopAfterFirst=false)=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget,stopAfterFirst);if(result.status!=='INCONCLUSIVE')return result;}return result;};
  // Batched adaptive clue selection: choose a small group using the current
  // ambiguity sample, then invoke the independent solver once for that group.
  const selectedClues=[];
@@ -444,7 +444,7 @@ async function generateInvestigation(){
   const priorSearchResult=searchResult;
   // Bound each batch check. If the solver cannot prove compatibility, stop
   // cleanly rather than launching eight more expensive searches repeatedly.
-  const batchSearchResult=await countSolutions([...clueFacts,...selectedClues],2,5000);
+  const batchSearchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],1,[5000,20000,60000],true);
   if(batchSearchResult.status==='INCONCLUSIVE'){
    for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,[...list]);
    selectedClues.splice(selectedClues.length-batch.length,batch.length);
@@ -477,7 +477,7 @@ async function generateInvestigation(){
     applyCumulativeClue(candidate);
     // A clue is accepted only when the independent solver proves at least
     // one complete arrangement. INCONCLUSIVE is explicitly not a pass.
-    const candidateResult=await countSolutions([...clueFacts,...selectedClues,...acceptedFallback,candidate],2,2500);
+    const candidateResult=await countSolutionsAdaptive([...clueFacts,...selectedClues,...acceptedFallback,candidate],1,[5000,20000,60000],true);
     if(!['MULTIPLE','UNIQUE'].includes(candidateResult.status)){
      if(candidateResult.status==='NONE')clueSelectionAudit.rejectedNoSolution++;
      else clueSelectionAudit.rejectedInconclusive++;
