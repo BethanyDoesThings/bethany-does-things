@@ -247,6 +247,7 @@ async function generateInvestigation(){
  // ambiguity sample, then invoke the independent solver once for that group.
  const selectedClues=[];
  const remaining=[...cluePool];
+ const clueSelectionAudit={rejectedTruthMismatch:0,rejectedNoSolution:0,rejectedInconclusive:0,acceptedSolverVerified:0};
  const candidateSets=new Map(remaining.map(option=>[
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
@@ -281,7 +282,7 @@ async function generateInvestigation(){
  const preferredFamilyPool=(pending=[])=>{
   const families=['object-direction','architectural-direction','combined-spatial'];
   const uncovered=new Set(people.filter(person=>(selectedByPerson.get(person.id)||0)===0&&!pending.some(clue=>clue.personId===person.id)).map(person=>person.id));
-  const eligible=remaining.map((clue,index)=>({clue,index})).filter(({clue})=>!isRedundantWithSelected(clue,pending));
+  const eligible=remaining.map((clue,index)=>({clue,index})).filter(({clue})=>truthCompatibleClues.has(clue)&&!isRedundantWithSelected(clue,pending));
   const familyAvailability=families.map(family=>{
    const all=eligible.filter(entry=>clueFamily(entry.clue)===family);
    const coverage=uncovered.size?all.filter(entry=>uncovered.has(entry.clue.personId)):[];
@@ -318,6 +319,12 @@ async function generateInvestigation(){
   if(clue.type==='character-relative'){const other=solutionPosition(assignment,clue.otherPersonId);return !!other&&relativeHolds(target,other,clue.relation);}
   return candidateSets.get(clue)?.has(cellKey(target))||false;
  };
+ // The generated placement is the authoritative truth. Never select a clue
+ // unless its candidate constraints include that character's true cell.
+ const generatedTruthAssignment=characterFacts.map(f=>({personId:f.personId,cell:f.cell}));
+ const clueMatchesGeneratedTruth=clue=>clueMatchesSolution(clue,generatedTruthAssignment);
+ const truthCompatibleClues=new Set(cluePool.filter(clueMatchesGeneratedTruth));
+ clueSelectionAudit.rejectedTruthMismatch=cluePool.length-truthCompatibleClues.size;
  const cloneWorkingDomains=source=>new Map([...source].map(([id,list])=>[id,[...list]]));
  const totalDomainSize=source=>[...source.values()].reduce((sum,list)=>sum+list.length,0);
  // Propagate the shared one-character-per-row-and-column rule across every
@@ -436,7 +443,7 @@ async function generateInvestigation(){
   $('case-result').textContent='Character coverage and family balance · '+selectedClues.length+' of up to '+maxClues+' clues · checking batch '+clueSelectionRounds+'…';
   const priorSearchResult=searchResult;
   const batchSearchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],2);
-  if(batchSearchResult.status==='NONE'){
+  if(!['MULTIPLE','UNIQUE'].includes(batchSearchResult.status)){
    // Restore the pre-batch state and retry candidates individually. One
    // incompatible clue must not discard the whole batch or stop coverage.
    for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,[...list]);
@@ -452,12 +459,17 @@ async function generateInvestigation(){
    for(const candidate of batch){
     const domainsBeforeCandidate=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
     applyCumulativeClue(candidate);
-    const candidateResult=await countSolutionsAdaptive([...clueFacts,...selectedClues,...acceptedFallback,candidate],2);
-    if(candidateResult.status==='NONE'){
+    // A clue is accepted only when the independent solver proves at least
+    // one complete arrangement. INCONCLUSIVE is explicitly not a pass.
+    const candidateResult=await countSolutions([...clueFacts,...selectedClues,...acceptedFallback,candidate],2,20000);
+    if(!['MULTIPLE','UNIQUE'].includes(candidateResult.status)){
+     if(candidateResult.status==='NONE')clueSelectionAudit.rejectedNoSolution++;
+     else clueSelectionAudit.rejectedInconclusive++;
      for(const [id,list] of domainsBeforeCandidate)workingDomains.set(id,list);
      continue;
     }
     acceptedFallback.push(candidate);
+    clueSelectionAudit.acceptedSolverVerified++;
     fallbackResult=candidateResult;
    }
    selectedClues.push(...acceptedFallback);
@@ -471,6 +483,7 @@ async function generateInvestigation(){
    searchResult=fallbackResult;
   }else{
    searchResult=batchSearchResult;
+   clueSelectionAudit.acceptedSolverVerified+=batch.length;
    batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
   }
   $('case-result').textContent=searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':searchResult.status==='INCONCLUSIVE'?'Search budget reached; retaining these clues and continuing balanced clue selection…':'Released '+selectedClues.length+' clues; checking the next batch…';
@@ -528,7 +541,7 @@ async function generateInvestigation(){
   const selected=selectedFamilyCounts.get(family)||0;
   return [family,{candidateSupply:candidateFamilyCounts[family]||0,target,selected,shortfall:Math.max(0,target-selected)}];
  }));
- const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},familyQuotaAudit,characterCoverage:{complete:characterCoverageComplete,missing:charactersMissingSelectedClues,total:characterFacts.length,withCandidateClues:charactersWithCandidateClues.length,withSelectedClues:charactersWithSelectedClues.length,withNoSelectedClue:charactersWithoutSelectedClues.length,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues,withoutSelectedClues:charactersWithoutSelectedClues,foundationalOnlyCharacters},candidateReduction:{candidateClues:candidateReductions.length,averageCandidatesEliminatedPerCandidate:average(candidateReductions,'eliminated'),averageCandidateReductionPercent:average(candidateReductions,'percent'),selectedClues:selectedReductions.length,totalSelectedMarginalCandidatesEliminated:selectedMarginalTotal,averageSelectedMarginalReductionPerClue:average(selectedReductions,'eliminated'),minimumMarginalReduction,selectedMarginalReductions:selectedReductions.map(item=>item.eliminated),zeroMarginalSelectedCount:zeroMarginalSelected.length,zeroMarginalSelectedByReason:zeroMarginalByReason,zeroMarginalCandidatesRejected:zeroMarginalRejectedCandidates.size},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:{exactRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='exact').length,nearRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='near').length,totalRejected:redundancyRejectedCandidates.size}},solver:{status:searchResult.status,solutionsFound:searchResult.solutionCount,nodes:searchResult.nodes,calls:solverCalls},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
+ const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},familyQuotaAudit,characterCoverage:{complete:characterCoverageComplete,missing:charactersMissingSelectedClues,total:characterFacts.length,withCandidateClues:charactersWithCandidateClues.length,withSelectedClues:charactersWithSelectedClues.length,withNoSelectedClue:charactersWithoutSelectedClues.length,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues,withoutSelectedClues:charactersWithoutSelectedClues,foundationalOnlyCharacters},candidateReduction:{candidateClues:candidateReductions.length,averageCandidatesEliminatedPerCandidate:average(candidateReductions,'eliminated'),averageCandidateReductionPercent:average(candidateReductions,'percent'),selectedClues:selectedReductions.length,totalSelectedMarginalCandidatesEliminated:selectedMarginalTotal,averageSelectedMarginalReductionPerClue:average(selectedReductions,'eliminated'),minimumMarginalReduction,selectedMarginalReductions:selectedReductions.map(item=>item.eliminated),zeroMarginalSelectedCount:zeroMarginalSelected.length,zeroMarginalSelectedByReason:zeroMarginalByReason,zeroMarginalCandidatesRejected:zeroMarginalRejectedCandidates.size},clueSelection:{...clueSelectionAudit},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:{exactRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='exact').length,nearRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='near').length,totalRejected:redundancyRejectedCandidates.size}},solver:{status:searchResult.status,solutionsFound:searchResult.solutionCount,nodes:searchResult.nodes,calls:solverCalls},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
  $('clue-audit-content').textContent=JSON.stringify(clueAuditReport,null,2);
  const evidence=allEvidence.map(o=>({objectId:o.id,featureId:o.featureId,sourceType:o.sourceType,libraryId:o.sourceId,label:o.label||o.name,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,footprint:o.footprint,spaceIds:o.spaceIds||[],floor:o.floor}));
  const title='The '+culpritFact.roomName+' Incident';
