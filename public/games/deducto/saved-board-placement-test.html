@@ -434,19 +434,46 @@ async function generateInvestigation(){
   }
   clueSelectionRounds++;
   $('case-result').textContent='Character coverage and family balance · '+selectedClues.length+' of up to '+maxClues+' clues · checking batch '+clueSelectionRounds+'…';
-  searchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],2);
-  batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
-  $('case-result').textContent=searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':searchResult.status==='INCONCLUSIVE'?'Search budget reached; retaining these clues and continuing balanced clue selection…':'Released '+selectedClues.length+' clues; checking the next batch…';
-  if(searchResult.status==='NONE'){
-   for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,list);
+  const priorSearchResult=searchResult;
+  const batchSearchResult=await countSolutionsAdaptive([...clueFacts,...selectedClues],2);
+  if(batchSearchResult.status==='NONE'){
+   // Restore the pre-batch state and retry candidates individually. One
+   // incompatible clue must not discard the whole batch or stop coverage.
+   for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,[...list]);
    selectedClues.splice(selectedClues.length-batch.length,batch.length);
    for(const chosen of batch){
     selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
     selectedByType.set(chosen.type,Math.max(0,(selectedByType.get(chosen.type)||1)-1));
     const family=clueFamily(chosen);selectedFamilyCounts.set(family,Math.max(0,(selectedFamilyCounts.get(family)||1)-1));
     if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,Math.max(0,(objectUseCount.get(chosen.objectLabel)||1)-1));
-   }break;
+   }
+   const acceptedFallback=[];
+   let fallbackResult=priorSearchResult;
+   for(const candidate of batch){
+    const domainsBeforeCandidate=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
+    applyCumulativeClue(candidate);
+    const candidateResult=await countSolutionsAdaptive([...clueFacts,...selectedClues,...acceptedFallback,candidate],2);
+    if(candidateResult.status==='NONE'){
+     for(const [id,list] of domainsBeforeCandidate)workingDomains.set(id,list);
+     continue;
+    }
+    acceptedFallback.push(candidate);
+    fallbackResult=candidateResult;
+   }
+   selectedClues.push(...acceptedFallback);
+   for(const chosen of acceptedFallback){
+    selectedByPerson.set(chosen.personId,(selectedByPerson.get(chosen.personId)||0)+1);
+    selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
+    const family=clueFamily(chosen);selectedFamilyCounts.set(family,(selectedFamilyCounts.get(family)||0)+1);
+    if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
+   }
+   acceptedFallback.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-acceptedFallback.length+index+1)},selectedClues.length-acceptedFallback.length+index));
+   searchResult=fallbackResult;
+  }else{
+   searchResult=batchSearchResult;
+   batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
   }
+  $('case-result').textContent=searchResult.status==='UNIQUE'?'A unique arrangement has been found; completing final validation…':searchResult.status==='INCONCLUSIVE'?'Search budget reached; retaining these clues and continuing balanced clue selection…':'Released '+selectedClues.length+' clues; checking the next batch…';
   await new Promise(resolve=>setTimeout(resolve,0));
  }
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
