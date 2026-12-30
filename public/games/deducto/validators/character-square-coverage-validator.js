@@ -47,6 +47,7 @@ function validate(input){
  }
  const roomMap=new Map();
  validPlacements.forEach(p=>{
+  if(p.cell.countsAsRoom===false)return;
   const key=String(floorOf(p.cell))+'|'+String(p.cell.roomId);
   if(!roomMap.has(key))roomMap.set(key,[]);
   roomMap.get(key).push(p.personId);
@@ -55,7 +56,7 @@ function validate(input){
  const culpritPlacement=validPlacements.find(p=>p.personId===culpritId),victimPlacement=validPlacements.find(p=>p.personId===victimId);
  const sameRoom=culpritPlacement&&victimPlacement&&floorOf(culpritPlacement.cell)===floorOf(victimPlacement.cell)&&culpritPlacement.cell.roomId===victimPlacement.cell.roomId;
  const validPair=pairs.length===1&&pairs[0].includes(culpritId)&&pairs[0].includes(victimId)&&sameRoom;
- if(!validPair)errors.push('The culprit and victim must be the only two characters in exactly one shared room. Other characters may share rooms, but no other room may contain exactly two characters.');
+ if(!validPair)errors.push('The culprit and victim must be the only two characters in exactly one shared room. Every other room may contain any number of characters except two.');
  const characterByIndex=new Map(validPlacements.map(p=>[p.index,p]));
  for(let index=0;index<cells.length;index++){
   const cell=cells[index];
@@ -76,5 +77,5 @@ function validate(input){
   uncoveredCount:uncovered.length,uncoveredSquares:uncovered,errors
  };
 }
-root.DeductoCharacterSquareValidator=Object.freeze({validate,version:'1.0.0'});
+root.DeductoCharacterSquareValidator=Object.freeze({validate,version:'1.1.0'});
 })(window);

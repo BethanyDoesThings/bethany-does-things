@@ -46,10 +46,10 @@ function create(config){
  function status(i){const c=at(i);if(!c)return {kind:'void'};const occ=occupantAt(i);if(occ)return {kind:'confirmed',personId:occ[0]};if(rowColConflict(c))return {kind:'automatic-x'};if(state.manualXs.has(i))return {kind:'manual-x'};const p=Object.entries(state.possible).filter(([,s])=>s.has(i)).map(([id])=>id);return p.length?{kind:'possible',personIds:p}:{kind:'empty'};}
  function validateFinal(){
   const ids=people.map(p=>p.id);if(ids.some(id=>!state.confirmed[id]))return {ok:false,reason:'Confirm every character before final validation.'};
-  const roomMap={};ids.forEach(id=>(roomMap[state.confirmed[id].roomId]??=[]).push(id));
-  const pairs=Object.values(roomMap).filter(members=>members.length===2);
+  const roomMap={};ids.forEach(id=>{const p=state.confirmed[id];if(at(p.index)?.countsAsRoom!==false)(roomMap[p.floor+'|'+p.roomId]??=[]).push(id)});
+  const groups=Object.values(roomMap),pairs=groups.filter(members=>members.length===2);
   const validPair=pairs.length===1&&pairs[0].includes(config.victimId)&&pairs[0].includes(config.culpritId);
-  if(!validPair)return {ok:false,reason:'The culprit and victim must be the only two characters in exactly one shared room. Other characters may share rooms, but no other room may contain exactly two characters.'};
+  if(!validPair)return {ok:false,reason:'Exactly one room must hold two characters, the victim and the culprit. Every other room may hold any number except two.'};
   const uncovered=[];
   for(let i=0;i<cells.length;i++){if(cells[i]?.blocked)continue;const mark=status(i);if(mark.kind==='confirmed'||mark.kind==='automatic-x'||mark.kind==='manual-x')continue;const objectId=objectCells.get(i),object=objectId&&objects.get(objectId);if(object&&!object.occupiable)continue;const cell=at(i);uncovered.push({index:i,row:cell.row,column:cell.column,roomId:cell.roomId});}
   if(uncovered.length){const preview=uncovered.slice(0,8).map(c=>'('+c.row+','+c.column+')').join(', ');return {ok:false,reason:uncovered.length+' grid square(s) remain uncovered. Every square must contain a confirmed character, an automatic/manual X, or a non-occupiable object. First uncovered: '+preview+(uncovered.length>8?'…':'')+'.',uncovered};}
@@ -69,5 +69,5 @@ function create(config){
  function reset(){state.confirmed={};state.possible={};state.manualXs.clear();}
  return Object.freeze({rows,cols,cells,people,objects,state,objectCells,overlayCells,placeObject,removeObject,rotateObject,canUse,togglePossible,confirm,unconfirm,toggleManualX,status,coverage,validateFinal,reset});
 }
-root.DeductoPlacementEngine=Object.freeze({create,version:'0.1.0'});
+root.DeductoPlacementEngine=Object.freeze({create,version:'0.2.0'});
 })(window);

@@ -26,21 +26,37 @@ function spatialRelation(c,o){
 }
 function solve(o){
  const people=o.people||[],cells=o.cells||[],clues=o.clues||[],evidence=o.evidence||[],floor=o.activeFloorKey??'';
- const limit=Number.isInteger(o.nodeLimit)&&o.nodeLimit>0?o.nodeLimit:30000,max=Number.isInteger(o.maxSolutions)&&o.maxSolutions>0?o.maxSolutions:2;
- const victimClues=clues.filter(q=>q.type==='victim-identification'),finalVictimClueValid=victimClues.length===1&&clues[clues.length-1]===victimClues[0]&&victimClues[0].personId===o.victimId;
- if((victimClues.length&&!finalVictimClueValid)||(o.requireFinalVictimClue&&!finalVictimClueValid))return{status:'NONE',solutionCount:0,solutions:[],nodes:0,nodeLimit:limit,finalVictimClueValid:false,validationError:'The final clue must identify the configured victim exactly once and must be the last clue.'};
+ const limit=Number.isInteger(o.nodeLimit)&&o.nodeLimit>0?o.nodeLimit:30000,requested=Number.isInteger(o.maxSolutions)&&o.maxSolutions>0?o.maxSolutions:2,max=o.stopAfterFirst?requested:Math.max(2,requested);
+ const victimClues=clues.filter(q=>q.type==='victim-identification'),finalVictimClueValid=victimClues.length===1&&clues[clues.length-1]===victimClues[0]&&people.some(p=>p.id===victimClues[0].personId);
+ // Player knowledge only: the victim is known from the final clue if present.
+ // o.culpritId and o.victimId are deliberately never read.
+ const knownVictim=finalVictimClueValid?victimClues[0].personId:null;
+ const isRoom=c=>c.countsAsRoom!==false;
+ if((victimClues.length&&!finalVictimClueValid)||(o.requireFinalVictimClue&&!finalVictimClueValid))return{status:'NONE',solutionCount:0,solutions:[],nodes:0,nodeLimit:limit,finalVictimClueValid:false,validationError:'The final clue must identify one listed victim exactly once and must be the last clue.'};
  const objectMap=new Map(evidence.map(x=>[x.objectId??x.featureId??x.id,x])),ids=people.map(p=>p.id),byId=new Map(people.map(p=>[p.id,p])),base=new Map();
- const cellKey=c=>(c.floor??'')+'|'+c.row+'|'+c.column,roomKey=c=>(c.floor??'')+'|'+String(c.roomId??'');
+ const roomKey=c=>JSON.stringify([c.floor??'',String(c.roomId??'')]);
+ // Rows and columns are separate on every floor.
+ const axisKey=(c,axis)=>JSON.stringify([c.floor??'',c[axis]]);
+ // A puzzle covers one floor (activeFloorKey) or several (floorKeys).
+ const floors=Array.isArray(o.floorKeys)&&o.floorKeys.length?o.floorKeys:[floor];
+ // A room or object reference that names a floor applies to that floor only.
+ const onFloor=(c,ref)=>ref.floor===undefined||ref.floor===null||(c.floor??'')===ref.floor;
+ if(floors.length>1){
+  const namesRoom=q=>q.roomId!==undefined||q.roomIds!==undefined;
+  if(evidence.some(x=>x.floor===undefined)||clues.some(q=>namesRoom(q)&&q.floor===undefined))
+   throw new Error('With more than one floor, every object and every room reference must say which floor it is on.');
+ }
+ const relate=(c,obj)=>onFloor(c,obj)?(o.objectRelation||spatialRelation)(c,obj):'outside-room';
  for(const p of people){
-  let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&(c.floor??'')===floor);
+  let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&floors.includes(c.floor??''));
   for(const q of clues){if(q.personId!==p.id)continue;
-   if(q.type==='character-room')d=d.filter(c=>c.roomId===q.roomId);
-   else if(q.type==='character-object')d=d.filter(c=>q.roomIds?.includes(c.roomId)&&evidence.some(x=>x.roomId===c.roomId&&x.label===q.objectLabel));
-   else if(q.type==='character-not-object')d=d.filter(c=>!q.roomIds?.includes(c.roomId));
+   if(q.type==='character-room')d=d.filter(c=>onFloor(c,q)&&c.roomId===q.roomId);
+   else if(q.type==='character-object')d=d.filter(c=>onFloor(c,q)&&q.roomIds?.includes(c.roomId)&&evidence.some(x=>onFloor(c,x)&&x.roomId===c.roomId&&x.label===q.objectLabel));
+   else if(q.type==='character-not-object')d=d.filter(c=>!(onFloor(c,q)&&q.roomIds?.includes(c.roomId)));
    else if(q.type==='combined-spatial'){
     const anchor=objectMap.get(q.anchorObjectId),constraints=Array.isArray(q.constraints)?q.constraints:[];
     d=anchor&&anchor.roomId===q.roomId&&constraints.length>=2
-     ?d.filter(c=>c.roomId===q.roomId&&constraints.every(rule=>{const obj=objectMap.get(rule.objectId);return !!obj&&(o.objectRelation||spatialRelation)(c,obj)===rule.relation;})):[];
+     ?d.filter(c=>onFloor(c,q)&&onFloor(c,anchor)&&c.roomId===q.roomId&&constraints.every(rule=>{const obj=objectMap.get(rule.objectId);return !!obj&&relate(c,obj)===rule.relation;})):[];
    }
    else if(['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(q.type)){
     const obj=objectMap.get(q.objectId??q.featureId);
@@ -48,8 +64,8 @@ function solve(o){
     else if(q.anchorObjectId){
      const anchor=objectMap.get(q.anchorObjectId);
      d=anchor&&anchor.roomId===q.roomId
-      ?d.filter(c=>c.roomId===q.roomId&&(o.objectRelation||spatialRelation)(c,obj)===q.relation):[];
-    }else d=d.filter(c=>(o.objectRelation||spatialRelation)(c,obj)===q.relation);
+      ?d.filter(c=>onFloor(c,q)&&onFloor(c,anchor)&&c.roomId===q.roomId&&relate(c,obj)===q.relation):[];
+    }else d=d.filter(c=>relate(c,obj)===q.relation);
    }
   }
   base.set(p.id,d);
@@ -57,8 +73,8 @@ function solve(o){
  const relative=clues.filter(q=>q.type==='character-relative'&&byId.has(q.personId)&&byId.has(q.otherPersonId));
  const solutions=[];let nodes=0,exhausted=false,propagations=0,domainPrunes=0;
  function filterAllDifferent(domains,axis){
-  const ids=[...domains.keys()],keys=[...new Set(ids.flatMap(id=>domains.get(id).map(cell=>String(cell[axis]))))];
-  const owner=new Map(),assigned=new Map(),adj=new Map(ids.map(id=>[id,[...new Set(domains.get(id).map(cell=>String(cell[axis])))] ]));
+  const ids=[...domains.keys()],keys=[...new Set(ids.flatMap(id=>domains.get(id).map(cell=>axisKey(cell,axis))))];
+  const owner=new Map(),assigned=new Map(),adj=new Map(ids.map(id=>[id,[...new Set(domains.get(id).map(cell=>axisKey(cell,axis)))] ]));
   function augment(id,seen){
    for(const key of adj.get(id)){
     if(seen.has(key))continue;seen.add(key);const previous=owner.get(key);
@@ -82,13 +98,13 @@ function solve(o){
   return supported;
  }
  function propagate(input){
-  const d=new Map([...input].map(([id,list])=>[id,list.slice()]));let changed=true,round=0;
+  const d=new Map([...input].map(([id,list])=>[id,list.slice()]));let changed=true;
   const prune=(id,next)=>{const old=d.get(id);if(!next.length)return false;if(next.length!==old.length){domainPrunes+=old.length-next.length;d.set(id,next);changed=true;}return true;};
   while(changed){
-   changed=false;if(++round>people.length*6+30)return null;
+   changed=false;// Each extra round removes at least one candidate, so this always ends.
    const usedRows=new Map(),usedCols=new Map();
-   for(const [id,list] of d)if(list.length===1){const c=list[0],rk=String(c.row),ck=String(c.column);if(usedRows.has(rk)&&usedRows.get(rk)!==id)return null;if(usedCols.has(ck)&&usedCols.get(ck)!==id)return null;usedRows.set(rk,id);usedCols.set(ck,id);}
-   for(const [id,list] of d)if(list.length>1&&!prune(id,list.filter(c=>!usedRows.has(String(c.row))&&!usedCols.has(String(c.column)))))return null;
+   for(const [id,list] of d)if(list.length===1){const c=list[0],rk=axisKey(c,'row'),ck=axisKey(c,'column');if(usedRows.has(rk)&&usedRows.get(rk)!==id)return null;if(usedCols.has(ck)&&usedCols.get(ck)!==id)return null;usedRows.set(rk,id);usedCols.set(ck,id);}
+   for(const [id,list] of d)if(list.length>1&&!prune(id,list.filter(c=>!usedRows.has(axisKey(c,'row'))&&!usedCols.has(axisKey(c,'column')))))return null;
    // Row/column propagation uses coordinate ownership indexes rather than
    // comparing every character pair. Hidden singles are found in one pass.
    // Pair Hall sets are indexed by their two-coordinate signature, avoiding
@@ -96,22 +112,24 @@ function solve(o){
    for(const axis of ['row','column']){
     const owners=new Map(),pairOwners=new Map();
     for(const [id,list] of d){
-     const keys=[...new Set(list.map(c=>c[axis]))];
+     const keys=[...new Set(list.map(c=>axisKey(c,axis)))];
      for(const key of keys){if(!owners.has(key))owners.set(key,[]);owners.get(key).push(id);}
      // Only a domain containing exactly two coordinates reserves that pair.
      // Singleton domains are already handled by usedRows/usedCols above and
      // must never be expanded into artificial coordinate pairs.
      if(keys.length===2){
       const ordered=keys[0]<keys[1]?[keys[0],keys[1]]:[keys[1],keys[0]];
-      const signature=ordered[0]+'|'+ordered[1];
+      const signature=JSON.stringify(ordered);
       if(!pairOwners.has(signature))pairOwners.set(signature,{keys:new Set(ordered),ids:[]});
       pairOwners.get(signature).ids.push(id);
      }
     }
-    // A coordinate with one possible owner is a hidden single.
-    for(const [key,set] of owners)if(set.length===1){
+    // A coordinate with one possible owner is a hidden single ONLY when every
+    // coordinate must be used, i.e. there are exactly as many coordinates as
+    // characters. With spare rows or columns, one may legally stay empty.
+    if(owners.size===d.size)for(const [key,set] of owners)if(set.length===1){
      const id=set[0];
-     if(!prune(id,d.get(id).filter(c=>c[axis]===key)))return null;
+     if(!prune(id,d.get(id).filter(c=>axisKey(c,axis)===key)))return null;
     }
     // Two characters restricted to the same two coordinates reserve both.
     for(const pair of pairOwners.values()){
@@ -119,7 +137,7 @@ function solve(o){
      if(pair.ids.length!==2)continue;
      for(const [id,list] of d){
       if(pair.ids.includes(id)||list.length===1)continue;
-      if(!prune(id,list.filter(c=>!pair.keys.has(c[axis]))))return null;
+      if(!prune(id,list.filter(c=>!pair.keys.has(axisKey(c,axis)))))return null;
      }
     }
    }
@@ -127,7 +145,7 @@ function solve(o){
    // alternating-graph analysis per axis, rather than a full matching per edge.
    for(const axis of ['row','column']){
     const supported=filterAllDifferent(d,axis);if(!supported)return null;
-    for(const [id,list] of [...d]){const allowed=supported.get(id);if(!prune(id,list.filter(cell=>allowed.has(String(cell[axis])))))return null;}
+    for(const [id,list] of [...d]){const allowed=supported.get(id);if(!prune(id,list.filter(cell=>allowed.has(axisKey(cell,axis)))))return null;}
    }
    // Arc-consistency for directional character relationships. For strict
    // north/south/east/west, a candidate survives only if the other character
@@ -144,18 +162,25 @@ function solve(o){
     else{na=a.filter(x=>x.column<maxB);nb=b.filter(y=>y.column>minA);}
     if(!prune(q.personId,na)||!prune(q.otherPersonId,nb))return null;
    }
-   // The culprit and victim must share a room. If their common room is
-   // determined, no other character can occupy it.
-   if(o.culpritId&&o.victimId&&d.has(o.culpritId)&&d.has(o.victimId)){
-    const a=d.get(o.culpritId),b=d.get(o.victimId),bRooms=new Set(b.map(roomKey)),common=new Set(a.filter(c=>bRooms.has(roomKey(c))).map(roomKey));
-    if(!common.size)return null;
-    if(!prune(o.culpritId,a.filter(c=>common.has(roomKey(c))))||!prune(o.victimId,b.filter(c=>common.has(roomKey(c)))))return null;
-    if(common.size===1){const room=common.values().next().value;for(const id of ids){if(id===o.culpritId||id===o.victimId)continue;if(!prune(id,d.get(id).filter(c=>roomKey(c)!==room)))return null;}}
-    // Do not infer actual room occupancy from possible-domain membership.
-    // A room with two characters who could enter it may ultimately contain
-    // only one of them. Only the culprit/victim shared-room constraint above
-    // is safe to propagate here; exact room counts are checked on complete
-    // assignments in the final validation below.
+   // Room rule: exactly one room holds exactly two characters, the victim among
+   // them. Every other room holds any number except two. Open areas are free.
+   const confined=new Map(),reach=new Map();
+   for(const [id,list] of d){
+    const k=roomKey(list[0]);if(list.every(c=>isRoom(c)&&roomKey(c)===k)){if(!confined.has(k))confined.set(k,[]);confined.get(k).push(id);}
+    for(const c of list)if(isRoom(c)){const key=roomKey(c);if(!reach.has(key))reach.set(key,new Set());reach.get(key).add(id);}
+   }
+   // A room nobody else can still enter, holding exactly two, must be the pair.
+   const sealedPairs=[...confined].filter(([room,m])=>m.length===2&&reach.get(room).size===2);
+   if(sealedPairs.length>1||(knownVictim&&sealedPairs.length&&!sealedPairs[0][1].includes(knownVictim)))return null;
+   if(knownVictim&&d.has(knownVictim)){
+    // The victim needs a room with exactly one companion.
+    if(!prune(knownVictim,d.get(knownVictim).filter(c=>{
+     if(!isRoom(c))return false;const k=roomKey(c),others=(confined.get(k)||[]).filter(id=>id!==knownVictim).length;
+     return others<2&&[...reach.get(k)].some(id=>id!==knownVictim);
+    })))return null;
+    const first=d.get(knownVictim)[0],home=roomKey(first),members=confined.get(home)||[];
+    if(members.includes(knownVictim)&&members.length===2)
+     for(const [id,list] of d)if(!members.includes(id)&&!prune(id,list.filter(c=>!isRoom(c)||roomKey(c)!==home)))return null;
    }
    propagations++;
   }
@@ -165,9 +190,9 @@ function solve(o){
   if(solutions.length>=max)return;if(nodes>=limit){exhausted=true;return;}nodes++;const d=propagate(input);if(!d)return;
   if([...d.values()].every(x=>x.length===1)){
    const assignment=[...d].map(([personId,list])=>({personId,cell:list[0]})),counts=new Map();
-   assignment.forEach(x=>{const k=roomKey(x.cell);counts.set(k,(counts.get(k)||0)+1)});
-   const culprit=assignment.find(x=>x.personId===o.culpritId)?.cell,victim=assignment.find(x=>x.personId===o.victimId)?.cell,pairs=[...counts].filter(([,n])=>n===2);
-   if(culprit&&victim&&roomKey(culprit)===roomKey(victim)&&pairs.length===1&&pairs[0][0]===roomKey(culprit))solutions.push(assignment);return;
+   assignment.forEach(x=>{if(!isRoom(x.cell))return;const k=roomKey(x.cell);if(!counts.has(k))counts.set(k,[]);counts.get(k).push(x.personId)});
+   const groups=[...counts.values()],pairs=groups.filter(g=>g.length===2);
+   if(pairs.length===1&&(!knownVictim||pairs[0].includes(knownVictim)))solutions.push(assignment);return;
   }
   let chosen=null;for(const p of people){const list=d.get(p.id);if(list.length>1&&(!chosen||list.length<chosen.list.length))chosen={id:p.id,list};}
   if(!chosen)return;
@@ -178,5 +203,5 @@ function solve(o){
  visit(initial);
  return{status:o.stopAfterFirst&&solutions.length?'SAT':exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'3.3.2'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.0.0'});
 })(typeof self!=='undefined'?self:window);

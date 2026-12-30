@@ -17,7 +17,8 @@ test('returns unique for one valid arrangement',()=>{
 test('returns multiple when more than one arrangement exists',()=>assert.equal(solve(fixture(true)).status,'MULTIPLE'));
 test('comparative clues constrain one character relative to another',()=>{
  const f=fixture();
- const clues=[{type:'character-relative',personId:'security',otherPersonId:'chef',relation:'north'}];
+ // The solver no longer knows who the culprit is, so the clues must say where "a" was.
+ const clues=[{type:'character-relative',personId:'security',otherPersonId:'chef',relation:'north'},{type:'character-room',personId:'a',roomId:'garden'}];
  const r=solve({...f,clues});
  assert.equal(r.status,'UNIQUE');
  const positions=new Map(r.solutions[0].map(x=>[x.personId,x.cell]));
@@ -57,10 +58,16 @@ test('accepts a correctly ordered final clue identifying the configured victim',
  const r=solve({...f,clues,requireFinalVictimClue:true});
  assert.equal(r.status,'UNIQUE');assert.equal(r.finalVictimClueValid,true);
 });
-test('rejects a final clue that identifies someone other than the configured victim',()=>{
- const f=fixture(),clues=[{id:'C1',type:'victim-identification',personId:'security',text:'The victim was security.'}];
- const r=solve({...f,clues,requireFinalVictimClue:true});
- assert.equal(r.status,'NONE');assert.equal(r.finalVictimClueValid,false);
+test('the truth check rejects a wrong culprit or placement',()=>{
+ const truthContext={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/investigation-truth-check.js'),'utf8'),truthContext);
+ const check=truthContext.window.DeductoTruthCheck.check;
+ const truth={victimId:'chef',culpritId:'security',placements:[['security',1,1,'incident'],['chef',0,0,'incident'],['a',2,2,'garden']].map(([personId,row,column,roomId])=>({personId,row,column,roomId,floor:'GF'}))};
+ const cells=fixture().cells;
+ const clues=[{personId:'security',type:'object-direction',objectId:'marker',relation:'southeast'},{personId:'chef',type:'character-room',roomId:'incident'},{personId:'a',type:'character-room',roomId:'garden'},{type:'victim-identification',personId:'chef'}];
+ const r=solve({...fixture(),clues,requireFinalVictimClue:true});
+ assert.equal(check(r,truth,cells).matches,true);
+ assert.equal(check(r,{...truth,culpritId:'a'},cells).matches,false);
+ assert.equal(check(r,{...truth,placements:truth.placements.map(p=>p.personId==='a'?{...p,column:3}:p)},cells).matches,false);
 });
 test('rejects a victim-identification clue when it is not the last clue',()=>{
  const f=fixture(),clues=[
