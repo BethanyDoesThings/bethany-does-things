@@ -1,6 +1,7 @@
 (function(root){'use strict';
 // Makes a finished case on a square board, from 8 x 8 to 20 x 20. A clue is only ever a sentence: read() works out what
-// it allows using the sentence and what is printed on the board, and every check
+// it allows using the sentence and what is printed on the board. "Beside" and "directly"
+// always mean in the same room, which How to play tells the player. Every check
 // below uses read(). There are no diagonal clues.
 const sizeOf=cells=>Math.round(Math.sqrt(cells.length));
 const DIR={north:[-1,0],south:[1,0],east:[0,1],west:[0,-1]};
@@ -8,7 +9,7 @@ const FORMS=[
  {type:'same-room',re:/^(.+) was in the same room as the (.+)\.$/},
  {type:'not-same-room',re:/^(.+) was not in the same room as the (.+)\.$/},
  {type:'beside',re:/^(.+) was beside the (.+)\.$/},
- {type:'straight',re:/^(.+) was directly (north|south|east|west) of the (.+), in the same room\.$/}
+ {type:'straight',re:/^(.+) was directly (north|south|east|west) of the (.+)\.$/}
 ];
 function holds(type,dir,p,o){
  const same=p.roomId===o.roomId,dr=p.row-o.row,dc=p.column-o.column;
@@ -24,7 +25,7 @@ function write(name,cell,view){
   const oc=cellOf(view,o),label=o.label.toLowerCase(),out=[];
   out.push(holds('same-room',null,cell,oc)?`${name} was in the same room as the ${label}.`:`${name} was not in the same room as the ${label}.`);
   if(holds('beside',null,cell,oc))out.push(`${name} was beside the ${label}.`);
-  for(const d in DIR)if(holds('straight',d,cell,oc))out.push(`${name} was directly ${d} of the ${label}, in the same room.`);
+  for(const d in DIR)if(holds('straight',d,cell,oc))out.push(`${name} was directly ${d} of the ${label}.`);
   return out;
  });
 }

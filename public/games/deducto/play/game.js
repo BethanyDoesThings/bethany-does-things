@@ -38,7 +38,7 @@ function face(p,cls=''){
 }
 
 function start(p,saved){
- puzzle=p;size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
+ puzzle=p;p.clues.forEach(q=>{q.text=q.text.replace(', in the same room.','.');});size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
  const pair=[puzzle.culprit,puzzle.victim].map(k=>puzzle.people[k].id);
  engine=window.DeductoPlacementEngine.create({rows:size,columns:size,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
  puzzle.objects.forEach(o=>engine.placeObject({...o,id:o.objectId}));
