@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Deducto 8 × 8</title>
-<meta name="claude:search" content="Deducto, a deduction puzzle game on an 8 by 8 floor plan. Read the clues, work out where each character stood, then name the culprit. Purple night theme with illustrated characters and items. Similar to a logic grid or murder mystery sudoku.">
+<title>Deducto</title>
+<meta name="claude:search" content="Deducto, a deduction puzzle game on a floor plan from 8 by 8 to 20 by 20. Read the clues, work out where each character stood, then name the culprit. Purple night theme with illustrated characters and items. Similar to a logic grid or murder mystery sudoku.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
@@ -13,7 +13,7 @@
 <header>
  <h1>Deducto</h1>
  <form id="setup">
-  <label>Size <select id="size"><option value="8">8 × 8</option></select></label>
+  <label>Size <select id="size"><option value="8">8 × 8</option><option value="12">12 × 12</option><option value="16">16 × 16</option><option value="20">20 × 20</option></select></label>
   <label>Floor plan <select id="plan"><option value="">Surprise me</option></select></label>
   <label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></label>
   <button id="new" class="main" type="submit">New puzzle</button>
@@ -22,8 +22,8 @@
 <main>
  <section id="table" aria-label="Floor plan">
   <div id="people" role="group" aria-label="Characters"></div>
-  <div id="views" hidden><div role="group" aria-label="What the board shows"><button data-view="both">Both</button><button data-view="picture">Picture</button><button data-view="rooms">Rooms</button></div><button id="zoom"></button></div>
-  <div id="frame"><img id="art" alt="" hidden><div id="plot"><div id="board" role="grid" aria-label="8 by 8 floor plan"></div></div><p id="wait" role="status" hidden>Setting the scene…</p></div>
+  <div id="views" hidden><div id="looks" role="group" aria-label="What the board shows"><button data-view="both">Both</button><button data-view="picture">Picture</button><button data-view="rooms">Rooms</button></div><div id="zoom" role="group" aria-label="Zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div></div>
+  <div id="frame-box"><div id="frame"><div id="stage"><img id="art" alt="" hidden><div id="plot"><div id="board" role="grid" aria-label="Floor plan"></div></div></div></div><p id="wait" role="status" hidden>Setting the scene…</p></div>
   <div id="tools">
    <div role="group" aria-label="What a tap on the board does"><button data-tool="maybe">Maybe here</button><button data-tool="place">Place</button><button data-tool="cross">Cross out</button></div>
    <div role="group" aria-label="Puzzle"><button id="undo">Undo</button><button id="hint">Hint</button><button id="reset">Reset</button></div>

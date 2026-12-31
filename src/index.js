@@ -414,7 +414,7 @@ async function handleDeductoMaps(request, env, url) {
     if (!["approved","draft"].includes(status)) return json({ error: "Status must be approved or draft." }, 400, cors);
     const row = await env.DEDUCTO_DB.prepare("SELECT map_json,columns_count FROM deducto_maps WHERE id = ?").bind(statusMatch[1]).first();
     if (!row) return json({ error: "Map not found." }, 404, cors);
-    if (status === "approved" && row.columns_count !== 8) return json({ error: "Only 8 × 8 boards can be used in the game so far." }, 400, cors);
+    if (status === "approved" && !PLAY_SIZES.includes(row.columns_count)) return json({ error: "The game uses 8 × 8, 12 × 12, 16 × 16 and 20 × 20 boards." }, 400, cors);
     // The editor reads the status from the saved map, so both copies must agree.
     const map = JSON.parse(row.map_json);
     map.board.status = status;
@@ -423,15 +423,18 @@ async function handleDeductoMaps(request, env, url) {
   }
   return json({ error: "Deducto Map Library endpoint not found." }, 404, cors);
 }
-// What players may read, without signing in: approved 8 x 8 boards and their artwork.
+const PLAY_SIZES = [8, 12, 16, 20];
+// What players may read, without signing in: approved boards of one size and their artwork.
 // Drafts, notes and storage details are never sent, and nothing here can write.
 async function handleDeductoPlay(request, env, url) {
   if (request.method !== "GET") return json({ error: "Read only." }, 405);
   if (!env.DEDUCTO_DB || !env.DEDUCTO_STORAGE) return json({ error: "Deducto storage bindings are not configured." }, 503);
   if (url.pathname === "/api/deducto/play/boards") {
+    const size = Number(url.searchParams.get("size") || 8);
+    if (!PLAY_SIZES.includes(size)) return json({ boards: [] });
     const result = await env.DEDUCTO_DB.prepare(
-      "SELECT id,name,map_json,artwork_manifest,updated_at FROM deducto_maps WHERE status='approved' AND columns_count=8 ORDER BY updated_at DESC LIMIT 100"
-    ).all();
+      "SELECT id,name,map_json,artwork_manifest,updated_at FROM deducto_maps WHERE status='approved' AND columns_count=? ORDER BY updated_at DESC LIMIT 40"
+    ).bind(size).all();
     return json({ boards: (result.results || []).map(row => {
       const map = JSON.parse(row.map_json), art = new Set(JSON.parse(row.artwork_manifest || "[]").map(item => item.floorKey));
       return {
@@ -451,7 +454,7 @@ async function handleDeductoPlay(request, env, url) {
   }
   const imageMatch = url.pathname.match(/^\/api\/deducto\/play\/boards\/([a-f0-9-]+)\/artwork\/([a-z0-9_-]+)$/i);
   if (imageMatch) {
-    const row = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id=? AND status='approved' AND columns_count=8").bind(imageMatch[1]).first();
+    const row = await env.DEDUCTO_DB.prepare("SELECT artwork_manifest FROM deducto_maps WHERE id=? AND status='approved'").bind(imageMatch[1]).first();
     const asset = row && JSON.parse(row.artwork_manifest || "[]").find(item => item.floorKey === imageMatch[2]);
     const object = asset && await env.DEDUCTO_STORAGE.get(asset.objectKey);
     if (!object) return new Response("Not found", { status: 404 });

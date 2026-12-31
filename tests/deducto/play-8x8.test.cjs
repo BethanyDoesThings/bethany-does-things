@@ -4,12 +4,13 @@ globalThis.window=globalThis;
 const G=path.join(__dirname,'../../public/games/deducto');
 for(const f of ['assets/investigation-object-library.js','assets/characters/character-profile-generator.js','validators/character-placement.js','validators/spatial-relations.js','validators/occupancy.js','validators/investigation-solver.js','validators/investigation-truth-check.js','play/boards.js','play/puzzle.js'])require(path.join(G,f));
 const P=DeductoPlayPuzzle,B=DeductoPlayBoards,made=[],N=Number(process.env.PER_LEVEL)||6;
-for(const difficulty of Object.keys(P.DIFFICULTY))for(let s=1;s<=N;s++){const t=Date.now();made.push({c:P.make({difficulty,seed:s*7717}),difficulty,s,ms:Date.now()-t});}
+const SIZES=(process.env.SIZES||'8,12,16,20').split(',').map(Number);
+for(const size of SIZES)for(const difficulty of Object.keys(P.DIFFICULTY))for(let s=1;s<=N;s++){const t=Date.now();made.push({c:P.make({difficulty,seed:s*7717,size}),size,difficulty,s,ms:Date.now()-t});}
 const view=c=>({cells:c.cells,open:c.open,objects:c.objects,people:c.people.map(p=>p.first)});
 
 test('every request produces a case at the chosen difficulty',()=>{
- for(const {c,difficulty} of made){assert.ok(c);assert.equal(c.difficulty,difficulty);assert.ok(P.DIFFICULTY[difficulty].fits(c.level));}
- for(const d of Object.keys(P.DIFFICULTY)){const l=made.filter(m=>m.difficulty===d),ms=l.map(m=>m.ms).sort((a,b)=>a-b);console.log(d,'ms median',ms[ms.length>>1],'max',ms.at(-1),'clues',Math.min(...l.map(m=>m.c.clues.length))+'-'+Math.max(...l.map(m=>m.c.clues.length)),'boards',new Set(l.map(m=>m.c.boardId)).size);}
+ for(const {c,size,difficulty} of made){assert.ok(c);assert.equal(c.cells.length,size*size);assert.ok(c.people.length>=size-1);assert.equal(c.difficulty,difficulty);assert.ok(P.DIFFICULTY[difficulty].fits(c.level));}
+ for(const size of SIZES)for(const d of Object.keys(P.DIFFICULTY)){const l=made.filter(m=>m.difficulty===d&&m.size===size),ms=l.map(m=>m.ms).sort((a,b)=>a-b);console.log(size,d,'ms median',ms[ms.length>>1],'max',ms.at(-1),'clues',Math.min(...l.map(m=>m.c.clues.length))+'-'+Math.max(...l.map(m=>m.c.clues.length)),'boards',new Set(l.map(m=>m.c.boardId)).size);}
 });
 test('each case has one answer, reached without guessing, from the sentences alone',()=>{
  for(const {c} of made){const v=view(c),q=c.clues.map(x=>P.read(x.text,v)),d=P.deduce(v,q);
@@ -22,18 +23,18 @@ test('no diagonal clue, no coordinate, no answer in the wording',()=>{
 test('the culprit and victim are the only two in their room, and no other room holds two',()=>{
  for(const {c} of made){const count={};c.where.forEach((i,p)=>{if(c.cells[i].countsAsRoom)(count[c.cells[i].roomId]??=[]).push(p);});
   const pairs=Object.values(count).filter(l=>l.length===2);assert.equal(pairs.length,1);assert.deepEqual(new Set(pairs[0]),new Set([c.culprit,c.victim]));
-  assert.equal(new Set(c.where.map(i=>i>>3)).size,c.where.length);assert.equal(new Set(c.where.map(i=>i&7)).size,c.where.length);}
+  assert.equal(new Set(c.where.map(i=>c.cells[i].row)).size,c.where.length);assert.equal(new Set(c.where.map(i=>c.cells[i].column)).size,c.where.length);}
 });
 test('items on a board have clearly different names, and people different first names',()=>{
  for(const {c} of made){assert.equal(new Set(c.people.map(p=>p.first)).size,c.people.length);
   c.objects.forEach((a,i)=>c.objects.slice(i+1).forEach(b=>assert.ok(!P.alike(a.label,b.label),a.label+' / '+b.label)));}
 });
 test('the same seed gives the same case, and a tampered case is refused',()=>{
- const {c,difficulty,s}=made[0];assert.deepEqual(P.make({difficulty,seed:s*7717}),c);
+ const {c,size,difficulty,s}=made[0];assert.deepEqual(P.make({difficulty,seed:s*7717,size}),c);
  assert.ok(P.approve(c));
  assert.ok(!P.approve({...c,clues:c.clues.slice(0,3)}));
  assert.ok(!P.approve({...c,where:[c.where[1],c.where[0],...c.where.slice(2)]}));
 });
-test('every starter board is 8 x 8 and can produce a case',()=>{
- for(const b of B.list){assert.equal(B.cells(b).length,64);assert.equal(P.make({seed:11,boardId:b.id,difficulty:'easy'}).boardId,b.id);}
+test('every starter board is square and can produce a case',()=>{
+ for(const b of B.list){assert.ok(b.rows.every(l=>l.length===b.size));assert.equal(P.make({seed:11,boardId:b.id,difficulty:'easy'}).boardId,b.id);}
 });

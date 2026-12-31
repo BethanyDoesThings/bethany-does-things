@@ -19,23 +19,26 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 #people button[aria-pressed=true]{background:#8b2f7c;border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 #people .done::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:14px;border:solid #8df0bd;border-width:0 4px 4px 0;transform:rotate(45deg)}
 .face{display:block;background-size:500% 687.5%;aspect-ratio:1;width:100%;max-width:76px;margin:auto;pointer-events:none}
-#frame{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px}
+#frame-box{position:relative}#frame{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px}#frame.scrolls{overflow:auto;overscroll-behavior:auto;scrollbar-color:var(--line) transparent}
+#stage{position:absolute;overflow:hidden}
 #art{position:absolute;max-width:none;object-fit:fill;pointer-events:none}
 #plot{position:absolute}
-#views{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin-bottom:8px}#views div{display:flex;gap:6px}
+#views{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin-bottom:8px}#views div{display:flex;gap:6px}
+#zoom{margin-left:auto}#zoom button{width:48px;padding:0;font-size:24px;line-height:1}
 #views [aria-pressed=true]{background:#fff;color:#38234f}
-#board{width:100%;height:100%;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));border:4px solid var(--wall);border-radius:6px;overflow:hidden;background:var(--wall);touch-action:manipulation}
+#board{width:100%;height:100%;display:grid;grid-template:repeat(var(--n,8),minmax(0,1fr))/repeat(var(--n,8),minmax(0,1fr));border:4px solid var(--wall);border-radius:6px;overflow:hidden;background:var(--wall);touch-action:manipulation}
 #wait{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1b1030cc;font-weight:900;font-size:20px}
 .cell{container-type:size;position:relative;min-height:0;padding:0;border:0 solid var(--wall);border-radius:0;background:var(--floor);box-shadow:inset 0 0 0 .5px #2a183855;color:#2a1838;user-select:none;-webkit-touch-callout:none}
 .cell:hover{background:var(--floor);filter:brightness(1.08)}
 .cell:focus-visible{outline-offset:-3px;outline-color:#8b2f7c;z-index:3}
 .wall-e{border-right-width:4px}.wall-s{border-bottom-width:4px}
 [data-type=library]{--floor:#ecd6ab}[data-type=dining-room]{--floor:#e9bfc4}[data-type=kitchen]{--floor:#b9d9e8}[data-type=living-room]{--floor:#cfc3ee}[data-type=study]{--floor:#f0c79a}[data-type=bathroom]{--floor:#b5e0da}[data-type=entry]{--floor:#dcd8d2}[data-type=bedroom]{--floor:#f3d9ea}[data-type=garden]{--floor:#a9d195}[data-type=corridor]{--floor:#57446b}[data-type=utility]{--floor:#d6cfc0}[data-type=void]{--floor:#1b1030}.shut{background-image:repeating-linear-gradient(45deg,#2a183844 0 4px,transparent 4px 10px)}
-.room{position:absolute;left:2px;top:1px;z-index:2;padding:0 3px;border-radius:4px;background:var(--floor);font-size:13px;font-weight:900;line-height:1.1;white-space:nowrap;pointer-events:none}
+.room{position:absolute;left:2px;top:1px;z-index:2;padding:0 3px;border-radius:4px;background:var(--floor);font-size:13px;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .item{position:absolute;inset:12% 12% 36%;width:76%;height:52%;object-fit:contain;filter:drop-shadow(0 2px 2px #2a183888);pointer-events:none}
 .tag{position:absolute;inset:auto 1px 1px;font-size:12px;line-height:1;font-weight:700;text-align:center;pointer-events:none}
 
-@container (max-width:50px){.cell .room{font-size:9px}}
+@container (max-width:50px){.cell .room{font-size:10px}}
+@container (max-width:40px){.wall-e{border-right-width:3px}}
 .cell .stand{position:absolute;inset:0;width:100%;max-width:none;height:100%;background-color:#fff9;border:3px solid #7d2a78}
 .maybes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(auto-fit,minmax(40%,1fr));place-content:center;place-items:center;pointer-events:none}
 .maybes i{width:min(100%,46cqh);border:2px dashed #7d2a78;border-radius:6px;background-color:#fffc}
@@ -71,5 +74,13 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 #ending{margin-top:18px;padding:18px;border-radius:12px;background:#fff;color:#2a1838}
 #ending p{margin:6px 0 12px}#ending .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #ending .choices button{height:auto;padding:6px 2px;font-size:14px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding-top:12px}#table{max-width:640px}}
-@media(max-width:560px){#people{grid-template-columns:repeat(4,minmax(0,1fr))}#people .face{width:44px}form .main{flex:1}#tools,#say{margin-left:0}#tools button{padding:0 11px}}
+/* Bigger casts and longer clue lists. */
+body:not([data-size="8"]) #people{grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-size="12"] #people button{font-size:12px;display:flex;align-items:center;gap:4px;text-align:left}body[data-size="12"] #people .face{width:32px;flex:none;margin:0}body[data-size="12"] #people .done::after{right:5px;top:3px}
+body[data-size="16"] #people{grid-template-columns:repeat(8,minmax(0,1fr))}body[data-size="20"] #people{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+body:is([data-size="16"],[data-size="20"]) #people .face{max-width:46px}body[data-size="20"] #people button{font-size:11px}
+body:is([data-size="16"],[data-size="20"]) main{max-width:1400px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+@media(min-width:861px){body:not([data-size="8"]) #clues{max-height:72vh;overflow:auto}}
+@media(max-width:860px){body[data-size] main{grid-template-columns:minmax(0,1fr)}
+main{grid-template-columns:minmax(0,1fr);padding-top:12px}#table{max-width:640px}}
+@media(max-width:560px){body[data-size="8"] #people{grid-template-columns:repeat(4,minmax(0,1fr))}body:not([data-size="8"]) #people{display:flex;overflow-x:auto;padding:3px}body:not([data-size="8"]) #people button{flex:0 0 68px;display:block;font-size:12px;text-align:center}body:not([data-size="8"]) #people .face{margin:auto}#people .face{width:44px}form .main{flex:1}#tools,#say{margin-left:0}#tools button{padding:0 11px}}

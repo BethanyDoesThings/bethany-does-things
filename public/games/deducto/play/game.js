@@ -1,30 +1,35 @@
 'use strict';
 {
-const $=id=>document.getElementById(id),SAVE='deducto-play-8x8',HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
+const $=id=>document.getElementById(id),SIZES=[8,12,16,20],SAVE=size=>`deducto-play-${size}x${size}`,HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
 const image=new Map(window.DeductoInvestigationObjects.items.map(x=>[x.id,'art/items/'+x.image.split('/').pop()]));
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
-const square=i=>`row ${(i>>3)+1}, column ${(i&7)+1}`,room=i=>'the '+puzzle.cells[i].roomName.replace(/^the /i,''),plain=o=>JSON.parse(JSON.stringify(o));
-let puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
+const square=i=>`row ${puzzle.cells[i].row+1}, column ${puzzle.cells[i].column+1}`,room=i=>'the '+puzzle.cells[i].roomName.replace(/^the /i,''),plain=o=>JSON.parse(JSON.stringify(o));
+let size=8,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
 // Everything the player has done. Saved with the finished case itself, so a later
 // change to the puzzle maker cannot alter a game in progress.
 let play=null;
-const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty],attempts:ATTEMPTS,accused:[],over:null});
-let person=null,tool='maybe',lit=null,view='both',close=null;
+const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty]+(size-8)/4,attempts:ATTEMPTS,accused:[],over:null});
+let person=null,tool='maybe',lit=null,view='both',zoom=0,zooms=[];
 // Boards approved in the Map Library. Without any, the starter boards are used.
-let mine=[];
-const library=fetch('/api/deducto/play/boards?size=8').then(r=>r.ok?r.json():{boards:[]}).then(d=>{mine=(d.boards||[]).flatMap(window.DeductoPlayBoards.fromSaved);}).catch(()=>{}).then(()=>{
+// Each size is asked for once, the first time it is played.
+const libraries={},libraryFor=n=>libraries[n]??=fetch('/api/deducto/play/boards?size='+n).then(r=>r.ok?r.json():{boards:[]}).then(d=>(d.boards||[]).flatMap(window.DeductoPlayBoards.fromSaved)).catch(()=>[]);
+const starters=n=>window.DeductoPlayBoards.list.filter(b=>b.size===n);
+async function listPlans(){
+ const n=size,mine=await libraryFor(n);if(n!==size)return;
  const group=(label,list)=>{const g=el('optgroup',{label});g.append(...list.map(b=>el('option',{value:b.id,textContent:b.name})));return g;};
- if(mine.length)$('plan').append(group('Your floor plans',mine));$('plan').append(group('Starter boards',window.DeductoPlayBoards.list));
-});
+ const keep=$('plan').value;$('plan').replaceChildren(el('option',{value:'',textContent:'Surprise me'}),...(mine.length?[group('Your floor plans',mine)]:[]),group('Starter boards',starters(n)));
+ $('plan').value=keep;if($('plan').selectedIndex<0)$('plan').value='';
+}
 
 const marks=()=>({confirmed:plain(engine.state.confirmed),possible:Object.fromEntries(Object.entries(engine.state.possible).map(([k,s])=>[k,[...s]])),crossed:[...engine.state.manualXs]});
 function restore(m){
  engine.state.confirmed=plain(m.confirmed);engine.state.possible=Object.fromEntries(Object.entries(m.possible).map(([k,l])=>[k,new Set(l)]));
  engine.state.manualXs.clear();m.crossed.forEach(i=>engine.state.manualXs.add(i));
 }
-function save(){Object.assign(play,marks());try{localStorage.setItem(SAVE,JSON.stringify({puzzle,play}));}catch{}}
+function save(){Object.assign(play,marks());try{localStorage.setItem(SAVE(size),JSON.stringify({puzzle,play}));}catch{}}
 const say=t=>{$('say').textContent=t;};
 const first=id=>puzzle.people.find(p=>p.id===id).first;
+const showPerson=()=>$('people').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
 const allRight=()=>puzzle.people.every((p,k)=>engine.state.confirmed[p.id]?.index===puzzle.where[k]);
 const locked=()=>busy||!puzzle||!!play.over||allRight();
 function face(p,cls=''){
@@ -33,43 +38,61 @@ function face(p,cls=''){
 }
 
 function start(p,saved){
- puzzle=p;history=[];lit=null;tool='maybe';
+ puzzle=p;size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
  const pair=[puzzle.culprit,puzzle.victim].map(k=>puzzle.people[k].id);
- engine=window.DeductoPlacementEngine.create({rows:8,columns:8,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
+ engine=window.DeductoPlacementEngine.create({rows:size,columns:size,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
  puzzle.objects.forEach(o=>engine.placeObject({...o,id:o.objectId}));
  play=saved||fresh();restore(play);person=puzzle.people.find(q=>!engine.state.confirmed[q.id])?.id||puzzle.people[0].id;
- $('difficulty').value=puzzle.difficulty;
+ $('difficulty').value=puzzle.difficulty;$('size').value=size;document.body.dataset.size=size;$('board').style.setProperty('--n',size);$('board').setAttribute('aria-label',`${size} by ${size} floor plan`);
  $('case-name').textContent=puzzle.saved?puzzle.boardName:'The '+puzzle.boardName.toLowerCase()+' case';
  const n=puzzle.people.length;
  $('story').textContent=`${n} people were in the house when it happened. Two of them, the victim and the culprit, were alone together in one room, and no other room held exactly two people. Work out where everyone stood.`;
- $('lines').textContent=n===8?'Every row and every column holds exactly one person.':`No two people share a row or a column. With ${n} people, the other rows and columns stay empty.`;
- close=null;setArt();buildBoard();buildClues();draw();save();
+ $('lines').textContent=n===size?'Every row and every column holds exactly one person.':`No two people share a row or a column. With ${n} people, the other rows and columns stay empty.`;
+ buildBoard();setZooms();buildClues();draw();save();
  say(saved?'Welcome back. Your puzzle is as you left it.':`Pick a character, then tap a square where ${first(person)} might have been.`);
 }
+// Zoom steps: the whole picture, the grid filling the frame, then squares big enough to
+// read and tap. The first step that is comfortable is used to begin with.
+function setZooms(){
+ const wide=$('frame').clientWidth,grid=puzzle.art?.grid,fit=k=>wide*k/size;
+ zooms=[...(grid&&grid.scale<93?[{square:fit(grid.scale/100),whole:true}]:[]),{square:fit(.98)}];
+ for(const s of [48,76])if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
+ zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;setArt();$('frame').scrollTo(0,0);
+}
 // Places the picture and the grid as they were lined up in the board editor.
-// Close up enlarges both together until the grid fills the frame.
 function setArt(){
- const a=puzzle.art,img=$('art'),frame=$('frame');close??=frame.clientWidth<560;
- const g=a?.grid||{x:5,y:5,scale:95},k=!a||close?98/g.scale:1,x=!a||close?1:g.x,y=!a||close?1:g.y,on=!!a&&view!=='rooms';
+ const a=puzzle.art,img=$('art'),frame=$('frame'),z=zooms[zoom],g=a?.grid||{x:5,y:5,scale:95},on=!!a&&view!=='rooms';
+ const k=z.whole?1:98/g.scale,x=z.whole?g.x:1,y=z.whole?g.y:1,big=z.whole?1:Math.max(1,z.square*size/.98/frame.clientWidth);
  const put=(n,l,t,w,h)=>Object.assign(n.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});
- put($('plot'),x,y,g.scale*k,g.scale*k);
+ put($('stage'),0,0,big*100,big*100);put($('plot'),x,y,g.scale*k,g.scale*k);
  if(a){put(img,x+(a.image.left-g.x)*k,y+(a.image.top-g.y)*k,a.image.width*k,a.image.height*k);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
- img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');
- $('views').hidden=!a;$('zoom').textContent=close?'Show whole picture':'Close up';
+ img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',big>1);
+ $('looks').hidden=!a;$('zoom').hidden=zooms.length<2;$('views').hidden=!a&&zooms.length<2;$('out').disabled=!zoom;$('in').disabled=zoom===zooms.length-1;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
 }
+// Zooming keeps whatever was in the middle of the frame in the middle.
+function zoomBy(step){
+ const f=$('frame'),before=$('stage').offsetWidth,mid=[f.scrollLeft+f.clientWidth/2,f.scrollTop+f.clientHeight/2];
+ zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));setArt();const by=$('stage').offsetWidth/before;
+ f.scrollTo(mid[0]*by-f.clientWidth/2,mid[1]*by-f.clientHeight/2);
+}
+// On a zoomed board, brings a square into view.
+function reveal(i){const f=$('frame');if(!f.classList.contains('scrolls')||!cells[i])return;const c=cells[i].getBoundingClientRect(),r=f.getBoundingClientRect();
+ if(c.left<r.left||c.right>r.right||c.top<r.top||c.bottom>r.bottom)f.scrollBy({left:c.left+c.width/2-r.left-r.width/2,top:c.top+c.height/2-r.top-r.height/2,behavior:'smooth'});}
 $('art').onerror=()=>{if(!puzzle?.art)return;puzzle.art=null;setArt();say('The floor plan picture could not be loaded, so the plain board is shown.');};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;setArt();});
-$('zoom').onclick=()=>{close=!close;setArt();};
+let lastWide=$('frame').clientWidth;
+$('in').onclick=()=>zoomBy(1);$('out').onclick=()=>zoomBy(-1);
+addEventListener('resize',()=>{if(!puzzle)return;const w=$('frame').clientWidth;if(w!==lastWide){lastWide=w;setZooms();}});
 function buildBoard(){
  const seen=new Set(),room=i=>puzzle.cells[i]?.roomId;
  cells=puzzle.cells.map((c,i)=>{
   const o=puzzle.objects.find(x=>x.row===c.row&&x.column===c.column),n=el('button',{className:'cell',type:'button',tabIndex:i?-1:0});
-  n.setAttribute('role','gridcell');n.dataset.type=c.roomType;n.dataset.i=i;if(c.roomColor)n.style.setProperty('--floor',c.roomColor);if(!puzzle.open[i]&&!o&&c.roomType!=='void'&&c.roomType!=='corridor')n.classList.add('shut');
-  if(c.column<7&&room(i)!==room(i+1))n.classList.add('wall-e');
-  if(c.row<7&&room(i)!==room(i+8))n.classList.add('wall-s');
-  if(!seen.has(c.roomId)&&c.roomType!=='corridor'&&c.roomType!=='void'){seen.add(c.roomId);n.append(el('span',{className:'room',textContent:c.roomName}));}
-  if(o)n.append(el('img',{className:'item',src:image.get(o.objectId),alt:''}),el('span',{className:'tag',textContent:o.label}));
+  n.setAttribute('role','gridcell');n.dataset.type=c.roomType;n.dataset.i=i;if(c.roomColor&&c.roomType!=='corridor')n.style.setProperty('--floor',puzzle.saved?`color-mix(in srgb,${c.roomColor} 45%,#fff)`:c.roomColor);if(!puzzle.open[i]&&!o&&c.roomType!=='void'&&c.roomType!=='corridor')n.classList.add('shut');
+  if(c.column<size-1&&room(i)!==room(i+1))n.classList.add('wall-e');
+  if(c.row<size-1&&room(i)!==room(i+size))n.classList.add('wall-s');
+  if(!seen.has(c.roomId)&&c.roomType!=='corridor'&&c.roomType!=='void'){seen.add(c.roomId);let run=1;while(c.column+run<size&&room(i+run)===c.roomId)run++;const tag=el('span',{className:'room',textContent:c.roomName});tag.style.maxWidth=`calc(${run*100}cqw - 6px)`;n.append(tag);}
+  if(o){n.title=o.label;n.append(el('img',{className:'item',src:image.get(o.objectId),alt:''}),el('span',{className:'tag',textContent:o.label}));}
   n.append(el('span',{className:'marks'}));return n;
  });
  $('board').replaceChildren(...cells);
@@ -79,7 +102,7 @@ function buildClues(){
   const tick=el('input',{type:'checkbox',id:'tick-'+k,checked:play.ticked.includes(k)}),label=el('label',{},tick),text=el('button',{type:'button',textContent:q.text});
   tick.setAttribute('aria-label','Done with clue '+(k+1));
   tick.onchange=()=>{play.ticked=tick.checked?[...play.ticked,k]:play.ticked.filter(x=>x!==k);draw();save();};
-  text.onclick=()=>{lit=lit===k?null:k;if(lit!==null&&!locked())person=puzzle.people[q.person].id;draw();};
+  text.onclick=()=>{lit=lit===k?null:k;if(lit!==null&&!locked())person=puzzle.people[q.person].id;draw();if(lit!==null){const o=puzzle.objects[q.item];reveal(o.row*size+o.column);showPerson();}};
   return el('li',{},label,text);
  }));
 }
@@ -107,7 +130,7 @@ function draw(){
 }
 function act(i,how){
  if(locked())return;
- const o=puzzle.objects.find(x=>x.row===i>>3&&x.column===(i&7));
+ const o=puzzle.objects.find(x=>x.row===puzzle.cells[i].row&&x.column===puzzle.cells[i].column);
  if(o)return say(`That is the ${o.label.toLowerCase()}. Nobody can stand on it.`);
  if(!puzzle.open[i])return say('Nobody could have stood there.');
  const s=engine.status(i),before=marks(),name=first(person);let r,done;
@@ -153,14 +176,13 @@ function accuse(p){
  save();draw();say(play.over==='won'?'You got it.':play.over?'That was your last attempt.':`${p.first} was not alone with the victim.`);
 }
 async function fetchPuzzle(){
- if(busy)return;busy=true;$('wait').hidden=false;$('new').disabled=true;if(puzzle)draw();
+ if(busy)return;busy=true;$('wait').hidden=false;$('new').disabled=$('size').disabled=true;if(puzzle)draw();
  try{
-  await library;
-  const all=[...mine,...window.DeductoPlayBoards.list],one=all.find(b=>b.id===$('plan').value);
-  const next=await window.DeductoPuzzleClient.make({difficulty:$('difficulty').value,seed:crypto.getRandomValues(new Uint32Array(1))[0]|0,avoid:puzzle?.boardId,choices:one?[one]:mine.length?mine:null});
+  const mine=await libraryFor(size),all=[...mine,...starters(size)],one=all.find(b=>b.id===$('plan').value);
+  const next=await window.DeductoPuzzleClient.make({difficulty:$('difficulty').value,seed:crypto.getRandomValues(new Uint32Array(1))[0]|0,avoid:puzzle?.boardId,choices:one?[one]:mine.length?mine:null,size});
   if(!next)throw new Error('none');busy=false;start(next);scrollTo(0,0);
- }catch(e){busy=false;if(puzzle)draw();console.error(e);say('No puzzle could be made this time. Try again, or pick another floor plan or difficulty.');}
- $('wait').hidden=true;$('new').disabled=false;
+ }catch(e){busy=false;if(puzzle){const back=window.DeductoPlayBoards.sizeOf(puzzle.cells);if(back!==size){size=back;$('size').value=size;listPlans();}draw();}console.error(e);say('No puzzle could be made this time. Try again, or pick another floor plan or difficulty.');}
+ $('wait').hidden=true;$('new').disabled=$('size').disabled=false;
 }
 $('setup').onsubmit=e=>{e.preventDefault();fetchPuzzle();};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;draw();});
@@ -177,10 +199,16 @@ for(const t of ['pointerup','pointercancel','pointerleave'])board.addEventListen
 board.onpointermove=e=>{if(hold&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell')!==cells[hold.i])letGo();};
 board.onclick=e=>{const i=at(e);if(held){held=false;return;}if(i!==null)act(i,tool);};
 board.oncontextmenu=e=>{e.preventDefault();const i=at(e);if(i!==null&&e.pointerType!=='touch'&&!held)act(i,'cross');};
-board.onkeydown=e=>{const i=at(e),to={ArrowUp:i-8,ArrowDown:i+8,ArrowLeft:i&7?i-1:i,ArrowRight:(i&7)<7?i+1:i}[e.key];
+board.onkeydown=e=>{const i=at(e),to={ArrowUp:i-size,ArrowDown:i+size,ArrowLeft:i%size?i-1:i,ArrowRight:i%size<size-1?i+1:i}[e.key];
  if(to!==undefined){e.preventDefault();if(cells[to]){cells[i].tabIndex=-1;cells[to].tabIndex=0;cells[to].focus();}}
  else if(e.key==='x'||e.key==='X')act(i,'cross');else if(e.key==='p'||e.key==='P')act(i,'place');};
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));return s?.puzzle?.version===1&&s.play?s:null;}catch{return null;}}
-const saved=load();
-if(saved)start(saved.puzzle,saved.play);else fetchPuzzle();
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE(size)));return s?.puzzle?.version===1&&s.play?s:null;}catch{return null;}}
+// Every size keeps its own unfinished puzzle, so changing size never loses one.
+function open(n){
+ size=n;$('size').value=n;$('plan').value='';try{localStorage['deducto-play-size']=n;}catch{}
+ listPlans();const saved=load();if(saved)start(saved.puzzle,saved.play);else return fetchPuzzle();
+}
+$('size').onchange=()=>{if(busy)$('size').value=size;else open(Number($('size').value));};
+let last=8;try{last=Number(localStorage['deducto-play-size']);}catch{}
+open(SIZES.includes(last)?last:8);
 }
