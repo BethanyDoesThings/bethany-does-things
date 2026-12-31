@@ -1,29 +1,4 @@
 (function(root){'use strict';
-function spatialRelation(c,o){
- // Match the generator: spatial clues cannot cross room boundaries.
- if(c.roomId!==undefined){
-  if(o.roomId!==undefined&&c.roomId!==o.roomId)return 'outside-room';
-  if(Array.isArray(o.spaceIds)&&o.spaceIds.length&&!o.spaceIds.includes(c.roomId))return 'outside-room';
- }
- if(Array.isArray(o.footprint)&&o.footprint.length){
-  
-  const cells=o.footprint,top=Math.min(...cells.map(p=>p.row)),left=Math.min(...cells.map(p=>p.column)),bottom=Math.max(...cells.map(p=>p.row)),right=Math.max(...cells.map(p=>p.column));
-  const row=Number(c.row),column=Number(c.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom,north=row<top,south=row>bottom,west=column<left,east=column>right;
-  if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
-  const dr=north?top-row:south?row-bottom:0,dc=west?left-column:east?column-right:0;
-  if(dr>0&&dc>0){if(north&&west)return 'northwest';if(north&&east)return 'northeast';if(south&&west)return 'southwest';if(south&&east)return 'southeast';}
-  const occupied=new Set(cells.map(p=>p.row+','+p.column));
-  return cells.some(p=>Math.abs(row-p.row)+Math.abs(column-p.column)===1)&&!occupied.has(row+','+column)?'next-to':'not-related';
- }
- const top=Number(o.row),left=Number(o.column),bottom=top+Math.max(1,Number(o.height)||1)-1,right=left+Math.max(1,Number(o.width)||1)-1;
- if(c.roomId!==undefined&&o.roomId!==undefined&&c.roomId!==o.roomId)return 'outside-room';
- const row=Number(c.row),column=Number(c.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom;
- const north=row<top,south=row>bottom,west=column<left,east=column>right;
- if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
- const dr=north?top-row:south?row-bottom:0,dc=west?left-column:east?column-right:0;
- if(dr>0&&dc>0){if(north&&west)return 'northwest';if(north&&east)return 'northeast';if(south&&west)return 'southwest';if(south&&east)return 'southeast';}
- return (sameRow&&(column===left-1||column===right+1))||(sameColumn&&(row===top-1||row===bottom+1))?'next-to':'not-related';
-}
 function solve(o){
  const people=o.people||[],cells=o.cells||[],clues=o.clues||[],evidence=o.evidence||[],floor=o.activeFloorKey??'';
  const limit=Number.isInteger(o.nodeLimit)&&o.nodeLimit>0?o.nodeLimit:30000,requested=Number.isInteger(o.maxSolutions)&&o.maxSolutions>0?o.maxSolutions:2,max=o.stopAfterFirst?requested:Math.max(2,requested);
@@ -46,9 +21,17 @@ function solve(o){
   if(evidence.some(x=>x.floor===undefined)||clues.some(q=>namesRoom(q)&&q.floor===undefined))
    throw new Error('With more than one floor, every object and every room reference must say which floor it is on.');
  }
- const relate=(c,obj)=>onFloor(c,obj)?(o.objectRelation||spatialRelation)(c,obj):'outside-room';
+ // Geometry is defined once, in spatial-relations.js.
+ const Spatial=root.DeductoSpatial;
+ if(!Spatial)throw new Error('spatial-relations.js must be loaded before the solver.');
+ const spatial=Spatial.create(cells);
+ // o.objectRelation lets tests supply stand-in geometry. The game never passes it.
+ const satisfies=(c,obj,name)=>onFloor(c,obj)&&(!o.objectRelation||name===Spatial.ADJACENT_DIAGONAL?spatial.holds(name,c,obj):o.objectRelation(c,obj)===name);
+ // Squares temporarily barred for one person, used to ask "could they be anywhere
+ // else?". It only narrows this call's candidates: the board is not altered.
+ const barred=new Set((o.excluded||[]).map(x=>JSON.stringify([x.personId,x.floor??'',x.row,x.column])));
  for(const p of people){
-  let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&floors.includes(c.floor??''));
+  let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&floors.includes(c.floor??'')&&!barred.has(JSON.stringify([p.id,c.floor??'',c.row,c.column])));
   for(const q of clues){if(q.personId!==p.id)continue;
    if(q.type==='character-room')d=d.filter(c=>onFloor(c,q)&&c.roomId===q.roomId);
    else if(q.type==='character-object')d=d.filter(c=>onFloor(c,q)&&q.roomIds?.includes(c.roomId)&&evidence.some(x=>onFloor(c,x)&&x.roomId===c.roomId&&x.label===q.objectLabel));
@@ -56,7 +39,7 @@ function solve(o){
    else if(q.type==='combined-spatial'){
     const anchor=objectMap.get(q.anchorObjectId),constraints=Array.isArray(q.constraints)?q.constraints:[];
     d=anchor&&anchor.roomId===q.roomId&&constraints.length>=2
-     ?d.filter(c=>onFloor(c,q)&&onFloor(c,anchor)&&c.roomId===q.roomId&&constraints.every(rule=>{const obj=objectMap.get(rule.objectId);return !!obj&&relate(c,obj)===rule.relation;})):[];
+     ?d.filter(c=>onFloor(c,q)&&onFloor(c,anchor)&&c.roomId===q.roomId&&constraints.every(rule=>{const obj=objectMap.get(rule.objectId);return !!obj&&satisfies(c,obj,rule.relation);})):[];
    }
    else if(['object-adjacency','object-direction','architectural-adjacency','architectural-direction'].includes(q.type)){
     const obj=objectMap.get(q.objectId??q.featureId);
@@ -64,13 +47,24 @@ function solve(o){
     else if(q.anchorObjectId){
      const anchor=objectMap.get(q.anchorObjectId);
      d=anchor&&anchor.roomId===q.roomId
-      ?d.filter(c=>onFloor(c,q)&&onFloor(c,anchor)&&c.roomId===q.roomId&&relate(c,obj)===q.relation):[];
-    }else d=d.filter(c=>relate(c,obj)===q.relation);
+      ?d.filter(c=>onFloor(c,q)&&onFloor(c,anchor)&&c.roomId===q.roomId&&satisfies(c,obj,q.relation)):[];
+    }else d=d.filter(c=>satisfies(c,obj,q.relation));
    }
   }
   base.set(p.id,d);
  }
  const relative=clues.filter(q=>q.type==='character-relative'&&byId.has(q.personId)&&byId.has(q.otherPersonId));
+ const straight=['north','south','east','west'];
+ for(const q of relative)if(!straight.includes(q.relation)&&!Spatial.isDiagonal(q.relation))
+  throw new Error('Unknown character relationship: '+q.relation);
+ // Character diagonals use the same geometry, with the other character's square
+ // as the target. Results are remembered for the length of this call.
+ const squareIndex=new Map(cells.map((c,i)=>[c,i])),remembered=new Map();
+ const related=(name,x,y)=>{
+  const key=name+'|'+squareIndex.get(x)+'|'+squareIndex.get(y);let value=remembered.get(key);
+  if(value===undefined){value=spatial.holds(name,x,Spatial.characterTarget(y));remembered.set(key,value);}
+  return value;
+ };
  const solutions=[];let nodes=0,exhausted=false,propagations=0,domainPrunes=0;
  function filterAllDifferent(domains,axis){
   const ids=[...domains.keys()],keys=[...new Set(ids.flatMap(id=>domains.get(id).map(cell=>axisKey(cell,axis))))];
@@ -152,6 +146,11 @@ function solve(o){
    // has at least one coordinate that supports the relationship.
    for(const q of relative){
     const a=d.get(q.personId),b=d.get(q.otherPersonId);if(!a||!b)return null;
+    if(Spatial.isDiagonal(q.relation)){
+     const nextA=a.filter(x=>b.some(y=>related(q.relation,x,y))),nextB=b.filter(y=>nextA.some(x=>related(q.relation,x,y)));
+     if(!prune(q.personId,nextA)||!prune(q.otherPersonId,nextB))return null;
+     continue;
+    }
     const axis=q.relation==='north'||q.relation==='south'?'row':'column';
     const minA=Math.min(...a.map(x=>x[axis])),maxA=Math.max(...a.map(x=>x[axis]));
     const minB=Math.min(...b.map(x=>x[axis])),maxB=Math.max(...b.map(x=>x[axis]));
@@ -199,9 +198,9 @@ function solve(o){
   for(const cell of chosen.list){const child=new Map(d);child.set(chosen.id,[cell]);visit(child);if(solutions.length>=max||exhausted)return;}
  }
  const initial=new Map([...base].map(([id,list])=>[id,list]));
- if([...initial.values()].some(x=>!x.length))return{status:'NONE',solutionCount:0,solutions:[],nodes:0,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...initial].map(([id,list])=>[id,list.length]))};
+ if([...initial.values()].some(x=>!x.length))return{status:'NONE',solutionCount:0,solutions:[],nodes:0,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,complete:true,remainingDomains:Object.fromEntries([...initial].map(([id,list])=>[id,list.length]))};
  visit(initial);
- return{status:o.stopAfterFirst&&solutions.length?'SAT':exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
+ return{status:o.stopAfterFirst&&solutions.length?'SAT':exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,complete:!exhausted&&solutions.length<max,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.0.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.1.0'});
 })(typeof self!=='undefined'?self:window);

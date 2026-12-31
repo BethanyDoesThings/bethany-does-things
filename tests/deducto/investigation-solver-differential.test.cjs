@@ -3,42 +3,63 @@
 // The checker is written from the rules and shares no code with the solver.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const file=process.env.SOLVER||path.join(__dirname,'../../public/games/deducto/validators/investigation-solver.js');
-const context={window:{}};vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
+const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../public/games/deducto/validators/spatial-relations.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
 const solve=context.window.DeductoInvestigationSolver.solve;
 
 function rng(seed){return n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};}
 
-// Independent statement of the current spatial meaning (room-local, one-square anchors).
-function plainRelation(c,o){
- if(c.roomId!==o.roomId)return 'outside-room';
- const dy=Math.sign(c.row-o.row),dx=Math.sign(c.column-o.column);
- return (dy<0?'north':dy>0?'south':'')+(dx<0?'west':dx>0?'east':'')||'not-related';
+// Independent statement of the spatial rules. It does not use spatial-relations.js:
+// diagonals are found by arithmetic from each reference square, not by walking
+// back from the character.
+const footprint=o=>{if(o.footprint)return o.footprint.map(p=>[p.row,p.column]);const list=[];
+ for(let y=0;y<(o.height||1);y++)for(let x=0;x<(o.width||1);x++)list.push([o.row+y,o.column+x]);return list;};
+function diagonalHits(c,o,cells){
+ const squares=footprint(o),ys=squares.map(p=>p[0]),xs=squares.map(p=>p[1]);
+ if(c.row>=Math.min(...ys)&&c.row<=Math.max(...ys)||c.column>=Math.min(...xs)&&c.column<=Math.max(...xs))return [];
+ return squares.filter(([y,x])=>{
+  const dy=c.row-y,dx=c.column-x;if(Math.abs(dy)!==Math.abs(dx))return false;
+  for(let t=0;t<Math.abs(dy);t++)if(!cells.some(z=>z.floor===c.floor&&z.row===y+t*Math.sign(dy)&&z.column===x+t*Math.sign(dx)&&z.roomId===c.roomId))return false;
+  return true;
+ }).map(([y,x])=>({distance:Math.abs(c.row-y),name:(c.row<y?'north':'south')+(c.column<x?'west':'east')}));
 }
+function plainRelation(c,o,cells){
+ if(o.roomId!==undefined&&c.roomId!==o.roomId)return 'outside-room';
+ const squares=footprint(o),ys=squares.map(p=>p[0]),xs=squares.map(p=>p[1]);
+ const rows=c.row>=Math.min(...ys)&&c.row<=Math.max(...ys),columns=c.column>=Math.min(...xs)&&c.column<=Math.max(...xs);
+ if(columns&&!rows)return c.row<Math.min(...ys)?'north':'south';
+ if(rows&&!columns)return c.column<Math.min(...xs)?'west':'east';
+ if(!rows&&!columns)return diagonalHits(c,o,cells)[0]?.name||'not-related';
+ const distance=Math.min(...squares.map(([y,x])=>Math.abs(c.row-y)+Math.abs(c.column-x)));
+ return distance===1?'next-to':'not-related';
+}
+const adjacentDiagonal=(c,o,cells)=>(o.roomId===undefined||c.roomId===o.roomId)&&diagonalHits(c,o,cells).some(h=>h.distance===1);
 const NAMES=['lamp','piano','desk'];
 function allows(q,c,board){
  const obj=id=>board.evidence.find(e=>e.objectId===id);
  // Stated independently of the solver: a reference that names a floor is only true there.
  const elsewhere=ref=>ref.floor!==undefined&&ref.floor!==c.floor;
- const relation=(cell,o)=>o.floor!==undefined&&o.floor!==cell.floor?'outside-room':plainRelation(cell,o);
+ const is=(cell,o,name)=>(o.floor===undefined||o.floor===cell.floor)&&(name==='diagonally-adjacent'?adjacentDiagonal(cell,o,board.cells):plainRelation(cell,o,board.cells)===name);
  if(q.type==='character-not-object')return elsewhere(q)||!q.roomIds.includes(c.roomId);
  if(q.type!=='object-direction'&&elsewhere(q))return false;
  if(q.anchorObjectId!==undefined&&elsewhere(obj(q.anchorObjectId)))return false;
  switch(q.type){
   case 'character-room':return c.roomId===q.roomId;
   case 'character-object':return q.roomIds.includes(c.roomId)&&board.evidence.some(e=>!elsewhere(e)&&e.roomId===c.roomId&&e.label===q.objectLabel);
-  case 'object-direction':return relation(c,obj(q.objectId))===q.relation;
-  case 'architectural-direction':return c.roomId===q.roomId&&obj(q.anchorObjectId).roomId===q.roomId&&relation(c,obj(q.featureId))===q.relation;
-  case 'combined-spatial':return c.roomId===q.roomId&&obj(q.anchorObjectId).roomId===q.roomId&&q.constraints.every(r=>relation(c,obj(r.objectId))===r.relation);
+  case 'object-direction':return is(c,obj(q.objectId),q.relation);
+  case 'architectural-direction':return c.roomId===q.roomId&&obj(q.anchorObjectId).roomId===q.roomId&&is(c,obj(q.featureId),q.relation);
+  case 'combined-spatial':return c.roomId===q.roomId&&obj(q.anchorObjectId).roomId===q.roomId&&q.constraints.every(r=>is(c,obj(r.objectId),r.relation));
   default:return true;
  }
 }
-const compare={north:(a,b)=>a.row<b.row,south:(a,b)=>a.row>b.row,east:(a,b)=>a.column>b.column,west:(a,b)=>a.column<b.column};
+const compare={north:(a,b)=>a.row<b.row,south:(a,b)=>a.row>b.row,east:(a,b)=>a.column>b.column,west:(a,b)=>a.column<b.column,
+ 'diagonally-adjacent':(a,b,cells)=>a.floor===b.floor&&a.roomId===b.roomId&&adjacentDiagonal(a,{row:b.row,column:b.column},cells)};
+for(const name of ['northeast','southeast','southwest','northwest'])compare[name]=(a,b,cells)=>a.floor===b.floor&&a.roomId===b.roomId&&plainRelation(a,{row:b.row,column:b.column},cells)===name;
 
 function exhaustive({people,cells,clues,evidence}){
  const placed=new Map(),found=[];
  (function place(i){
   if(i===people.length){
-   for(const q of clues)if(q.type==='character-relative'&&!compare[q.relation](placed.get(q.personId),placed.get(q.otherPersonId)))return;
+   for(const q of clues)if(q.type==='character-relative'&&!compare[q.relation](placed.get(q.personId),placed.get(q.otherPersonId),cells))return;
    // Room rule, stated independently of the solver: list the rooms that ended
    // with exactly two people. There must be one such room, holding the victim if
    // the final clue names one. All other head counts are allowed.
@@ -55,7 +76,7 @@ function exhaustive({people,cells,clues,evidence}){
   const id=people[i].id;
   for(const c of cells){
    if(c.blocked||[...placed.values()].some(u=>u.floor===c.floor&&(u.row===c.row||u.column===c.column)))continue;
-   if(clues.some(q=>q.personId===id&&q.type!=='character-relative'&&q.type!=='victim-identification'&&!allows(q,c,{evidence})))continue;
+   if(clues.some(q=>q.personId===id&&q.type!=='character-relative'&&q.type!=='victim-identification'&&!allows(q,c,{evidence,cells})))continue;
    placed.set(id,c);place(i+1);placed.delete(id);
   }
  })(0);
@@ -72,14 +93,14 @@ function randomCase(random,rows,cols,count){
  const clues=[];
  for(let n=random(count*2+3);n>0;n--){
   const personId=people[random(count)].id,e=evidence[random(evidence.length)],f=evidence[random(evidence.length)];
-  const c=cells[random(cells.length)],rel=plainRelation(c,e);
+  const c=cells[random(cells.length)],rel=plainRelation(c,e,cells);
   const kind=random(7);
   if(kind===0)clues.push({type:'character-room',personId,roomId:c.roomId});
   if(kind===1)clues.push({type:'character-object',personId,objectLabel:e.label,roomIds:[e.roomId]});
   if(kind===2)clues.push({type:'character-not-object',personId,objectLabel:e.label,roomIds:[e.roomId]});
   if(kind===3&&rel!=='outside-room')clues.push({type:'object-direction',personId,objectId:e.objectId,relation:rel});
   if(kind===4&&rel!=='outside-room')clues.push({type:'architectural-direction',personId,featureId:e.objectId,anchorObjectId:e.objectId,roomId:e.roomId,relation:rel});
-  if(kind===5&&rel!=='outside-room'&&plainRelation(c,f)!=='outside-room')clues.push({type:'combined-spatial',personId,roomId:c.roomId,anchorObjectId:e.objectId,constraints:[{objectId:e.objectId,relation:rel},{objectId:f.objectId,relation:plainRelation(c,f)}]});
+  if(kind===5&&rel!=='outside-room'&&plainRelation(c,f,cells)!=='outside-room')clues.push({type:'combined-spatial',personId,roomId:c.roomId,anchorObjectId:e.objectId,constraints:[{objectId:e.objectId,relation:rel},{objectId:f.objectId,relation:plainRelation(c,f,cells)}]});
   if(kind===6){const other=people[random(count)].id;if(other!==personId)clues.push({type:'character-relative',personId,otherPersonId:other,relation:['north','south','east','west'][random(4)]});}
  }
  if(random(2))clues.push({type:'victim-identification',personId:'victim'});
@@ -164,7 +185,7 @@ function floorCase(random,floorNames,rows,cols,count){
  for(let n=random(count*(count>4?4:2)+2);n>0;n--){
   const personId=people[random(count)].id,e=evidence[random(evidence.length)],f=evidence[random(evidence.length)];
   const own=cells.filter(c=>c.floor===e.floor&&c.roomId===e.roomId),c=random(2)&&own.length?own[random(own.length)]:cells[random(cells.length)];
-  const same=c.floor===e.floor,rel=same?plainRelation(c,e):'outside-room',rel2=c.floor===f.floor?plainRelation(c,f):'outside-room',kind=random(7);
+  const same=c.floor===e.floor,rel=same?plainRelation(c,e,cells):'outside-room',rel2=c.floor===f.floor?plainRelation(c,f,cells):'outside-room',kind=random(7);
   if(kind===0)clues.push({type:'character-room',personId,floor:c.floor,roomId:c.roomId});
   if(kind===1)clues.push({type:'character-object',personId,objectLabel:e.label,floor:e.floor,roomIds:[e.roomId]});
   if(kind===2)clues.push({type:'character-not-object',personId,objectLabel:e.label,floor:e.floor,roomIds:[e.roomId]});
@@ -182,7 +203,7 @@ function floorCase(random,floorNames,rows,cols,count){
   const heads={};for(const [id,c] of at)if(c.countsAsRoom)(heads[c.floor+c.roomId]=heads[c.floor+c.roomId]||[]).push(id);
   const twos=Object.values(heads).filter(ids=>ids.length===2);
   if(twos.length!==1||!twos[0].includes('victim'))continue;
-  const truthful=clues.filter(q=>q.type==='character-relative'?compare[q.relation](at.get(q.personId),at.get(q.otherPersonId)):allows(q,at.get(q.personId),{evidence}));
+  const truthful=clues.filter(q=>q.type==='character-relative'?compare[q.relation](at.get(q.personId),at.get(q.otherPersonId),cells):allows(q,at.get(q.personId),{evidence,cells}));
   for(const p of people)truthful.push({type:'character-room',personId:p.id,floor:at.get(p.id).floor,roomId:at.get(p.id).roomId});
   if(random(2))truthful.push({type:'victim-identification',personId:'victim'});
   return {people,cells,evidence,clues:truthful};
@@ -221,4 +242,53 @@ test('rows and columns are separate on each floor, and enforced within one',()=>
 test('a multi-floor room reference without a floor is refused',()=>{
  const b=tower([level('GF',0,0,'A'),level('GF',1,1,'A')]);
  assert.throws(()=>solve({...b,clues:[{type:'character-room',personId:'v',roomId:'A'}]}),/which floor/);
+});
+
+// ---- Diagonals: blocky rooms, wide, tall and irregular footprints, character
+// diagonals and barred squares. ----
+const DIAGONAL=['northeast','southeast','southwest','northwest','diagonally-adjacent'];
+const SHAPE_SET=[[[0,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[1,0],[1,1]],[[0,1],[1,0]]];
+function diagonalCase(random,rows,cols,count,floorNames){
+ const cells=[];
+ for(const floor of floorNames){
+  const cut=1+random(cols-1),bend=random(rows);
+  for(let row=0;row<rows;row++)for(let column=0;column<cols;column++){
+   const n=random(100)<10?2:(column<cut+(row>bend?1:0)?0:1);
+   cells.push({row,column,floor,roomId:'R'+n,countsAsRoom:true,blocked:random(100)<8,characterAllowed:true});
+  }
+ }
+ const people=['culprit','victim'].concat(Array.from({length:count-2},(_,i)=>'p'+i)).map(id=>({id}));
+ const evidence=Array.from({length:3},(_,i)=>{
+  const c=cells[random(cells.length)],shape=SHAPE_SET[random(SHAPE_SET.length)];
+  const squares=shape.map(([y,x])=>({row:c.row+y,column:c.column+x}));
+  return {objectId:'o'+i,floor:c.floor,...(random(2)?{roomId:c.roomId}:{}),footprint:squares};
+ });
+ const clues=[],excluded=[];
+ for(let n=1+random(count+2);n>0;n--){
+  const personId=people[random(count)].id,e=evidence[random(evidence.length)];
+  if(random(3)){
+   // Prefer a relationship that some square actually has.
+   const options=cells.flatMap(c=>c.floor!==e.floor?[]:diagonalHits(c,e,cells).filter(()=>e.roomId===undefined||c.roomId===e.roomId).map(h=>h.distance===1&&random(2)?'diagonally-adjacent':h.name));
+   clues.push({type:'object-direction',personId,objectId:e.objectId,relation:options.length?options[random(options.length)]:DIAGONAL[random(5)]});
+  }else{const other=people[random(count)].id;if(other!==personId)clues.push({type:'character-relative',personId,otherPersonId:other,relation:DIAGONAL[random(5)]});}
+ }
+ if(random(2))for(let n=random(4);n>0;n--){const c=cells[random(cells.length)];excluded.push({personId:people[random(count)].id,floor:c.floor,row:c.row,column:c.column});}
+ return {people,cells,evidence,clues,excluded};
+}
+for(const [name,floorKeys,rows,cols,count,trials] of [['one floor',['GF'],5,5,3,1500],['one floor, four people',['GF'],4,5,4,900],['two floors',['GF','UF'],3,4,3,500]])
+test('matches exhaustive search: diagonals and barred squares, '+name,()=>{
+ const random=rng(rows*911+cols*37+count+floorKeys.length),seen={NONE:0,UNIQUE:0,MULTIPLE:0},wrong={};
+ for(let i=0;i<trials;i++){
+  const board=diagonalCase(random,rows,cols,count,floorKeys);
+  // The checker handles barred squares by filtering complete arrangements.
+  const all=exhaustive(board).filter(list=>!board.excluded.some(x=>{const c=list[board.people.findIndex(p=>p.id===x.personId)];return c.floor===x.floor&&c.row===x.row&&c.column===x.column;}));
+  const expected=all.length===0?'NONE':all.length===1?'UNIQUE':'MULTIPLE';seen[expected]++;
+  const before=JSON.stringify(board);
+  const result=solve({...board,floorKeys,nodeLimit:1e6,maxSolutions:1e6}),sign=list=>list.map(c=>c.floor+c.row+','+c.column).join(';');
+  assert.equal(JSON.stringify(board),before,'the solver must not alter its input');
+  const got=result.solutions.map(s=>sign(board.people.map(p=>s.find(x=>x.personId===p.id).cell))).sort();
+  if(result.status!==expected||!result.complete||got.join('|')!==all.map(sign).sort().join('|')){const key=expected+' reported as '+result.status;wrong[key]=(wrong[key]||0)+1;}
+ }
+ assert.ok(seen.NONE&&seen.UNIQUE&&seen.MULTIPLE,'all three outcomes must be exercised '+JSON.stringify(seen));
+ assert.deepEqual(wrong,{},JSON.stringify(seen));
 });

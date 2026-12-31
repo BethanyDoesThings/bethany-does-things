@@ -17,52 +17,20 @@ main{width:min(1900px,98vw);margin:16px auto}.control-bar{display:flex;align-ite
 <details id="board-render-diagnostics" class="status"><summary>Board rendering diagnostics</summary><pre id="board-render-diagnostics-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:10px 0 0">Waiting for board render.</pre></details></section>
 <section class="panel people-panel"><div class="section-heading"><div><h2>Characters</h2><p class="muted">Select a character to place candidate markers on the board.</p></div><span id="character-roster-count" class="muted">No characters loaded</span></div><div id="people" class="people-grid"></div></section>
 <div class="bottom-panels"><section class="panel"><h2>Placement results</h2><div class="stats"><div class="stat"><strong id="room-count">0</strong><small>Rooms/spaces</small></div><div class="stat"><strong id="object-count">0</strong><small>Objects placed</small></div><div class="stat"><strong id="character-count">0</strong><small>Characters placed</small></div></div><div id="status" class="status" role="status">Waiting for board data.</div><details id="placement-diagnostics" class="status"><summary>Placement diagnostics</summary><pre id="placement-diagnostics-content" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;margin:10px 0 0">Diagnostics will appear after a placement attempt.</pre></details><div id="coverage-status" class="status" role="status" style="margin-top:8px">Board coverage: waiting for placements.</div></section><section class="panel"><h2>Furniture & objects</h2><div id="objects" class="list"></div></section></div></main>
-<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.3.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.1.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=4.0.0"></script><script src="/games/deducto/validators/investigation-truth-check.js?v=2.1.0"></script><script src="/games/deducto/validators/character-placement.js?v=1.0.0"></script><script src="/games/deducto/validators/final-clue.js?v=1.0.0"></script>
+<script src="/games/deducto/assets/characters/character-library.js?v=1.0.1"></script><script src="/games/deducto/assets/characters/character-profile-generator.js?v=1.0.0"></script><script src="/games/deducto/assets/investigation-object-library.js?v=0.2.1"></script><script src="/games/deducto/placement-engine.js?v=0.3.0"></script><script src="/games/deducto/validators/character-square-coverage-validator.js?v=1.1.0"></script><script src="/games/deducto/validators/spatial-relations.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-solver.js?v=4.1.0"></script><script src="/games/deducto/validators/clue-selector.js?v=1.0.0"></script><script src="/games/deducto/validators/investigation-truth-check.js?v=2.2.0"></script><script src="/games/deducto/validators/character-placement.js?v=1.0.0"></script><script src="/games/deducto/validators/final-clue.js?v=1.0.0"></script>
 <script>
 let boardZoom=100;function setBoardZoom(value){boardZoom=Math.max(75,Math.min(200,value));const board=document.getElementById('board');if(board){board.style.width=boardZoom+'%';board.classList.toggle('zoomed',boardZoom>100)}const label=document.getElementById('zoom-level');if(label)label.textContent=boardZoom+'%'}
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),mapId=params.get('mapId');let mapData=null,activeFloorKey='',cells=[],people=[],engine=null,objectMeta={},solution=[],artworkUrl='',artworkRatio='1/1',interactionMode='character',selectedPersonId='',selectedCandidateIndex=null,longPressTimer=null,longPressTriggered=false,solutionRevealed=false,coverageResult=null,recentSolutionSignatures=[],recentObjectPlacementKeys=[];
 let currentInvestigation=null,investigationWorker=null,investigationRequestId=0,investigationPending=new Map(),roles={culpritId:'',victimId:''};
 function roomNameFor(cell){return cell.roomName||cell.roomId||'an unidentified room'}
-function objectRelation(characterCell,object){
- // Every spatial relationship is room-local, including multi-square footprints.
- if(characterCell.roomId!==undefined){
-  if(object.roomId!==undefined&&characterCell.roomId!==object.roomId)return 'outside-room';
-  if(Array.isArray(object.spaceIds)&&object.spaceIds.length&&!object.spaceIds.includes(characterCell.roomId))return 'outside-room';
- }
- if(Array.isArray(object.footprint)&&object.footprint.length){
-  
-  const cells=object.footprint,top=Math.min(...cells.map(p=>p.row)),left=Math.min(...cells.map(p=>p.column)),bottom=Math.max(...cells.map(p=>p.row)),right=Math.max(...cells.map(p=>p.column));
-  const row=Number(characterCell.row),column=Number(characterCell.column),sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom,north=row<top,south=row>bottom,west=column<left,east=column>right;
-  if(north&&sameColumn)return 'north';if(south&&sameColumn)return 'south';if(west&&sameRow)return 'west';if(east&&sameRow)return 'east';
-  const dr=north?top-row:south?row-bottom:0,dc=west?left-column:east?column-right:0;
-  if(dr>0&&dc>0){if(north&&west)return 'northwest';if(north&&east)return 'northeast';if(south&&west)return 'southwest';if(south&&east)return 'southeast';}
-  const occupied=new Set(cells.map(p=>p.row+','+p.column));
-  return cells.some(p=>Math.abs(row-p.row)+Math.abs(column-p.column)===1)&&!occupied.has(row+','+column)?'next-to':'not-related';
- }
- const top=Number(object.row),left=Number(object.column),bottom=top+Math.max(1,Number(object.height)||1)-1,right=left+Math.max(1,Number(object.width)||1)-1;
- // Spatial clues are local to the room containing the object.
- if(characterCell.roomId!==undefined&&object.roomId!==undefined&&characterCell.roomId!==object.roomId)return 'outside-room';
- const row=Number(characterCell.row),column=Number(characterCell.column);
- const sameColumn=column>=left&&column<=right,sameRow=row>=top&&row<=bottom;
- const north=row<top,south=row>bottom,west=column<left,east=column>right;
- // Cardinal directions require a straight, shared row or column.
- if(north&&sameColumn)return 'north';
- if(south&&sameColumn)return 'south';
- if(west&&sameRow)return 'west';
- if(east&&sameRow)return 'east';
- // Diagonal directions require a true 45-degree diagonal from the
- // nearest corner of the object's footprint, not merely a quadrant.
- const dr=north?top-row:south?row-bottom:0;
- const dc=west?left-column:east?column-right:0;
- if(dr>0&&dc>0){
-  if(north&&west)return 'northwest';
-  if(north&&east)return 'northeast';
-  if(south&&west)return 'southwest';
-  if(south&&east)return 'southeast';
- }
- // "Next to" means sharing an edge; diagonal contact is excluded.
- const edgeAdjacent=(sameRow&&(column===left-1||column===right+1))||(sameColumn&&(row===top-1||row===bottom+1));
- return edgeAdjacent?'next-to':'not-related';
+// Spatial relationships are defined once, in validators/spatial-relations.js.
+let boardSpatial=null;
+function objectRelation(characterCell,object){return boardSpatial.relation(characterCell,object)}
+function relationPhrase(relation,label){
+ const name=String(label).toLowerCase();
+ if(relation==='next-to')return 'next to '+name;
+ if(relation===window.DeductoSpatial.ADJACENT_DIAGONAL)return 'diagonally adjacent to '+name;
+ return relation+' of '+name;
 }
 function buildAmbiguityReport(result,characterFacts,cluePool,selectedClues,boardCells){
  if(result.status!=='MULTIPLE'||result.solutions.length<2)return {status:result.status,differingCharacters:[],distinguishingClues:[],solutionsCompared:result.solutions.length};
@@ -82,7 +50,7 @@ function buildAmbiguityReport(result,characterFacts,cluePool,selectedClues,board
    if(clue.type==='character-relative'){
     const otherA=first.get(clue.otherPersonId),otherB=second.get(clue.otherPersonId);
     if(!otherA||!otherB)continue;
-    const test=(x,y)=>clue.relation==='north'?x.row<y.row:clue.relation==='south'?x.row>y.row:clue.relation==='east'?x.column>y.column:clue.relation==='west'?x.column<y.column:false;
+    const spatial=window.DeductoSpatial.create(boardCells),test=(x,y)=>spatial.holds(clue.relation,x,window.DeductoSpatial.characterTarget(y));
     matchesA=test(a,otherA);matchesB=test(b,otherB);
    }else{
     matchesA=(clue.candidates||[]).some(c=>c.row===a.row&&c.column===a.column&&(c.floor??'')===(a.floor??''));
@@ -101,6 +69,7 @@ function revealFinalClueIfSolved(){
 }
 async function generateInvestigation(){
  currentInvestigation=null;
+ boardSpatial=window.DeductoSpatial.create(cells);
  const profilingStarted=performance.now(),stageTimes={candidateGeneration:0,solver:0};let solverCalls=0,solverNodes=0,solverMaxNodes=0;
  const floorRows=mapData.board.dimensions.rows,floorColumns=mapData.board.dimensions.columns;
  if(!solution.length||people.length!==solution.length)throw Error('Generate a valid placement first. Character placements must cover each character-eligible row and use distinct columns.');
@@ -109,6 +78,10 @@ async function generateInvestigation(){
  const allFeatures=savedFeatureRecords.filter(f=>Array.isArray(f.footprint)&&f.footprint.length).map(f=>{const points=f.footprint.map(p=>({row:Number(p.y),column:Number(p.x)}));const minRow=Math.min(...points.map(p=>p.row)),maxRow=Math.max(...points.map(p=>p.row)),minColumn=Math.min(...points.map(p=>p.column)),maxColumn=Math.max(...points.map(p=>p.column));return{id:f.id,featureId:f.id,sourceType:'architectural-feature',featureType:f.type,label:f.name,name:f.name,row:minRow,column:minColumn,width:maxColumn-minColumn+1,height:maxRow-minRow+1,footprint:points,spaceIds:f.areaAssociation?.spaceIds||[],areaAssociation:f.areaAssociation||{type:'board-wide'},orientation:f.orientation||'unspecified',notes:f.notes||'',floor:activeFloorKey};});
  const allEvidence=[...allObjects,...allFeatures];
  const playable=cells.filter(c=>!c.blocked&&c.characterAllowed!==false);
+ // Squares under furniture a character cannot stand on. Used so that a narrow
+ // diagonal clue never leaves only one square a character could actually take.
+ const furnitureCells=new Set(allObjects.filter(o=>o.occupiable===false).flatMap(o=>o.cells||[]).map(index=>cells[index]));
+ const standable=playable.filter(c=>!furnitureCells.has(c));
  const characterFacts=solution.map(p=>{
   const person=people.find(x=>x.id===p.personId),cell=cells[p.index];
   if(!person||!cell)throw Error('A generated character placement is incomplete.');
@@ -134,7 +107,9 @@ async function generateInvestigation(){
    const matches=floorCells.filter(predicate);
    // A single clue narrows the search but never names one exact square.
    // Reject clues that barely reduce the full floor's candidate space.
-   const usefulRange=matches.length>=2&&matches.length<=Math.ceil(floorCells.length*.85);
+   const diagonal=[clue,...(clue.constraints||[])].some(part=>window.DeductoSpatial.isDiagonal(part.relation));
+   const places=diagonal?matches.filter(c=>!furnitureCells.has(c)):matches;
+   const usefulRange=places.length>=2&&matches.length<=Math.ceil(floorCells.length*.85);
    if(usefulRange&&matches.some(c=>c.row===fact.cell.row&&c.column===fact.cell.column))
     options.push({...clue,candidates:matches});
   };
@@ -158,14 +133,12 @@ async function generateInvestigation(){
   // clues and broad room associations are omitted because they do not give
   // players a useful starting area around a particular object. Characters
   // without a suitable nearby object can still be deduced by row/column rules.
-  allEvidence.forEach(o=>{
-   const relation=objectRelation(fact.cell,o);
-   if(['not-related','outside-room'].includes(relation))return;
+  const offer=(o,relation)=>{
    const objectFloor=objectFloorById.get(o.id)??'';
    if(objectFloor!==(fact.cell.floor??''))return;
    const isFeature=o.sourceType==='architectural-feature';
    const label=String(o.label||o.name||'architectural feature');
-   const phrase=relation==='next-to'?'next to '+label.toLowerCase():relation.replace('-',' ')+' of '+label.toLowerCase();
+   const phrase=relationPhrase(relation,label);
    if(isFeature){
     // Architectural references cannot float across the whole building.
     // Pair the feature with an identifiable object in the same room.
@@ -183,11 +156,16 @@ async function generateInvestigation(){
     anchors.slice(0,3).forEach(anchor=>{
      const anchorLabel=String(anchor.label||anchor.name||'object');
      const text=fact.name+' was in the room containing '+anchorLabel.toLowerCase()+', and '+phrase+'.';
-     add({type:relation==='next-to'?'architectural-adjacency':'architectural-direction',personId:fact.personId,featureId:o.id,anchorObjectId:anchor.id,anchorObjectLabel:anchorLabel,roomId:fact.roomId,objectLabel:label,featureName:label,relation,text},c=>c.roomId===fact.roomId&&objectRelation(c,o)===relation);
+     add({type:relation==='next-to'?'architectural-adjacency':'architectural-direction',personId:fact.personId,featureId:o.id,anchorObjectId:anchor.id,anchorObjectLabel:anchorLabel,roomId:fact.roomId,objectLabel:label,featureName:label,relation,text},c=>c.roomId===fact.roomId&&boardSpatial.holds(relation,c,o));
     });
     return;
    }
-   add({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:label,relation,text:fact.name+' was '+phrase+'.'},c=>objectRelation(c,o)===relation);
+   add({type:relation==='next-to'?'object-adjacency':'object-direction',personId:fact.personId,objectId:o.id,objectLabel:label,relation,text:fact.name+' was '+phrase+'.'},c=>boardSpatial.holds(relation,c,o));
+  };
+  allEvidence.forEach(o=>{
+   const relation=objectRelation(fact.cell,o);
+   if(!['not-related','outside-room'].includes(relation))offer(o,relation);
+   if(boardSpatial.holds(window.DeductoSpatial.ADJACENT_DIAGONAL,fact.cell,o))offer(o,window.DeductoSpatial.ADJACENT_DIAGONAL);
   });
   
   // When one room anchor plus one positional relationship is still too broad,
@@ -217,8 +195,8 @@ async function generateInvestigation(){
    for(const objectEntry of objectRelations){
     if(featureEntry.evidence.id===objectEntry.evidence.id)continue;
     const feature=featureEntry.evidence,object=objectEntry.evidence;
-    const featurePhrase=featureEntry.relation==='next-to'?'next to '+String(feature.label||feature.name).toLowerCase():featureEntry.relation.replace('-',' ')+' of '+String(feature.label||feature.name).toLowerCase();
-    const objectPhrase=objectEntry.relation==='next-to'?'next to '+String(object.label||object.name).toLowerCase():objectEntry.relation.replace('-',' ')+' of '+String(object.label||object.name).toLowerCase();
+    const featurePhrase=relationPhrase(featureEntry.relation,feature.label||feature.name);
+    const objectPhrase=relationPhrase(objectEntry.relation,object.label||object.name);
     roomAnchors.slice(0,2).forEach(anchor=>{
      const anchorLabel=String(anchor.label||anchor.name||'object');
      const text=fact.name+' was in the room containing '+anchorLabel.toLowerCase()+', '+featurePhrase+', and '+objectPhrase+'.';
@@ -226,8 +204,8 @@ async function generateInvestigation(){
     });
    }
   }
-  // Character-to-character comparisons are deliberately disabled in this
-  // baseline. Every generated clue must be anchored to a placed object.
+  // Character clues are diagonal only, and are added by the selector when
+  // object and feature clues cannot finish the job.
   optionsByPerson.set(fact.personId,options);
  });
  // The culprit/victim shared-room condition is a core game rule, not a player-facing clue.
@@ -248,92 +226,39 @@ async function generateInvestigation(){
   check.addEventListener('change',()=>li.classList.toggle('clue-done',check.checked));
   li.append(check,text);list.append(li);
  };
- const countSolutions=(testClues,limit=2,nodeLimit=2500,stopAfterFirst=false)=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=4.0.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),activeFloorKey,nodeLimit,maxSolutions:limit,stopAfterFirst}})}catch(error){reject(error)}});
- const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000],stopAfterFirst=false)=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget,stopAfterFirst);if(result.status!=='INCONCLUSIVE')return {...result,attemptedBudgets:budgets.slice(0,budgets.indexOf(budget)+1)};}return {...result,attemptedBudgets:[...budgets]};};
- // Batched clue selection: choose a balanced group using marginal domain
- // reduction and mandatory character coverage. The generated placement is
- // the satisfiability witness; the independent solver runs after coverage.
+ const countSolutions=(testClues,limit=2,nodeLimit=2500,stopAfterFirst=false,excluded=[])=>new Promise((resolve,reject)=>{const started=performance.now();solverCalls++;try{if(!investigationWorker){investigationWorker=new Worker('/games/deducto/validators/investigation-worker.js?v=4.1.0');investigationWorker.addEventListener('message',event=>{const pending=investigationPending.get(event.data?.requestId);if(!pending)return;investigationPending.delete(event.data.requestId);if(event.data.error)pending.reject(new Error(event.data.error));else{const result=event.data.result;const elapsed=Number(event.data.elapsedMs)||performance.now()-started;stageTimes.solver+=elapsed;solverNodes+=Number(result?.nodes)||0;solverMaxNodes=Math.max(solverMaxNodes,Number(result?.nodes)||0);pending.resolve({...result,elapsedMs:elapsed})}});investigationWorker.addEventListener('error',event=>{const error=new Error(event.message||'Investigation worker failed to load.');for(const pending of investigationPending.values())pending.reject(error);investigationPending.clear();investigationWorker?.terminate();investigationWorker=null})}const requestId=++investigationRequestId;investigationPending.set(requestId,{resolve,reject});investigationWorker.postMessage({requestId,options:{people,cells,clues:testClues,evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId})),activeFloorKey,nodeLimit,maxSolutions:limit,stopAfterFirst,excluded}})}catch(error){reject(error)}});
+ const countSolutionsAdaptive=async(testClues,limit=2,budgets=[5000,20000,60000],stopAfterFirst=false,excluded=[])=>{let result=null;for(const budget of budgets){result=await countSolutions(testClues,limit,budget,stopAfterFirst,excluded);if(result.status!=='INCONCLUSIVE')return {...result,attemptedBudgets:budgets.slice(0,budgets.indexOf(budget)+1)};}return {...result,attemptedBudgets:[...budgets]};};
+ // Clue selection (validators/clue-selector.js): one clue per character, then
+ // clues that rule out whatever the real solver still finds possible.
  const selectedClues=[];
- const remaining=[...cluePool];
  const clueSelectionAudit={rejectedTruthMismatch:0,rejectedNoSolution:0,rejectedInconclusive:0,acceptedSolverVerified:0,acceptedTruthWitness:0};
- const candidateSets=new Map(remaining.map(option=>[
+ const candidateSets=new Map(cluePool.map(option=>[
   option,new Set((option.candidates||[]).map(cell=>cell.row*floorColumns+cell.column))
  ]));
  let searchResult={status:'UNASSESSED',solutions:[],nodes:0};
- const clueWeights={'character-object':6.25,'object-adjacency':5,'object-direction':4.5,'architectural-adjacency':5.5,'architectural-direction':5,'combined-spatial':7};
- const clueFamily=clue=>['character-object','object-adjacency','object-direction'].includes(clue.type)?'object-direction':
+ const clueFamily=clue=>clue.type==='character-relative'?'character-diagonal':
+  ['character-object','object-adjacency','object-direction'].includes(clue.type)?'object-direction':
   ['architectural-adjacency','architectural-direction'].includes(clue.type)?'architectural-direction':'combined-spatial';
  const candidateFamilyCounts=cluePool.reduce((counts,clue)=>{const family=clueFamily(clue);counts[family]=(counts[family]||0)+1;return counts;},{});
- // Aim for an even three-way mix. Simple character-in-room-with-object clues
- // belong to the object family; they are not a separate fourth family.
- const familyTargets={'object-direction':1/3,'architectural-direction':1/3,'combined-spatial':1/3};
  const selectedFamilyCounts=new Map();
- const redundancyThreshold=.95;
- const redundancyRejectedCandidates=new Map();
- const candidateSetSimilarity=(a,b)=>{
-  const A=candidateSets.get(a)||new Set(),B=candidateSets.get(b)||new Set();
-  if(!A.size&&!B.size)return 1;
-  let intersection=0;for(const value of A)if(B.has(value))intersection++;
-  return intersection/Math.max(1,A.size+B.size-intersection);
- };
- const isRedundantWithSelected=(clue,pending=[])=>{
-  for(const prior of [...selectedClues,...pending]){
-   if(prior.personId!==clue.personId)continue;
-   const similarity=candidateSetSimilarity(prior,clue);
-   if(similarity>=redundancyThreshold){
-    if(!redundancyRejectedCandidates.has(clue))redundancyRejectedCandidates.set(clue,similarity===1?'exact':'near');
-    return true;
-   }
-  }
-  return false;
- };
- const preferredFamilyPool=(pending=[])=>{
-  const families=['object-direction','architectural-direction','combined-spatial'];
-  const uncovered=new Set(people.filter(person=>(selectedByPerson.get(person.id)||0)===0&&!pending.some(clue=>clue.personId===person.id)).map(person=>person.id));
-  const eligible=remaining.map((clue,index)=>({clue,index})).filter(({clue})=>truthCompatibleClues.has(clue)&&!isRedundantWithSelected(clue,pending));
-  const familyAvailability=families.map(family=>{
-   const all=eligible.filter(entry=>clueFamily(entry.clue)===family);
-   const coverage=uncovered.size?all.filter(entry=>uncovered.has(entry.clue.personId)):[];
-   return {family,all,coverage,available:all.length>0};
-  }).filter(item=>item.available);
-  if(!familyAvailability.length)return [];
-  const totalCapacity=Math.max(1,maxClues);
-  const targetFor=family=>{
-   const supply=candidateFamilyCounts[family]||0;
-   return Math.max(1,Math.min(supply,Math.ceil(totalCapacity/3)));
-  };
-  // Mandatory character coverage outranks family balance. First restrict
-  // the choice to clues for still-uncovered characters across ALL families;
-  // only then use family quotas to choose among those coverage candidates.
-  const coverageFamilies=familyAvailability.filter(item=>item.coverage.length>0);
-  const priorityFamilies=coverageFamilies.length?coverageFamilies:familyAvailability;
-  priorityFamilies.sort((a,b)=>{
-   const aCount=(selectedFamilyCounts.get(a.family)||0)+pending.filter(c=>clueFamily(c)===a.family).length;
-   const bCount=(selectedFamilyCounts.get(b.family)||0)+pending.filter(c=>clueFamily(c)===b.family).length;
-   const aRatio=aCount/targetFor(a.family),bRatio=bCount/targetFor(b.family);
-   return aRatio-bRatio||aCount-bCount;
-  });
-  const preferred=priorityFamilies[0];
-  return coverageFamilies.length?preferred.coverage:preferred.all;
- };
- const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
- const relativeHolds=(a,b,relation)=>relation==='north'?a.row<b.row:
-  relation==='south'?a.row>b.row:relation==='east'?a.column>b.column:
-  relation==='west'?a.column<b.column:false;
+ const redundancyThreshold=.95,redundancyRejectedCandidates=new Map();
  const cellKey=cell=>cell?cell.row*floorColumns+cell.column:-1;
- const solutionPosition=(assignment,id)=>assignment.find(entry=>entry.personId===id)?.cell;
- const clueMatchesSolution=(clue,assignment)=>{
-  const target=solutionPosition(assignment,clue.personId);if(!target)return false;
-  if(clue.type==='character-relative'){const other=solutionPosition(assignment,clue.otherPersonId);return !!other&&relativeHolds(target,other,clue.relation);}
-  return candidateSets.get(clue)?.has(cellKey(target))||false;
- };
- // The generated placement is the authoritative truth. Never select a clue
- // unless its candidate constraints include that character's true cell.
- const generatedTruthAssignment=characterFacts.map(f=>({personId:f.personId,cell:f.cell}));
- const clueMatchesGeneratedTruth=clue=>clueMatchesSolution(clue,generatedTruthAssignment);
- const truthCompatibleClues=new Set(cluePool.filter(clueMatchesGeneratedTruth));
- clueSelectionAudit.rejectedTruthMismatch=cluePool.length-truthCompatibleClues.size;
- const cloneWorkingDomains=source=>new Map([...source].map(([id,list])=>[id,[...list]]));
+ const accepts=(clue,cell)=>(cell.floor??'')===((clue.candidates?.[0]?.floor)??'')&&candidateSets.get(clue)?.has(cellKey(cell))===true;
+ const truthCells=new Map(characterFacts.map(f=>[f.personId,f.cell]));
+ clueSelectionAudit.rejectedTruthMismatch=cluePool.filter(clue=>!accepts(clue,truthCells.get(clue.personId))).length;
+ const characterRelativeClues=(subject,reference)=>window.DeductoClueSelector.characterClues({subject,reference,
+  subjectCell:truthCells.get(subject),referenceCell:truthCells.get(reference),spatial:boardSpatial,
+  squares:playable.filter(c=>(c.floor??'')===(truthCells.get(subject).floor??'')),standable,
+  relations:[...window.DeductoSpatial.DIAGONALS,window.DeductoSpatial.ADJACENT_DIAGONAL]
+ }).map(clue=>{
+  const phrase=clue.relation===window.DeductoSpatial.ADJACENT_DIAGONAL?'diagonally adjacent to':clue.relation+' of';
+  const named=id=>people.find(p=>p.id===id).name;
+  const full={...clue,text:named(subject)+' was '+phrase+' '+named(reference)+'.'};
+  candidateSets.set(full,new Set(full.candidates.map(cellKey)));
+  return full;
+ });
+ const workingDomains=new Map([...domains].map(([id,list])=>[id,[...list]]));
+  const cloneWorkingDomains=source=>new Map([...source].map(([id,list])=>[id,[...list]]));
  const totalDomainSize=source=>[...source.values()].reduce((sum,list)=>sum+list.length,0);
  // Propagate the shared one-character-per-row-and-column rule across every
  // character domain. A character confined to one row/column reserves it.
@@ -360,123 +285,40 @@ async function generateInvestigation(){
   return target;
  };
  const applyClueToDomains=(clue,target)=>{
-  if(clue.type==='character-relative'){
-   const left=target.get(clue.personId),right=target.get(clue.otherPersonId);if(!left||!right)return;
-   let changed=true,passes=0;
-   while(changed&&passes++<floorRows*2){
-    changed=false;
-    const nextLeft=left.filter(a=>right.some(b=>relativeHolds(a,b,clue.relation)));
-    const nextRight=right.filter(b=>nextLeft.some(a=>relativeHolds(a,b,clue.relation)));
-    if(nextLeft.length!==left.length){left.splice(0,left.length,...nextLeft);changed=true;}
-    if(nextRight.length!==right.length){right.splice(0,right.length,...nextRight);changed=true;}
-   }
-   return;
-  }
+  // Character clues do not narrow this audit figure: it is per character.
   const current=target.get(clue.personId),allowed=candidateSets.get(clue);
   if(!current||!allowed)return;
   const next=current.filter(cell=>allowed.has(cellKey(cell)));
   current.splice(0,current.length,...next);
  };
- const measureMarginalReduction=clue=>{
-  const trial=cloneWorkingDomains(workingDomains);
-  const before=totalDomainSize(trial);
-  applyClueToDomains(clue,trial);
-  propagateWorkingDomains(trial);
-  return Math.max(0,before-totalDomainSize(trial));
- };
- const applyCumulativeClue=clue=>{
-  const before=totalDomainSize(workingDomains);
-  applyClueToDomains(clue,workingDomains);
-  propagateWorkingDomains(workingDomains);
-  return Math.max(0,before-totalDomainSize(workingDomains));
- };
- const informationGain=clue=>{
-  const base=(workingDomains.get(clue.personId)||[]).length;if(!base)return 0;
-  const reduction=measureMarginalReduction(clue);
-  const remainingCount=Math.max(1,base-reduction);
-  return Math.max(0,Math.log2(base/remainingCount));
- };
- const objectUseCount=new Map(),selectedByPerson=new Map(),selectedByType=new Map(),marginalReductionByClue=new Map(),marginalReasonByClue=new Map(),zeroMarginalRejectedCandidates=new Set();
+ const marginalReductionByClue=new Map(),marginalReasonByClue=new Map(),zeroMarginalRejectedCandidates=new Set();
+ const selectedByPerson=new Map(),selectedByType=new Map();
  const minimumMarginalReduction=1;
- const maxClues=Math.min(200,remaining.length);
- const batchSize=8;let clueSelectionRounds=0;let selectionStoppedReason='';let lastBatchSearchResult=null;
- $('case-result').textContent='Selecting a balanced mix of object-direction, architectural-direction and combined-spatial clues while covering every character…';
- // A unique solver result does not waive mandatory character coverage.
- // Continue selecting until every required character has at least one clue.
- while((searchResult.status!=='UNIQUE'||people.some(person=>(selectedByPerson.get(person.id)||0)===0))&&selectedClues.length<maxClues&&remaining.length){
-  const batch=[],domainsBeforeBatch=new Map([...workingDomains].map(([id,list])=>[id,[...list]]));
-  const batchLimit=Math.min(batchSize,maxClues-selectedClues.length);
-  while(batch.length<batchLimit&&remaining.length){
-   const pool=preferredFamilyPool(batch);
-   if(!pool.length)break;
-   let bestEntry=null,bestScore=-Infinity;
-   const hasSolverPair=searchResult.status==='MULTIPLE'&&searchResult.solutions.length>=2;
-   const [solutionA,solutionB]=hasSolverPair?searchResult.solutions:[null,null];
-   const batchAlreadySplitsPair=hasSolverPair&&batch.some(clue=>clueMatchesSolution(clue,solutionA)!==clueMatchesSolution(clue,solutionB));
-   for(const entry of pool){
-    const clue=entry.clue;
-    const reduction=measureMarginalReduction(clue);
-    const separatesPair=hasSolverPair&&!batchAlreadySplitsPair&&clueMatchesSolution(clue,solutionA)!==clueMatchesSolution(clue,solutionB);
-    const coverageRequired=(selectedByPerson.get(clue.personId)||0)===0&&!batch.some(item=>item.personId===clue.personId);
-    // Zero-marginal clues are admitted only when they cover a character who
-    // has no selected clue yet, or split the solver's current ambiguity pair.
-    if(reduction<minimumMarginalReduction&&!separatesPair&&!coverageRequired){
-     zeroMarginalRejectedCandidates.add(clue);
-     continue;
-    }
-    const personCount=(selectedByPerson.get(clue.personId)||0)+batch.filter(x=>x.personId===clue.personId).length;
-    const typeCount=(selectedByType.get(clue.type)||0)+batch.filter(x=>x.type===clue.type).length;
-    const repeated=clue.objectLabel?(objectUseCount.get(clue.objectLabel)||0)+batch.filter(x=>x.objectLabel===clue.objectLabel).length:0;
-    const score=reduction*2+(informationGain(clue)*2.5)+(separatesPair?30:0)+(coverageRequired?10:0)+(clueWeights[clue.type]??1)-personCount*.65-typeCount*.1-repeated*.25;
-    if(score>bestScore){bestEntry=entry;bestScore=score;}
-   }
-   if(!bestEntry)break;
-   const chosen=remaining.splice(bestEntry.index,1)[0];
-   const splitsCurrentPair=hasSolverPair&&!batchAlreadySplitsPair&&clueMatchesSolution(chosen,solutionA)!==clueMatchesSolution(chosen,solutionB);
-   const requiresCoverage=(selectedByPerson.get(chosen.personId)||0)===0&&!batch.some(item=>item.personId===chosen.personId);
-   const marginalApplied=applyCumulativeClue(chosen);
-   marginalReductionByClue.set(chosen,marginalApplied);
-   if(marginalApplied<minimumMarginalReduction)marginalReasonByClue.set(chosen,splitsCurrentPair?'solver-ambiguity-split':requiresCoverage?'character-coverage':'unclassified');
-   batch.push(chosen);
+ const maxClues=Math.min(200,cluePool.length);
+ const batchSize=1;let clueSelectionRounds=0,selectionStoppedReason='';
+ $('case-result').textContent='Selecting clues that rule out every other arrangement…';
+ const selection=await window.DeductoClueSelector.select({
+  people,pool:cluePool,truth:truthCells,squares:playable,accepts,familyOf:clueFamily,maxClues,
+  characterClues:characterRelativeClues,
+  solve:(clues,{excluded=[],maxSolutions,stopAfterFirst=false}={})=>{
+   clueSelectionRounds++;
+   return countSolutionsAdaptive(clues,maxSolutions,[5000,20000,50000],stopAfterFirst,excluded);
   }
-  if(!batch.length)break;
-  selectedClues.push(...batch);
-  for(const chosen of batch){
-   selectedByPerson.set(chosen.personId,(selectedByPerson.get(chosen.personId)||0)+1);
-   selectedByType.set(chosen.type,(selectedByType.get(chosen.type)||0)+1);
-   const family=clueFamily(chosen);selectedFamilyCounts.set(family,(selectedFamilyCounts.get(family)||0)+1);
-   if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,(objectUseCount.get(chosen.objectLabel)||0)+1);
-  }
-  clueSelectionRounds++;
-  $('case-result').textContent='Character coverage and family balance · '+selectedClues.length+' of up to '+maxClues+' clues · checking batch '+clueSelectionRounds+'…';
-  // Every candidate in this batch was pre-screened against the generated
-  // placement. That complete placement is a constructive witness: if each
-  // selected clue accepts its true character cell and the shared row/column
-  // rules still retain every true cell, the whole batch is satisfiable.
-  // Do not spend a full 40x40 search proving existence that is already
-  // demonstrated by this witness. Reserve the independent solver for the
-  // final uniqueness check after mandatory character coverage is complete.
-  const batchHasTruthWitness=batch.every(clue=>clueMatchesGeneratedTruth(clue))&&
-   generatedTruthAssignment.every(({personId,cell})=>
-    (workingDomains.get(personId)||[]).some(candidate=>cellKey(candidate)===cellKey(cell)));
-  if(!batchHasTruthWitness){
-   for(const [id,list] of domainsBeforeBatch)workingDomains.set(id,[...list]);
-   selectedClues.splice(selectedClues.length-batch.length,batch.length);
-   for(const chosen of batch){
-    selectedByPerson.set(chosen.personId,Math.max(0,(selectedByPerson.get(chosen.personId)||1)-1));
-    selectedByType.set(chosen.type,Math.max(0,(selectedByType.get(chosen.type)||1)-1));
-    const family=clueFamily(chosen);selectedFamilyCounts.set(family,Math.max(0,(selectedFamilyCounts.get(family)||1)-1));
-    if(chosen.objectLabel)objectUseCount.set(chosen.objectLabel,Math.max(0,(objectUseCount.get(chosen.objectLabel)||1)-1));
-   }
-   clueSelectionAudit.rejectedTruthMismatch+=batch.length;
-   selectionStoppedReason='The generated-placement witness failed the selected-clue/domain consistency check. The batch was rolled back.';
-   break;
-  }
-  clueSelectionAudit.acceptedTruthWitness+=batch.length;
-  batch.forEach((clue,index)=>appendVisibleClue({...clue,id:'C'+(selectedClues.length-batch.length+index+1)},selectedClues.length-batch.length+index));
-  $('case-result').textContent='Generated-placement witness confirms the selected batch is satisfiable. Continuing balanced clue coverage; independent uniqueness search will run after coverage is complete…';
-  await new Promise(resolve=>setTimeout(resolve,0));
- }
+ });
+ if(selection.proof==='no-solution'||selection.proof==='clue-limit')selectionStoppedReason='Clue selection stopped: '+selection.proof+'.';
+ selection.selected.forEach((clue,index)=>{
+  selectedClues.push(clue);
+  selectedByPerson.set(clue.personId,(selectedByPerson.get(clue.personId)||0)+1);
+  selectedByType.set(clue.type,(selectedByType.get(clue.type)||0)+1);
+  const family=clueFamily(clue);selectedFamilyCounts.set(family,(selectedFamilyCounts.get(family)||0)+1);
+  const before=totalDomainSize(workingDomains);
+  applyClueToDomains(clue,workingDomains);propagateWorkingDomains(workingDomains);
+  const reduction=Math.max(0,before-totalDomainSize(workingDomains));
+  marginalReductionByClue.set(clue,reduction);
+  if(reduction<minimumMarginalReduction)marginalReasonByClue.set(clue,selection.reasons.get(clue));
+  clueSelectionAudit.acceptedSolverVerified++;
+  appendVisibleClue({...clue,id:'C'+(index+1)},index);
+ });
  clueFacts.push(...selectedClues.map((option,index)=>({id:'C'+(index+1),...option})));
  // No victim clue here: positions must be solvable without knowing the victim.
  // The clue is created only when every character is correctly confirmed.
@@ -486,9 +328,11 @@ async function generateInvestigation(){
   ?await countSolutionsAdaptive(clueFacts,2,[5000,20000,50000])
   :{status:'INCONCLUSIVE',solutionCount:null,solutions:[],nodes:0,nodeLimit:5000,reason:selectionStoppedReason||'Character coverage is incomplete; final solver search deferred.'};
  const solutionCount=searchResult.status==='UNIQUE'?1:searchResult.status==='MULTIPLE'?2:searchResult.status==='NONE'?0:null;
- const coverageComplete=selectedClues.length>0&&characterCoverageComplete&&selectedClues.every(clue=>['character-object','object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(clue.type));
+ const coverageComplete=selectedClues.length>0&&characterCoverageComplete&&selectedClues.every(clue=>['character-relative','character-object','object-adjacency','object-direction','architectural-adjacency','architectural-direction','combined-spatial'].includes(clue.type));
  const generatedTruthMatches=window.DeductoTruthCheck.check(searchResult,{victimId:victim.id,culpritId:culprit.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.cell.roomId,row:f.cell.row,column:f.cell.column,floor:f.cell.floor}))},cells).matches;
- const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches;
+ const falseClues=window.DeductoTruthCheck.checkClues(clueFacts,{victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence:allEvidence.map(o=>({...o,objectId:o.id,featureId:o.featureId}))},cells);
+ const references=await window.DeductoClueSelector.verifyReferences({clues:clueFacts,truth:truthCells,solve:(clues,{excluded,maxSolutions,stopAfterFirst})=>countSolutionsAdaptive(clues,maxSolutions,[5000,20000,50000],stopAfterFirst,excluded)});
+ const investigationReady=coverageComplete&&searchResult.status==='UNIQUE'&&generatedTruthMatches&&!falseClues.length&&references.ok;
  const ambiguityReport=buildAmbiguityReport(searchResult,characterFacts,cluePool,selectedClues,cells);
  const unresolved=ambiguityReport.differingCharacters;
 
@@ -531,29 +375,33 @@ async function generateInvestigation(){
   const selected=selectedFamilyCounts.get(family)||0;
   return [family,{candidateSupply:candidateFamilyCounts[family]||0,target,selected,shortfall:Math.max(0,target-selected)}];
  }));
- const auditSolverResult=characterCoverageComplete&&!selectionStoppedReason?searchResult:(lastBatchSearchResult||searchResult);
- const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},familyQuotaAudit,characterCoverage:{complete:characterCoverageComplete,missing:charactersMissingSelectedClues,total:characterFacts.length,withCandidateClues:charactersWithCandidateClues.length,withSelectedClues:charactersWithSelectedClues.length,withNoSelectedClue:charactersWithoutSelectedClues.length,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues,withoutSelectedClues:charactersWithoutSelectedClues,foundationalOnlyCharacters},candidateReduction:{candidateClues:candidateReductions.length,averageCandidatesEliminatedPerCandidate:average(candidateReductions,'eliminated'),averageCandidateReductionPercent:average(candidateReductions,'percent'),selectedClues:selectedReductions.length,totalSelectedMarginalCandidatesEliminated:selectedMarginalTotal,averageSelectedMarginalReductionPerClue:average(selectedReductions,'eliminated'),minimumMarginalReduction,selectedMarginalReductions:selectedReductions.map(item=>item.eliminated),zeroMarginalSelectedCount:zeroMarginalSelected.length,zeroMarginalSelectedByReason:zeroMarginalByReason,zeroMarginalCandidatesRejected:zeroMarginalRejectedCandidates.size},clueSelection:{...clueSelectionAudit,stoppedReason:selectionStoppedReason,verificationMethod:'generated-placement-witness-during-selection; independent-solver-uniqueness-check-after-coverage'},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:{exactRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='exact').length,nearRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='near').length,totalRejected:redundancyRejectedCandidates.size}},solver:{status:auditSolverResult.status,solutionsFound:auditSolverResult.solutionCount,nodes:solverNodes,lastAttemptNodes:auditSolverResult.nodes??null,nodeLimit:auditSolverResult.nodeLimit??null,calls:solverCalls,attemptedBudgets:auditSolverResult.attemptedBudgets||[]},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
+ const auditSolverResult=characterCoverageComplete&&!selectionStoppedReason?searchResult:(searchResult);
+ const clueAuditReport={candidateClues:cluePool.length,selectedClues:selectedClues.length,selectionLimit:maxClues,familyCounts:{candidates:familyCandidateCounts,selected:familySelectedCounts,selectionFamilies:{candidates:candidateFamilyCounts,selected:Object.fromEntries(selectedFamilyCounts)}},familyQuotaAudit,characterCoverage:{complete:characterCoverageComplete,missing:charactersMissingSelectedClues,total:characterFacts.length,withCandidateClues:charactersWithCandidateClues.length,withSelectedClues:charactersWithSelectedClues.length,withNoSelectedClue:charactersWithoutSelectedClues.length,candidateCounts:candidateByPersonCoverage,selectedCounts:selectedByPersonCoverage,withoutCandidateClues:charactersWithoutObjectClues,withoutSelectedClues:charactersWithoutSelectedClues,foundationalOnlyCharacters},candidateReduction:{candidateClues:candidateReductions.length,averageCandidatesEliminatedPerCandidate:average(candidateReductions,'eliminated'),averageCandidateReductionPercent:average(candidateReductions,'percent'),selectedClues:selectedReductions.length,totalSelectedMarginalCandidatesEliminated:selectedMarginalTotal,averageSelectedMarginalReductionPerClue:average(selectedReductions,'eliminated'),minimumMarginalReduction,selectedMarginalReductions:selectedReductions.map(item=>item.eliminated),zeroMarginalSelectedCount:zeroMarginalSelected.length,zeroMarginalSelectedByReason:zeroMarginalByReason,zeroMarginalCandidatesRejected:zeroMarginalRejectedCandidates.size},clueSelection:{...clueSelectionAudit,stoppedReason:selectionStoppedReason,verificationMethod:'solver-guided-selection; independent-solver-uniqueness-check-afterwards',proof:selection.proof},redundancy:{...overlapAudit,preventionThreshold:redundancyThreshold,preventedDuringSelection:{exactRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='exact').length,nearRejected:[...redundancyRejectedCandidates.values()].filter(kind=>kind==='near').length,totalRejected:redundancyRejectedCandidates.size}},solver:{status:auditSolverResult.status,solutionsFound:auditSolverResult.solutionCount,nodes:solverNodes,lastAttemptNodes:auditSolverResult.nodes??null,nodeLimit:auditSolverResult.nodeLimit??null,calls:solverCalls,attemptedBudgets:auditSolverResult.attemptedBudgets||[]},timingMs:{candidateGeneration:Math.round(stageTimes.candidateGeneration),solver:Math.round(stageTimes.solver),total:Math.round(performance.now()-profilingStarted)}};
  $('clue-audit-content').textContent=JSON.stringify(clueAuditReport,null,2);
  const evidence=allEvidence.map(o=>({objectId:o.id,featureId:o.featureId,sourceType:o.sourceType,libraryId:o.sourceId,label:o.label||o.name,roomId:o.roomId,roomName:cells.find(c=>c.roomId===o.roomId)?.roomName||o.roomId,row:o.row,column:o.column,width:o.width,height:o.height,footprint:o.footprint,spaceIds:o.spaceIds||[],floor:o.floor}));
  const title='The '+(mapData.board.name||'Unnamed Case')+' Incident';
  const story='A serious incident has occurred. The victim and culprit were alone together in one room, and no other room held exactly two people. Exterior areas do not count as rooms. Investigators need you to determine everyone’s location using the object and directional clues, together with the one-character-per-row-and-column rule. Once every character is confirmed in the correct place, a final clue will identify the victim.';
- currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:investigationReady,generatedTruthMatches,coverageComplete,characterCoverage:selectedByPerson.size,charactersRequiringCoverage:people.length,solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport,clueSelectionSummary}};
+ currentInvestigation={title,truth:{culpritId:culprit.id,victimId:victim.id,placements:characterFacts.map(f=>({personId:f.personId,roomId:f.roomId,roomName:f.roomName,row:f.cell.row,column:f.cell.column,floor:f.cell.floor})),evidence},clues:clueFacts,story,diagnostics:{uniquelyDeductible:investigationReady,selectionProof:selection.proof,falseClues:falseClues.map(c=>c.text),characterReferencesProven:references.ok,generatedTruthMatches,coverageComplete,characterCoverage:selectedByPerson.size,charactersRequiringCoverage:people.length,solverStatus:searchResult.status,solutionCount,searchNodes:searchResult.nodes,unresolved,ambiguityReport,clueSelectionSummary}};
  $('case-title').textContent=title;$('case-story').textContent=story;
  const locked=document.createElement('li');locked.id='final-clue';locked.textContent='Final clue: locked until every character is confirmed in the correct place.';list.append(locked);
- const profileText=' Profiling: '+allObjects.length+' objects, '+cluePool.length+' candidate clues, '+clueSelectionRounds+' batches of up to '+batchSize+' clues, '+solverCalls+' solver checks; candidate generation '+Math.round(stageTimes.candidateGeneration)+' ms, solver '+Math.round(stageTimes.solver)+' ms, total '+Math.round(performance.now()-profilingStarted)+' ms.';
+ const profileText=' Profiling: '+allObjects.length+' objects, '+cluePool.length+' candidate clues, '+clueSelectionRounds+' selection checks, '+solverCalls+' solver checks; candidate generation '+Math.round(stageTimes.candidateGeneration)+' ms, solver '+Math.round(stageTimes.solver)+' ms, total '+Math.round(performance.now()-profilingStarted)+' ms.';
  $('case-result').textContent=investigationReady
   ?'COMBINED-SOLUTION TEST PASSED: all '+people.length+' characters have a positive whereabouts clue, and the complete clue set leaves exactly one valid arrangement matching the generated placement. '+clueFacts.length+' clues generated.'+profileText
   :!characterCoverageComplete?'CLUE COVERAGE INCOMPLETE: '+charactersMissingSelectedClues.join(', ')+' still have no selected clue. This investigation is not ready to play.':(searchResult.status==='NONE'?'NO VALID SOLUTION: regenerate this investigation and its clues. This investigation is not ready to play.':searchResult.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE: the search limit was reached. This investigation is not approved for play.':'MULTIPLE VALID SOLUTIONS: more clues are required. This investigation is not ready to play. ')+(!generatedTruthMatches&&searchResult.status==='UNIQUE'?' The solver’s unique arrangement did not match the generated placement. ':'')+profileText+(ambiguityReport.differingCharacters.length?'Characters with different positions in the two solutions: '+ambiguityReport.differingCharacters.map(x=>x.name+' ('+x.solutionA+' or '+x.solutionB+')').join('; ')+'. ':'')+(searchResult.status==='INCONCLUSIVE'?'The solver did not find two complete solutions before reaching its search limit, so no ambiguity comparison is available.':ambiguityReport.distinguishingClues.length?'Potential distinguishing clues: '+ambiguityReport.distinguishingClues.slice(0,5).map(x=>x.text).join(' | '):'No currently available clue separates the two sampled solutions.') ;
  $('solve-investigation').disabled=false;
  revealFinalClueIfSolved();
 }
-function solveInvestigation(){
+async function solveInvestigation(){
  if(!currentInvestigation)throw Error('Generate an investigation first.');
- const truth=currentInvestigation.truth,result=window.DeductoInvestigationSolver.solve({people,cells,clues:currentInvestigation.clues,evidence:truth.evidence,activeFloorKey,objectRelation,nodeLimit:30000,maxSolutions:2});
+ const truth=currentInvestigation.truth,result=window.DeductoInvestigationSolver.solve({people,cells,clues:currentInvestigation.clues,evidence:truth.evidence,activeFloorKey,nodeLimit:30000,maxSolutions:2});
+ const falseClues=window.DeductoTruthCheck.checkClues(currentInvestigation.clues,truth,cells);
+ const references=await window.DeductoClueSelector.verifyReferences({clues:currentInvestigation.clues,
+  truth:new Map(truth.placements.map(p=>[p.personId,p])),
+  solve:async(clues,options)=>window.DeductoInvestigationSolver.solve({people,cells,clues,evidence:truth.evidence,activeFloorKey,nodeLimit:50000,...options})});
  const noCoordinates=currentInvestigation.clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
  const truthCheck=window.DeductoTruthCheck.check(result,truth,cells),truthMatches=truthCheck.matches;
- const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates;
- const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
+ const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates&&!falseClues.length&&references.ok;
+ const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':falseClues.length?'VALIDATION FAILED — a clue is not true for the generated placement.':!references.ok?'VALIDATION FAILED — a clue refers to someone whose position is not proven.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
  let reportText='';
  if(result.status==='MULTIPLE'){
   const report=currentInvestigation.diagnostics?.ambiguityReport;
@@ -790,5 +638,5 @@ function updatePlayControls(){const instant=$('instant-win');if(instant){instant
 function renderLists(){const peopleHost=$('people'),objectsHost=$('objects');peopleHost.replaceChildren();const rosterCount=$('character-roster-count');if(rosterCount)rosterCount.textContent=people.length+' characters · '+people.filter(p=>engine?.state.confirmed[p.id]).length+' confirmed';people.forEach(p=>{const row=document.createElement('button');row.type='button';row.className='item character-card'+(p.id===selectedPersonId?' selected':'');row.dataset.personId=p.id;row.setAttribute('aria-pressed',String(p.id===selectedPersonId));row.addEventListener('click',()=>{selectedPersonId=p.id;selectedCandidateIndex=null;updatePlayControls();renderBoard()});const img=document.createElement('img');img.src=window.DeductoCharacters.get(p.spriteId)?.src||'';img.alt='';const t=document.createElement('span');t.textContent=p.name;row.append(img,t);peopleHost.append(row)});objectsHost.replaceChildren();Object.values(objectMeta).forEach(o=>{const row=document.createElement('div');row.className='item';const img=document.createElement('img');img.src=o.image;img.alt=o.label;const t=document.createElement('span');t.innerHTML='<strong>'+o.label+'</strong><small>'+o.width+' × '+o.height+' · '+(o.occupiable?'Occupiable':'Non-occupiable')+'</small>';row.append(img,t);objectsHost.append(row)})}
 async function generate(){if(!window.DeductoCharacters?.ready)throw Error('The Deducto character library did not load. Refresh the page after the latest deployment.');await window.DeductoCharacters.ready;solutionRevealed=false;coverageResult=null;$('instant-win').disabled=true;$('instant-win').textContent='Instant Win';if(!window.DeductoInvestigationObjects?.items?.length)throw Error('The Deducto object library did not load. Refresh the page after the latest deployment.');if(!cells.length)throw Error('Load a saved board first.');const floorRows=mapData.board.dimensions.rows,floorColumns=mapData.board.dimensions.columns;if(floorRows!==floorColumns)throw Error('Deducto requires a square grid on each floor.');const activeRows=[...new Set(cells.filter(cell=>!cell.blocked&&cell.characterAllowed).map(cell=>cell.row))].sort((a,b)=>a-b);if(activeRows.length<2)throw Error('This floor has fewer than two character-eligible rows. Check its playable-square and room mappings.');const eligibleCell=i=>!cells[i].blocked&&cells[i].characterAllowed;const room=window.DeductoCharacterPlacement.capacity(cells,eligibleCell);const requested=Number($('cast-size').value)||window.DeductoCharacterPlacement.largest({cells,eligible:eligibleCell});if(room.maximum<3)throw Error('This floor can hold fewer than three characters under the room rule. Check the room, row and column mappings.');if(requested<3||requested>room.maximum)throw Error('Choose between 3 and '+room.maximum+' characters for this floor ('+room.rooms+' rooms, '+room.rows+' eligible rows, '+room.columns+' eligible columns).');people=window.DeductoCharacterProfiles.generateSet(requested,window.DeductoCharacters).map((p,i)=>({id:'person-'+(i+1),name:p.name,gender:p.gender,spriteId:p.spriteId}));{const culprit=Math.floor(Math.random()*people.length),victim=(culprit+1+Math.floor(Math.random()*(people.length-1)))%people.length;roles={culpritId:people[culprit].id,victimId:people[victim].id}}selectedPersonId=people[0]?.id||'';selectedCandidateIndex=null;engine=DeductoPlacementEngine.create({rows:mapData.board.dimensions.rows,columns:mapData.board.dimensions.columns,cells,people,victimId:roles.victimId,culpritId:roles.culpritId});objectMeta={};let placementReport=null;let bestAttempt=null;for(let attempt=0;attempt<4;attempt++){engine=DeductoPlacementEngine.create({rows:mapData.board.dimensions.rows,columns:mapData.board.dimensions.columns,cells,people,victimId:roles.victimId,culpritId:roles.culpritId});objectMeta={};solution=await chooseCharacterSolution();if(!solution)continue;const report=placeObjects();const score=report.objectsPlaced*100+report.covered;if(!bestAttempt||score>bestAttempt.score)bestAttempt={score,solution:solution.slice(),report,objects:{...objectMeta},engine};if(report.objectsPlaced>0&&report.uncovered.length===0)break;}if(bestAttempt){solution=bestAttempt.solution;placementReport=bestAttempt.report;objectMeta=bestAttempt.objects;engine=bestAttempt.engine;}renderPlacementDiagnostics();if(!Array.isArray(solution)||solution.length===0){solution=[];solutionRevealed=false;renderBoard();renderLists();updatePlayControls();$('object-count').textContent=Object.keys(objectMeta).length;$('character-count').textContent='0';const eligible=cells.filter(cell=>!cell.blocked&&cell.characterAllowed);const missingRows=Array.from({length:floorRows},(_,row)=>row).filter(row=>!eligible.some(cell=>cell.row===row));const missingColumns=Array.from({length:floorColumns},(_,column)=>column).filter(column=>!eligible.some(cell=>cell.column===column));const diagnostic=window.DeductoPlacementSearchDiagnostics||{};const roomSummary=(diagnostic.rooms||[]).map(room=>room.name+': '+(room.structurallyViablePairs||0)+' viable pair(s), rows blocked '+(room.rowsWithNoOutsideSquares||[]).map(row=>row+1).join(', ')).join('; ');throw Error('No valid character arrangement found. Search status: '+(diagnostic.status||'unknown')+'. '+(diagnostic.candidatePairs||0)+' candidate pairs; '+(diagnostic.structurallyViablePairs||0)+' structurally viable; '+(diagnostic.attemptedPairs||0)+' attempted; '+(diagnostic.searchNodes||0)+' search nodes. Eligible squares: '+eligible.length+'. '+roomSummary+'. See Placement diagnostics below for per-room, per-row counts.')}if(!placementReport)placementReport=placeObjects();currentInvestigation=null;$('generate-investigation').disabled=false;$('solve-investigation').disabled=true;$('case-title').textContent='No investigation generated';$('case-story').textContent='Generate an investigation from these placements.';$('case-clues').replaceChildren();$('case-result').textContent='Waiting for investigation.';coverageResult=window.DeductoCharacterSquareValidator.validate({cells,placements:solution,people,objects:[...engine.objects.values()],culpritId:roles.culpritId,victimId:roles.victimId,expectedCharacterCount:people.length});renderBoard();renderLists();$('object-count').textContent=Object.keys(objectMeta).length;$('character-count').textContent='0';updatePlayControls();say('Puzzle generated. '+Object.keys(objectMeta).length+' objects placed; '+placementReport.covered+' of '+placementReport.targets+' remaining character-eligible squares covered. Object diagnostics: '+placementReport.usableObjectTypes+' usable object types, '+placementReport.legalFootprintOptions+' legal footprints, '+placementReport.noCompatibleObjectCount+' target squares with no compatible footprint. '+(placementReport.uncovered.length?'PLACEMENT GAPS: '+placementReport.uncovered.slice(0,20).map(g=>g.coordinate+' ('+g.reason+')').join('; ')+(placementReport.uncovered.length>20?' …and '+(placementReport.uncovered.length-20)+' more.':''):'Object coverage complete.')+' '+people.length+' characters ready to investigate across '+activeRows.length+' character-eligible rows on this floor. The solution remains hidden.')}
 async function loadFloorArtwork(key){const asset=(mapData.artworkManifest||[]).find(a=>a.floorKey===key);const image=$('board-art');if(artworkUrl){URL.revokeObjectURL(artworkUrl);artworkUrl=''}image.hidden=true;image.removeAttribute('src');artworkRatio='1/1';if(!asset?.url)return;const response=await fetch(asset.url,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Could not load saved floor artwork ('+response.status+').');const blob=await response.blob();artworkUrl=URL.createObjectURL(blob);image.onload=()=>{artworkRatio=image.naturalWidth+'/'+image.naturalHeight;renderBoard()};image.src=artworkUrl;image.hidden=false;const association=(mapData.artworkAssociations||[]).find(a=>a.floorId===mapData.floors[key]?.floorId);const a=association?.alignment||{left:0,top:0,width:100,height:100};image.style.left=a.left+'%';image.style.top=a.top+'%';image.style.width=a.width+'%';image.style.height=a.height+'%';image.style.objectFit='fill';}async function boot(){const authResponse=await fetch('/api/admin/auth/status',{credentials:'same-origin',cache:'no-store'}),auth=await authResponse.json();if(!authResponse.ok||!auth.authenticated){location.replace('/admin/login.html?return='+encodeURIComponent(location.pathname+location.search));return;}if(!mapId)throw Error('No saved map ID was provided. Return to Map Library and choose Test placement on a board.');const result=await api('/api/deducto/maps/'+encodeURIComponent(mapId));mapData=result.map;const floors=Object.entries(mapData.floors||{}).filter(([,f])=>(f.squares||[]).length);if(!floors.length)throw Error('This map contains no saved floors.');$('floor').replaceChildren();floors.forEach(([key,f])=>{const o=document.createElement('option');o.value=key;o.textContent=f.name||key;$('floor').append(o)});const preferred=floors.find(([key,f])=>key==='GF'||/ground/i.test(f.name))||floors[0];$('floor').value=preferred[0];loadFloor(preferred[0]);loadFloorArtwork(preferred[0]).catch(e=>say('Board grid loaded, but floor artwork could not be loaded: '+e.message));}
-document.addEventListener('pointerup',()=>{cancelLongPress();if(longPressTriggered)setTimeout(()=>{longPressTriggered=false},250)});$('floor').addEventListener('change',()=>{const key=$('floor').value;try{loadFloor(key);loadFloorArtwork(key).catch(e=>say('Floor grid loaded, but artwork could not be loaded: '+e.message))}catch(e){say(e.message)}});document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));$('board').className='board mode-'+button.dataset.view;}));$('zoom-in').addEventListener('click',()=>setBoardZoom(boardZoom+25));$('zoom-out').addEventListener('click',()=>setBoardZoom(boardZoom-25));$('zoom-fit').addEventListener('click',()=>setBoardZoom(100));$('generate').addEventListener('click',async()=>{const button=$('generate');if(button.disabled)return;button.disabled=true;button.textContent='Generating…';$('status').textContent='Generating placements. This may take some time on the 40×40 board.';try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await generate()}catch(e){say('PLACEMENT TEST FAILED: '+e.message)}finally{button.disabled=false;button.textContent='Generate placements'}});$('generate-investigation').addEventListener('click',async()=>{const button=$('generate-investigation');button.disabled=true;button.textContent='Generating…';$('case-result').textContent='Generating clues and checking possible solutions in the background. The page should remain responsive.';try{await generateInvestigation()}catch(e){$('case-result').textContent='INVESTIGATION GENERATION FAILED: '+e.message}finally{button.disabled=false;button.textContent='Generate investigation'}});$('solve-investigation').addEventListener('click',()=>{try{solveInvestigation()}catch(e){$('case-result').textContent='SOLVER FAILED: '+e.message}});$('instant-win').addEventListener('click',()=>{if(!engine||solution.length!==people.length)return;coverageResult=window.DeductoCharacterSquareValidator.validate({cells,placements:solution,people,objects:[...engine.objects.values()],culpritId:roles.culpritId,victimId:roles.victimId,expectedCharacterCount:people.length});solutionRevealed=true;renderBoard();const summary=solution.map(entry=>{const person=people.find(p=>p.id===entry.personId),cell=cells[entry.index];return person.name+' at '+excelColumn(cell.column)+(cell.row+1)}).join('; ');if(coverageResult.ok){say('CHARACTER-SQUARE VALIDATION PASSED. All character-eligible squares are accounted for. '+summary+'.')}else{const gaps=coverageResult.uncoveredSquares.map(square=>square.coordinate);const errorText=coverageResult.errors.length?' Placement errors: '+coverageResult.errors.join(' '):'';say('CHARACTER-SQUARE VALIDATION FAILED. '+coverageResult.uncoveredCount+' uncovered square(s): '+gaps.join(', ')+'. Red ! markers identify the gaps.'+errorText)}$('instant-win').textContent='Solution revealed'});$('active-character').addEventListener('change',event=>{selectedPersonId=event.target.value;selectedCandidateIndex=null;updatePlayControls();renderBoard()});$('confirm-candidate').addEventListener('click',()=>{if(selectedCandidateIndex===null)return;confirmCharacterAt(selectedCandidateIndex,'button')});$('undo-confirmation').addEventListener('click',()=>{if(!engine||!selectedPersonId)return;const result=engine.unconfirm(selectedPersonId);if(!result.ok){say(result.reason);return}revealFinalClueIfSolved();selectedCandidateIndex=null;say('Confirmation undone. Automatic row and column Xs recalculated; this character can receive new candidate markers.');renderBoard();$('character-count').textContent=Object.keys(engine.state.confirmed).length;updatePlayControls()});$('reset').addEventListener('click',()=>{if(!mapData)return;loadFloor(activeFloorKey)});boot().catch(e=>say('Could not load saved board: '+e.message));
+document.addEventListener('pointerup',()=>{cancelLongPress();if(longPressTriggered)setTimeout(()=>{longPressTriggered=false},250)});$('floor').addEventListener('change',()=>{const key=$('floor').value;try{loadFloor(key);loadFloorArtwork(key).catch(e=>say('Floor grid loaded, but artwork could not be loaded: '+e.message))}catch(e){say(e.message)}});document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b===button));$('board').className='board mode-'+button.dataset.view;}));$('zoom-in').addEventListener('click',()=>setBoardZoom(boardZoom+25));$('zoom-out').addEventListener('click',()=>setBoardZoom(boardZoom-25));$('zoom-fit').addEventListener('click',()=>setBoardZoom(100));$('generate').addEventListener('click',async()=>{const button=$('generate');if(button.disabled)return;button.disabled=true;button.textContent='Generating…';$('status').textContent='Generating placements. This may take some time on the 40×40 board.';try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await generate()}catch(e){say('PLACEMENT TEST FAILED: '+e.message)}finally{button.disabled=false;button.textContent='Generate placements'}});$('generate-investigation').addEventListener('click',async()=>{const button=$('generate-investigation');button.disabled=true;button.textContent='Generating…';$('case-result').textContent='Generating clues and checking possible solutions in the background. The page should remain responsive.';try{await generateInvestigation()}catch(e){$('case-result').textContent='INVESTIGATION GENERATION FAILED: '+e.message}finally{button.disabled=false;button.textContent='Generate investigation'}});$('solve-investigation').addEventListener('click',()=>{solveInvestigation().catch(e=>{$('case-result').textContent='SOLVER FAILED: '+e.message})});$('instant-win').addEventListener('click',()=>{if(!engine||solution.length!==people.length)return;coverageResult=window.DeductoCharacterSquareValidator.validate({cells,placements:solution,people,objects:[...engine.objects.values()],culpritId:roles.culpritId,victimId:roles.victimId,expectedCharacterCount:people.length});solutionRevealed=true;renderBoard();const summary=solution.map(entry=>{const person=people.find(p=>p.id===entry.personId),cell=cells[entry.index];return person.name+' at '+excelColumn(cell.column)+(cell.row+1)}).join('; ');if(coverageResult.ok){say('CHARACTER-SQUARE VALIDATION PASSED. All character-eligible squares are accounted for. '+summary+'.')}else{const gaps=coverageResult.uncoveredSquares.map(square=>square.coordinate);const errorText=coverageResult.errors.length?' Placement errors: '+coverageResult.errors.join(' '):'';say('CHARACTER-SQUARE VALIDATION FAILED. '+coverageResult.uncoveredCount+' uncovered square(s): '+gaps.join(', ')+'. Red ! markers identify the gaps.'+errorText)}$('instant-win').textContent='Solution revealed'});$('active-character').addEventListener('change',event=>{selectedPersonId=event.target.value;selectedCandidateIndex=null;updatePlayControls();renderBoard()});$('confirm-candidate').addEventListener('click',()=>{if(selectedCandidateIndex===null)return;confirmCharacterAt(selectedCandidateIndex,'button')});$('undo-confirmation').addEventListener('click',()=>{if(!engine||!selectedPersonId)return;const result=engine.unconfirm(selectedPersonId);if(!result.ok){say(result.reason);return}revealFinalClueIfSolved();selectedCandidateIndex=null;say('Confirmation undone. Automatic row and column Xs recalculated; this character can receive new candidate markers.');renderBoard();$('character-count').textContent=Object.keys(engine.state.confirmed).length;updatePlayControls()});$('reset').addEventListener('click',()=>{if(!mapData)return;loadFloor(activeFloorKey)});boot().catch(e=>say('Could not load saved board: '+e.message));
 </script></body></html>

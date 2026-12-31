@@ -1,7 +1,8 @@
 (function(root){'use strict';
 // Validation side only. Checks the hidden arrangement against the game rules
 // using the board's own square records, then compares the solver's answer with it.
-// It shares no code with the solver.
+// It shares no code with the solver, apart from the one definition of spatial
+// relationships in spatial-relations.js, which checkClues uses.
 const squareKey=x=>JSON.stringify([x.floor??'',x.row,x.column]);
 
 function rules(truth,cells){
@@ -36,5 +37,37 @@ function check(result,truth,cells){
  }
  return {...arrangement,placementsMatch,matches:arrangement.valid&&placementsMatch};
 }
-root.DeductoTruthCheck=Object.freeze({check,rules,version:'2.1.0'});
+// Is every clue true for the hidden arrangement? Returns the clues that are not.
+function checkClues(clues,truth,cells){
+ const Spatial=root.DeductoSpatial,spatial=Spatial.create(cells);
+ const board=new Map(cells.map(c=>[squareKey(c),c]));
+ const at=new Map(truth.placements.map(p=>[p.personId,board.get(squareKey(p))]));
+ const evidence=new Map((truth.evidence||[]).map(e=>[e.objectId??e.featureId??e.id,e]));
+ const onFloor=(c,ref)=>ref.floor===undefined||ref.floor===null||(c.floor??'')===ref.floor;
+ const related=(c,id,relation)=>{const target=evidence.get(id);return !!target&&onFloor(c,target)&&spatial.holds(relation,c,target);};
+ const anchored=(c,q)=>{const anchor=evidence.get(q.anchorObjectId);return !!anchor&&onFloor(c,q)&&onFloor(c,anchor)&&anchor.roomId===q.roomId&&c.roomId===q.roomId;};
+ const holds=q=>{
+  const c=at.get(q.personId);if(!c)return false;
+  switch(q.type){
+   case 'victim-identification':return q.personId===truth.victimId;
+   case 'character-room':return onFloor(c,q)&&c.roomId===q.roomId;
+   case 'character-object':return onFloor(c,q)&&!!q.roomIds?.includes(c.roomId)&&[...evidence.values()].some(e=>onFloor(c,e)&&e.roomId===c.roomId&&e.label===q.objectLabel);
+   case 'character-not-object':return !(onFloor(c,q)&&q.roomIds?.includes(c.roomId));
+   case 'object-adjacency':case 'object-direction':case 'architectural-adjacency':case 'architectural-direction':
+    return (q.anchorObjectId===undefined||anchored(c,q))&&related(c,q.objectId??q.featureId,q.relation);
+   case 'combined-spatial':return anchored(c,q)&&Array.isArray(q.constraints)&&q.constraints.length>=2&&q.constraints.every(r=>related(c,r.objectId,r.relation));
+   case 'character-relative':{
+    const other=at.get(q.otherPersonId);if(!other)return false;
+    if(q.relation==='north')return c.row<other.row;
+    if(q.relation==='south')return c.row>other.row;
+    if(q.relation==='east')return c.column>other.column;
+    if(q.relation==='west')return c.column<other.column;
+    return Spatial.isDiagonal(q.relation)&&spatial.holds(q.relation,c,Spatial.characterTarget(other));
+   }
+   default:return false;
+  }
+ };
+ return clues.filter(q=>!holds(q));
+}
+root.DeductoTruthCheck=Object.freeze({check,rules,checkClues,version:'2.2.0'});
 })(typeof self!=='undefined'?self:window);
