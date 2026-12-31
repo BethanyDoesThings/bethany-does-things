@@ -12,15 +12,15 @@ button,select{min-height:44px;padding:0 14px;border:1px solid var(--line);border
 button:hover{background:#4a2f66}button:disabled{opacity:.45;cursor:default}
 button.main{background:#b8328f;border-color:#b8328f}button.main:hover{background:#cc3fa1}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;max-width:1240px;margin:auto;padding:18px max(16px,3vw) 40px;align-items:start}
-#table{max-width:calc(100vh - 90px);width:100%;min-width:min(100%,440px);justify-self:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin:auto;padding:18px max(16px,3vw) 40px;align-items:start}
+#table{width:100%}
 #people{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:10px}
 #people button{position:relative;display:block;height:auto;padding:4px 2px 5px;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
 #people button[aria-pressed=true]{background:#8b2f7c;border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 #people .done::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:14px;border:solid #8df0bd;border-width:0 4px 4px 0;transform:rotate(45deg)}
 #people .count{position:absolute;right:3px;top:3px;min-width:18px;padding:1px 4px;border-radius:9px;background:#1b1030;color:var(--soft);font-size:12px;font-weight:900;line-height:16px;text-align:center}#people .count.one{background:#ffd84d;color:#2a1838}
 .face{display:block;background-size:500% 687.5%;aspect-ratio:1;width:100%;max-width:76px;margin:auto;pointer-events:none}
-#frame-box{position:relative}#frame{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px}#frame.scrolls{overflow:auto;overscroll-behavior:auto;scrollbar-color:var(--line) transparent}
+#frame-box{position:relative}#frame{position:relative;aspect-ratio:1;max-height:calc(100dvh - 24px);overflow:hidden;border-radius:8px}#frame.scrolls{overflow:auto;overscroll-behavior:auto;scrollbar-color:var(--line) transparent}
 #stage{position:absolute;overflow:hidden}
 #art{position:absolute;max-width:none;object-fit:fill;pointer-events:none}
 #plot{position:absolute}
@@ -78,7 +78,7 @@ body[data-size="40"] .item,body[data-size="40"] .marks:has(img){z-index:3}
 #clues button[aria-pressed=true]{background:#4a2f66}
 #clues .ticked button{text-decoration:line-through;color:#a993ba}
 #how{margin-top:16px}summary{min-height:44px;padding-block:10px;font-weight:900;cursor:pointer}#how ul{padding-left:20px;color:var(--soft)}#how li{margin-bottom:6px}
-#ending{margin-top:18px;padding:18px;border-radius:12px;background:#fff;color:#2a1838}
+#ending{scroll-margin-top:56px;margin-top:18px;padding:18px;border-radius:12px;background:#fff;color:#2a1838}
 #ending p{margin:6px 0 12px}#ending .portraits{display:flex;justify-content:center;gap:16px;margin-top:12px}#ending figure{width:150px;margin:0;padding:8px 8px 10px;border-radius:12px;background:#efe6f5;text-align:center;font-weight:700}#ending figure .face{max-width:none}
 #ending .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #ending .choices button{height:auto;padding:6px 2px;font-size:14px}
@@ -87,8 +87,48 @@ body:not([data-size="8"]) #people{grid-template-columns:repeat(6,minmax(0,1fr))}
 body[data-size="12"] #people button{font-size:12px;display:flex;align-items:center;gap:4px;text-align:left}body[data-size="12"] #people .face{width:32px;flex:none;margin:0}body[data-size="12"] #people .done::after{right:5px;top:3px}
 body[data-size="16"] #people{grid-template-columns:repeat(8,minmax(0,1fr))}body:is([data-size="20"],[data-size="40"]) #people{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 body:is([data-size="16"],[data-size="20"],[data-size="40"]) #people .face{max-width:46px}body:is([data-size="20"],[data-size="40"]) #people button{font-size:11px}body[data-size="40"] #people .face{max-width:38px}body[data-size="40"] #people button{padding:2px 2px 3px}
-body:is([data-size="16"],[data-size="20"],[data-size="40"]) main{max-width:1400px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 @media(min-width:861px){body:not([data-size="8"]) #clues{max-height:72vh;overflow:auto}}
 @media(max-width:860px){body[data-size] main{grid-template-columns:minmax(0,1fr)}
-main{grid-template-columns:minmax(0,1fr);padding-top:12px}#table{max-width:640px}}
+main{grid-template-columns:minmax(0,1fr);padding-top:12px}#bigger{display:none}body:is([data-size="20"],[data-size="40"]) #frame{aspect-ratio:auto;height:75dvh}}
 @media(max-width:560px){body[data-size="8"] #people{grid-template-columns:repeat(4,minmax(0,1fr))}body:not([data-size="8"]) #people{display:flex;overflow-x:auto;padding:3px}body:not([data-size="8"]) #people button{flex:0 0 68px;display:block;font-size:12px;text-align:center}body:not([data-size="8"]) #people .face{margin:auto}#people .face{width:44px}form .main{flex:1}#tools,#say{margin-left:0}#tools button{padding:0 11px}}
+
+/* Wide windows, and "Bigger board": characters and buttons on the left, the board in all the space that is left. */
+@media(min-width:1400px) and (min-height:560px){
+body{display:flex;flex-direction:column;height:100dvh}
+header{padding:8px 16px}
+main{flex:1;min-height:0;width:100%;grid:"people board case" minmax(0,auto) "views board case" auto "tools board case" auto "say board case" 1fr/300px minmax(0,1fr) 340px;gap:10px 16px;padding:12px 16px}
+#case{grid-area:case;height:100%;overflow:auto;padding-right:6px}body[data-size] #clues{max-height:none;overflow:visible}
+#one{position:sticky;top:0;z-index:4;background:var(--bg)}
+}
+@media(min-width:861px){
+body.big{display:flex;flex-direction:column;height:100dvh}
+.big header,.big #case-name,.big #story,.big #how,.big #one{display:none}
+body.big[data-size] main{flex:1;min-height:0;width:100%;grid:"people board" minmax(0,auto) "views board" auto "tools board" auto "case board" minmax(100px,1fr) "say board" auto/300px minmax(0,1fr);gap:10px 12px;padding:10px 12px}
+.big #case{grid-area:case;height:100%;overflow:auto;padding:0}body.big[data-size] #clues{max-height:none;overflow:visible}
+}
+@media(min-width:1400px) and (min-height:560px){
+body[data-size] #table{display:contents}
+body[data-size] #people{grid-area:people;max-height:100%;overflow:auto;padding:3px;margin:0;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-size][data-size="12"] #people{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-size]:is([data-size="20"],[data-size="40"]) #people{grid-template-columns:repeat(5,minmax(0,1fr))}
+body[data-size] #views{grid-area:views;margin:0}
+body[data-size] #frame-box{grid-area:board;height:100%}
+body[data-size] #frame{aspect-ratio:auto;height:100%;max-height:none}
+body[data-size] #tools{grid-area:tools;margin:0}
+body[data-size] :is(#tools,#views) button{padding:0 10px;font-size:14px}
+body[data-size] #zoom button{font-size:24px}
+body[data-size] #say{grid-area:say;margin:0;min-height:44px;line-height:1.35}
+}
+@media(min-width:861px){
+body.big[data-size] #table{display:contents}
+body.big[data-size] #people{grid-area:people;max-height:100%;overflow:auto;padding:3px;margin:0;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+body.big[data-size][data-size="12"] #people{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.big[data-size]:is([data-size="20"],[data-size="40"]) #people{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.big[data-size] #views{grid-area:views;margin:0}
+body.big[data-size] #frame-box{grid-area:board;height:100%}
+body.big[data-size] #frame{aspect-ratio:auto;height:100%;max-height:none}
+body.big[data-size] #tools{grid-area:tools;margin:0}
+body.big[data-size] :is(#tools,#views) button{padding:0 10px;font-size:14px}
+body.big[data-size] #zoom button{font-size:24px}
+body.big[data-size] #say{grid-area:say;margin:0;min-height:44px;line-height:1.35}
+}

@@ -9,7 +9,7 @@ let size=8,items=[],only=false,puzzle=null,engine=null,busy=false,cells=[],hold=
 // change to the puzzle maker cannot alter a game in progress.
 let play=null;
 const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty]+Math.min(5,(size-8)/4),attempts:ATTEMPTS,accused:[],over:null});
-let person=null,tool='maybe',lit=null,view='both',zoom=0,zooms=[];
+let person=null,tool='maybe',lit=null,view='both',zoom=0,zooms=[],big=false,lastFit='';
 // Boards approved in the Map Library. Without any, the starter boards are used.
 // Each size is asked for once, the first time it is played.
 const libraries={},libraryFor=n=>libraries[n]??=fetch('/api/deducto/play/boards?size='+n).then(r=>r.ok?r.json():{boards:[]}).then(d=>(d.boards||[]).flatMap(window.DeductoPlayBoards.fromSaved)).catch(()=>[]);
@@ -55,36 +55,44 @@ function start(p,saved){
 // Zoom steps: the whole picture, the grid filling the frame, then squares big enough to
 // read and tap. The first step that is comfortable is used to begin with.
 function setZooms(){
- const wide=$('frame').clientWidth,grid=puzzle.art?.grid,fit=k=>wide*k/size;
- zooms=[...(grid&&grid.scale<93?[{square:fit(grid.scale/100),whole:true}]:[]),{square:fit(.98)}];
- for(const s of [30,48,76])if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
- zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;setArt();$('frame').scrollTo(0,0);
+ const f=$('frame'),least=Math.min(f.offsetWidth,f.offsetHeight),grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
+ zooms=[...(grid&&grid.scale<93?[{square:fit(grid.scale/100,least),whole:true}]:[]),{square:fit(.98,least)}];
+ for(const s of [30,48,76,Math.max(30,fit(.98,f.offsetWidth-14))].sort((a,b)=>a-b))if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
+ zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;setArt();f.scrollTo(0,0);
 }
 // Places the picture and the grid as they were lined up in the board editor.
 function setArt(){
  const a=puzzle.art,img=$('art'),frame=$('frame'),z=zooms[zoom],g=a?.grid||{x:5,y:5,scale:95},on=!!a&&view!=='rooms';
- const k=z.whole?1:98/g.scale,x=z.whole?g.x:1,y=z.whole?g.y:1,big=z.whole?1:Math.max(1,z.square*size/.98/frame.clientWidth);
+ const k=z.whole?1:98/g.scale,x=z.whole?g.x:1,y=z.whole?g.y:1,W=frame.offsetWidth,H=frame.offsetHeight,side=z.whole?Math.min(W,H):z.square*size/.98;
  const put=(n,l,t,w,h)=>Object.assign(n.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});
- put($('stage'),0,0,big*100,big*100);put($('plot'),x,y,g.scale*k,g.scale*k);
+ Object.assign($('stage').style,{left:Math.max(0,(W-side)/2)+'px',top:Math.max(0,(H-side)/2)+'px',width:side+'px',height:side+'px'});put($('plot'),x,y,g.scale*k,g.scale*k);
  if(a){put(img,x+(a.image.left-g.x)*k,y+(a.image.top-g.y)*k,a.image.width*k,a.image.height*k);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
- img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',big>1);
- $('looks').hidden=!a;$('zoom').hidden=zooms.length<2;$('views').hidden=!a&&zooms.length<2;$('out').disabled=!zoom;$('in').disabled=zoom===zooms.length-1;
+ img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',side>Math.min(W,H)+1);
+ $('looks').hidden=!a;$('zoom').hidden=zooms.length<2;$('out').disabled=!zoom;$('in').disabled=zoom===zooms.length-1;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
 }
-// Zooming keeps whatever was in the middle of the frame in the middle.
-function zoomBy(step){
- const f=$('frame'),before=$('stage').offsetWidth,mid=[f.scrollLeft+f.clientWidth/2,f.scrollTop+f.clientHeight/2];
- zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));setArt();const by=$('stage').offsetWidth/before;
- f.scrollTo(mid[0]*by-f.clientWidth/2,mid[1]*by-f.clientHeight/2);
+// Zooming, or a change of window size, keeps whatever was in the middle of the frame in the middle.
+function keepMiddle(change){
+ const f=$('frame'),s=$('stage'),part=(scroll,view,from,side)=>(scroll+view/2-from)/side;
+ const x=part(f.scrollLeft,f.clientWidth,s.offsetLeft,s.offsetWidth),y=part(f.scrollTop,f.clientHeight,s.offsetTop,s.offsetHeight);change();
+ f.scrollTo(x*s.offsetWidth+s.offsetLeft-f.clientWidth/2,y*s.offsetHeight+s.offsetTop-f.clientHeight/2);
 }
+const zoomBy=step=>keepMiddle(()=>{zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));setArt();});
+function refit(){
+ const f=$('frame'),now=f.offsetWidth+'x'+f.offsetHeight;if(!puzzle||now===lastFit)return;lastFit=now;
+ const square=zooms[zoom]?.square,out=!zoom;
+ keepMiddle(()=>{setZooms();if(square&&!out)zoom=zooms.reduce((best,z,k)=>Math.abs(z.square-square)<Math.abs(zooms[best].square-square)?k:best,0);setArt();});
+}
+// Bigger board: the board takes the whole window, with only the chosen character's clues beside it.
+function setBig(on){big=on;document.body.classList.toggle('big',on);$('bigger').textContent=on?'Show all clues':'Bigger board';$('bigger').setAttribute('aria-pressed',on);draw();refit();scrollTo(0,0);}
 // On a zoomed board, brings a square into view.
 function reveal(i){const f=$('frame');if(!f.classList.contains('scrolls')||!cells[i])return;const c=cells[i].getBoundingClientRect(),r=f.getBoundingClientRect();
  if(c.left<r.left||c.right>r.right||c.top<r.top||c.bottom>r.bottom)f.scrollBy({left:c.left+c.width/2-r.left-r.width/2,top:c.top+c.height/2-r.top-r.height/2,behavior:'smooth'});}
 $('art').onerror=()=>{if(!puzzle?.art)return;puzzle.art=null;setArt();say('The floor plan picture could not be loaded, so the plain board is shown.');};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;setArt();});
-let lastWide=$('frame').clientWidth;
 $('in').onclick=()=>zoomBy(1);$('out').onclick=()=>zoomBy(-1);
-addEventListener('resize',()=>{if(!puzzle)return;const w=$('frame').clientWidth;if(w!==lastWide){lastWide=w;setZooms();}});
+$('bigger').onclick=()=>setBig(!big);addEventListener('keydown',e=>{if(e.key==='Escape'&&big)setBig(false);});
+new ResizeObserver(refit).observe($('frame'));
 function buildBoard(){
  const seen=new Set(),room=i=>puzzle.cells[i]?.roomId;
  cells=puzzle.cells.map((c,i)=>{
@@ -126,7 +134,7 @@ function draw(){
   m.replaceChildren(...folk.map(p=>{const f=face(p,s.kind==='confirmed'?'stand':p.id===person?'me':'');f.dataset.name=p.first;return f;}));
   n.setAttribute('aria-label',[square(i),c.roomName,o?.label,s.kind==='confirmed'?folk[0].first+' placed':s.kind==='possible'?'maybe '+folk.map(p=>p.first).join(', '):s.kind.endsWith('-x')?'crossed out':''].filter(Boolean).join(', '));
  });
- [...$('clues').children].forEach((li,k)=>{li.classList.toggle('ticked',play.ticked.includes(k));li.hidden=only&&puzzle.people[puzzle.clues[k].person].id!==person;li.lastChild.setAttribute('aria-pressed',lit===k);});
+ [...$('clues').children].forEach((li,k)=>{li.classList.toggle('ticked',play.ticked.includes(k));li.hidden=(only||big)&&puzzle.people[puzzle.clues[k].person].id!==person;li.lastChild.setAttribute('aria-pressed',lit===k);});
  document.querySelectorAll('[data-tool]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tool===tool);b.disabled=over;});
  $('undo').disabled=over||!history.length;$('hint').disabled=over||!play.hints;$('hint').textContent=`Hint (${play.hints})`;
  drawEnding();
@@ -160,7 +168,8 @@ function act(i,how){
   if(next)person=next.id;else done=allRight()?'Everyone is in the right place.':'Everyone is placed, but at least one person is in the wrong square.';}
  if(single.length&&!allRight())done+=` Down to one marker: ${single.join(', ')}.`;
  save();draw();say(done);
- if(allRight())$('ending').scrollIntoView({block:'nearest'});
+ if(allRight()&&big)setBig(false);
+ if(allRight())$('ending').scrollIntoView({block:'start'});
 }
 function hint(){
  if(locked()||!play.hints)return;
