@@ -27,6 +27,7 @@ test('the culprit and victim are the only two in their room, and no other room h
 });
 test('items on a board have clearly different names, and people different first names',()=>{
  for(const {c} of made){assert.equal(new Set(c.people.map(p=>p.first)).size,c.people.length);
+  c.clues.forEach(q=>assert.doesNotMatch(q.text,/ not /));
   c.objects.forEach((a,i)=>c.objects.slice(i+1).forEach(b=>{const room=o=>c.cells.find(x=>x.row===o.row&&x.column===o.column).roomName;
    if(c.cells.length>900&&a.label===b.label)assert.notEqual(room(a),room(b));else assert.ok(!P.alike(a.label,b.label),a.label+' / '+b.label);}));}
 });

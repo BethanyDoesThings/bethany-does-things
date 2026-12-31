@@ -7,6 +7,7 @@ const sizeOf=cells=>Math.round(Math.sqrt(cells.length));
 const DIR={north:[-1,0],south:[1,0],east:[0,1],west:[0,-1]};
 const FORMS=[
  {type:'same-room',re:/^(.+) was in the same room as the (.+)\.$/},
+ // No longer written, but puzzles saved earlier may still have one.
  {type:'not-same-room',re:/^(.+) was not in the same room as the (.+)\.$/},
  {type:'beside',re:/^(.+) was beside the (.+)\.$/},
  {type:'straight',re:/^(.+) was directly (north|south|east|west) of the (.+)\.$/}
@@ -31,7 +32,7 @@ function clueNames(view){
 function write(name,cell,view,items=view.objects){
  return items.flatMap(o=>{
   const oc=cellOf(view,o),label=clueNames(view).get(o),out=[];
-  if(label===o.label.toLowerCase())out.push(holds('same-room',null,cell,oc)?`${name} was in the same room as the ${label}.`:`${name} was not in the same room as the ${label}.`);
+  if(label===o.label.toLowerCase()&&holds('same-room',null,cell,oc))out.push(`${name} was in the same room as the ${label}.`);
   if(holds('beside',null,cell,oc))out.push(`${name} was beside the ${label}.`);
   for(const d in DIR)if(holds('straight',d,cell,oc))out.push(`${name} was directly ${d} of the ${label}.`);
   return out;
@@ -192,7 +193,7 @@ function choose(a,pool,random,extra,limits,widest){
   const o=[...left].filter(c=>c.person===p).map(c=>[c,l.filter(i=>c.allow[i]).length]).filter(x=>x[1]<l.length&&x[1]>1).sort((x,y)=>x[1]-y[1]);
   if(!o.length)break;take(o[Math.min(o.length-1,Math.floor(random()*3))][0]);
  }
- for(let k=0;k<extra;k++){const o=[...left].filter(c=>c.type!=='not-same-room'&&!chosen.some(x=>x.person===c.person&&x.label===c.label));if(o.length)take(o[0]);}
+ for(let k=0;k<extra;k++){const o=[...left].filter(c=>!chosen.some(x=>x.person===c.person&&x.label===c.label));if(o.length)take(o[0]);}
  // Long lists are easier to use with each person's clues together.
  const mixed=shuffle(chosen,random);return people(view)>8?mixed.sort((x,y)=>x.person-y.person):mixed;
 }
