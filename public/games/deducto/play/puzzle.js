@@ -108,9 +108,9 @@ function cast(count,random){
   if(new Set(first).size===count)return set.map((p,i)=>({id:'p'+i,first:first[i],name:p.name,occupation:p.occupation,gender:p.gender,portrait:Number(p.spriteId.split('-')[1])}));
  }
 }
-function arrange(board,random,itemCount){
+function arrange(board,random,most){
  const Place=root.DeductoCharacterPlacement,cells=root.DeductoPlayBoards.cells(board),standable=i=>!cells[i].blocked&&cells[i].characterAllowed;
- const count=Place.largest({cells,eligible:standable,random}),found=Place.find({cells,eligible:standable,count,random}).placements;
+ const itemCount=Math.min(most,Math.ceil(cells.filter(c=>c.objectAllowed).length*.28)),count=Place.largest({cells,eligible:standable,random}),found=Place.find({cells,eligible:standable,count,random}).placements;
  if(!found)return null;
  // find() lists the culprit and victim first; the cards must not.
  const order=shuffle([...found.keys()],random),where=order.map(k=>found[k].index),people=cast(count,random),objects=[];
@@ -158,16 +158,17 @@ const DIFFICULTY=Object.freeze({
  hard:{label:'Hard',extra:0,fits:l=>l>=3,hints:3}
 });
 // Tries one board for a while, then another. Returns an approved case or null.
-function make({difficulty='standard',seed,boardId=null,avoid=null,items=16,perBoard=40}){
+// choices: the boards to pick from, when they are not the starter boards.
+function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,items=16,perBoard=40}){
  const kind=DIFFICULTY[difficulty],random=randomFrom(seed),Boards=root.DeductoPlayBoards;let tries=0;
- let boards=shuffle(boardId?[Boards.get(boardId)]:Boards.list.slice(),random);
+ let boards=shuffle(choices||(boardId?[Boards.get(boardId)]:Boards.list.slice()),random);
  if(!boardId&&boards.length>1&&boards[0].id===avoid)boards.push(boards.shift());
  for(let round=0;round<3;round++)for(const board of boards)for(let k=0;k<perBoard;k++){
   tries++;const a=arrange(board,random,items);if(!a)continue;
   const pool=candidates(a);if(!deduce(a.view,pool).solved)continue;
   const picked=choose(a,pool,random,kind.extra);if(!picked)continue;
   const d=deduce(a.view,picked);if(!kind.fits(d.level))continue;
-  const c={version:1,seed,difficulty,level:d.level,tries,boardId:board.id,boardName:board.name,cells:a.view.cells,open:a.view.open,objects:a.view.objects,people:a.people,
+  const c={version:1,seed,difficulty,level:d.level,tries,boardId:board.id,boardName:board.name,...(board.saved?{saved:true,art:board.art}:{}),cells:a.view.cells,open:a.view.open,objects:a.view.objects,people:a.people,
    where:a.where,culprit:a.culprit,victim:a.victim,order:d.order,clues:picked.map(q=>({text:q.text,person:q.person,item:a.view.objects.findIndex(o=>o.label.toLowerCase()===q.label)}))};
   if(approve(c))return c;
  }

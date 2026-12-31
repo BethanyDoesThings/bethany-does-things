@@ -13,7 +13,8 @@
 <header>
  <h1>Deducto</h1>
  <form id="setup">
-  <label>Board <select id="size"><option value="8">8 × 8</option></select></label>
+  <label>Size <select id="size"><option value="8">8 × 8</option></select></label>
+  <label>Floor plan <select id="plan"><option value="">Surprise me</option></select></label>
   <label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></label>
   <button id="new" class="main" type="submit">New puzzle</button>
  </form>
@@ -21,7 +22,8 @@
 <main>
  <section id="table" aria-label="Floor plan">
   <div id="people" role="group" aria-label="Characters"></div>
-  <div id="frame"><div id="cols" aria-hidden="true"></div><div id="rows" aria-hidden="true"></div><div id="board" role="grid" aria-label="8 by 8 floor plan"></div><p id="wait" role="status" hidden>Setting the scene…</p></div>
+  <div id="views" hidden><div role="group" aria-label="What the board shows"><button data-view="both">Both</button><button data-view="picture">Picture</button><button data-view="rooms">Rooms</button></div><button id="zoom"></button></div>
+  <div id="frame"><img id="art" alt="" hidden><div id="plot"><div id="cols" aria-hidden="true"></div><div id="rows" aria-hidden="true"></div><div id="board" role="grid" aria-label="8 by 8 floor plan"></div></div><p id="wait" role="status" hidden>Setting the scene…</p></div>
   <div id="tools">
    <div role="group" aria-label="What a tap on the board does"><button data-tool="maybe">Maybe here</button><button data-tool="place">Place</button><button data-tool="cross">Cross out</button></div>
    <div role="group" aria-label="Puzzle"><button id="undo">Undo</button><button id="hint">Hint</button><button id="reset">Reset</button></div>
@@ -38,7 +40,7 @@
    <ul>
     <li id="lines">No two people share a row or a column.</li>
     <li>The victim and the culprit were alone together in one room. No other room held exactly two people. A garden is not a room.</li>
-    <li>Nobody stands on an item or in a corridor.</li>
+    <li>Nobody stands on an item, in a corridor or on a shaded square.</li>
     <li>“Beside” means sharing an edge, in the same room. Touching at a corner does not count.</li>
     <li>“Directly north” means straight up the same column, at any distance. South, east and west work the same way.</li>
     <li>Pick a character, then tap a square. Press and hold for a second to place them. Right-click crosses a square out.</li>
@@ -50,6 +52,8 @@
 </main>
 <script src="../placement-engine.js"></script>
 <script src="../assets/investigation-object-library.js"></script>
+<script src="../validators/occupancy.js"></script>
+<script src="boards.js"></script>
 <script src="puzzle-client.js"></script>
 <script src="game.js"></script>
 </body>

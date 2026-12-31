@@ -9,7 +9,13 @@ let puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
 // change to the puzzle maker cannot alter a game in progress.
 let play=null;
 const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty],attempts:ATTEMPTS,accused:[],over:null});
-let person=null,tool='maybe',lit=null;
+let person=null,tool='maybe',lit=null,view='both',close=null;
+// Boards approved in the Map Library. Without any, the starter boards are used.
+let mine=[];
+const library=fetch('/api/deducto/play/boards?size=8').then(r=>r.ok?r.json():{boards:[]}).then(d=>{mine=(d.boards||[]).flatMap(window.DeductoPlayBoards.fromSaved);}).catch(()=>{}).then(()=>{
+ const group=(label,list)=>{const g=el('optgroup',{label});g.append(...list.map(b=>el('option',{value:b.id,textContent:b.name})));return g;};
+ if(mine.length)$('plan').append(group('Your floor plans',mine));$('plan').append(group('Starter boards',window.DeductoPlayBoards.list));
+});
 
 const marks=()=>({confirmed:plain(engine.state.confirmed),possible:Object.fromEntries(Object.entries(engine.state.possible).map(([k,s])=>[k,[...s]])),crossed:[...engine.state.manualXs]});
 function restore(m){
@@ -33,21 +39,36 @@ function start(p,saved){
  puzzle.objects.forEach(o=>engine.placeObject({...o,id:o.objectId}));
  play=saved||fresh();restore(play);person=puzzle.people.find(q=>!engine.state.confirmed[q.id])?.id||puzzle.people[0].id;
  $('difficulty').value=puzzle.difficulty;
- $('case-name').textContent='The '+puzzle.boardName.toLowerCase()+' case';
+ $('case-name').textContent=puzzle.saved?puzzle.boardName:'The '+puzzle.boardName.toLowerCase()+' case';
  const n=puzzle.people.length;
  $('story').textContent=`${n} people were in the house when it happened. Two of them, the victim and the culprit, were alone together in one room, and no other room held exactly two people. Work out where everyone stood.`;
- $('lines').textContent=n===8?'Every row and every column holds exactly one person.':`No two people share a row or a column. With ${n} people, one row and one column stay empty.`;
- buildBoard();buildClues();draw();save();
+ $('lines').textContent=n===8?'Every row and every column holds exactly one person.':`No two people share a row or a column. With ${n} people, the other rows and columns stay empty.`;
+ close=null;setArt();buildBoard();buildClues();draw();save();
  say(saved?'Welcome back. Your puzzle is as you left it.':`Pick a character, then tap a square where ${first(person)} might have been.`);
 }
+// Places the picture and the grid as they were lined up in the board editor.
+// Close up enlarges both together until the grid fills the frame.
+function setArt(){
+ const a=puzzle.art,img=$('art'),frame=$('frame');close??=frame.clientWidth<560;
+ const g=a?.grid||{x:5,y:5,scale:95},k=!a||close?94/g.scale:1,x=!a||close?5.5:g.x,y=!a||close?5.5:g.y,on=!!a&&view!=='rooms';
+ const put=(n,l,t,w,h)=>Object.assign(n.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});
+ put($('plot'),x,y,g.scale*k,g.scale*k);
+ if(a){put(img,x+(a.image.left-g.x)*k,y+(a.image.top-g.y)*k,a.image.width*k,a.image.height*k);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
+ img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');
+ $('views').hidden=!a;$('zoom').textContent=close?'Show whole picture':'Close up';
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+}
+$('art').onerror=()=>{if(!puzzle?.art)return;puzzle.art=null;setArt();say('The floor plan picture could not be loaded, so the plain board is shown.');};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;setArt();});
+$('zoom').onclick=()=>{close=!close;setArt();};
 function buildBoard(){
  const seen=new Set(),room=i=>puzzle.cells[i]?.roomId;
  cells=puzzle.cells.map((c,i)=>{
   const o=puzzle.objects.find(x=>x.row===c.row&&x.column===c.column),n=el('button',{className:'cell',type:'button',tabIndex:i?-1:0});
-  n.setAttribute('role','gridcell');n.dataset.type=c.roomType;n.dataset.i=i;
+  n.setAttribute('role','gridcell');n.dataset.type=c.roomType;n.dataset.i=i;if(c.roomColor)n.style.setProperty('--floor',c.roomColor);if(!puzzle.open[i]&&!o&&c.roomType!=='void'&&c.roomType!=='corridor')n.classList.add('shut');
   if(c.column<7&&room(i)!==room(i+1))n.classList.add('wall-e');
   if(c.row<7&&room(i)!==room(i+8))n.classList.add('wall-s');
-  if(!seen.has(c.roomId)&&c.roomId!=='#'){seen.add(c.roomId);n.append(el('span',{className:'room',textContent:c.roomName}));}
+  if(!seen.has(c.roomId)&&c.roomType!=='corridor'&&c.roomType!=='void'){seen.add(c.roomId);n.append(el('span',{className:'room',textContent:c.roomName}));}
   if(o)n.append(el('img',{className:'item',src:image.get(o.objectId),alt:''}),el('span',{className:'tag',textContent:o.label}));
   n.append(el('span',{className:'marks'}));return n;
  });
@@ -88,7 +109,7 @@ function act(i,how){
  if(locked())return;
  const o=puzzle.objects.find(x=>x.row===i>>3&&x.column===(i&7));
  if(o)return say(`That is the ${o.label.toLowerCase()}. Nobody can stand on it.`);
- if(!puzzle.open[i])return say('Nobody was in the corridor.');
+ if(!puzzle.open[i])return say('Nobody could have stood there.');
  const s=engine.status(i),before=marks(),name=first(person);let r,done;
  if(s.kind==='confirmed'){
   if(s.personId!==person){person=s.personId;draw();return say(`${first(person)} is placed here. Tap again to pick them up.`);}
@@ -134,9 +155,11 @@ function accuse(p){
 async function fetchPuzzle(){
  if(busy)return;busy=true;$('wait').hidden=false;$('new').disabled=true;if(puzzle)draw();
  try{
-  const next=await window.DeductoPuzzleClient.make({difficulty:$('difficulty').value,seed:crypto.getRandomValues(new Uint32Array(1))[0]|0,avoid:puzzle?.boardId});
+  await library;
+  const all=[...mine,...window.DeductoPlayBoards.list],one=all.find(b=>b.id===$('plan').value);
+  const next=await window.DeductoPuzzleClient.make({difficulty:$('difficulty').value,seed:crypto.getRandomValues(new Uint32Array(1))[0]|0,avoid:puzzle?.boardId,choices:one?[one]:mine.length?mine:null});
   if(!next)throw new Error('none');busy=false;start(next);scrollTo(0,0);
- }catch(e){busy=false;if(puzzle)draw();console.error(e);say('No puzzle could be made this time. Press New puzzle to try again.');}
+ }catch(e){busy=false;if(puzzle)draw();console.error(e);say('No puzzle could be made this time. Try again, or pick another floor plan or difficulty.');}
  $('wait').hidden=true;$('new').disabled=false;
 }
 $('cols').append(...[...'ABCDEFGH'].map(t=>el('span',{textContent:t})));$('rows').append(...[...'12345678'].map(t=>el('span',{textContent:t})));
