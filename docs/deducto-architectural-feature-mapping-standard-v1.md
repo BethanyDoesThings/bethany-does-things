@@ -18,6 +18,7 @@ Examples include fireplaces, staircases, entrances, exits, doorways, archways, c
 4. The existing `fixedFeature` square field retains its existing meaning for fixed structural occupancy. It is not the AFMS registry.
 5. Artwork remains a visual layer. The grid and its coordinates remain authoritative.
 6. The complete AFMS registry is included in the saved map JSON under the top-level `architecturalFeatures` property. The existing Map Library persists the complete JSON; no new database or paid service is required.
+7. A feature may carry `charactersCanStand` (boolean), edited as "Characters can stand here". `false` closes every footprint square to characters and to generated objects when a board is loaded. `true`, or no value, changes nothing: the square's PSDS permissions apply. The value is never inferred from a feature's name or type, and the PSDS records are not rewritten.
 
 ## 3. Geographic area types
 

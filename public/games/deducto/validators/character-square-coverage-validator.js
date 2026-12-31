@@ -36,6 +36,12 @@ function validate(input){
   if(placementByCell.has(index))errors.push('More than one character occupies '+coordinate(cell)+'.');
   placementByCell.set(index,{...placement,personId:id,cell});
  });
+ // An occupiable object holds one character at a time.
+ objects.forEach(object=>{
+  if(object?.walkableOverlay||!object?.occupiable)return;
+  const users=[...placementByCell.values()].filter(p=>(object.cells||[]).includes(p.index));
+  if(users.length>1)errors.push('More than one character occupies '+(object.label||object.id||'one object')+' ('+users.map(p=>coordinate(p.cell)).join(', ')+').');
+ });
  if(placedIds.size!==expectedCount)errors.push('Expected '+expectedCount+' distinct character placements, found '+placedIds.size+'.');
  if(people.length&&people.some(person=>!placedIds.has(person.id)))errors.push('One or more generated characters have no placement.');
  const validPlacements=[...placementByCell.values()].filter(p=>p.cell&&!p.cell.blocked&&p.cell.characterAllowed!==false);
@@ -77,5 +83,5 @@ function validate(input){
   uncoveredCount:uncovered.length,uncoveredSquares:uncovered,errors
  };
 }
-root.DeductoCharacterSquareValidator=Object.freeze({validate,version:'1.1.0'});
+root.DeductoCharacterSquareValidator=Object.freeze({validate,version:'1.2.0'});
 })(window);

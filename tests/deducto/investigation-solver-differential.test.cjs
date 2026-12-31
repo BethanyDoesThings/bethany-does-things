@@ -312,7 +312,9 @@ test('matches exhaustive search: furniture squares are closed',()=>{
   // because furniture does not interrupt a diagonal.
   const solid=board.evidence.filter(o=>o.occupiable===false&&!o.walkableOverlay);
   const under=c=>solid.some(o=>o.floor===c.floor&&c.row>=o.row&&c.row<o.row+o.height&&c.column>=o.column&&c.column<o.column+o.width);
-  const every=exhaustive(board),all=every.filter(arrangement=>!arrangement.some(under));
+  // Occupiable crates hold one character each.
+  const crowded=a=>board.evidence.some(o=>o.occupiable===true&&!o.walkableOverlay&&a.filter(c=>o.floor===c.floor&&c.row>=o.row&&c.row<o.row+o.height&&c.column>=o.column&&c.column<o.column+o.width).length>1);
+  const every=exhaustive(board),all=every.filter(arrangement=>!arrangement.some(under)&&!crowded(arrangement));
   if(every.length!==all.length)mattered++;
   const expected=all.length===0?'NONE':all.length===1?'UNIQUE':'MULTIPLE';seen[expected]++;
   const before=JSON.stringify(board);
@@ -324,5 +326,35 @@ test('matches exhaustive search: furniture squares are closed',()=>{
  }
  assert.ok(seen.NONE&&seen.UNIQUE&&seen.MULTIPLE,JSON.stringify(seen));
  assert.ok(mattered>200,'furniture must change outcomes often enough to be tested: '+mattered);
+ assert.deepEqual(wrong,{},JSON.stringify(seen));
+});
+
+// ---- Occupiable objects hold one character at a time. ----
+test('matches exhaustive search: one character per occupiable object',()=>{
+ const random=rng(9931),seen={NONE:0,UNIQUE:0,MULTIPLE:0},wrong={};let mattered=0;
+ for(let i=0;i<2500;i++){
+  const floorKeys=i%3?['GF']:['GF','UF'],base=floorCase(random,floorKeys,i%3?4:3,i%3?5:3,i%3?4:3);
+  const seats=Array.from({length:1+random(3)},(_,n)=>{
+   const c=base.cells[random(base.cells.length)],kind=random(6);
+   return {objectId:'s'+n,label:'bench',floor:c.floor,roomId:c.roomId,row:c.row,column:c.column,width:2+random(2),height:1+random(2),
+    occupiable:kind!==0,walkableOverlay:kind===1,...(kind===2?{sourceType:'architectural-feature',charactersCanStand:true}:{})};
+  });
+  const board={...base,evidence:base.evidence.concat(seats)};
+  // Stated independently: search without the rule, then discard arrangements with
+  // two people on one occupiable object. Features and walk-over items are exempt.
+  const limited=board.evidence.filter(o=>o.occupiable===true&&!o.walkableOverlay&&o.sourceType!=='architectural-feature');
+  const solid=board.evidence.filter(o=>o.occupiable===false&&!o.walkableOverlay&&o.sourceType!=='architectural-feature');
+  const on=(c,o)=>o.floor===c.floor&&c.row>=o.row&&c.row<o.row+o.height&&c.column>=o.column&&c.column<o.column+o.width;
+  const every=exhaustive(board).filter(a=>!a.some(c=>solid.some(o=>on(c,o))));
+  const all=every.filter(a=>!limited.some(o=>a.filter(c=>on(c,o)).length>1));
+  if(every.length!==all.length)mattered++;
+  const expected=all.length===0?'NONE':all.length===1?'UNIQUE':'MULTIPLE';seen[expected]++;
+  const result=solve({...board,floorKeys,nodeLimit:1e6,maxSolutions:1e6});
+  const sign=list=>list.map(c=>c.floor+c.row+','+c.column).join(';');
+  const got=result.solutions.map(s=>sign(board.people.map(p=>s.find(x=>x.personId===p.id).cell))).sort();
+  if(result.status!==expected||got.join('|')!==all.map(sign).sort().join('|')){const key=expected+' reported as '+result.status;wrong[key]=(wrong[key]||0)+1;}
+ }
+ assert.ok(seen.NONE&&seen.UNIQUE&&seen.MULTIPLE,JSON.stringify(seen));
+ assert.ok(mattered>150,'the rule must change outcomes often enough to be tested: '+mattered);
  assert.deepEqual(wrong,{},JSON.stringify(seen));
 });

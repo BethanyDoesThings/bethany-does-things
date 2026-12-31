@@ -31,8 +31,10 @@ function solve(o){
  // else?". It only narrows this call's candidates: the board is not altered.
  const barred=new Set((o.excluded||[]).map(x=>JSON.stringify([x.personId,x.floor??'',x.row,x.column])));
  // Squares under furniture are never open to anyone (occupancy.js).
- if(evidence.some(x=>x.occupiable===false)&&!root.DeductoOccupancy)throw new Error('occupancy.js must be loaded before the solver.');
+ // An occupiable object holds one character at a time.
+ if(evidence.some(x=>typeof x.occupiable==='boolean'||x.charactersCanStand===false)&&!root.DeductoOccupancy)throw new Error('occupancy.js must be loaded before the solver.');
  const underFurniture=root.DeductoOccupancy?.blockedBy(evidence)||(()=>false);
+ const shared=root.DeductoOccupancy?.sharing(evidence)||(()=>false);
  for(const p of people){
   let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&!underFurniture(c)&&floors.includes(c.floor??'')&&!barred.has(JSON.stringify([p.id,c.floor??'',c.row,c.column])));
   for(const q of clues){if(q.personId!==p.id)continue;
@@ -102,6 +104,10 @@ function solve(o){
    const usedRows=new Map(),usedCols=new Map();
    for(const [id,list] of d)if(list.length===1){const c=list[0],rk=axisKey(c,'row'),ck=axisKey(c,'column');if(usedRows.has(rk)&&usedRows.get(rk)!==id)return null;if(usedCols.has(ck)&&usedCols.get(ck)!==id)return null;usedRows.set(rk,id);usedCols.set(ck,id);}
    for(const [id,list] of d)if(list.length>1&&!prune(id,list.filter(c=>!usedRows.has(axisKey(c,'row'))&&!usedCols.has(axisKey(c,'column')))))return null;
+   // Occupiable objects already taken by a settled character are closed to others.
+   const settled=[...d.values()].filter(list=>list.length===1).map(list=>list[0]);
+   if(shared(settled))return null;
+   for(const [id,list] of d)if(list.length>1&&!prune(id,list.filter(c=>!settled.some(taken=>shared([taken,c])))))return null;
    // Row/column propagation uses coordinate ownership indexes rather than
    // comparing every character pair. Hidden singles are found in one pass.
    // Pair Hall sets are indexed by their two-coordinate signature, avoiding
@@ -205,5 +211,5 @@ function solve(o){
  visit(initial);
  return{status:o.stopAfterFirst&&solutions.length?'SAT':exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,complete:!exhausted&&solutions.length<max,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.2.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.3.0'});
 })(typeof self!=='undefined'?self:window);

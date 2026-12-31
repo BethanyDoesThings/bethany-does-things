@@ -27,7 +27,10 @@ function capacity(cells,eligible){
 // Returns [{index,roomId}] with the culprit/victim pair first, or null.
 // Method: choose the pair, lay everyone else out on free rows and columns, then
 // swap or move people until no other room holds exactly two.
-function find({cells,eligible,count,random=Math.random,pairLimit=200,steps=4000}){
+// seat(index) names the occupiable object on a square, if any. No two characters
+// may be given the same one.
+function find({cells,eligible,count,random=Math.random,pairLimit=200,steps=4000,seat=()=>null}){
+ const clashes=list=>{const taken=new Set();let n=0;for(const i of list){const s=seat(i);if(s===null||s===undefined)continue;if(taken.has(s))n++;else taken.add(s);}return n;};
  const pick=list=>list[Math.floor(random()*list.length)];
  const shuffle=list=>{for(let i=list.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list};
  const usable=cells.map((c,i)=>i).filter(eligible),rooms=new Map();
@@ -37,7 +40,7 @@ function find({cells,eligible,count,random=Math.random,pairLimit=200,steps=4000}
  const roomOf=i=>isRoom(cells[i])?roomName(cells[i]):null;
  for(let attempt=0;attempt<pairLimit;attempt++){
   const key=pick(pairRooms),first=pick(rooms.get(key));
-  const partners=rooms.get(key).filter(i=>rowOf(cells[i])!==rowOf(cells[first])&&columnOf(cells[i])!==columnOf(cells[first]));
+  const partners=rooms.get(key).filter(i=>rowOf(cells[i])!==rowOf(cells[first])&&columnOf(cells[i])!==columnOf(cells[first])&&!clashes([first,i]));
   if(!partners.length)continue;
   const second=pick(partners);stats.attemptedPairs++;
   const open=shuffle(usable.filter(i=>roomOf(i)!==key&&[first,second].every(p=>rowOf(cells[i])!==rowOf(cells[p])&&columnOf(cells[i])!==columnOf(cells[p]))));
@@ -56,7 +59,7 @@ function find({cells,eligible,count,random=Math.random,pairLimit=200,steps=4000}
   let twos=0;
   const add=(i,delta)=>{const room=roomOf(i);if(room===null)return;const before=totals.get(room)||0,after=before+delta;twos+=(after===2)-(before===2);totals.set(room,after);};
   chosen.forEach(i=>add(i,1));
-  for(let step=0;step<steps&&twos&&chosen.length;step++){
+  for(let step=0;step<steps&&(twos||clashes([first,second,...chosen]))&&chosen.length;step++){
    stats.searchNodes++;
    let k=Math.floor(random()*chosen.length);
    for(let tries=0;tries<8&&totals.get(roomOf(chosen[k]))!==2;tries++)k=Math.floor(random()*chosen.length);
@@ -72,13 +75,13 @@ function find({cells,eligible,count,random=Math.random,pairLimit=200,steps=4000}
     if(x===undefined||y===undefined)continue;
     changes=[[k,x],[j,y]];
    }
-   const before=twos,previous=changes.map(([n])=>[n,chosen[n]]);
+   const before=twos+clashes([first,second,...chosen]),previous=changes.map(([n])=>[n,chosen[n]]);
    const apply=list=>{list.forEach(([n])=>{add(chosen[n],-1);usedRows.delete(rowOf(cells[chosen[n]]));usedCols.delete(columnOf(cells[chosen[n]]));});
     list.forEach(([n,i])=>{chosen[n]=i;add(i,1);usedRows.add(rowOf(cells[i]));usedCols.add(columnOf(cells[i]));});};
    apply(changes);
-   if(twos>before&&random()>0.02)apply(previous);
+   if(twos+clashes([first,second,...chosen])>before&&random()>0.02)apply(previous);
   }
-  if(!twos)return {placements:[first,second,...chosen].map(i=>({index:i,roomId:cells[i].roomId})),...stats};
+  if(!twos&&!clashes([first,second,...chosen]))return {placements:[first,second,...chosen].map(i=>({index:i,roomId:cells[i].roomId})),...stats};
  }
  return {placements:null,...stats};
 }
@@ -89,5 +92,5 @@ function largest({cells,eligible,random=Math.random}){
   if(find({cells,eligible,count,random,pairLimit:60,steps:2000}).placements)return count;
  return 0;
 }
-root.DeductoCharacterPlacement=Object.freeze({capacity,find,largest,version:'1.0.0'});
+root.DeductoCharacterPlacement=Object.freeze({capacity,find,largest,version:'1.1.0'});
 })(typeof self!=='undefined'?self:window);

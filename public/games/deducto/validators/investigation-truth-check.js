@@ -12,9 +12,10 @@ function rules(truth,cells){
  const onBoard=placed.length>0&&new Set(placed.map(p=>p.id)).size===placed.length&&placed.every(p=>p.cell&&p.cell.roomId===p.claimed.roomId);
  // Count heads in designated rooms only. Exterior areas are not rooms.
  // Every occupied square must permit a character.
- if((truth.evidence||[]).some(e=>e.occupiable===false)&&!root.DeductoOccupancy)throw new Error('occupancy.js must be loaded before the truth check.');
+ if((truth.evidence||[]).some(e=>typeof e.occupiable==='boolean'||e.charactersCanStand===false)&&!root.DeductoOccupancy)throw new Error('occupancy.js must be loaded before the truth check.');
  const underFurniture=root.DeductoOccupancy?.blockedBy(truth.evidence)||(()=>false);
  const squaresPermitted=onBoard&&placed.every(p=>!p.cell.blocked&&p.cell.characterAllowed!==false&&!underFurniture(p.cell));
+ const furnitureNotShared=onBoard&&!root.DeductoOccupancy?.sharing(truth.evidence)?.(placed.map(p=>p.cell));
  const rooms=new Map();
  if(onBoard)for(const p of placed){
   if(p.cell.countsAsRoom===false)continue;
@@ -27,7 +28,7 @@ function rules(truth,cells){
  const victim=placed.find(p=>p.id===truth.victimId)?.cell,culprit=placed.find(p=>p.id===truth.culpritId)?.cell;
  // Rows and columns belong to a floor. Sharing a square implies sharing both.
  const victimAndCulpritApart=!!victim&&!!culprit&&((victim.floor??'')!==(culprit.floor??'')||(victim.row!==culprit.row&&victim.column!==culprit.column));
- return {onBoard,squaresPermitted,onePairRoom,pairIsVictimAndCulprit,victimAndCulpritApart,valid:onBoard&&squaresPermitted&&onePairRoom&&pairIsVictimAndCulprit&&victimAndCulpritApart};
+ return {onBoard,squaresPermitted,furnitureNotShared,onePairRoom,pairIsVictimAndCulprit,victimAndCulpritApart,valid:onBoard&&squaresPermitted&&furnitureNotShared&&onePairRoom&&pairIsVictimAndCulprit&&victimAndCulpritApart};
 }
 
 function check(result,truth,cells){
@@ -71,5 +72,5 @@ function checkClues(clues,truth,cells){
  };
  return clues.filter(q=>!holds(q));
 }
-root.DeductoTruthCheck=Object.freeze({check,rules,checkClues,version:'2.3.0'});
+root.DeductoTruthCheck=Object.freeze({check,rules,checkClues,version:'2.4.0'});
 })(typeof self!=='undefined'?self:window);
