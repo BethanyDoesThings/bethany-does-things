@@ -24,8 +24,6 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 #plot{position:absolute}
 #views{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin-bottom:8px}#views div{display:flex;gap:6px}
 #views [aria-pressed=true]{background:#fff;color:#38234f}
-#cols,#rows{display:grid;font-size:13px;color:var(--soft);place-items:center}
-#cols,#rows{position:absolute;font-weight:700}#cols{inset:-20px 0 100%;grid-template-columns:repeat(8,1fr)}#rows{inset:0 100% 0 -20px;grid-template-rows:repeat(8,1fr)}
 #board{width:100%;height:100%;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));border:4px solid var(--wall);border-radius:6px;overflow:hidden;background:var(--wall);touch-action:manipulation}
 #wait{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1b1030cc;font-weight:900;font-size:20px}
 .cell{container-type:size;position:relative;min-height:0;padding:0;border:0 solid var(--wall);border-radius:0;background:var(--floor);box-shadow:inset 0 0 0 .5px #2a183855;color:#2a1838;user-select:none;-webkit-touch-callout:none}
@@ -47,7 +45,6 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 .lit{box-shadow:inset 0 0 0 4px #c2187f;z-index:2}
 .holding{box-shadow:inset 0 0 0 6px #7d2a78}
 /* With floor plan artwork the squares are see-through. */
-.art #cols span,.art #rows span{padding:0 5px;border-radius:5px;background:#1b1030d9;color:#fff}
 .art #board{background:none;outline:2px solid #ffffffb0}
 .art .cell{background-color:color-mix(in srgb,var(--floor) 48%,transparent);box-shadow:inset 0 0 0 1px #ffffff8c}
 .art .item{inset:3% 12% auto;height:54%}.art [data-type=corridor]{background-color:#1b103080}

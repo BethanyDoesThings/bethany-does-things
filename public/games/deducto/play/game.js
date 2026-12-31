@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),SAVE='deducto-play-8x8',HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
 const image=new Map(window.DeductoInvestigationObjects.items.map(x=>[x.id,'art/items/'+x.image.split('/').pop()]));
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
-const square=i=>'ABCDEFGH'[i&7]+((i>>3)+1),plain=o=>JSON.parse(JSON.stringify(o));
+const square=i=>`row ${(i>>3)+1}, column ${(i&7)+1}`,room=i=>'the '+puzzle.cells[i].roomName.replace(/^the /i,''),plain=o=>JSON.parse(JSON.stringify(o));
 let puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
 // Everything the player has done. Saved with the finished case itself, so a later
 // change to the puzzle maker cannot alter a game in progress.
@@ -50,7 +50,7 @@ function start(p,saved){
 // Close up enlarges both together until the grid fills the frame.
 function setArt(){
  const a=puzzle.art,img=$('art'),frame=$('frame');close??=frame.clientWidth<560;
- const g=a?.grid||{x:5,y:5,scale:95},k=!a||close?94/g.scale:1,x=!a||close?5.5:g.x,y=!a||close?5.5:g.y,on=!!a&&view!=='rooms';
+ const g=a?.grid||{x:5,y:5,scale:95},k=!a||close?98/g.scale:1,x=!a||close?1:g.x,y=!a||close?1:g.y,on=!!a&&view!=='rooms';
  const put=(n,l,t,w,h)=>Object.assign(n.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});
  put($('plot'),x,y,g.scale*k,g.scale*k);
  if(a){put(img,x+(a.image.left-g.x)*k,y+(a.image.top-g.y)*k,a.image.width*k,a.image.height*k);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
@@ -115,11 +115,11 @@ function act(i,how){
   if(s.personId!==person){person=s.personId;draw();return say(`${first(person)} is placed here. Tap again to pick them up.`);}
   r=engine.unconfirm(person);done=`${name} is off the board again.`;
  }else if(s.kind==='automatic-x')return say('Someone placed in this row or column rules this square out.');
- else if(how==='cross'){r=engine.toggleManualX(i);done=s.kind==='manual-x'?'Cross removed.':square(i)+' crossed out.';if(!r.ok)done='Clear the “maybe” marks here first.';}
+ else if(how==='cross'){r=engine.toggleManualX(i);done=s.kind==='manual-x'?'Cross removed.':'Square crossed out.';if(!r.ok)done='Clear the “maybe” marks here first.';}
  else if(s.kind==='manual-x')return say('You crossed this square out. Use Cross out to clear it first.');
  else if(engine.state.confirmed[person])return say(`${name} is already placed. Tap their square to pick them up.`);
- else if(how==='place'){if(!engine.state.possible[person]?.has(i))engine.togglePossible(person,i);r=engine.confirm(person,i);done=`${name} is placed in ${square(i)}. Their row and column are crossed off.`;}
- else{r=engine.togglePossible(person,i);done=r.marked?`${name} may have been in ${square(i)}.`:`${name} is no longer marked in ${square(i)}.`;}
+ else if(how==='place'){if(!engine.state.possible[person]?.has(i))engine.togglePossible(person,i);r=engine.confirm(person,i);done=`${name} is placed in ${room(i)}. Their row and column are crossed off.`;}
+ else{r=engine.togglePossible(person,i);done=r.marked?`${name} may have been in ${room(i)}.`:`${name} is no longer marked in that square.`;}
  if(!r.ok){restore(before);return say(done&&how==='cross'?done:r.reason);}
  history.push(before);
  if(how==='place'&&s.kind!=='confirmed'){const next=puzzle.people.find(p=>!engine.state.confirmed[p.id]);
@@ -162,7 +162,6 @@ async function fetchPuzzle(){
  }catch(e){busy=false;if(puzzle)draw();console.error(e);say('No puzzle could be made this time. Try again, or pick another floor plan or difficulty.');}
  $('wait').hidden=true;$('new').disabled=false;
 }
-$('cols').append(...[...'ABCDEFGH'].map(t=>el('span',{textContent:t})));$('rows').append(...[...'12345678'].map(t=>el('span',{textContent:t})));
 $('setup').onsubmit=e=>{e.preventDefault();fetchPuzzle();};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;draw();});
 $('undo').onclick=()=>{const m=history.pop();if(!m)return;restore(m);save();draw();say('Undone.');};
