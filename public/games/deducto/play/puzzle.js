@@ -60,10 +60,11 @@ function facts(view){
  const axis=[view.cells.map((_,i)=>Math.floor(i/n)),view.cells.map((_,i)=>i%n)],room=view.cells.map(c=>c.countsAsRoom?ids.indexOf(c.roomId):-1);
  f={n,open,axis,room,rooms:ids.length,lines:axis.map(ax=>[...new Set(open.map(i=>ax[i]))])};known.set(view,f);return f;
 }
-// highest: the hardest rule allowed. from: an earlier result to carry on from.
-function deduce(view,clues,{highest=4,from=null}={}){
+// highest: the hardest rule allowed. scans: how many times the player may have to compare
+// everyone to find the only one who fits a line, which is slow work on a big board. from: an earlier result to carry on from.
+function deduce(view,clues,{highest=4,scans=Infinity,from=null}={}){
  const n=view.people.length,{open,axis,room,rooms,lines}=facts(view),all=[...Array(n).keys()];
- const d=from?from.left.slice():all.map(()=>open),order=from?from.order.slice():[],masks=[Array(n),Array(n)],where=Array(n),told=new Set();let level=from?from.level:0,dead=false;
+ const d=from?from.left.slice():all.map(()=>open),order=from?from.order.slice():[],masks=[Array(n),Array(n)],where=Array(n),told=new Set();let level=from?from.level:0,scanned=from?from.scanned:0,dead=false;
  const note=p=>{let r=0,c=0,w=0;for(const i of d[p]){r|=1<<axis[0][i];c|=1<<axis[1][i];w|=room[i]<0?1<<30:1<<room[i];}masks[0][p]=r;masks[1][p]=c;where[p]=w;};
  const drop=(p,test,lv)=>{const l=d[p].filter(i=>!test(i));if(l.length===d[p].length)return false;d[p]=l;note(p);level=Math.max(level,lv);if(l.length===1&&!order.includes(p))order.push(p);return true;};
  all.forEach(note);
@@ -73,9 +74,9 @@ function deduce(view,clues,{highest=4,from=null}={}){
    if(l.length===1&&!told.has(p)){told.add(p);const r=axis[0][l[0]],c=axis[1][l[0]];let any=false;
     for(const q of all)if(q!==p&&drop(q,i=>axis[0][i]===r||axis[1][i]===c,1))any=true;if(any)return true;}}
   if(highest<2)return false;
-  for(let a=0;a<2;a++)if(lines[a].length===n)for(const line of lines[a]){
+  if(scanned<scans)for(let a=0;a<2;a++)if(lines[a].length===n)for(const line of lines[a]){
    const who=all.filter(p=>masks[a][p]>>line&1);if(!who.length){dead=true;return false;}
-   if(who.length===1&&drop(who[0],i=>axis[a][i]!==line,2))return true;}
+   if(who.length===1&&drop(who[0],i=>axis[a][i]!==line,2)){scanned++;return true;}}
   if(highest<3)return false;
   for(let k=2;k<=3;k++)for(let a=0;a<2;a++){
    const small=all.filter(p=>d[p].length>1&&bits(masks[a][p])<=k);
@@ -94,7 +95,7 @@ function deduce(view,clues,{highest=4,from=null}={}){
   return false;
  }
  while(step());
- return {solved:!dead&&d.every(l=>l.length===1),dead,left:d,level,order,remaining:d.reduce((s,l)=>s+l.length,0)};
+ return {solved:!dead&&d.every(l=>l.length===1),dead,left:d,level,scanned,order,remaining:d.reduce((s,l)=>s+l.length,0)};
 }
 // Independent check: tries every arrangement, most restricted person first. Shares no
 // logic with deduce(). Returns null if it could not finish, which counts as a failure.
@@ -152,20 +153,26 @@ const candidates=a=>a.view.people.flatMap((n,p)=>write(n,a.view.cells[a.where[p]
 
 // A clue each, then whichever clue unlocks most, then drop what is not needed.
 const people=view=>view.people.length;
-function choose(a,pool,random,extra,highest){
+function choose(a,pool,random,extra,limits,widest){
  const {view}=a,chosen=[],left=new Set(shuffle(pool,random)),take=c=>{chosen.push(c);left.delete(c);};
  for(let p=0;p<view.people.length;p++){
   const o=[...left].filter(c=>c.person===p).sort((x,y)=>Math.abs(x.size-6)-Math.abs(y.size-6));
   if(!o.length)return null;take(o[Math.floor(random()*Math.min(4,o.length))]);
  }
  const repeats=c=>chosen.filter(x=>x.type===c.type).length*.25+(chosen.some(x=>x.person===c.person&&x.label===c.label)?1:0);
- for(let now=deduce(view,chosen,{highest});!now.solved;){
+ for(let now=deduce(view,chosen,limits);!now.solved;){
   // Clues that rule out the most squares are tried in full, the rest are skipped.
   const useful=[...left].map(c=>[c,now.left[c.person].filter(i=>!c.allow[i]).length-repeats(c)*2]).filter(x=>x[1]>-9&&now.left[x[0].person].some(i=>!x[0].allow[i])).sort((x,y)=>y[1]-x[1]).slice(0,40);
-  let best=null;for(const [c] of useful){const r=deduce(view,[c],{highest,from:now}),score=r.solved?-1:r.remaining+repeats(c);if(!best||score<best.score)best={c,r,score};}
+  let best=null;for(const [c] of useful){const r=deduce(view,[c],{...limits,from:now}),score=r.solved?-1:r.remaining+repeats(c);if(!best||score<best.score)best={c,r,score};}
   if(!best)return null;take(best.c);now=best.r;
  }
- for(const c of shuffle(chosen,random)){const less=chosen.filter(x=>x!==c);if(less.some(x=>x.person===c.person)&&deduce(view,less,{highest}).solved){chosen.splice(chosen.indexOf(c),1);left.add(c);}}
+ for(const c of shuffle(chosen,random)){const less=chosen.filter(x=>x!==c);if(less.some(x=>x.person===c.person)&&deduce(view,less,limits).solved){chosen.splice(chosen.indexOf(c),1);left.add(c);}}
+ // Where the board allows, nobody is left with a long list of squares by their own clues.
+ const list=p=>{let l=facts(view).open;for(const c of chosen)if(c.person===p)l=l.filter(i=>c.allow[i]);return l;};
+ for(let p=0;p<people(view)&&widest;p++)for(let l=list(p);l.length>widest;l=list(p)){
+  const o=[...left].filter(c=>c.person===p).map(c=>[c,l.filter(i=>c.allow[i]).length]).filter(x=>x[1]<l.length&&x[1]>1).sort((x,y)=>x[1]-y[1]);
+  if(!o.length)break;take(o[Math.min(o.length-1,Math.floor(random()*3))][0]);
+ }
  for(let k=0;k<extra;k++){const o=[...left].filter(c=>c.type!=='not-same-room'&&!chosen.some(x=>x.person===c.person&&x.label===c.label));if(o.length)take(o[0]);}
  // Long lists are easier to use with each person's clues together.
  const mixed=shuffle(chosen,random);return people(view)>8?mixed.sort((x,y)=>x.person-y.person):mixed;
@@ -186,24 +193,31 @@ const DIFFICULTY=Object.freeze({
  standard:{label:'Standard',extra:0,highest:2,fits:l=>l<=2,hints:2},
  hard:{label:'Hard',extra:0,highest:4,fits:l=>l>=3,hints:3}
 });
+// Bigger boards mean more people to compare, so the steps are kept simpler as the board
+// grows: most people can be placed from their own clues and the lines already crossed off.
+function rules(difficulty,size){
+ const kind=DIFFICULTY[difficulty];if(size<12)return {...kind,limits:kind.limits,fits:d=>kind.fits(d.level)};
+ const most={easy:0,standard:2,hard:Math.round(size/3)}[difficulty],least=difficulty==='hard'?3:0;
+ return {...kind,extra:difficulty==='hard'?0:Math.round(size*(difficulty==='easy'?.4:.2)),widest:{easy:8,standard:12,hard:25}[difficulty],limits:{highest:2,scans:most},fits:d=>d.scanned>=least};
+}
 // Tries one board for a while, then another. Returns an approved case or null.
 // choices: the boards to pick from, when they are not the starter boards.
 function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,size=8,items=size*2,perBoard=40}){
- const kind=DIFFICULTY[difficulty],random=randomFrom(seed),Boards=root.DeductoPlayBoards;let tries=0;
+ const random=randomFrom(seed),Boards=root.DeductoPlayBoards;let tries=0;
  let boards=shuffle(choices||(boardId?[Boards.get(boardId)]:Boards.list.filter(b=>b.size===size)),random);
  if(!boardId&&boards.length>1&&boards[0].id===avoid)boards.push(boards.shift());
  for(let round=0;round<3;round++)for(const board of boards)for(let k=0;k<perBoard;k++){
-  tries++;const a=arrange(board,random,boardId||choices?sizeOf(Boards.cells(board))*2:items);if(!a)continue;
-  let pool=candidates(a),all=deduce(a.view,pool,{highest:kind.highest});
-  while(!all.solved&&a.help(all.left.flatMap((l,p)=>l.length>1?[p]:[]))){a.view=a.refresh();pool=candidates(a);all=deduce(a.view,pool,{highest:kind.highest});}
+  tries++;const kind=rules(difficulty,sizeOf(Boards.cells(board))),a=arrange(board,random,boardId||choices?sizeOf(Boards.cells(board))*2:items);if(!a)continue;
+  let pool=candidates(a),all=deduce(a.view,pool,kind.limits);
+  while(!all.solved&&a.help(all.left.flatMap((l,p)=>l.length>1?[p]:[]))){a.view=a.refresh();pool=candidates(a);all=deduce(a.view,pool,kind.limits);}
   if(!all.solved)continue;
-  const picked=choose(a,pool,random,Math.round(kind.extra*sizeOf(a.view.cells)/8),kind.highest);if(!picked)continue;
-  const d=deduce(a.view,picked,{highest:kind.highest});if(!kind.fits(d.level))continue;
+  const picked=choose(a,pool,random,kind.extra,kind.limits,kind.widest);if(!picked)continue;
+  const d=deduce(a.view,picked,kind.limits);if(!d.solved||!kind.fits(d))continue;
   const c={version:1,seed,difficulty,level:d.level,tries,boardId:board.id,boardName:board.name,...(board.saved?{saved:true,art:board.art}:{}),cells:a.view.cells,open:a.view.open,objects:a.view.objects,people:a.people,
    where:a.where,culprit:a.culprit,victim:a.victim,order:d.order,clues:picked.map(q=>({text:q.text,person:q.person,item:a.view.objects.findIndex(o=>o.label.toLowerCase()===q.label)}))};
   if(approve(c))return c;
  }
  return null;
 }
-root.DeductoPlayPuzzle=Object.freeze({make,approve,read,deduce,answers,alike,DIFFICULTY,sizeOf,version:'2.0.0'});
+root.DeductoPlayPuzzle=Object.freeze({make,approve,rules,read,deduce,answers,alike,DIFFICULTY,sizeOf,version:'2.0.0'});
 })(typeof self!=='undefined'?self:globalThis);

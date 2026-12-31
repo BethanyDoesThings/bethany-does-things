@@ -9,7 +9,7 @@ for(const size of SIZES)for(const difficulty of Object.keys(P.DIFFICULTY))for(le
 const view=c=>({cells:c.cells,open:c.open,objects:c.objects,people:c.people.map(p=>p.first)});
 
 test('every request produces a case at the chosen difficulty',()=>{
- for(const {c,size,difficulty} of made){assert.ok(c);assert.equal(c.cells.length,size*size);assert.ok(c.people.length>=size-1);assert.equal(c.difficulty,difficulty);assert.ok(P.DIFFICULTY[difficulty].fits(c.level));}
+ for(const {c,size,difficulty} of made){assert.ok(c);assert.equal(c.cells.length,size*size);assert.ok(c.people.length>=size-1);assert.equal(c.difficulty,difficulty);const k=P.rules(difficulty,size),v=view(c),d=P.deduce(v,c.clues.map(x=>P.read(x.text,v)),k.limits);assert.ok(d.solved&&k.fits(d));}
  for(const size of SIZES)for(const d of Object.keys(P.DIFFICULTY)){const l=made.filter(m=>m.difficulty===d&&m.size===size),ms=l.map(m=>m.ms).sort((a,b)=>a-b);console.log(size,d,'ms median',ms[ms.length>>1],'max',ms.at(-1),'clues',Math.min(...l.map(m=>m.c.clues.length))+'-'+Math.max(...l.map(m=>m.c.clues.length)),'boards',new Set(l.map(m=>m.c.boardId)).size);}
 });
 test('each case has one answer, reached without guessing, from the sentences alone',()=>{
