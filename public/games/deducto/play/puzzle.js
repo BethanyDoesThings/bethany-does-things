@@ -1,5 +1,5 @@
 (function(root){'use strict';
-// Makes a finished case on a square board, from 8 x 8 to 20 x 20. A clue is only ever a sentence: read() works out what
+// Makes a finished case on a square board, from 8 x 8 to 40 x 40. A clue is only ever a sentence: read() works out what
 // it allows using the sentence and what is printed on the board. "Beside" and "directly"
 // always mean in the same room, which How to play tells the player. Every check
 // below uses read(). There are no diagonal clues.
@@ -19,11 +19,19 @@ function holds(type,dir,p,o){
  const [a,b]=DIR[dir];return same&&(a?dc===0&&dr*a>0:dr===0&&dc*b>0);
 }
 const cellOf=(view,o)=>view.cells[o.row*sizeOf(view.cells)+o.column];
-// Every true sentence about one person.
-function write(name,cell,view){
- return view.objects.flatMap(o=>{
-  const oc=cellOf(view,o),label=o.label.toLowerCase(),out=[];
-  out.push(holds('same-room',null,cell,oc)?`${name} was in the same room as the ${label}.`:`${name} was not in the same room as the ${label}.`);
+// The biggest boards need more items than there are different pictures. An item that
+// appears more than once is always named with its room: "the wallet in the study".
+const roomName=c=>c.roomName.replace(/\w{2,}/g,w=>w.toLowerCase()).replace(/^the /,''),namings=new WeakMap();
+function clueNames(view){
+ let m=namings.get(view.objects);if(m?.size===view.objects.length)return m;
+ const count={};for(const o of view.objects)count[o.label]=(count[o.label]||0)+1;
+ m=new Map(view.objects.map(o=>[o,o.label.toLowerCase()+(count[o.label]>1?' in the '+roomName(cellOf(view,o)):'')]));namings.set(view.objects,m);return m;
+}
+// Every true sentence about one person, for the given items.
+function write(name,cell,view,items=view.objects){
+ return items.flatMap(o=>{
+  const oc=cellOf(view,o),label=clueNames(view).get(o),out=[];
+  if(label===o.label.toLowerCase())out.push(holds('same-room',null,cell,oc)?`${name} was in the same room as the ${label}.`:`${name} was not in the same room as the ${label}.`);
   if(holds('beside',null,cell,oc))out.push(`${name} was beside the ${label}.`);
   for(const d in DIR)if(holds('straight',d,cell,oc))out.push(`${name} was directly ${d} of the ${label}.`);
   return out;
@@ -33,7 +41,7 @@ function write(name,cell,view){
 function read(text,view){
  for(const f of FORMS){
   const m=text.match(f.re),person=m?view.people.indexOf(m[1]):-1;if(person<0)continue;
-  const label=m[m.length-1],dir=m.length===4?m[2]:null,named=view.objects.filter(o=>o.label.toLowerCase()===label);
+  const label=m[m.length-1],dir=m.length===4?m[2]:null,named=view.objects.filter(o=>clueNames(view).get(o)===label);
   if(named.length!==1)throw new Error('A clue must name exactly one item on the board: '+text);
   const target=cellOf(view,named[0]),allow=view.cells.map((c,i)=>view.open[i]&&holds(f.type,dir,c,target));
   return {text,type:f.type,person,label,allow,size:allow.filter(Boolean).length};
@@ -55,17 +63,21 @@ const known=new WeakMap();
 function facts(view){
  let f=known.get(view);if(f)return f;
  const n=sizeOf(view.cells),ids=[...new Set(view.cells.filter(c=>c.countsAsRoom).map(c=>c.roomId))],open=[];
- if(n>30||ids.length>30)throw new Error('Boards can have up to 30 rows and 30 rooms.');
  view.open.forEach((v,i)=>{if(v)open.push(i);});
  const axis=[view.cells.map((_,i)=>Math.floor(i/n)),view.cells.map((_,i)=>i%n)],room=view.cells.map(c=>c.countsAsRoom?ids.indexOf(c.roomId):-1);
- f={n,open,axis,room,rooms:ids.length,lines:axis.map(ax=>[...new Set(open.map(i=>ax[i]))])};known.set(view,f);return f;
+ f={n,open,axis,room,rooms:ids.length,compact:n<=30&&ids.length<=30,lines:axis.map(ax=>[...new Set(open.map(i=>ax[i]))])};known.set(view,f);return f;
 }
 // highest: the hardest rule allowed. scans: how many times the player may have to compare
-// everyone to find the only one who fits a line, which is slow work on a big board. from: an earlier result to carry on from.
+// everyone to find the only one who fits a line, which is slow work on a big board.
+// from: an earlier result to carry on from. Rules 3 and 4 are only for boards of up to 30 rows and rooms.
 function deduce(view,clues,{highest=4,scans=Infinity,from=null}={}){
- const n=view.people.length,{open,axis,room,rooms,lines}=facts(view),all=[...Array(n).keys()];
+ const n=view.people.length,{n:size,open,axis,room,rooms,lines,compact}=facts(view),all=[...Array(n).keys()];
  const d=from?from.left.slice():all.map(()=>open),order=from?from.order.slice():[],masks=[Array(n),Array(n)],where=Array(n),told=new Set();let level=from?from.level:0,scanned=from?from.scanned:0,dead=false;
- const note=p=>{let r=0,c=0,w=0;for(const i of d[p]){r|=1<<axis[0][i];c|=1<<axis[1][i];w|=room[i]<0?1<<30:1<<room[i];}masks[0][p]=r;masks[1][p]=c;where[p]=w;};
+ if(!compact)highest=Math.min(highest,2);
+ const seen=[Array(n),Array(n)];
+ const note=p=>{
+  const a=new Uint8Array(size),b=new Uint8Array(size);for(const i of d[p]){a[axis[0][i]]=1;b[axis[1][i]]=1;}seen[0][p]=a;seen[1][p]=b;if(highest<3)return;
+  let r=0,c=0,w=0;for(const i of d[p]){r|=1<<axis[0][i];c|=1<<axis[1][i];w|=room[i]<0?1<<30:1<<room[i];}masks[0][p]=r;masks[1][p]=c;where[p]=w;};
  const drop=(p,test,lv)=>{const l=d[p].filter(i=>!test(i));if(l.length===d[p].length)return false;d[p]=l;note(p);level=Math.max(level,lv);if(l.length===1&&!order.includes(p))order.push(p);return true;};
  all.forEach(note);
  for(const c of clues)drop(c.person,i=>!c.allow[i],1);
@@ -75,7 +87,7 @@ function deduce(view,clues,{highest=4,scans=Infinity,from=null}={}){
     for(const q of all)if(q!==p&&drop(q,i=>axis[0][i]===r||axis[1][i]===c,1))any=true;if(any)return true;}}
   if(highest<2)return false;
   if(scanned<scans)for(let a=0;a<2;a++)if(lines[a].length===n)for(const line of lines[a]){
-   const who=all.filter(p=>masks[a][p]>>line&1);if(!who.length){dead=true;return false;}
+   const who=all.filter(p=>seen[a][p][line]);if(!who.length){dead=true;return false;}
    if(who.length===1&&drop(who[0],i=>axis[a][i]!==line,2)){scanned++;return true;}}
   if(highest<3)return false;
   for(let k=2;k<=3;k++)for(let a=0;a<2;a++){
@@ -121,11 +133,15 @@ const words=l=>l.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3).map(w=>w.r
 const alike=(a,b)=>a===b||words(a).some(w=>words(b).includes(w));
 
 function cast(count,random){
- const portraits={getRandomSet:(n,{random:r})=>shuffle(['female','male'].flatMap(gender=>Array.from({length:25},(_,i)=>({id:gender+'-'+i,gender}))),r).slice(0,n)};
- for(;;){
-  const set=root.DeductoCharacterProfiles.generateSet(count,portraits,{random}),first=set.map(p=>p.name.split(' ')[0]);
-  if(new Set(first).size===count)return set.map((p,i)=>({id:'p'+i,first:first[i],name:p.name,occupation:p.occupation,gender:p.gender,portrait:Number(p.spriteId.split('-')[1])}));
- }
+ const faces=shuffle(['female','male'].flatMap(gender=>Array.from({length:25},(_,i)=>({id:gender+'-'+i,gender}))),random).slice(0,count),names=new Set(),jobs=new Set();
+ return faces.map((face,i)=>{
+  for(let tries=0;;tries++){
+   const [p]=root.DeductoCharacterProfiles.generateSet(1,{getRandomSet:()=>[face]},{random}),first=p.name.split(' ')[0];
+   if(names.has(first)||(tries<200&&jobs.has(p.occupation)))continue;   // jobs may repeat once all are taken
+   names.add(first);jobs.add(p.occupation);
+   return {id:'p'+i,first,name:p.name,occupation:p.occupation,gender:p.gender,portrait:Number(face.id.split('-')[1])};
+  }
+ });
 }
 function arrange(board,random,most){
  const Place=root.DeductoCharacterPlacement,cells=root.DeductoPlayBoards.cells(board),standable=i=>!cells[i].blocked&&cells[i].characterAllowed;
@@ -135,21 +151,24 @@ function arrange(board,random,most){
  const order=shuffle([...found.keys()],random),where=order.map(k=>found[k].index),people=cast(count,random),objects=[];
  const library=root.DeductoInvestigationObjects.items.filter(x=>x.image&&x.occupiable===false&&(x.footprint||'1x1')==='1x1'&&!['mystery','spy','structural'].includes(String(x.category).toLowerCase()));
  const free=new Set(cells.flatMap((c,i)=>c.objectAllowed&&!where.includes(i)?[i]:[]));
- const add=i=>{const c=cells[i],fit=shuffle(library,random).find(x=>(x.room==='any'||x.room===c.roomType)&&!objects.some(o=>alike(o.label,x.name)));free.delete(i);
+ const add=i=>{const c=cells[i],mixed=shuffle(library,random).filter(x=>x.room==='any'||x.room===c.roomType);free.delete(i);
+  const fit=mixed.find(x=>!objects.some(o=>alike(o.label,x.name)))||(cells.length>900&&mixed.find(x=>!objects.some(o=>o.label===x.name?roomName(cells[o.row*sizeOf(cells)+o.column])===roomName(c):alike(o.label,x.name))));
   if(!fit)return false;objects.push({objectId:fit.id,label:fit.name,row:c.row,column:c.column,width:1,height:1,floor:'GF',roomId:c.roomId,occupiable:false});return true;};
  for(const r of new Set([...free].map(i=>cells[i].roomId)))add(shuffle([...free].filter(i=>cells[i].roomId===r),random)[0]);
- while(objects.length<itemCount*.7&&free.size)add(shuffle([...free],random)[0]);
+ while(objects.length<itemCount*(cells.length>900?.2:.7)&&free.size)add(shuffle([...free],random)[0]);
  const view=()=>({cells,open:cells.map((c,i)=>standable(i)&&!objects.some(o=>o.row===c.row&&o.column===c.column)),objects,people:people.map(p=>p.first)});
  // The rest go where the clues cannot yet pin someone down: in line with them, in their room.
  const help=stuck=>{
   if(objects.length>=itemCount)return false;
   for(const p of shuffle(stuck,random)){const me=cells[where[p]],near=[...free].filter(i=>cells[i].roomId===me.roomId&&(cells[i].row===me.row||cells[i].column===me.column));
-   if(near.length)return add(shuffle(near,random)[0]);}
+   // A row and a column that both have an item pin someone down, so fill in the missing one.
+   const has=axis=>objects.some(o=>o.roomId===me.roomId&&o[axis]===me[axis]),fresh=near.filter(i=>!has(cells[i].row===me.row?'row':'column'));
+   if(near.length)return add(shuffle(fresh.length?fresh:near,random)[0]);}
   return free.size>0&&add(shuffle([...free],random)[0]);
  };
  return {view:view(),refresh:view,help,people,where,culprit:order.indexOf(0),victim:order.indexOf(1)};
 }
-const candidates=a=>a.view.people.flatMap((n,p)=>write(n,a.view.cells[a.where[p]],a.view)).map(t=>read(t,a.view)).filter(c=>c.size>=2);   // no clue names one square
+const candidates=(a,items)=>a.view.people.flatMap((n,p)=>write(n,a.view.cells[a.where[p]],a.view,items)).map(t=>read(t,a.view)).filter(c=>c.size>=2);   // no clue names one square
 
 // A clue each, then whichever clue unlocks most, then drop what is not needed.
 const people=view=>view.people.length;
@@ -159,10 +178,10 @@ function choose(a,pool,random,extra,limits,widest){
   const o=[...left].filter(c=>c.person===p).sort((x,y)=>Math.abs(x.size-6)-Math.abs(y.size-6));
   if(!o.length)return null;take(o[Math.floor(random()*Math.min(4,o.length))]);
  }
- const repeats=c=>chosen.filter(x=>x.type===c.type).length*.25+(chosen.some(x=>x.person===c.person&&x.label===c.label)?1:0);
+ const repeats=c=>chosen.filter(x=>x.type===c.type).length*.25*Math.min(1,12/people(view))+(chosen.some(x=>x.person===c.person&&x.label===c.label)?1:0);
  for(let now=deduce(view,chosen,limits);!now.solved;){
   // Clues that rule out the most squares are tried in full, the rest are skipped.
-  const useful=[...left].map(c=>[c,now.left[c.person].filter(i=>!c.allow[i]).length-repeats(c)*2]).filter(x=>x[1]>-9&&now.left[x[0].person].some(i=>!x[0].allow[i])).sort((x,y)=>y[1]-x[1]).slice(0,40);
+  const useful=[...left].map(c=>[c,now.left[c.person].filter(i=>!c.allow[i]).length-repeats(c)*2]).filter(x=>now.left[x[0].person].some(i=>!x[0].allow[i])).sort((x,y)=>y[1]-x[1]).slice(0,40);
   let best=null;for(const [c] of useful){const r=deduce(view,[c],{...limits,from:now}),score=r.solved?-1:r.remaining+repeats(c);if(!best||score<best.score)best={c,r,score};}
   if(!best)return null;take(best.c);now=best.r;
  }
@@ -197,24 +216,34 @@ const DIFFICULTY=Object.freeze({
 // grows: most people can be placed from their own clues and the lines already crossed off.
 function rules(difficulty,size){
  const kind=DIFFICULTY[difficulty];if(size<12)return {...kind,limits:kind.limits,fits:d=>kind.fits(d.level)};
- const most={easy:0,standard:2,hard:Math.round(size/3)}[difficulty],least=difficulty==='hard'?3:0;
+ const most={easy:0,standard:2,hard:Math.min(7,Math.round(size/3))}[difficulty],least=difficulty==='hard'?3:0;
  return {...kind,extra:difficulty==='hard'?0:Math.round(size*(difficulty==='easy'?.4:.2)),widest:{easy:8,standard:12,hard:25}[difficulty],limits:{highest:2,scans:most},fits:d=>d.scanned>=least};
 }
+const itemsFor=size=>size>20?size*3:size*2;
 // Tries one board for a while, then another. Returns an approved case or null.
 // choices: the boards to pick from, when they are not the starter boards.
-function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,size=8,items=size*2,perBoard=40}){
+function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,size=8,items=itemsFor(size),perBoard=40}){
  const random=randomFrom(seed),Boards=root.DeductoPlayBoards;let tries=0;
  let boards=shuffle(choices||(boardId?[Boards.get(boardId)]:Boards.list.filter(b=>b.size===size)),random);
  if(!boardId&&boards.length>1&&boards[0].id===avoid)boards.push(boards.shift());
  for(let round=0;round<3;round++)for(const board of boards)for(let k=0;k<perBoard;k++){
-  tries++;const kind=rules(difficulty,sizeOf(Boards.cells(board))),a=arrange(board,random,boardId||choices?sizeOf(Boards.cells(board))*2:items);if(!a)continue;
-  let pool=candidates(a),all=deduce(a.view,pool,kind.limits);
-  while(!all.solved&&a.help(all.left.flatMap((l,p)=>l.length>1?[p]:[]))){a.view=a.refresh();pool=candidates(a);all=deduce(a.view,pool,kind.limits);}
+  tries++;const kind=rules(difficulty,sizeOf(Boards.cells(board))),a=arrange(board,random,boardId||choices?itemsFor(sizeOf(Boards.cells(board))):items);if(!a)continue;
+  // Sentences are kept per item, so adding an item only writes the new ones.
+  const parts=new Map(a.view.objects.map(o=>[o,candidates(a,[o])])),pooled=()=>[...parts.values()].flat(),stuck=()=>all.left.flatMap((l,p)=>l.length>1?[p]:[]);
+  let pool=pooled(),all=deduce(a.view,pool,kind.limits);
+  while(!all.solved){
+   const before=a.view.objects.length;for(let n=Math.max(1,Math.round(people(a.view)/20));n--;)a.help(stuck());
+   const added=a.view.objects.slice(before);if(!added.length)break;
+   a.view=a.refresh();const names=new Set(added.map(o=>o.label)),squares=added.map(o=>o.row*sizeOf(a.view.cells)+o.column);
+   for(const [o,list] of parts)parts.set(o,names.has(o.label)?candidates(a,[o]):list.filter(c=>{for(const i of squares)if(c.allow[i]){c.allow[i]=false;c.size--;}return c.size>=2;}));
+   for(const o of added)parts.set(o,candidates(a,[o]));
+   pool=pooled();all=deduce(a.view,pool,kind.limits);
+  }
   if(!all.solved)continue;
   const picked=choose(a,pool,random,kind.extra,kind.limits,kind.widest);if(!picked)continue;
   const d=deduce(a.view,picked,kind.limits);if(!d.solved||!kind.fits(d))continue;
   const c={version:1,seed,difficulty,level:d.level,tries,boardId:board.id,boardName:board.name,...(board.saved?{saved:true,art:board.art}:{}),cells:a.view.cells,open:a.view.open,objects:a.view.objects,people:a.people,
-   where:a.where,culprit:a.culprit,victim:a.victim,order:d.order,clues:picked.map(q=>({text:q.text,person:q.person,item:a.view.objects.findIndex(o=>o.label.toLowerCase()===q.label)}))};
+   where:a.where,culprit:a.culprit,victim:a.victim,order:d.order,clues:picked.map(q=>({text:q.text,person:q.person,item:a.view.objects.findIndex(o=>clueNames(a.view).get(o)===q.label)}))};
   if(approve(c))return c;
  }
  return null;

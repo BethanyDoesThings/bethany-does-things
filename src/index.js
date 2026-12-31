@@ -414,7 +414,7 @@ async function handleDeductoMaps(request, env, url) {
     if (!["approved","draft"].includes(status)) return json({ error: "Status must be approved or draft." }, 400, cors);
     const row = await env.DEDUCTO_DB.prepare("SELECT map_json,columns_count FROM deducto_maps WHERE id = ?").bind(statusMatch[1]).first();
     if (!row) return json({ error: "Map not found." }, 404, cors);
-    if (status === "approved" && !PLAY_SIZES.includes(row.columns_count)) return json({ error: "The game uses 8 × 8, 12 × 12, 16 × 16 and 20 × 20 boards." }, 400, cors);
+    if (status === "approved" && !PLAY_SIZES.includes(row.columns_count)) return json({ error: "The game uses 8 × 8, 12 × 12, 16 × 16, 20 × 20 and 40 × 40 boards." }, 400, cors);
     // The editor reads the status from the saved map, so both copies must agree.
     const map = JSON.parse(row.map_json);
     map.board.status = status;
@@ -423,7 +423,7 @@ async function handleDeductoMaps(request, env, url) {
   }
   return json({ error: "Deducto Map Library endpoint not found." }, 404, cors);
 }
-const PLAY_SIZES = [8, 12, 16, 20];
+const PLAY_SIZES = [8, 12, 16, 20, 40];
 // What players may read, without signing in: approved boards of one size and their artwork.
 // Drafts, notes and storage details are never sent, and nothing here can write.
 async function handleDeductoPlay(request, env, url) {
@@ -433,8 +433,8 @@ async function handleDeductoPlay(request, env, url) {
     const size = Number(url.searchParams.get("size") || 8);
     if (!PLAY_SIZES.includes(size)) return json({ boards: [] });
     const result = await env.DEDUCTO_DB.prepare(
-      "SELECT id,name,map_json,artwork_manifest,updated_at FROM deducto_maps WHERE status='approved' AND columns_count=? ORDER BY updated_at DESC LIMIT 40"
-    ).bind(size).all();
+      "SELECT id,name,map_json,artwork_manifest,updated_at FROM deducto_maps WHERE status='approved' AND columns_count=? ORDER BY updated_at DESC LIMIT ?"
+    ).bind(size, size === 40 ? 12 : 40).all();
     return json({ boards: (result.results || []).map(row => {
       const map = JSON.parse(row.map_json), art = new Set(JSON.parse(row.artwork_manifest || "[]").map(item => item.floorKey));
       return {

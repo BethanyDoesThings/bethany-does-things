@@ -40,6 +40,10 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 
 @container (max-width:50px){.cell .room{font-size:10px}}
 @container (max-width:40px){.wall-e{border-right-width:3px}}
+body[data-size="40"] .wall-e{border-right-width:2px}body[data-size="40"] .wall-s{border-bottom-width:2px}
+/* On the biggest board a room's name spans several squares, so what stands there goes on top. */
+body[data-size="40"] .item,body[data-size="40"] .marks:has(img){z-index:3}
+#one{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#one input{width:20px;height:20px;accent-color:#d64fb0}#one b{color:#fff}body[data-size="8"] #one{display:none}
 .cell .stand{position:absolute;inset:0;width:100%;max-width:none;height:100%;background-color:#fff9;border:3px solid #7d2a78}
 .maybes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(auto-fit,minmax(40%,1fr));place-content:center;place-items:center;pointer-events:none}
 .maybes i{width:min(100%,46cqh);border:2px dashed #7d2a78;border-radius:6px;background-color:#fffc}
@@ -81,9 +85,9 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 /* Bigger casts and longer clue lists. */
 body:not([data-size="8"]) #people{grid-template-columns:repeat(6,minmax(0,1fr))}
 body[data-size="12"] #people button{font-size:12px;display:flex;align-items:center;gap:4px;text-align:left}body[data-size="12"] #people .face{width:32px;flex:none;margin:0}body[data-size="12"] #people .done::after{right:5px;top:3px}
-body[data-size="16"] #people{grid-template-columns:repeat(8,minmax(0,1fr))}body[data-size="20"] #people{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
-body:is([data-size="16"],[data-size="20"]) #people .face{max-width:46px}body[data-size="20"] #people button{font-size:11px}
-body:is([data-size="16"],[data-size="20"]) main{max-width:1400px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+body[data-size="16"] #people{grid-template-columns:repeat(8,minmax(0,1fr))}body:is([data-size="20"],[data-size="40"]) #people{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+body:is([data-size="16"],[data-size="20"],[data-size="40"]) #people .face{max-width:46px}body:is([data-size="20"],[data-size="40"]) #people button{font-size:11px}body[data-size="40"] #people .face{max-width:38px}body[data-size="40"] #people button{padding:2px 2px 3px}
+body:is([data-size="16"],[data-size="20"],[data-size="40"]) main{max-width:1400px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 @media(min-width:861px){body:not([data-size="8"]) #clues{max-height:72vh;overflow:auto}}
 @media(max-width:860px){body[data-size] main{grid-template-columns:minmax(0,1fr)}
 main{grid-template-columns:minmax(0,1fr);padding-top:12px}#table{max-width:640px}}

@@ -1,14 +1,14 @@
 'use strict';
 {
-const $=id=>document.getElementById(id),SIZES=[8,12,16,20],SAVE=size=>`deducto-play-${size}x${size}`,HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
+const $=id=>document.getElementById(id),SIZES=[8,12,16,20,40],SAVE=size=>`deducto-play-${size}x${size}`,HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
 const image=new Map(window.DeductoInvestigationObjects.items.map(x=>[x.id,'art/items/'+x.image.split('/').pop()]));
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
 const square=i=>`row ${puzzle.cells[i].row+1}, column ${puzzle.cells[i].column+1}`,room=i=>'the '+puzzle.cells[i].roomName.replace(/^the /i,''),plain=o=>JSON.parse(JSON.stringify(o));
-let size=8,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
+let size=8,items=[],only=false,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
 // Everything the player has done. Saved with the finished case itself, so a later
 // change to the puzzle maker cannot alter a game in progress.
 let play=null;
-const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty]+(size-8)/4,attempts:ATTEMPTS,accused:[],over:null});
+const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty]+Math.min(5,(size-8)/4),attempts:ATTEMPTS,accused:[],over:null});
 let person=null,tool='maybe',lit=null,view='both',zoom=0,zooms=[];
 // Boards approved in the Map Library. Without any, the starter boards are used.
 // Each size is asked for once, the first time it is played.
@@ -41,6 +41,7 @@ function start(p,saved){
  puzzle=p;p.clues.forEach(q=>{q.text=q.text.replace(', in the same room.','.');});size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
  const pair=[puzzle.culprit,puzzle.victim].map(k=>puzzle.people[k].id);
  engine=window.DeductoPlacementEngine.create({rows:size,columns:size,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
+ items=[];puzzle.objects.forEach(o=>{items[o.row*size+o.column]=o;});
  puzzle.objects.forEach(o=>engine.placeObject({...o,id:o.objectId}));
  play=saved||fresh();restore(play);person=puzzle.people.find(q=>!engine.state.confirmed[q.id])?.id||puzzle.people[0].id;
  $('difficulty').value=puzzle.difficulty;$('size').value=size;document.body.dataset.size=size;$('board').style.setProperty('--n',size);$('board').setAttribute('aria-label',`${size} by ${size} floor plan`);
@@ -56,7 +57,7 @@ function start(p,saved){
 function setZooms(){
  const wide=$('frame').clientWidth,grid=puzzle.art?.grid,fit=k=>wide*k/size;
  zooms=[...(grid&&grid.scale<93?[{square:fit(grid.scale/100),whole:true}]:[]),{square:fit(.98)}];
- for(const s of [48,76])if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
+ for(const s of [30,48,76])if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
  zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;setArt();$('frame').scrollTo(0,0);
 }
 // Places the picture and the grid as they were lined up in the board editor.
@@ -87,7 +88,7 @@ addEventListener('resize',()=>{if(!puzzle)return;const w=$('frame').clientWidth;
 function buildBoard(){
  const seen=new Set(),room=i=>puzzle.cells[i]?.roomId;
  cells=puzzle.cells.map((c,i)=>{
-  const o=puzzle.objects.find(x=>x.row===c.row&&x.column===c.column),n=el('button',{className:'cell',type:'button',tabIndex:i?-1:0});
+  const o=items[i],n=el('button',{className:'cell',type:'button',tabIndex:i?-1:0});
   n.setAttribute('role','gridcell');n.dataset.type=c.roomType;n.dataset.i=i;if(c.roomColor&&c.roomType!=='corridor')n.style.setProperty('--floor',puzzle.saved?`color-mix(in srgb,${c.roomColor} 45%,#fff)`:c.roomColor);if(!puzzle.open[i]&&!o&&c.roomType!=='void'&&c.roomType!=='corridor')n.classList.add('shut');
   if(c.column<size-1&&room(i)!==room(i+1))n.classList.add('wall-e');
   if(c.row<size-1&&room(i)!==room(i+size))n.classList.add('wall-s');
@@ -115,23 +116,24 @@ function draw(){
   b.onclick=()=>{person=p.id;draw();say(`${p.name}, ${p.occupation.toLowerCase()}.`);$('people').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
   return b;
  }));
+ $('only-name').textContent=first(person);
  const target=lit===null?null:puzzle.objects[puzzle.clues[lit].item];
  cells.forEach((n,i)=>{
-  const c=puzzle.cells[i],o=puzzle.objects.find(x=>x.row===c.row&&x.column===c.column),s=puzzle.open[i]?engine.status(i):{kind:'closed'},m=n.querySelector('.marks');
+  const c=puzzle.cells[i],o=items[i],s=puzzle.open[i]?engine.status(i):{kind:'closed'},m=n.querySelector('.marks');
   n.classList.toggle('x',s.kind==='manual-x'||s.kind==='automatic-x');n.classList.toggle('auto',s.kind==='automatic-x');n.classList.toggle('lit',!!target&&o===target);
   const who=s.kind==='confirmed'?[s.personId]:s.kind==='possible'?s.personIds:[],folk=who.map(id=>puzzle.people.find(p=>p.id===id));
   m.className='marks'+(s.kind==='possible'?' maybes':'');
   m.replaceChildren(...folk.map(p=>{const f=face(p,s.kind==='confirmed'?'stand':p.id===person?'me':'');f.dataset.name=p.first;return f;}));
   n.setAttribute('aria-label',[square(i),c.roomName,o?.label,s.kind==='confirmed'?folk[0].first+' placed':s.kind==='possible'?'maybe '+folk.map(p=>p.first).join(', '):s.kind.endsWith('-x')?'crossed out':''].filter(Boolean).join(', '));
  });
- [...$('clues').children].forEach((li,k)=>{li.classList.toggle('ticked',play.ticked.includes(k));li.lastChild.setAttribute('aria-pressed',lit===k);});
+ [...$('clues').children].forEach((li,k)=>{li.classList.toggle('ticked',play.ticked.includes(k));li.hidden=only&&puzzle.people[puzzle.clues[k].person].id!==person;li.lastChild.setAttribute('aria-pressed',lit===k);});
  document.querySelectorAll('[data-tool]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tool===tool);b.disabled=over;});
  $('undo').disabled=over||!history.length;$('hint').disabled=over||!play.hints;$('hint').textContent=`Hint (${play.hints})`;
  drawEnding();
 }
 function act(i,how){
  if(locked())return;
- const o=puzzle.objects.find(x=>x.row===puzzle.cells[i].row&&x.column===puzzle.cells[i].column);
+ const o=items[i];
  if(o)return say(`That is the ${o.label.toLowerCase()}. Nobody can stand on it.`);
  if(!puzzle.open[i])return say('Nobody could have stood there.');
  const s=engine.status(i),before=marks(),name=first(person);let r,done;
@@ -199,6 +201,7 @@ $('setup').onsubmit=e=>{e.preventDefault();fetchPuzzle();};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;draw();});
 $('undo').onclick=()=>{const m=history.pop();if(!m)return;restore(m);save();draw();say('Undone.');};
 $('hint').onclick=hint;
+$('only').onchange=()=>{only=$('only').checked;draw();$('clues').scrollTop=0;};
 // Reset replays the same case from the start. Undo brings the marks back.
 $('reset').onclick=()=>{if(busy||!puzzle)return;const before=marks(),used=play.over||allRight();play=fresh();restore(play);history=used?[]:[before];lit=null;buildClues();save();draw();say('Same case, clean board.');};
 const board=$('board'),at=e=>{const n=e.target.closest('.cell');return n?Number(n.dataset.i):null;};
@@ -209,7 +212,7 @@ let held=false;
 const tip=$('tip');
 function nameAt(e){
  const n=e.target.closest?.('.cell');if(!n)return '';
- const o=puzzle.objects.find(x=>x.row===puzzle.cells[n.dataset.i].row&&x.column===puzzle.cells[n.dataset.i].column);if(o)return o.label;
+ const o=items[n.dataset.i];if(o)return o.label;
  const list=[...n.querySelectorAll('.marks i')],one=list.find(f=>{const r=f.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});
  return one?one.dataset.name:list.map(f=>f.dataset.name).join(', ');
 }

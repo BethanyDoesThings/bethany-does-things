@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Deducto</title>
-<meta name="claude:search" content="Deducto, a deduction puzzle game on a floor plan from 8 by 8 to 20 by 20. Read the clues, work out where each character stood, then name the culprit. Purple night theme with illustrated characters and items. Similar to a logic grid or murder mystery sudoku.">
+<meta name="claude:search" content="Deducto, a deduction puzzle game on a floor plan from 8 by 8 to 40 by 40. Read the clues, work out where each character stood, then name the culprit. Purple night theme with illustrated characters and items. Similar to a logic grid or murder mystery sudoku.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
@@ -13,7 +13,7 @@
 <header>
  <h1>Deducto</h1>
  <form id="setup">
-  <label>Size <select id="size"><option value="8">8 × 8</option><option value="12">12 × 12</option><option value="16">16 × 16</option><option value="20">20 × 20</option></select></label>
+  <label>Size <select id="size"><option value="8">8 × 8</option><option value="12">12 × 12</option><option value="16">16 × 16</option><option value="20">20 × 20</option><option value="40">40 × 40, extra hard</option></select></label>
   <label>Floor plan <select id="plan"><option value="">Surprise me</option></select></label>
   <label>Difficulty <select id="difficulty"><option value="easy">Easy</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></label>
   <button id="new" class="main" type="submit">New puzzle</button>
@@ -33,6 +33,7 @@
  <section id="case">
   <h2 id="case-name">The case</h2>
   <p id="story"></p>
+  <label id="one"><input type="checkbox" id="only"> Only show clues about <b id="only-name"></b></label>
   <ol id="clues"></ol>
   <div id="ending" hidden></div>
   <details id="how">
@@ -48,6 +49,7 @@
     <li>Pick a character, then tap a square. Press and hold for a second to place them. Right-click crosses a square out.</li>
     <li>The number on a character’s card is how many markers they have. It turns yellow at 1. If you had marked every square they could be in, that is where they were.</li>
     <li>With a mouse, point at a marker or an item to see its name.</li>
+    <li>On the biggest boards the same item can appear in more than one room. The clue then says which room it means, such as “the wallet in the study”.</li>
     <li>Tap a clue to light up its item. Tick it when you are done with it.</li>
     <li>When everyone is in the right place, you learn who the victim was. Then name the culprit.</li>
    </ul>

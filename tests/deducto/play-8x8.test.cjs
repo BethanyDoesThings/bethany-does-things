@@ -4,7 +4,7 @@ globalThis.window=globalThis;
 const G=path.join(__dirname,'../../public/games/deducto');
 for(const f of ['assets/investigation-object-library.js','assets/characters/character-profile-generator.js','validators/character-placement.js','validators/spatial-relations.js','validators/occupancy.js','validators/investigation-solver.js','validators/investigation-truth-check.js','play/boards.js','play/puzzle.js'])require(path.join(G,f));
 const P=DeductoPlayPuzzle,B=DeductoPlayBoards,made=[],N=Number(process.env.PER_LEVEL)||6;
-const SIZES=(process.env.SIZES||'8,12,16,20').split(',').map(Number);
+const SIZES=(process.env.SIZES||'8,12,16,20,40').split(',').map(Number);
 for(const size of SIZES)for(const difficulty of Object.keys(P.DIFFICULTY))for(let s=1;s<=N;s++){const t=Date.now();made.push({c:P.make({difficulty,seed:s*7717,size}),size,difficulty,s,ms:Date.now()-t});}
 const view=c=>({cells:c.cells,open:c.open,objects:c.objects,people:c.people.map(p=>p.first)});
 
@@ -27,7 +27,8 @@ test('the culprit and victim are the only two in their room, and no other room h
 });
 test('items on a board have clearly different names, and people different first names',()=>{
  for(const {c} of made){assert.equal(new Set(c.people.map(p=>p.first)).size,c.people.length);
-  c.objects.forEach((a,i)=>c.objects.slice(i+1).forEach(b=>assert.ok(!P.alike(a.label,b.label),a.label+' / '+b.label)));}
+  c.objects.forEach((a,i)=>c.objects.slice(i+1).forEach(b=>{const room=o=>c.cells.find(x=>x.row===o.row&&x.column===o.column).roomName;
+   if(c.cells.length>900&&a.label===b.label)assert.notEqual(room(a),room(b));else assert.ok(!P.alike(a.label,b.label),a.label+' / '+b.label);}));}
 });
 test('the same seed gives the same case, and a tampered case is refused',()=>{
  const {c,size,difficulty,s}=made[0];assert.deepEqual(P.make({difficulty,seed:s*7717,size}),c);

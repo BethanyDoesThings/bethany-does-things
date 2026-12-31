@@ -34,13 +34,13 @@ test('the player side cannot write, and the library itself still needs a login',
  assert.equal((await s.call('/api/deducto/maps')).status,401);assert.equal((await s.call('/api/deducto/maps/'+id)).status,401);
  assert.equal((await setStatus(s,id,'retired')).status,400);
 });
-test('a 12 x 12 board is listed for its own size only, and a 40 x 40 board is refused',async()=>{
+test('a 12 x 12 board is listed for its own size only, and a 40 x 40 board can be approved',async()=>{
  const s=await site(),m=map(Array(12).fill('LLLLLLKKKKKK'),12);m.floors={GF:m.floors.GF};const id=await save(s,m,false);
  assert.equal((await setStatus(s,id,'approved')).status,200);assert.deepEqual(await listed(s),[]);
  const at=async n=>(await (await s.call('/api/deducto/play/boards?size='+n)).json()).boards;
- assert.deepEqual((await at(12)).map(b=>b.id),[id]);assert.deepEqual(await at(20),[]);assert.deepEqual(await at(40),[]);
+ assert.deepEqual((await at(12)).map(b=>b.id),[id]);assert.deepEqual(await at(20),[]);assert.deepEqual(await at(24),[]);
  const big=map(Array(40).fill('L'.repeat(20)+'K'.repeat(20)),40);big.floors={GF:big.floors.GF};
- assert.equal((await setStatus(s,await save(s,big,false),'approved')).status,400);
+ const bigId=await save(s,big,false);assert.equal((await setStatus(s,bigId,'approved')).status,200);assert.deepEqual((await at(40)).map(b=>b.id),[bigId]);
 });
 test('a saved floor plan keeps its rooms, closed squares and alignment, and makes fair puzzles',async()=>{
  const s=await site(),id=await save(s,map());await setStatus(s,id,'approved');
