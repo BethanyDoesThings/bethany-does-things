@@ -398,7 +398,7 @@ async function solveInvestigation(){
  const references=await window.DeductoClueSelector.verifyReferences({clues:currentInvestigation.clues,
   truth:new Map(truth.placements.map(p=>[p.personId,p])),
   solve:async(clues,options)=>window.DeductoInvestigationSolver.solve({people,cells,clues,evidence:truth.evidence,activeFloorKey,nodeLimit:50000,...options})});
- const noCoordinates=currentInvestigation.clues.every(c=>!/[A-Z]\\d+/.test(c.text))&&!/[A-Z]\\d+/.test(currentInvestigation.story);
+ const noCoordinates=currentInvestigation.clues.every(c=>!/[A-Z]\d+/.test(c.text))&&!/[A-Z]\d+/.test(currentInvestigation.story);
  const truthCheck=window.DeductoTruthCheck.check(result,truth,cells),truthMatches=truthCheck.matches;
  const passed=result.status==='UNIQUE'&&truthMatches&&noCoordinates&&!falseClues.length&&references.ok;
  const outcome=result.status==='NONE'?'NO VALID SOLUTION — regenerate this investigation.':result.status==='MULTIPLE'?'MULTIPLE VALID SOLUTIONS — more clues are required.':result.status==='INCONCLUSIVE'?'VALIDATION INCONCLUSIVE — search limit reached; not approved for play.':!truthMatches?'UNIQUE SOLUTION DOES NOT MATCH GENERATED TRUTH — regenerate.':falseClues.length?'VALIDATION FAILED — a clue is not true for the generated placement.':!references.ok?'VALIDATION FAILED — a clue refers to someone whose position is not proven.':!noCoordinates?'VALIDATION FAILED — clues reveal board coordinates.':'EXACTLY ONE VALID SOLUTION — investigation ready for play.';
