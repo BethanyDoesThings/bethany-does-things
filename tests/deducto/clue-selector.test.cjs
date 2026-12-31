@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const context={window:{}};
-for(const file of ['spatial-relations.js','investigation-solver.js','clue-selector.js','investigation-truth-check.js'])
+for(const file of ['occupancy.js','spatial-relations.js','investigation-solver.js','clue-selector.js','investigation-truth-check.js'])
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../public/games/deducto/validators',file),'utf8'),context);
 const {DeductoSpatial:Spatial,DeductoInvestigationSolver:Solver,DeductoClueSelector:Selector,DeductoTruthCheck:Truth}=context.window;
 

@@ -30,8 +30,11 @@ function solve(o){
  // Squares temporarily barred for one person, used to ask "could they be anywhere
  // else?". It only narrows this call's candidates: the board is not altered.
  const barred=new Set((o.excluded||[]).map(x=>JSON.stringify([x.personId,x.floor??'',x.row,x.column])));
+ // Squares under furniture are never open to anyone (occupancy.js).
+ if(evidence.some(x=>x.occupiable===false)&&!root.DeductoOccupancy)throw new Error('occupancy.js must be loaded before the solver.');
+ const underFurniture=root.DeductoOccupancy?.blockedBy(evidence)||(()=>false);
  for(const p of people){
-  let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&floors.includes(c.floor??'')&&!barred.has(JSON.stringify([p.id,c.floor??'',c.row,c.column])));
+  let d=cells.filter(c=>!c.blocked&&c.characterAllowed!==false&&!underFurniture(c)&&floors.includes(c.floor??'')&&!barred.has(JSON.stringify([p.id,c.floor??'',c.row,c.column])));
   for(const q of clues){if(q.personId!==p.id)continue;
    if(q.type==='character-room')d=d.filter(c=>onFloor(c,q)&&c.roomId===q.roomId);
    else if(q.type==='character-object')d=d.filter(c=>onFloor(c,q)&&q.roomIds?.includes(c.roomId)&&evidence.some(x=>onFloor(c,x)&&x.roomId===c.roomId&&x.label===q.objectLabel));
@@ -202,5 +205,5 @@ function solve(o){
  visit(initial);
  return{status:o.stopAfterFirst&&solutions.length?'SAT':exhausted?'INCONCLUSIVE':solutions.length===0?'NONE':solutions.length===1?'UNIQUE':'MULTIPLE',solutionCount:solutions.length,solutions,nodes,nodeLimit:limit,finalVictimClueValid,propagations,domainPrunes,complete:!exhausted&&solutions.length<max,remainingDomains:Object.fromEntries([...base].map(([id,list])=>[id,list.length]))};
 }
-root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.1.0'});
+root.DeductoInvestigationSolver=Object.freeze({solve,version:'4.2.0'});
 })(typeof self!=='undefined'?self:window);

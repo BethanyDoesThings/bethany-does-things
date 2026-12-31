@@ -3,7 +3,7 @@
 // The checker is written from the rules and shares no code with the solver.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const file=process.env.SOLVER||path.join(__dirname,'../../public/games/deducto/validators/investigation-solver.js');
-const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../public/games/deducto/validators/spatial-relations.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
+const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../public/games/deducto/validators/occupancy.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../public/games/deducto/validators/spatial-relations.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(file,'utf8'),context);
 const solve=context.window.DeductoInvestigationSolver.solve;
 
 function rng(seed){return n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};}
@@ -290,5 +290,39 @@ test('matches exhaustive search: diagonals and barred squares, '+name,()=>{
   if(result.status!==expected||!result.complete||got.join('|')!==all.map(sign).sort().join('|')){const key=expected+' reported as '+result.status;wrong[key]=(wrong[key]||0)+1;}
  }
  assert.ok(seen.NONE&&seen.UNIQUE&&seen.MULTIPLE,'all three outcomes must be exercised '+JSON.stringify(seen));
+ assert.deepEqual(wrong,{},JSON.stringify(seen));
+});
+
+// ---- Furniture: whole footprints are closed to characters. ----
+function furnitureCase(random,floorNames,rows,cols,count){
+ const board=floorCase(random,floorNames,rows,cols,count);
+ const furniture=Array.from({length:1+random(3)},(_,i)=>{
+  const c=board.cells[random(board.cells.length)],kind=random(5);
+  return {objectId:'f'+i,label:'crate',floor:c.floor,roomId:c.roomId,row:c.row,column:c.column,width:1+random(2),height:1+random(2),
+   occupiable:kind===0,walkableOverlay:kind===1};
+ });
+ return {...board,evidence:board.evidence.concat(furniture)};
+}
+test('matches exhaustive search: furniture squares are closed',()=>{
+ const random=rng(4242),seen={NONE:0,UNIQUE:0,MULTIPLE:0},wrong={};let mattered=0;
+ for(let i=0;i<2500;i++){
+  const floorKeys=i%3?['GF']:['GF','UF'],board=furnitureCase(random,floorKeys,i%3?4:3,i%3?5:3,i%3?4:3);
+  // Stated independently: search the whole board, then discard any arrangement
+  // with someone under solid furniture. The squares themselves stay on the board,
+  // because furniture does not interrupt a diagonal.
+  const solid=board.evidence.filter(o=>o.occupiable===false&&!o.walkableOverlay);
+  const under=c=>solid.some(o=>o.floor===c.floor&&c.row>=o.row&&c.row<o.row+o.height&&c.column>=o.column&&c.column<o.column+o.width);
+  const every=exhaustive(board),all=every.filter(arrangement=>!arrangement.some(under));
+  if(every.length!==all.length)mattered++;
+  const expected=all.length===0?'NONE':all.length===1?'UNIQUE':'MULTIPLE';seen[expected]++;
+  const before=JSON.stringify(board);
+  const result=solve({...board,floorKeys,nodeLimit:1e6,maxSolutions:1e6});
+  assert.equal(JSON.stringify(board),before);
+  const sign=list=>list.map(c=>c.floor+c.row+','+c.column).join(';');
+  const got=result.solutions.map(s=>sign(board.people.map(p=>s.find(x=>x.personId===p.id).cell))).sort();
+  if(result.status!==expected||got.join('|')!==all.map(sign).sort().join('|')){const key=expected+' reported as '+result.status;wrong[key]=(wrong[key]||0)+1;}
+ }
+ assert.ok(seen.NONE&&seen.UNIQUE&&seen.MULTIPLE,JSON.stringify(seen));
+ assert.ok(mattered>200,'furniture must change outcomes often enough to be tested: '+mattered);
  assert.deepEqual(wrong,{},JSON.stringify(seen));
 });

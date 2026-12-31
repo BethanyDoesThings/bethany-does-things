@@ -12,7 +12,9 @@ function rules(truth,cells){
  const onBoard=placed.length>0&&new Set(placed.map(p=>p.id)).size===placed.length&&placed.every(p=>p.cell&&p.cell.roomId===p.claimed.roomId);
  // Count heads in designated rooms only. Exterior areas are not rooms.
  // Every occupied square must permit a character.
- const squaresPermitted=onBoard&&placed.every(p=>!p.cell.blocked&&p.cell.characterAllowed!==false);
+ if((truth.evidence||[]).some(e=>e.occupiable===false)&&!root.DeductoOccupancy)throw new Error('occupancy.js must be loaded before the truth check.');
+ const underFurniture=root.DeductoOccupancy?.blockedBy(truth.evidence)||(()=>false);
+ const squaresPermitted=onBoard&&placed.every(p=>!p.cell.blocked&&p.cell.characterAllowed!==false&&!underFurniture(p.cell));
  const rooms=new Map();
  if(onBoard)for(const p of placed){
   if(p.cell.countsAsRoom===false)continue;
@@ -69,5 +71,5 @@ function checkClues(clues,truth,cells){
  };
  return clues.filter(q=>!holds(q));
 }
-root.DeductoTruthCheck=Object.freeze({check,rules,checkClues,version:'2.2.0'});
+root.DeductoTruthCheck=Object.freeze({check,rules,checkClues,version:'2.3.0'});
 })(typeof self!=='undefined'?self:window);

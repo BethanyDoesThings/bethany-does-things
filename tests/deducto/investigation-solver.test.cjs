@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const context={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/spatial-relations.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/investigation-solver.js'),'utf8'),context);
+const context={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/occupancy.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/spatial-relations.js'),'utf8'),context);vm.runInNewContext(fs.readFileSync(require.resolve('../../public/games/deducto/validators/investigation-solver.js'),'utf8'),context);
 const solve=context.window.DeductoInvestigationSolver.solve;
 function fixture(full=false){
  const cells=[];
