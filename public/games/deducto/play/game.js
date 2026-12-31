@@ -134,16 +134,22 @@ function act(i,how){
  if(o)return say(`That is the ${o.label.toLowerCase()}. Nobody can stand on it.`);
  if(!puzzle.open[i])return say('Nobody could have stood there.');
  const s=engine.status(i),before=marks(),name=first(person);let r,done;
- if(s.kind==='confirmed'){
+ // An X replaces whatever is on the square: "maybe" marks from anyone, or a placed person.
+ if(how==='cross'&&['confirmed','possible'].includes(s.kind)){
+  const off=s.kind==='confirmed'?[s.personId]:s.personIds;
+  for(const id of off)if(s.kind==='confirmed')engine.unconfirm(id);else engine.togglePossible(id,i);
+  r=engine.toggleManualX(i);const names=off.map(first);
+  done=`Square crossed out. ${names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0]} ${s.kind==='confirmed'?'was taken off the board':names.length>1?'were unmarked there':'was unmarked there'}.`;
+ }else if(s.kind==='confirmed'){
   if(s.personId!==person){person=s.personId;draw();return say(`${first(person)} is placed here. Tap again to pick them up.`);}
   r=engine.unconfirm(person);done=`${name} is off the board again.`;
  }else if(s.kind==='automatic-x')return say('Someone placed in this row or column rules this square out.');
- else if(how==='cross'){r=engine.toggleManualX(i);done=s.kind==='manual-x'?'Cross removed.':'Square crossed out.';if(!r.ok)done='Clear the “maybe” marks here first.';}
+ else if(how==='cross'){r=engine.toggleManualX(i);done=s.kind==='manual-x'?'Cross removed.':'Square crossed out.';}
  else if(s.kind==='manual-x')return say('You crossed this square out. Use Cross out to clear it first.');
  else if(engine.state.confirmed[person])return say(`${name} is already placed. Tap their square to pick them up.`);
  else if(how==='place'){if(!engine.state.possible[person]?.has(i))engine.togglePossible(person,i);r=engine.confirm(person,i);done=`${name} is placed in ${room(i)}. Their row and column are crossed off.`;}
  else{r=engine.togglePossible(person,i);done=r.marked?`${name} may have been in ${room(i)}.`:`${name} is no longer marked in that square.`;}
- if(!r.ok){restore(before);return say(done&&how==='cross'?done:r.reason);}
+ if(!r.ok){restore(before);return say(r.reason);}
  history.push(before);
  if(how==='place'&&s.kind!=='confirmed'){const next=puzzle.people.find(p=>!engine.state.confirmed[p.id]);
   if(next)person=next.id;else done=allRight()?'Everyone is in the right place.':'Everyone is placed, but at least one person is in the wrong square.';}
