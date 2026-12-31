@@ -172,13 +172,14 @@ function hint(){
 function drawEnding(){
  const box=$('ending');box.hidden=!allRight()&&!play.over;if(box.hidden)return;
  const victim=puzzle.people[puzzle.victim],culprit=puzzle.people[puzzle.culprit],room=puzzle.cells[puzzle.where[puzzle.culprit]].roomName.toLowerCase();
+ const portrait=(p,role)=>el('figure',{},face(p),el('figcaption',{textContent:role?`${role}: ${p.first}`:p.occupation}));
  if(play.over){
   const won=play.over==='won',again=el('button',{type:'button',className:'main',textContent:'New puzzle',onclick:()=>fetchPuzzle()});
-  box.replaceChildren(el('h2',{textContent:won?'Case solved':'The culprit got away'}),el('p',{textContent:`${culprit.name} was alone with ${victim.name} in the ${room}.`+(won?` You named the culprit on attempt ${play.accused.length}.`:'')}),again);return;
+  box.replaceChildren(el('h2',{textContent:won?'Case solved':'The culprit got away'}),el('div',{className:'portraits'},portrait(victim,'Victim'),portrait(culprit,'Culprit')),el('p',{textContent:`${culprit.name} was alone with ${victim.name} in the ${room}.`+(won?` You named the culprit on attempt ${play.accused.length}.`:'')}),again);return;
  }
  const left=ATTEMPTS-play.accused.length,choices=el('div',{className:'choices'},...puzzle.people.filter(p=>p!==victim).map(p=>{
   const b=el('button',{type:'button',disabled:play.accused.includes(p.id)},face(p),p.first);b.onclick=()=>accuse(p);return b;}));
- box.replaceChildren(el('h2',{textContent:`The victim was ${victim.name}`}),el('p',{textContent:`Who was the culprit? You have ${left} ${left===1?'attempt':'attempts'} left.`}),choices);
+ box.replaceChildren(el('h2',{textContent:`The victim was ${victim.name}`}),el('div',{className:'portraits'},portrait(victim)),el('p',{textContent:`Who was the culprit? You have ${left} ${left===1?'attempt':'attempts'} left.`}),choices);
 }
 function accuse(p){
  if(play.over||!allRight())return;play.accused.push(p.id);

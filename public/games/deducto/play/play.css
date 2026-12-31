@@ -75,7 +75,8 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 #clues .ticked button{text-decoration:line-through;color:#a993ba}
 #how{margin-top:16px}summary{min-height:44px;padding-block:10px;font-weight:900;cursor:pointer}#how ul{padding-left:20px;color:var(--soft)}#how li{margin-bottom:6px}
 #ending{margin-top:18px;padding:18px;border-radius:12px;background:#fff;color:#2a1838}
-#ending p{margin:6px 0 12px}#ending .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#ending p{margin:6px 0 12px}#ending .portraits{display:flex;justify-content:center;gap:16px;margin-top:12px}#ending figure{width:150px;margin:0;padding:8px 8px 10px;border-radius:12px;background:#efe6f5;text-align:center;font-weight:700}#ending figure .face{max-width:none}
+#ending .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #ending .choices button{height:auto;padding:6px 2px;font-size:14px}
 /* Bigger casts and longer clue lists. */
 body:not([data-size="8"]) #people{grid-template-columns:repeat(6,minmax(0,1fr))}
