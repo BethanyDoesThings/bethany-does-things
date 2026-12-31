@@ -92,7 +92,7 @@ function buildBoard(){
   if(c.column<size-1&&room(i)!==room(i+1))n.classList.add('wall-e');
   if(c.row<size-1&&room(i)!==room(i+size))n.classList.add('wall-s');
   if(!seen.has(c.roomId)&&c.roomType!=='corridor'&&c.roomType!=='void'){seen.add(c.roomId);let run=1;while(c.column+run<size&&room(i+run)===c.roomId)run++;const tag=el('span',{className:'room',textContent:c.roomName});tag.style.maxWidth=`calc(${run*100}cqw - 6px)`;n.append(tag);}
-  if(o){n.title=o.label;n.append(el('img',{className:'item',src:image.get(o.objectId),alt:''}),el('span',{className:'tag',textContent:o.label}));}
+  if(o){n.append(el('img',{className:'item',src:image.get(o.objectId),alt:''}),el('span',{className:'tag',textContent:o.label}));}
   n.append(el('span',{className:'marks'}));return n;
  });
  $('board').replaceChildren(...cells);
@@ -120,7 +120,7 @@ function draw(){
   n.classList.toggle('x',s.kind==='manual-x'||s.kind==='automatic-x');n.classList.toggle('auto',s.kind==='automatic-x');n.classList.toggle('lit',!!target&&o===target);
   const who=s.kind==='confirmed'?[s.personId]:s.kind==='possible'?s.personIds:[],folk=who.map(id=>puzzle.people.find(p=>p.id===id));
   m.className='marks'+(s.kind==='possible'?' maybes':'');
-  m.replaceChildren(...folk.map(p=>face(p,s.kind==='confirmed'?'stand':p.id===person?'me':'')));
+  m.replaceChildren(...folk.map(p=>{const f=face(p,s.kind==='confirmed'?'stand':p.id===person?'me':'');f.dataset.name=p.first;return f;}));
   n.setAttribute('aria-label',[square(i),c.roomName,o?.label,s.kind==='confirmed'?folk[0].first+' placed':s.kind==='possible'?'maybe '+folk.map(p=>p.first).join(', '):s.kind.endsWith('-x')?'crossed out':''].filter(Boolean).join(', '));
  });
  [...$('clues').children].forEach((li,k)=>{li.classList.toggle('ticked',play.ticked.includes(k));li.lastChild.setAttribute('aria-pressed',lit===k);});
@@ -199,6 +199,22 @@ $('reset').onclick=()=>{if(busy||!puzzle)return;const before=marks(),used=play.o
 const board=$('board'),at=e=>{const n=e.target.closest('.cell');return n?Number(n.dataset.i):null;};
 const letGo=()=>{if(hold){clearTimeout(hold.timer);cells[hold.i]?.classList.remove('holding');}hold=null;};
 let held=false;
+// Pointing at a marker or an item names it. With several markers on a square, the one
+// under the pointer is named, or all of them when the pointer is between markers.
+const tip=$('tip');
+function nameAt(e){
+ const n=e.target.closest?.('.cell');if(!n)return '';
+ const o=puzzle.objects.find(x=>x.row===puzzle.cells[n.dataset.i].row&&x.column===puzzle.cells[n.dataset.i].column);if(o)return o.label;
+ const list=[...n.querySelectorAll('.marks i')],one=list.find(f=>{const r=f.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});
+ return one?one.dataset.name:list.map(f=>f.dataset.name).join(', ');
+}
+function showTip(e){
+ const text=e.pointerType==='mouse'&&puzzle?nameAt(e):'';tip.hidden=!text;if(!text)return;tip.textContent=text;
+ const w=tip.offsetWidth,h=tip.offsetHeight,c=e.target.closest('.cell').getBoundingClientRect(),above=c.top-h-5;
+ tip.style.left=Math.max(4,Math.min(innerWidth-w-4,e.clientX-w/2))+'px';tip.style.top=(above>4?above:c.bottom+5)+'px';
+}
+board.addEventListener('pointermove',showTip);board.addEventListener('click',e=>setTimeout(()=>showTip(e)));
+board.addEventListener('pointerleave',()=>{tip.hidden=true;});addEventListener('scroll',()=>{tip.hidden=true;},true);
 board.onpointerdown=e=>{held=false;const i=at(e);if(i===null||e.button||locked()||!puzzle.open[i]||engine.status(i).kind==='confirmed')return;
  cells[i].classList.add('holding');hold={i,timer:setTimeout(()=>{letGo();held=true;act(i,'place');},1000)};};
 for(const t of ['pointerup','pointercancel','pointerleave'])board.addEventListener(t,letGo);
