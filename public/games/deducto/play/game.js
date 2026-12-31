@@ -109,8 +109,9 @@ function buildClues(){
 function draw(){
  const over=locked();
  $('people').replaceChildren(...puzzle.people.map(p=>{
-  const b=el('button',{type:'button',className:engine.state.confirmed[p.id]?'done':'',title:p.name+', '+p.occupation},face(p),p.first);
-  b.setAttribute('aria-pressed',p.id===person);b.setAttribute('aria-label',p.name+', '+p.occupation+(engine.state.confirmed[p.id]?', placed':''));
+  const b=el('button',{type:'button',className:engine.state.confirmed[p.id]?'done':'',title:p.name+', '+p.occupation},face(p),p.first),left=engine.state.possible[p.id]?.size||0;
+  if(left)b.append(el('span',{className:'count'+(left===1?' one':''),textContent:left}));
+  b.setAttribute('aria-pressed',p.id===person);b.setAttribute('aria-label',p.name+', '+p.occupation+(engine.state.confirmed[p.id]?', placed':left?`, ${left} ${left===1?'marker':'markers'}`:''));
   b.onclick=()=>{person=p.id;draw();say(`${p.name}, ${p.occupation.toLowerCase()}.`);$('people').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
   return b;
  }));
@@ -151,8 +152,11 @@ function act(i,how){
  else{r=engine.togglePossible(person,i);done=r.marked?`${name} may have been in ${room(i)}.`:`${name} is no longer marked in that square.`;}
  if(!r.ok){restore(before);return say(r.reason);}
  history.push(before);
+ // Placing someone, or crossing a square out, can leave others with a single marker.
+ const single=how==='maybe'?[]:puzzle.people.filter(p=>engine.state.possible[p.id]?.size===1&&before.possible[p.id]?.length>1).map(p=>p.first);
  if(how==='place'&&s.kind!=='confirmed'){const next=puzzle.people.find(p=>!engine.state.confirmed[p.id]);
   if(next)person=next.id;else done=allRight()?'Everyone is in the right place.':'Everyone is placed, but at least one person is in the wrong square.';}
+ if(single.length&&!allRight())done+=` Down to one marker: ${single.join(', ')}.`;
  save();draw();say(done);
  if(allRight())$('ending').scrollIntoView({block:'nearest'});
 }

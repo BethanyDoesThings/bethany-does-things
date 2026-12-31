@@ -18,6 +18,7 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;
 #people button{position:relative;display:block;height:auto;padding:4px 2px 5px;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
 #people button[aria-pressed=true]{background:#8b2f7c;border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
 #people .done::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:14px;border:solid #8df0bd;border-width:0 4px 4px 0;transform:rotate(45deg)}
+#people .count{position:absolute;right:3px;top:3px;min-width:18px;padding:1px 4px;border-radius:9px;background:#1b1030;color:var(--soft);font-size:12px;font-weight:900;line-height:16px;text-align:center}#people .count.one{background:#ffd84d;color:#2a1838}
 .face{display:block;background-size:500% 687.5%;aspect-ratio:1;width:100%;max-width:76px;margin:auto;pointer-events:none}
 #frame-box{position:relative}#frame{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px}#frame.scrolls{overflow:auto;overscroll-behavior:auto;scrollbar-color:var(--line) transparent}
 #stage{position:absolute;overflow:hidden}
