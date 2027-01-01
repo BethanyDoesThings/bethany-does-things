@@ -40,7 +40,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin:auto
 
 @container (max-width:50px){.cell .room{font-size:10px}}
 @container (max-width:40px){.wall-e{border-right-width:3px}}
-body[data-size="40"] .wall-e{border-right-width:2px}body[data-size="40"] .wall-s{border-bottom-width:2px}
+body[data-size="40"] .wall-e{border-right-width:3px}body[data-size="40"] .wall-s{border-bottom-width:3px}
 /* On the biggest board a room's name spans several squares, so what stands there goes on top. */
 body[data-size="40"] .item,body[data-size="40"] .marks:has(img){z-index:3}
 #one{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#one input{width:20px;height:20px;accent-color:#d64fb0}#one b{color:#fff}body[data-size="8"] #one{display:none}
@@ -55,11 +55,14 @@ body[data-size="40"] .item,body[data-size="40"] .marks:has(img){z-index:3}
 .holding{box-shadow:inset 0 0 0 6px #7d2a78}
 /* With floor plan artwork the squares are see-through. */
 .art #board{background:none;outline:2px solid #ffffffb0}
-.art .cell{background-color:color-mix(in srgb,var(--floor) 48%,transparent);box-shadow:inset 0 0 0 1px #ffffff8c}
+.art .cell{background-color:color-mix(in srgb,var(--floor) 48%,transparent);box-shadow:inset 0 0 0 1px #1b103099}
+body[data-size="40"] .art .cell:not(.lit):not(.holding){box-shadow:inset 0 0 0 .5px #1b1030b0}
 .art .item{inset:3% 12% auto;height:54%}.art [data-type=corridor]{background-color:#1b103080}
 .art.picture .cell:not([data-type=corridor]){background-color:transparent}
 .art .room,.art .tag{background:#fffffff0;border-radius:4px}.art .tag{padding:1px 3px;inset:auto auto 1px 50%;translate:-50%;width:max-content;max-width:96%}
-.art .item{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 2px 2px #2a1838)}
+/* Items sit on a pale tile and people on a white one, so neither gets lost in the picture. */
+.art .item{padding:3%;border-radius:22%;background:#fffdf6f2;box-shadow:0 0 0 1.5px #2a1838,0 2px 5px #1b1030a0;filter:none}
+.art .stand{background-color:#fff;border-color:#6a1766;box-shadow:0 0 0 1.5px #fff,0 2px 6px 1px #1b1030c0}.art .maybes i{background-color:#fff;border-color:#6a1766;box-shadow:0 1px 4px #1b1030b0}.art .maybes i.me{box-shadow:0 0 0 2px #ff7fcf,0 1px 5px 2px #1b1030b0}
 .art .x::before{content:"";position:absolute;inset:20%;border-radius:50%;background:#ffffffb8;pointer-events:none}.art .x.auto::before{background:#ffffff80}.art .x.auto::after{opacity:.75}
 .art .lit{box-shadow:inset 0 0 0 5px #c2187f,inset 0 0 0 7px #fff}
 @container (max-width:66px){.cell .tag{font-size:10.5px}}

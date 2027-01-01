@@ -73,7 +73,8 @@ function setZooms(){
  zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;
  if(size>=16&&f.offsetWidth>f.offsetHeight*1.1)zoom=nearest(full);
  if(chose[size]!==undefined)zoom=Math.min(chose[size],zooms.length-1);
- setArt();f.scrollTo(0,0);
+ // Start at the house: a picture can have a lot of land above or beside it.
+ setArt();f.scrollTo(Math.max(0,$('plot').offsetLeft-70),Math.max(0,$('plot').offsetTop-70));
 }
 // Places the picture and the grid as they were lined up in the board editor.
 function setArt(){
