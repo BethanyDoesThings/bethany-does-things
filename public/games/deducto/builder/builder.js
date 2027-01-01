@@ -20,7 +20,7 @@ const dirty=()=>board!==saved;
 // ---- picture ----
 function picture(f=floor()){
  if(!f.art)return null;let img=images.get(f.art.url);
- if(!img){img=new Image();img.onload=()=>{if(floor().art?.url===f.art.url){if(first)fit();paint();}};img.onerror=()=>{img.failed=true;say('The saved picture could not be loaded. The grid and rooms are still here.',true);};img.src=f.art.url;images.set(f.art.url,img);}
+ if(!img){img=new Image();img.onload=()=>{if(floor().art?.url===f.art.url&&first)fit();show();};img.onerror=()=>{img.failed=true;say('The saved picture could not be loaded. The grid and rooms are still here.',true);};img.src=f.art.url;images.set(f.art.url,img);}
  return img.complete&&img.naturalWidth?img:null;
 }
 const dims=()=>{const f=floor(),img=picture();return f.art?(img?[img.naturalWidth,img.naturalHeight]:[f.art.w,f.art.h]):[1000,1000];};
@@ -35,10 +35,24 @@ async function shrink(file){
 async function setPicture(file){
  if(!file)return;if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type)){say('Choose a PNG, JPEG, WebP or AVIF picture.',true);return;}
  try{const {url,w,h,file:use}=await shrink(file),had=!!floor().art;
-  edit((f,b)=>{f.art={url,file:use,fileName:use.name||'Floor plan',w,h};if(!had)f.box={l:.05,t:.05,r:.95,b:.95};b.moved=true;});first=true;fit();
+  edit((f,b)=>{f.art={url,file:use,fileName:use.name||'Floor plan',w,h};if(!had)f.box=D.houseBox(w,h);b.moved=true;});first=true;fit();
   say(had?'Picture replaced. Your rooms and grid stayed where they were.':floor().spaces.length?'Picture added. This floor already has rooms on it.':'Picture added. Next, line up the grid.');if(!had&&!floor().spaces.length)go('grid');
  }catch(e){say(e.message,true);}
  $('file').value='';
+}
+
+// How each floor's picture measures up. An older board may not have saved its picture's size, so it waits for the picture.
+function measure(f){if(!f.art)return [];const img=picture(f);if(!img&&!f.art.file&&!f.art.measured)return [];return D.pictureNotes(f,size(),...(img?[img.naturalWidth,img.naturalHeight]:[f.art.w,f.art.h]));}
+const noteItems=list=>list.map(q=>el('li',{textContent:q.text,className:q.stop?'stop':q.warn?'warn':q.good?'good':''}));
+// A blank picture that meets the standard, with the house square and the grid drawn in.
+function template(){
+ const {width:w,height:h}=D.PICTURE,n=size(),c=el('canvas',{width:w,height:h}),g=c.getContext('2d'),q=D.houseBox(w,h),x=q.l*w,y=q.t*h,side=(q.r-q.l)*w;
+ g.fillStyle='#dfe8d5';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(x,y,side,side);g.strokeStyle='#b9b2c4';g.lineWidth=2;
+ for(let i=1;i<n;i++){const d=i*side/n;g.beginPath();g.moveTo(x+d,y);g.lineTo(x+d,y+side);g.moveTo(x,y+d);g.lineTo(x+side,y+d);g.stroke();}
+ g.strokeStyle='#2a1838';g.lineWidth=12;g.strokeRect(x,y,side,side);g.fillStyle='#2a1838';g.textAlign='center';g.textBaseline='middle';
+ const write=(t,cx,cy,px)=>{g.font='700 '+px+'px Nunito, sans-serif';g.fillText(t,cx,cy);};
+ write('The house fills this square',w/2,h/2-50,84);write(n+' × '+n+' squares',w/2,h/2+60,64);for(const cx of [x/2,w-x/2]){write('Land goes',cx,h/2-35,60);write('out here',cx,h/2+35,60);}
+ c.toBlob(blob=>{const a=el('a',{href:URL.createObjectURL(blob),download:`deducto-template-${n}x${n}.png`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('Template downloaded.');},'image/png');
 }
 
 // ---- drawing ----
@@ -182,11 +196,12 @@ function show(){
  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('hand').setAttribute('aria-pressed',hand);$('tint').hidden=step==='picture'||step==='grid';
  $('drop-title').textContent=f.art?'Replace the picture':'Choose a picture';$('art-note').textContent=f.art?'Now showing: '+f.art.fileName:'No picture on '+f.name+' yet. You can also build a board without one.';$('remove-art').hidden=!f.art;
  const keys=Object.keys(board.floors);$('floor').replaceChildren(...keys.map(value=>el('option',{value,textContent:board.floors[value].name})));$('floor').value=floorKey;$('add-floor').replaceChildren(el('option',{value:'',textContent:'Choose…'}),...D.FLOORS.filter(([k])=>!board.floors[k]).map(([value,textContent])=>el('option',{value,textContent})));$('remove-floor').hidden=keys.length<2;
+ const art=measure(f);$('art-check').replaceChildren(...noteItems(f.art&&picture()&&!art.length?[{good:true,text:'This picture and its grid fit the guide.'}]:art));$('grid-check').replaceChildren(...noteItems(art.filter(q=>q.uneven)));$('even').hidden=!art.some(q=>q.uneven);
  $('size').value=n;cornerNote();
  const count={};for(const c of f.cells)if(c.spaceId)count[c.spaceId]=(count[c.spaceId]||0)+1;
  const now=f.spaces.find(s=>s.id===room);$('tool-note').textContent=tool==='erase'?'Drag over squares to take them out of their room.':tool==='pick'?'Click a room on the board to change its name, kind or colour.':now?'Click or drag on the board to add squares to '+now.name+'.':held.size?held.size+(held.size===1?' square':' squares')+' selected. Name the new room and press Add'+(f.spaces.length?', or click a room below to add them to it.':'.'):'Click squares, or drag across them, to select the squares of a room. Then name it and press Add.';$('fresh').hidden=!now;$('unhold').hidden=!held.size;document.querySelectorAll('.clear-rooms').forEach(b=>{b.hidden=!f.spaces.length&&!f.features.length;});$('old-rooms').hidden=!f.art||!f.spaces.length;
  $('rooms').replaceChildren(...f.spaces.map(s=>roomCard(s,count[s.id]||0)));
- if(step==='check'){const all=Object.keys(board.floors).filter(k=>board.floors[k].spaces.length||k===floorKey).flatMap(k=>D.check(board,k));if(!board.name.trim())all.unshift({warn:true,text:'Give the board a name at the top of the page.'});$('notes').replaceChildren(...(all.length?all:[{text:'Every square is in a room. Nothing to fix.'}]).map(q=>el('li',{textContent:q.text,className:q.stop?'stop':q.warn?'warn':''})));$('copy').hidden=!board.id;}
+ if(step==='check'){const all=Object.keys(board.floors).filter(k=>board.floors[k].spaces.length||k===floorKey).flatMap(k=>[...D.check(board,k),...measure(board.floors[k])]);if(!board.name.trim())all.unshift({warn:true,text:'Give the board a name at the top of the page.'});$('notes').replaceChildren(...noteItems(all.length?all:[{text:'Every square is in a room. Nothing to fix.'}]));$('copy').hidden=!board.id;}
  paint();
 }
 
@@ -245,6 +260,7 @@ $('add-floor').onchange=()=>{const k=$('add-floor').value;if(!k)return;edit((f,b
 $('remove-floor').onclick=()=>{const name=floor().name,k=floorKey;edit((f,b)=>{delete b.floors[k];floorKey=Object.keys(b.floors)[0];});fit();say(name+' deleted. Press Undo to bring it back.');};
 $('size').onchange=()=>{held.clear();const n=Number($('size').value),had=floor().spaces.length;edit((f,b)=>D.resize(b,n));say('The board is now '+n+' × '+n+'.'+(had?' Your rooms were kept. Check their edges.':''));};
 $('corners').onclick=()=>{corner=corner?0:1;hand=false;$('hand').setAttribute('aria-pressed',false);cornerNote();};
+$('template').onclick=template;$('even').onclick=()=>{const [w,h]=dims(),old=floor().box,cut=Math.max((old.r-old.l)*w,(old.b-old.t)*h)>Math.min(w,h)+1;edit((f,b)=>{f.box=D.evenBox(f.box,...dims());b.moved=true;});say('The squares are even now.'+(cut?' This house is too long to fit a square grid, so part of it is outside. A picture from the guide will fit.':'')+(floor().spaces.length?' Check that your rooms still line up. Press Undo to go back.':''));};
 $('whole').onclick=()=>edit((f,b)=>{f.box={l:0,t:0,r:1,b:1};b.moved=true;});$('lines').onchange=()=>{lines=$('lines').value;paint();};
 $('add-room').onsubmit=e=>{e.preventDefault();const name=$('room-name').value.trim();if(!name){$('room-name').focus();return;}const type=/corridor|hallway/i.test(name)?'corridor':/garden|patio|veranda|yard|terrace|deck|pool/i.test(name)?'exterior':'room';const list=[...held],as=type==='room'?'':type==='corridor'?' as a corridor':' as outdoors';held.clear();edit(f=>{const s=D.addSpace(f,floorKey,name,type);for(const i of list)f.cells[i]=D.assign(f.cells[i],s);room=list.length?null:s.id;});if(tool==='erase'||tool==='pick')tool='box';$('room-name').value='';show();say(name+' added'+as+(list.length?' with '+list.length+(list.length===1?' square':' squares')+'. Select the next room’s squares.':'. Now click or drag over its squares on the board.'));};
 $('strength').oninput=()=>{strength=Number($('strength').value);paint();};

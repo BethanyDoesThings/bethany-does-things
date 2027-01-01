@@ -37,6 +37,13 @@ test('editing: kind, delete, unblock and board size',()=>{
  const two=D.addSpace(f,'GF','Den');assert.equal(new Set(f.spaces.map(s=>s.id)).size,4);D.removeSpace(f,'GF',lib.id);assert.ok(f.cells.every(c=>c.spaceId!==lib.id));
  assert.ok(D.check(b,'GF').some(n=>n.warn&&n.text.includes(two.name)));
 });
+test('pictures are measured against the guide',()=>{
+ const f=D.newFloor('GF',20),notes=(w,h,box,n=20)=>{f.box=box||D.houseBox(w,h);return D.pictureNotes(f,n,w,h).map(q=>q.text);};
+ assert.deepEqual(notes(3000,2000,null,40),[]);assert.deepEqual(notes(1536,1024),[]);near(D.stretch(D.houseBox(3000,2000),3000,2000),1,'house square');
+ assert.match(notes(1536,1024,null,40).join(),/blurry/);assert.match(notes(1284,1225).join(),/nearly square/);assert.match(notes(2000,3000).join(),/taller than it is wide/);assert.match(notes(4096,1800).join(),/very wide/);
+ const wide={l:.04,t:.23,r:.92,b:.86},text=notes(4096,2475,wide,40).join();assert.match(text,/2\.3 times as wide as they are tall/);assert.match(text,/squeezed in/);
+ for(const box of [wide,{l:.5,t:.1,r:.6,b:.9},{l:0,t:0,r:1,b:1}]){const e=D.evenBox(box,4096,2475);near(D.stretch(e,4096,2475),1,'even');assert.ok(e.l>=0&&e.t>=0&&e.r<=1.0001&&e.b<=1.0001);}
+});
 test('saving keeps the picture, and removes it only when asked',async()=>{
  const s=await site(),send=async(b,extra={})=>{const form=new FormData();form.append('name',b.name);form.append('map',JSON.stringify(D.toMap(b)));for(const [k,v] of Object.entries(extra))form.append(k,v);const r=await s.call('/api/deducto/maps',{method:'POST',body:form,admin:true});assert.equal(r.status,201);return r.json();};
  const b=sample(),first=await send(b,{artwork_GF:new File([new Uint8Array([1,2,3])],'plan.png',{type:'image/png'})});assert.equal(first.artworkCount,1);b.id=first.id;
