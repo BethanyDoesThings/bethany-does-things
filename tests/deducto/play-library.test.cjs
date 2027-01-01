@@ -34,6 +34,13 @@ test('the player side cannot write, and the library itself still needs a login',
  assert.equal((await s.call('/api/deducto/maps')).status,401);assert.equal((await s.call('/api/deducto/maps/'+id)).status,401);
  assert.equal((await setStatus(s,id,'retired')).status,400);
 });
+test('deleting a map needs a login, and removes only that map and its pictures',async()=>{
+ const s=await site(),a=await save(s,map()),b=await save(s,map()),del=(id,admin)=>s.call('/api/deducto/maps/'+id,{method:'DELETE',admin}),ids=async()=>(await (await s.call('/api/deducto/maps',{admin:true})).json()).maps.map(m=>m.id);
+ await setStatus(s,a,'approved');assert.equal(s.files.size,2);
+ assert.equal((await del(a,false)).status,401);assert.equal((await ids()).length,2);assert.equal(s.files.size,2);
+ assert.equal((await del(a,true)).status,200);assert.deepEqual(await ids(),[b]);assert.equal(s.files.size,1);assert.ok([...s.files.keys()][0].includes(b));
+ assert.deepEqual(await listed(s),[]);assert.equal((await del(a,true)).status,404);assert.equal((await s.call('/api/deducto/maps/'+b+'/artwork/GF',{admin:true})).status,200);
+});
 test('a 12 x 12 board is listed for its own size only, and a 40 x 40 board can be approved',async()=>{
  const s=await site(),m=map(Array(12).fill('LLLLLLKKKKKK'),12);m.floors={GF:m.floors.GF};const id=await save(s,m,false);
  assert.equal((await setStatus(s,id,'approved')).status,200);assert.deepEqual(await listed(s),[]);
