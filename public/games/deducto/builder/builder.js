@@ -1,7 +1,7 @@
 (function(){'use strict';
 const D=window.DeductoBoardData,$=id=>document.getElementById(id),MAPS='/api/deducto/maps',LIMIT=10*1024*1024;
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
-let board=D.newBoard(20),floorKey='GF',step='picture',tool='box',thing='add',room=null,item=null,strength=45,lines='#ffffff',hand=false,corner=0,redraw=false;
+let board=D.newBoard(20),floorKey='GF',step='picture',tool='box',room=null,strength=45,lines='#ffffff',hand=false,corner=0;
 let past=[],future=[],saved=board,lastTag='',lastAt=0,busy=false,drag=null,cursor=null,over=null,view={k:1,x:0,y:0},first=true;
 const canvas=$('board'),ctx=canvas.getContext('2d'),images=new Map(),touches=new Map(),held=new Set();
 const floor=()=>board.floors[floorKey],size=()=>board.size;
@@ -56,7 +56,7 @@ function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
  const f=floor(),n=size(),[w,h]=dims(),img=picture(),g=frame(),X=v=>v*view.k+view.x,Y=v=>v*view.k+view.y,cw=g.w/n*view.k,ch=g.h/n*view.k,gx=X(g.x),gy=Y(g.y);
  if(img)ctx.drawImage(img,X(0),Y(0),w*view.k,h*view.k);else{ctx.fillStyle='#efe9dc';ctx.fillRect(X(0),Y(0),w*view.k,h*view.k);}
- const rooms=step==='rooms'||step==='things'||step==='check',spaces=new Map(f.spaces.map(s=>[s.id,s])),at=i=>[gx+(i%n)*cw,gy+Math.floor(i/n)*ch];
+ const rooms=step==='rooms'||step==='check',spaces=new Map(f.spaces.map(s=>[s.id,s])),at=i=>[gx+(i%n)*cw,gy+Math.floor(i/n)*ch];
  if(rooms){
   ctx.globalAlpha=strength/100;
   f.cells.forEach((c,i)=>{const s=spaces.get(c.spaceId),[x,y]=at(i);if(s){ctx.fillStyle=s.color||'#c9b89a';ctx.fillRect(x,y,cw+.5,ch+.5);}});
@@ -73,7 +73,7 @@ function draw(){
   f.cells.forEach((c,i)=>{const [x,y]=at(i),right=i%n<n-1?f.cells[i+1].spaceId:null,down=i+n<n*n?f.cells[i+n].spaceId:null;
    if(c.spaceId!==right){ctx.moveTo(x+cw,y);ctx.lineTo(x+cw,y+ch);}if(c.spaceId!==down){ctx.moveTo(x,y+ch);ctx.lineTo(x+cw,y+ch);}
    if(c.spaceId&&i%n===0){ctx.moveTo(x,y);ctx.lineTo(x,y+ch);}if(c.spaceId&&i<n){ctx.moveTo(x,y);ctx.lineTo(x+cw,y);}});ctx.stroke();
-  if(step!=='rooms')for(const x of f.features){ctx.fillStyle=x.charactersCanStand===false?'#7a0f3566':'#0b6b6b55';ctx.strokeStyle=x.id===item?'#ff2fa8':'#fff';ctx.lineWidth=x.id===item?4:2;for(const p of x.footprint){const [a,b]=at(p.y*n+p.x);ctx.fillRect(a,b,cw,ch);ctx.strokeRect(a+2,b+2,cw-4,ch-4);}}
+  if(step!=='rooms')for(const x of f.features){ctx.fillStyle=x.charactersCanStand===false?'#7a0f3566':'#0b6b6b55';ctx.strokeStyle='#fff';ctx.lineWidth=2;for(const p of x.footprint){const [a,b]=at(p.y*n+p.x);ctx.fillRect(a,b,cw,ch);ctx.strokeRect(a+2,b+2,cw-4,ch-4);}}
   ctx.textAlign='center';ctx.textBaseline='middle';
   // A name sits in the middle of its squares, on two lines or smaller if the room is narrow.
   const label=(text,squares,ink='#2a1838',paper='#ffffffe0')=>{
@@ -85,7 +85,6 @@ function draw(){
    while(most()>wide&&font>8){font--;set();}
    const t=most(),tall=font*1.2*rows.length+4;ctx.fillStyle=paper;ctx.beginPath();ctx.roundRect(px-t/2,py-tall/2,t,tall,5);ctx.fill();ctx.fillStyle=ink;rows.forEach((r,k)=>ctx.fillText(r,px,py+(k-(rows.length-1)/2)*font*1.2+1));};
   const mine={};f.cells.forEach((c,i)=>{if(c.spaceId)(mine[c.spaceId]??=[]).push(i);});for(const s of f.spaces)label(s.name,mine[s.id]||[]);
-  if(step==='things')for(const x of f.features)if(x.id===item||cw>26)label(x.name,x.footprint.map(p=>p.y*n+p.x),'#fff','#7a0f35d8');
   const picked=step==='rooms'&&room&&mine[room]||[];if(picked.length){const on=new Set(picked);ctx.strokeStyle='#ff2fa8';ctx.lineWidth=4;ctx.beginPath();for(const i of picked){const [x,y]=at(i);if(!on.has(i-n)){ctx.moveTo(x,y);ctx.lineTo(x+cw,y);}if(!on.has(i+n)){ctx.moveTo(x,y+ch);ctx.lineTo(x+cw,y+ch);}if(i%n===0||!on.has(i-1)){ctx.moveTo(x,y);ctx.lineTo(x,y+ch);}if(i%n===n-1||!on.has(i+1)){ctx.moveTo(x+cw,y);ctx.lineTo(x+cw,y+ch);}}ctx.stroke();}
   ctx.fillStyle='#ffffff99';ctx.strokeStyle='#ff2fa8';ctx.lineWidth=2;for(const i of new Set([...step==='rooms'?held:[],...chosen()])){const [x,y]=at(i);ctx.fillRect(x,y,cw,ch);ctx.strokeRect(x+1,y+1,cw-2,ch-2);}
  }
@@ -108,14 +107,6 @@ function apply(squares){
   if(!s){if(squares.length===1&&held.has(squares[0]))held.delete(squares[0]);else squares.forEach(i=>held.add(i));show();say(held.size?held.size+(held.size===1?' square':' squares')+' selected.':'Nothing selected.');return;}
   if(squares.every(i=>floor().cells[i].spaceId===s.id))return;
   edit(f=>{for(const i of squares)f.cells[i]=D.assign(f.cells[i],s);});say(s.name+' has '+floor().cells.filter(c=>c.spaceId===s.id).length+' squares.');
- }
- if(step==='things'){
-  if(redraw&&item){edit(f=>D.changeFeature(f,item,{footprint:D.footprint(f,n,squares)}));redraw=false;show();say('Moved.');return;}
-  if(thing==='add'){
-   const hit=squares.length===1&&floor().features.find(x=>x.footprint.some(p=>p.y*n+p.x===squares[0]));if(hit){item=hit.id;show();return;}
-   edit(f=>{item=D.addFeature(f,key,n,{name:'New item'},squares).id;});const input=$('things').querySelector('.edit input');input?.focus();input?.select();say('Item added. Give it a name.');return;}
-  const on=thing==='block',loose=squares.filter(i=>!floor().cells[i].spaceId).length;if(loose===squares.length){say('Those squares are not in a room, so nobody can stand there already.');return;}
-  edit(f=>{for(const i of squares)f.cells[i]=D.block(f.cells[i],on);});
  }
 }
 const moveBox=(box,what,dx,dy)=>{const b={...box},least=.02;if(what==='move'){b.l+=dx;b.r+=dx;b.t+=dy;b.b+=dy;return b;}
@@ -148,7 +139,7 @@ canvas.onpointermove=e=>{
 };
 // A quick brush stroke skips squares, so the gap is filled in.
 function path(a,b){const n=size(),ax=a%n,ay=Math.floor(a/n),dx=b%n-ax,dy=Math.floor(b/n)-ay,k=Math.max(Math.abs(dx),Math.abs(dy))||1;return Array.from({length:k+1},(_,i)=>Math.round(ay+dy*i/k)*n+Math.round(ax+dx*i/k));}
-function hint(i,c){const show=c&&(step==='rooms'||step==='things');$('here').hidden=!show;if(!show)return;const n=size(),x=step==='things'&&floor().features.find(f=>f.footprint.some(p=>p.y*n+p.x===i));$('here').textContent=x?x.name+(x.charactersCanStand===false?' (nobody can stand here)':''):(floor().spaces.find(s=>s.id===c.spaceId)?.name||'Not in a room')+(D.isBlocked(c)?' (blocked)':'');}
+function hint(i,c){const show=c&&step==='rooms';$('here').hidden=!show;if(!show)return;$('here').textContent=(floor().spaces.find(s=>s.id===c.spaceId)?.name||'Not in a room')+(D.isBlocked(c)?' (blocked)':'');}
 canvas.onpointerup=canvas.onpointercancel=e=>{
  touches.delete(e.pointerId);const d=drag;if(d?.pinch){if(!touches.size)drag=null;return;}drag=null;if(!d)return;
  if(d.what){if(board!==d.before){past.push(d.before);future=[];lastTag='';show();}return;}
@@ -159,19 +150,19 @@ canvas.onwheel=e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.
 canvas.onkeydown=e=>{
  const by={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],n=size();
  if(by&&step==='grid'){e.preventDefault();nudge(...by);return;}
- if(step!=='rooms'&&step!=='things')return;
+ if(step!=='rooms')return;
  if(by){e.preventDefault();cursor??={a:0,b:0};const x=Math.max(0,Math.min(n-1,cursor.b%n+by[0])),y=Math.max(0,Math.min(n-1,Math.floor(cursor.b/n)+by[1]));cursor.b=y*n+x;if(!e.shiftKey)cursor.a=cursor.b;hint(cursor.b,floor().cells[cursor.b]);paint();}
  if((e.key==='Enter'||e.key===' ')&&cursor){e.preventDefault();apply(chosen());}
 };
 function nudge(dx,dy){const [w,h]=dims();edit((f,b)=>{f.box=moveBox(f.box,$('nudge-what').value,dx/w,dy/h);b.moved=true;},{tag:'nudge',quiet:true});}
 
 // ---- side panel ----
-function go(next){step=next;cursor=null;held.clear();corner=0;redraw=false;show();}
+function go(next){step=next;cursor=null;held.clear();corner=0;show();}
 function cornerNote(){$('corners').setAttribute('aria-pressed',!!corner);$('corner-note').textContent=!corner?'':corner===1?'Click the top-left corner of the house on the picture.':'Now click the bottom-right corner.';}
 const field=(text,input)=>el('label',{},text,input);
 // Gives the selected squares to a room.
 function fill(s){const list=[...held];held.clear();edit(f=>{for(const i of list)f.cells[i]=D.assign(f.cells[i],s);});say(list.length+(list.length===1?' square':' squares')+' added to '+s.name+'.');}
-function clearRooms(){held.clear();room=item=null;edit((f,b)=>{const empty=D.newFloor(floorKey,b.size);f.cells=empty.cells;f.spaces=[];f.features=[];});tool='box';show();say('All rooms and furniture on '+floor().name+' are cleared. Press Undo to bring them back.');}
+function clearRooms(){held.clear();room=null;edit((f,b)=>{const empty=D.newFloor(floorKey,b.size);f.cells=empty.cells;f.spaces=[];f.features=[];});tool='box';show();say('All rooms on '+floor().name+' are cleared. Press Undo to bring them back.');}
 function roomCard(s,count){
  const on=s.id===room,li=el('li',{className:'row'+(on?' on':'')}),chip=el('i');chip.style.background=s.color;const label=el('span',{textContent:s.name||'No name'});
  const head=el('button',{type:'button'},chip,label,el('small',{textContent:(D.corridor(s)?'corridor, ':s.type==='exterior'?'outdoors, ':'')+count+(count===1?' square':' squares')}));head.setAttribute('aria-expanded',on);head.onclick=()=>{if(held.size){fill(s);return;}room=on?null:s.id;if(tool==='erase'||tool==='pick')tool='box';show();};li.append(head);
@@ -183,30 +174,18 @@ function roomCard(s,count){
  }
  return li;
 }
-function thingCard(x){
- const on=x.id===item,li=el('li',{className:'row'+(on?' on':'')}),label=el('span',{textContent:x.name||'No name'}),head=el('button',{type:'button'},label,el('small',{textContent:x.charactersCanStand===false?'nobody stands here':x.charactersCanStand?'can stand here':'not set'}));head.setAttribute('aria-expanded',on);head.onclick=()=>{item=on?null:x.id;redraw=false;show();};li.append(head);
- if(on){
-  const name=el('input',{value:x.name,maxLength:80}),type=el('select',{},...D.TYPES.map(([value,textContent])=>el('option',{value,textContent}))),stand=el('input',{type:'checkbox',checked:x.charactersCanStand===true}),move=el('button',{type:'button',textContent:redraw?'Now draw it on the board':'Move or resize'}),gone=el('button',{type:'button',textContent:'Delete item'});
-  name.oninput=()=>{label.textContent=name.value||'No name';edit(f=>D.changeFeature(f,x.id,{name:name.value}),{tag:'item'+x.id,quiet:true});};type.value=x.type;type.onchange=()=>edit(f=>D.changeFeature(f,x.id,{type:type.value}));
-  stand.onchange=()=>edit(f=>D.changeFeature(f,x.id,{charactersCanStand:stand.checked}));move.setAttribute('aria-pressed',redraw);move.onclick=()=>{redraw=!redraw;show();if(redraw)say('Drag over the squares where '+(x.name||'it')+' should be.');};gone.onclick=()=>{item=null;edit(f=>{f.features=f.features.filter(y=>y.id!==x.id);});say(x.name+' deleted. Press Undo to bring it back.');};
-  li.append(el('div',{className:'edit'},field('Name',name),field('Kind',type),el('label',{className:'tick'},stand,'A character can stand here'),el('div',{className:'two'},move,gone)));
- }
- return li;
-}
 function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.length;$('save').disabled=busy;$('save').textContent=busy?'Saving…':dirty()?'Save':board.id?'Saved':'Save';}
 function show(){
  const f=floor(),n=size();buttons();
- if(room&&!f.spaces.some(s=>s.id===room))room=null;if(item&&!f.features.some(x=>x.id===item))item=null;
+ if(room&&!f.spaces.some(s=>s.id===room))room=null;
  document.querySelectorAll('[data-step]').forEach(b=>{if(b.dataset.step===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==step;});
- document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));document.querySelectorAll('[data-thing]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.thing===thing));$('hand').setAttribute('aria-pressed',hand);$('tint').hidden=step==='picture'||step==='grid';
+ document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('hand').setAttribute('aria-pressed',hand);$('tint').hidden=step==='picture'||step==='grid';
  $('drop-title').textContent=f.art?'Replace the picture':'Choose a picture';$('art-note').textContent=f.art?'Now showing: '+f.art.fileName:'No picture on '+f.name+' yet. You can also build a board without one.';$('remove-art').hidden=!f.art;
  const keys=Object.keys(board.floors);$('floor').replaceChildren(...keys.map(value=>el('option',{value,textContent:board.floors[value].name})));$('floor').value=floorKey;$('add-floor').replaceChildren(el('option',{value:'',textContent:'Choose…'}),...D.FLOORS.filter(([k])=>!board.floors[k]).map(([value,textContent])=>el('option',{value,textContent})));$('remove-floor').hidden=keys.length<2;
  $('size').value=n;cornerNote();
  const count={};for(const c of f.cells)if(c.spaceId)count[c.spaceId]=(count[c.spaceId]||0)+1;
  const now=f.spaces.find(s=>s.id===room);$('tool-note').textContent=tool==='erase'?'Drag over squares to take them out of their room.':tool==='pick'?'Click a room on the board to change its name, kind or colour.':now?'Click or drag on the board to add squares to '+now.name+'.':held.size?held.size+(held.size===1?' square':' squares')+' selected. Name the new room and press Add'+(f.spaces.length?', or click a room below to add them to it.':'.'):'Click squares, or drag across them, to select the squares of a room. Then name it and press Add.';$('fresh').hidden=!now;$('unhold').hidden=!held.size;document.querySelectorAll('.clear-rooms').forEach(b=>{b.hidden=!f.spaces.length&&!f.features.length;});$('old-rooms').hidden=!f.art||!f.spaces.length;
  $('rooms').replaceChildren(...f.spaces.map(s=>roomCard(s,count[s.id]||0)));
- $('thing-note').textContent=thing==='add'?'Drag over the squares an item covers, such as a bed or stairs. Click an item to change it.':thing==='block'?'Drag over squares where nobody can stand and no clue item can go.':'Drag over blocked squares to open them again.';
- $('things').replaceChildren(...f.features.map(thingCard));
  if(step==='check'){const all=Object.keys(board.floors).filter(k=>board.floors[k].spaces.length||k===floorKey).flatMap(k=>D.check(board,k));if(!board.name.trim())all.unshift({warn:true,text:'Give the board a name at the top of the page.'});$('notes').replaceChildren(...(all.length?all:[{text:'Every square is in a room. Nothing to fix.'}]).map(q=>el('li',{textContent:q.text,className:q.stop?'stop':q.warn?'warn':''})));$('copy').hidden=!board.id;}
  paint();
 }
@@ -252,7 +231,6 @@ async function open(id){
 $('size').append(...D.SIZES.map(n=>el('option',{value:n,textContent:n+' × '+n})));
 document.querySelectorAll('[data-step]').forEach(b=>{b.onclick=()=>go(b.dataset.step);});
 document.querySelectorAll('[data-tool]').forEach(b=>{b.onclick=()=>{tool=b.dataset.tool;hand=false;show();};});
-document.querySelectorAll('[data-thing]').forEach(b=>{b.onclick=()=>{thing=b.dataset.thing;redraw=false;hand=false;show();};});
 document.querySelectorAll('[data-nudge]').forEach(b=>{b.onclick=()=>nudge(...b.dataset.nudge.split(',').map(Number));});
 $('undo').onclick=()=>jump(past,future);$('redo').onclick=()=>jump(future,past);$('save').onclick=()=>save();$('copy').onclick=()=>save(true);
 $('name').oninput=()=>edit((f,b)=>{b.name=$('name').value;},{tag:'board-name',quiet:true});
@@ -262,8 +240,8 @@ addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over'
 addEventListener('paste',e=>{const file=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(file){e.preventDefault();setPicture(file);}});
 $('remove-art').onclick=()=>{edit((f,b)=>{f.art=null;f.box={l:.02,t:.02,r:.98,b:.98};b.moved=true;});fit();say('Picture removed. Press Undo to bring it back.');};
 $('fresh').onclick=()=>{room=null;tool='box';show();say('Select the squares of the next room.');};$('unhold').onclick=()=>{held.clear();show();say('');};document.querySelectorAll('.clear-rooms').forEach(b=>{b.onclick=clearRooms;});
-$('floor').onchange=()=>{held.clear();floorKey=$('floor').value;room=item=null;first=true;show();fit();};
-$('add-floor').onchange=()=>{const k=$('add-floor').value;if(!k)return;edit((f,b)=>{b.floors[k]=D.newFloor(k,b.size);});floorKey=k;room=item=null;show();fit();say(floor().name+' added. Add its picture next.');};
+$('floor').onchange=()=>{held.clear();floorKey=$('floor').value;room=null;first=true;show();fit();};
+$('add-floor').onchange=()=>{const k=$('add-floor').value;if(!k)return;edit((f,b)=>{b.floors[k]=D.newFloor(k,b.size);});floorKey=k;room=null;show();fit();say(floor().name+' added. Add its picture next.');};
 $('remove-floor').onclick=()=>{const name=floor().name,k=floorKey;edit((f,b)=>{delete b.floors[k];floorKey=Object.keys(b.floors)[0];});fit();say(name+' deleted. Press Undo to bring it back.');};
 $('size').onchange=()=>{held.clear();const n=Number($('size').value),had=floor().spaces.length;edit((f,b)=>D.resize(b,n));say('The board is now '+n+' × '+n+'.'+(had?' Your rooms were kept. Check their edges.':''));};
 $('corners').onclick=()=>{corner=corner?0:1;hand=false;$('hand').setAttribute('aria-pressed',false);cornerNote();};

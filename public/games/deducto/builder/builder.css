@@ -20,7 +20,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:370px minmax(0,1fr)}
 .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.nudge span,.nudge select{grid-column:1/-1}.nudge span{font-size:14px;color:var(--soft)}
 #add-room{display:flex;gap:8px;align-items:end}#add-room label{flex:1;display:grid;gap:4px}
 .tools{display:flex;gap:6px}.tools button{flex:1;padding:0 6px}
-#rooms,#things,#notes{list-style:none;padding:0;display:grid;gap:6px}
+#rooms,#notes{list-style:none;padding:0;display:grid;gap:6px}
 li.row{border:1px solid var(--line);border-radius:10px;background:#26173a}li.row.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
 li.row>button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:start}li.row>button span{flex:1;overflow-wrap:anywhere}li.row small{color:var(--soft);font-weight:500}
 li.row i{width:20px;height:20px;flex:none;border-radius:5px;border:1px solid #fff8}
