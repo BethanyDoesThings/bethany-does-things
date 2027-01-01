@@ -156,7 +156,7 @@ function arrange(board,random,most){
   const fit=mixed.find(x=>!objects.some(o=>alike(o.label,x.name)))||(cells.length>900&&mixed.find(x=>!objects.some(o=>o.label===x.name?roomName(cells[o.row*sizeOf(cells)+o.column])===roomName(c):alike(o.label,x.name))));
   if(!fit)return false;objects.push({objectId:fit.id,label:fit.name,row:c.row,column:c.column,width:1,height:1,floor:'GF',roomId:c.roomId,occupiable:false});return true;};
  for(const r of new Set([...free].map(i=>cells[i].roomId)))add(shuffle([...free].filter(i=>cells[i].roomId===r),random)[0]);
- while(objects.length<itemCount*(cells.length>900?.2:.7)&&free.size)add(shuffle([...free],random)[0]);
+ while(objects.length<itemCount*(cells.length>900?.2:cells.length>200?.4:.7)&&free.size)add(shuffle([...free],random)[0]);
  const view=()=>({cells,open:cells.map((c,i)=>standable(i)&&!objects.some(o=>o.row===c.row&&o.column===c.column)),objects,people:people.map(p=>p.first)});
  // The rest go where the clues cannot yet pin someone down: in line with them, in their room.
  const help=stuck=>{
@@ -169,31 +169,46 @@ function arrange(board,random,most){
  };
  return {view:view(),refresh:view,help,people,where,culprit:order.indexOf(0),victim:order.indexOf(1)};
 }
+// Nobody should have to lay a long trail of markers for one clue, so a room clue needs a
+// small room and a "directly north" clue a short line.
+const MOST={'same-room':6,straight:8,beside:4};
 const candidates=(a,items)=>a.view.people.flatMap((n,p)=>write(n,a.view.cells[a.where[p]],a.view,items)).map(t=>read(t,a.view)).filter(c=>c.size>=2);   // no clue names one square
 
 // A clue each, then whichever clue unlocks most, then drop what is not needed.
 const people=view=>view.people.length;
 function choose(a,pool,random,extra,limits,widest){
- const {view}=a,chosen=[],left=new Set(shuffle(pool,random)),take=c=>{chosen.push(c);left.delete(c);};
+ const {view}=a,chosen=[],left=new Set(shuffle(pool,random)),take=c=>{chosen.push(c);left.delete(c);},{open}=facts(view);
+ // The squares a person's own clues leave. A second clue must use another item and leave fewer.
+ const list=(p,clues=chosen)=>{let l=open;for(const c of clues)if(c.person===p)l=l.filter(i=>c.allow[i]);return l;};
+ const adds=c=>!chosen.some(x=>x.person===c.person&&x.label===c.label)&&list(c.person).some(i=>!c.allow[i]);
  for(let p=0;p<view.people.length;p++){
   const o=[...left].filter(c=>c.person===p).sort((x,y)=>Math.abs(x.size-6)-Math.abs(y.size-6));
   if(!o.length)return null;take(o[Math.floor(random()*Math.min(4,o.length))]);
  }
- const repeats=c=>chosen.filter(x=>x.type===c.type).length*.25*Math.min(1,12/people(view))+(chosen.some(x=>x.person===c.person&&x.label===c.label)?1:0);
+ const repeats=c=>chosen.filter(x=>x.type===c.type).length*.25*Math.min(1,12/people(view));
  for(let now=deduce(view,chosen,limits);!now.solved;){
   // Clues that rule out the most squares are tried in full, the rest are skipped.
-  const useful=[...left].map(c=>[c,now.left[c.person].filter(i=>!c.allow[i]).length-repeats(c)*2]).filter(x=>now.left[x[0].person].some(i=>!x[0].allow[i])).sort((x,y)=>y[1]-x[1]).slice(0,40);
+  const useful=[...left].filter(adds).map(c=>[c,now.left[c.person].filter(i=>!c.allow[i]).length-repeats(c)*2]).filter(x=>now.left[x[0].person].some(i=>!x[0].allow[i])).sort((x,y)=>y[1]-x[1]).slice(0,40);
   let best=null;for(const [c] of useful){const r=deduce(view,[c],{...limits,from:now}),score=r.solved?-1:r.remaining+repeats(c);if(!best||score<best.score)best={c,r,score};}
-  if(!best)return null;take(best.c);now=best.r;
+  if(best){take(best.c);now=best.r;continue;}
+  // Dead end: give someone still unsettled the two clues that place them best, in place of their own.
+  let swap=null;
+  for(let p=0;p<people(view)&&!swap;p++)if(now.left[p].length>1){
+   const own=pool.filter(c=>c.person===p),before=list(p).length;let least=before;
+   own.forEach((c,i)=>{const l=list(p,[c]);for(const e of own.slice(i+1))if(e.label!==c.label){const k=l.filter(x=>e.allow[x]).length;if(k<least){least=k;swap=[c,e];}}});
+   if(swap){for(const c of chosen.filter(c=>c.person===p)){chosen.splice(chosen.indexOf(c),1);left.add(c);}swap.forEach(take);}
+  }
+  if(!swap)return null;now=deduce(view,chosen,limits);
  }
  for(const c of shuffle(chosen,random)){const less=chosen.filter(x=>x!==c);if(less.some(x=>x.person===c.person)&&deduce(view,less,limits).solved){chosen.splice(chosen.indexOf(c),1);left.add(c);}}
  // Where the board allows, nobody is left with a long list of squares by their own clues.
- const list=p=>{let l=facts(view).open;for(const c of chosen)if(c.person===p)l=l.filter(i=>c.allow[i]);return l;};
  for(let p=0;p<people(view)&&widest;p++)for(let l=list(p);l.length>widest;l=list(p)){
-  const o=[...left].filter(c=>c.person===p).map(c=>[c,l.filter(i=>c.allow[i]).length]).filter(x=>x[1]<l.length&&x[1]>1).sort((x,y)=>x[1]-y[1]);
+  const o=[...left].filter(c=>c.person===p&&adds(c)).map(c=>[c,l.filter(i=>c.allow[i]).length]).filter(x=>x[1]<l.length&&x[1]>1).sort((x,y)=>x[1]-y[1]);
   if(!o.length)break;take(o[Math.min(o.length-1,Math.floor(random()*3))][0]);
  }
- for(let k=0;k<extra;k++){const o=[...left].filter(c=>!chosen.some(x=>x.person===c.person&&x.label===c.label));if(o.length)take(o[0]);}
+ for(let k=0;k<extra;k++){const o=[...left].find(adds);if(o)take(o);}
+ // A clue that a later one made pointless goes: the squares left are the same without it.
+ for(const c of chosen.slice()){const less=chosen.filter(x=>x!==c);if(less.some(x=>x.person===c.person)&&list(c.person,less).length===list(c.person).length)chosen.splice(chosen.indexOf(c),1);}
  // Long lists are easier to use with each person's clues together.
  const mixed=shuffle(chosen,random);return people(view)>8?mixed.sort((x,y)=>x.person-y.person):mixed;
 }
@@ -220,7 +235,7 @@ function rules(difficulty,size){
  const most={easy:0,standard:2,hard:Math.min(7,Math.round(size/3))}[difficulty],least=difficulty==='hard'?3:0;
  return {...kind,extra:difficulty==='hard'?0:Math.round(size*(difficulty==='easy'?.4:.2)),widest:{easy:8,standard:12,hard:25}[difficulty],limits:{highest:2,scans:most},fits:d=>d.scanned>=least};
 }
-const itemsFor=size=>size>20?size*3:size*2;
+const itemsFor=size=>size>20?size*3:size>12?Math.round(size*2.5):size*2;
 // Tries one board for a while, then another. Returns an approved case or null.
 // choices: the boards to pick from, when they are not the starter boards.
 function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,size=8,items=itemsFor(size),perBoard=40}){
@@ -230,7 +245,7 @@ function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,s
  for(let round=0;round<3;round++)for(const board of boards)for(let k=0;k<perBoard;k++){
   tries++;const kind=rules(difficulty,sizeOf(Boards.cells(board))),a=arrange(board,random,boardId||choices?itemsFor(sizeOf(Boards.cells(board))):items);if(!a)continue;
   // Sentences are kept per item, so adding an item only writes the new ones.
-  const parts=new Map(a.view.objects.map(o=>[o,candidates(a,[o])])),pooled=()=>[...parts.values()].flat(),stuck=()=>all.left.flatMap((l,p)=>l.length>1?[p]:[]);
+  const parts=new Map(a.view.objects.map(o=>[o,candidates(a,[o])])),pooled=()=>[...parts.values()].flat().filter(c=>c.size<=MOST[c.type]),stuck=()=>all.left.flatMap((l,p)=>l.length>1?[p]:[]);
   let pool=pooled(),all=deduce(a.view,pool,kind.limits);
   while(!all.solved){
    const before=a.view.objects.length;for(let n=Math.max(1,Math.round(people(a.view)/20));n--;)a.help(stuck());

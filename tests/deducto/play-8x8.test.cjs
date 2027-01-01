@@ -17,6 +17,11 @@ test('each case has one answer, reached without guessing, from the sentences alo
   assert.ok(d.solved);assert.deepEqual(d.left.map(l=>l[0]),c.where);assert.deepEqual(P.answers(v,q),[c.where]);
   assert.equal(new Set(q.map(x=>x.person)).size,c.people.length);assert.ok(q.every(x=>x.size>=2));}
 });
+test('no clue leaves a long list of squares, and nobody has a second clue that adds nothing',()=>{
+ for(const {c} of made){const v=view(c),q=c.clues.map(x=>P.read(x.text,v)),left=l=>v.open.filter((o,i)=>o&&l.every(k=>k.allow[i])).length;
+  q.forEach(k=>{assert.ok(k.size<=(k.type==='same-room'?6:8),k.text);});
+  c.people.forEach((_,p)=>{const own=q.filter(k=>k.person===p);assert.equal(new Set(own.map(k=>k.label)).size,own.length);if(own.length>1)own.forEach(k=>assert.ok(left(own.filter(x=>x!==k))>left(own),k.text));});}
+});
 test('no diagonal clue, no coordinate, no answer in the wording',()=>{
  for(const {c} of made)for(const {text} of c.clues){assert.doesNotMatch(text,/diagonal|north-?east|north-?west|south-?east|south-?west|victim|culprit/i);assert.doesNotMatch(text,/\b[A-H][1-8]\b/);}
 });
