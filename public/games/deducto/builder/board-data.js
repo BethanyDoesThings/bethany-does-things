@@ -60,7 +60,7 @@ function fromMap(map,record={}){
   const asset=(map.artworkManifest||[]).find(a=>a.floorKey===key);
   if(asset){
    const link=(map.artworkAssociations||[]).find(a=>a.floorId===floorId)||{},a=link.alignment||{},L=number(a.left,0),T=number(a.top,0),W=number(a.width,100)||100,H=number(a.height,100)||100;
-   out.art={url:asset.url,file:null,fileName:asset.fileName||'Saved picture',w:link.imageDimensions?.width||1000,h:link.imageDimensions?.height||1000};
+   out.art={url:asset.url,file:null,fileName:asset.fileName||'Saved picture',w:link.imageDimensions?.width||1000,h:link.imageDimensions?.height||1000,measured:!!link.imageDimensions?.width};
    out.box={l:(grid.x-L)/W,t:(grid.y-T)/H,r:(grid.x+grid.scale-L)/W,b:(grid.y+grid.scale-T)/H};out.opacity=number(a.opacity,75);
   }
   floors[key]=out;
@@ -72,6 +72,28 @@ function gridFor(floors){
  const boxes=Object.values(floors).filter(f=>f.art).map(f=>f.box);if(!boxes.length)return {x:2,y:2,scale:96};
  const scale=100*Math.min(1,...boxes.flatMap(b=>[b.r-b.l,b.b-b.t])),place=(lo,hi)=>{const wide=boxes.map(b=>scale/(b[hi]-b[lo])),least=Math.max(0,...boxes.map((b,i)=>b[lo]*wide[i])),most=Math.min(100-scale,...boxes.map((b,i)=>100-(1-b[lo])*wide[i]));return Math.max(0,Math.min(100-scale,(least+most)/2));};
  return {x:place('l','r'),y:place('t','b'),scale};
+}
+// The picture standard. The game's viewer is wide and its squares are always even, so the
+// best picture is a 3:2 landscape with the house filling a square in the middle.
+const PICTURE=Object.freeze({width:3000,height:2000,leastWidth:1536,leastHeight:1024,house:.92,narrow:1.3,wide:1.8,uneven:1.1,dots:36});
+// The square in the middle where the house goes, as a grid box for a picture of this size.
+function houseBox(w,h){const side=Math.min(w,h)*PICTURE.house,x=side/w/2,y=side/h/2;return {l:.5-x,t:.5-y,r:.5+x,b:.5+y};}
+// The nearest box with even squares: as big as the longer side where the picture has room.
+function evenBox(box,w,h){
+ const a=(box.r-box.l)*w,b=(box.b-box.t)*h,side=Math.min(Math.max(a,b),w,h),place=(lo,hi,all)=>Math.max(0,Math.min(all-side,(lo+hi)/2*all-side/2))/all;
+ const l=place(box.l,box.r,w),t=place(box.t,box.b,h);return {l,t,r:l+side/w,b:t+side/h};
+}
+// How many times as wide as tall each square is on the picture. 1 is even.
+const stretch=(box,w,h)=>(box.r-box.l)*w/((box.b-box.t)*h);
+const times=v=>(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');
+// How one floor's picture measures up, in plain words. w and h are the picture's own size.
+function pictureNotes(f,size,w,h){
+ const notes=[],shape=w/h,s=stretch(f.box,w,h),dots=Math.min((f.box.r-f.box.l)*w,(f.box.b-f.box.t)*h)/size;
+ if(shape<PICTURE.narrow)notes.push({warn:true,text:`The picture is ${w} × ${h}, which is ${shape<.95?'taller than it is wide':shape<1.1?'nearly square':'a little narrow'}. The game’s viewer is wide, so the sides will be filled with a blur. Use a 3:2 landscape picture.`});
+ else if(shape>PICTURE.wide)notes.push({warn:true,text:`The picture is ${w} × ${h}, which is very wide. Use a 3:2 landscape picture.`});
+ if(s>PICTURE.uneven||s<1/PICTURE.uneven)notes.push({warn:true,uneven:true,text:`The squares are ${times(Math.max(s,1/s))} times as ${s>1?'wide as they are tall':'tall as they are wide'}. The game makes every square even, so the picture will look ${s>1?'squeezed in from the sides':'squashed down'}.`});
+ if(dots<PICTURE.dots)notes.push({warn:true,text:`Each square covers only ${Math.round(dots)} dots of the picture, so it may look blurry up close. Use a bigger picture, such as ${PICTURE.width} × ${PICTURE.height}.`});
+ return notes;
 }
 const round=v=>Math.round(v*1e4)/1e4;
 function toMap(board){
@@ -100,5 +122,5 @@ function check(board,key){
  if(f.spaces.length&&loose)notes.push({text:loose+' squares are not in any room, so they count as outside the house.'});
  return notes;
 }
-root.DeductoBoardData=Object.freeze({SIZES,FLOORS,TYPES,coord,empty,assign,block,isBlocked,newFloor,newBoard,addSpace,changeSpace,removeSpace,addFeature,changeFeature,footprint,corridor,resize,fromMap,toMap,gridFor,check});
+root.DeductoBoardData=Object.freeze({SIZES,FLOORS,TYPES,coord,empty,assign,block,isBlocked,newFloor,newBoard,addSpace,changeSpace,removeSpace,addFeature,changeFeature,footprint,corridor,resize,fromMap,toMap,gridFor,check,PICTURE,houseBox,evenBox,stretch,pictureNotes});
 })(typeof self!=='undefined'?self:globalThis);
