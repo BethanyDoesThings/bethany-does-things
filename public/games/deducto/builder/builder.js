@@ -3,7 +3,7 @@ const D=window.DeductoBoardData,$=id=>document.getElementById(id),MAPS='/api/ded
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
 let board=D.newBoard(20),floorKey='GF',step='picture',tool='box',thing='add',room=null,item=null,strength=45,lines='#ffffff',hand=false,corner=0,redraw=false;
 let past=[],future=[],saved=board,lastTag='',lastAt=0,busy=false,drag=null,cursor=null,over=null,view={k:1,x:0,y:0},first=true;
-const canvas=$('board'),ctx=canvas.getContext('2d'),images=new Map(),touches=new Map();
+const canvas=$('board'),ctx=canvas.getContext('2d'),images=new Map(),touches=new Map(),held=new Set();
 const floor=()=>board.floors[floorKey],size=()=>board.size;
 const say=(text,bad=false)=>{$('say').textContent=text;$('say').classList.toggle('bad',bad);};
 const copyOf=b=>({...b,grid:{...b.grid},floors:Object.fromEntries(Object.entries(b.floors).map(([k,f])=>[k,{...f,box:{...f.box},cells:f.cells.slice(),spaces:f.spaces.slice(),features:f.features.slice()}]))});
@@ -14,7 +14,7 @@ function edit(change,{tag='',quiet=false}={}){
  if(!tag||tag!==lastTag||Date.now()-lastAt>1500){past.push(board);if(past.length>200)past.shift();}
  lastTag=tag;lastAt=Date.now();future=[];board=next;if(quiet){buttons();paint();}else show();
 }
-function jump(from,to){const b=from.pop();if(!b)return;to.push(board);board=b;lastTag='';if(!board.floors[floorKey])floorKey=Object.keys(board.floors)[0];$('name').value=board.name;show();}
+function jump(from,to){const b=from.pop();if(!b)return;held.clear();to.push(board);board=b;lastTag='';if(!board.floors[floorKey])floorKey=Object.keys(board.floors)[0];$('name').value=board.name;show();}
 const dirty=()=>board!==saved;
 
 // ---- picture ----
@@ -36,7 +36,7 @@ async function setPicture(file){
  if(!file)return;if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type)){say('Choose a PNG, JPEG, WebP or AVIF picture.',true);return;}
  try{const {url,w,h,file:use}=await shrink(file),had=!!floor().art;
   edit((f,b)=>{f.art={url,file:use,fileName:use.name||'Floor plan',w,h};if(!had)f.box={l:.05,t:.05,r:.95,b:.95};b.moved=true;});first=true;fit();
-  say(had?'Picture replaced. Your rooms and grid stayed where they were.':'Picture added. Next, line up the grid.');if(!had)go('grid');
+  say(had?'Picture replaced. Your rooms and grid stayed where they were.':floor().spaces.length?'Picture added. This floor already has rooms on it.':'Picture added. Next, line up the grid.');if(!had&&!floor().spaces.length)go('grid');
  }catch(e){say(e.message,true);}
  $('file').value='';
 }
@@ -87,7 +87,7 @@ function draw(){
   const mine={};f.cells.forEach((c,i)=>{if(c.spaceId)(mine[c.spaceId]??=[]).push(i);});for(const s of f.spaces)label(s.name,mine[s.id]||[]);
   if(step==='things')for(const x of f.features)if(x.id===item||cw>26)label(x.name,x.footprint.map(p=>p.y*n+p.x),'#fff','#7a0f35d8');
   const picked=step==='rooms'&&room&&mine[room]||[];if(picked.length){const on=new Set(picked);ctx.strokeStyle='#ff2fa8';ctx.lineWidth=4;ctx.beginPath();for(const i of picked){const [x,y]=at(i);if(!on.has(i-n)){ctx.moveTo(x,y);ctx.lineTo(x+cw,y);}if(!on.has(i+n)){ctx.moveTo(x,y+ch);ctx.lineTo(x+cw,y+ch);}if(i%n===0||!on.has(i-1)){ctx.moveTo(x,y);ctx.lineTo(x,y+ch);}if(i%n===n-1||!on.has(i+1)){ctx.moveTo(x+cw,y);ctx.lineTo(x+cw,y+ch);}}ctx.stroke();}
-  ctx.fillStyle='#ffffff77';ctx.strokeStyle='#ff2fa8';ctx.lineWidth=2;for(const i of chosen()){const [x,y]=at(i);ctx.fillRect(x,y,cw,ch);ctx.strokeRect(x+1,y+1,cw-2,ch-2);}
+  ctx.fillStyle='#ffffff99';ctx.strokeStyle='#ff2fa8';ctx.lineWidth=2;for(const i of new Set([...step==='rooms'?held:[],...chosen()])){const [x,y]=at(i);ctx.fillRect(x,y,cw,ch);ctx.strokeRect(x+1,y+1,cw-2,ch-2);}
  }
  if(step==='grid'){
   ctx.strokeStyle='#ff2fa8';ctx.lineWidth=3;ctx.strokeRect(gx,gy,n*cw,n*ch);
@@ -103,7 +103,9 @@ function apply(squares){
  if(step==='rooms'){
   if(tool==='pick'){const id=floor().cells[squares.at(-1)].spaceId;room=id;show();if(id)$('rooms').querySelector('.on')?.scrollIntoView({block:'nearest'});return;}
   if(tool==='erase'){if(!squares.some(i=>floor().cells[i].spaceId))return;edit(f=>{for(const i of squares)f.cells[i]=D.empty(key,i%n,Math.floor(i/n));});return;}
-  const s=floor().spaces.find(s=>s.id===room);if(!s){say('Add a room first, or select one in the list.',true);$('room-name').focus();return;}
+  const s=floor().spaces.find(s=>s.id===room);
+  // With no room chosen, squares are selected first and named afterwards.
+  if(!s){if(squares.length===1&&held.has(squares[0]))held.delete(squares[0]);else squares.forEach(i=>held.add(i));show();say(held.size?held.size+(held.size===1?' square':' squares')+' selected.':'Nothing selected.');return;}
   if(squares.every(i=>floor().cells[i].spaceId===s.id))return;
   edit(f=>{for(const i of squares)f.cells[i]=D.assign(f.cells[i],s);});say(s.name+' has '+floor().cells.filter(c=>c.spaceId===s.id).length+' squares.');
  }
@@ -164,12 +166,15 @@ canvas.onkeydown=e=>{
 function nudge(dx,dy){const [w,h]=dims();edit((f,b)=>{f.box=moveBox(f.box,$('nudge-what').value,dx/w,dy/h);b.moved=true;},{tag:'nudge',quiet:true});}
 
 // ---- side panel ----
-function go(next){step=next;cursor=null;corner=0;redraw=false;show();}
+function go(next){step=next;cursor=null;held.clear();corner=0;redraw=false;show();}
 function cornerNote(){$('corners').setAttribute('aria-pressed',!!corner);$('corner-note').textContent=!corner?'':corner===1?'Click the top-left corner of the house on the picture.':'Now click the bottom-right corner.';}
 const field=(text,input)=>el('label',{},text,input);
+// Gives the selected squares to a room.
+function fill(s){const list=[...held];held.clear();edit(f=>{for(const i of list)f.cells[i]=D.assign(f.cells[i],s);});say(list.length+(list.length===1?' square':' squares')+' added to '+s.name+'.');}
+function clearRooms(){held.clear();room=item=null;edit((f,b)=>{const empty=D.newFloor(floorKey,b.size);f.cells=empty.cells;f.spaces=[];f.features=[];});tool='box';show();say('All rooms and furniture on '+floor().name+' are cleared. Press Undo to bring them back.');}
 function roomCard(s,count){
  const on=s.id===room,li=el('li',{className:'row'+(on?' on':'')}),chip=el('i');chip.style.background=s.color;const label=el('span',{textContent:s.name||'No name'});
- const head=el('button',{type:'button'},chip,label,el('small',{textContent:(D.corridor(s)?'corridor, ':s.type==='exterior'?'outdoors, ':'')+count+(count===1?' square':' squares')}));head.setAttribute('aria-expanded',on);head.onclick=()=>{room=on?null:s.id;if(tool==='erase'||tool==='pick')tool='box';show();};li.append(head);
+ const head=el('button',{type:'button'},chip,label,el('small',{textContent:(D.corridor(s)?'corridor, ':s.type==='exterior'?'outdoors, ':'')+count+(count===1?' square':' squares')}));head.setAttribute('aria-expanded',on);head.onclick=()=>{if(held.size){fill(s);return;}room=on?null:s.id;if(tool==='erase'||tool==='pick')tool='box';show();};li.append(head);
  if(on){
   const name=el('input',{value:s.name,maxLength:60}),type=el('select',{},...[['room','Room'],['corridor','Corridor: nobody stands here'],['exterior','Outdoors: not a room']].map(([value,textContent])=>el('option',{value,textContent}))),colour=el('input',{type:'color',value:/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#c9b89a'}),gone=el('button',{type:'button',textContent:'Delete room'});
   name.oninput=()=>{label.textContent=name.value||'No name';edit(f=>D.changeSpace(f,s.id,{name:name.value}),{tag:'name'+s.id,quiet:true});};type.value=s.type;type.onchange=()=>edit(f=>D.changeSpace(f,s.id,{type:type.value}));
@@ -198,7 +203,7 @@ function show(){
  const keys=Object.keys(board.floors);$('floor').replaceChildren(...keys.map(value=>el('option',{value,textContent:board.floors[value].name})));$('floor').value=floorKey;$('add-floor').replaceChildren(el('option',{value:'',textContent:'Choose…'}),...D.FLOORS.filter(([k])=>!board.floors[k]).map(([value,textContent])=>el('option',{value,textContent})));$('remove-floor').hidden=keys.length<2;
  $('size').value=n;cornerNote();
  const count={};for(const c of f.cells)if(c.spaceId)count[c.spaceId]=(count[c.spaceId]||0)+1;
- const now=f.spaces.find(s=>s.id===room);$('tool-note').textContent=tool==='erase'?'Drag over squares to take them out of their room.':tool==='pick'?'Click a room on the board to change its name, kind or colour.':now?'Drag over the board to add squares to '+now.name+'.':f.spaces.length?'Select a room below, then drag over the board to draw it.':'Add a room, then drag over the board to draw it.';
+ const now=f.spaces.find(s=>s.id===room);$('tool-note').textContent=tool==='erase'?'Drag over squares to take them out of their room.':tool==='pick'?'Click a room on the board to change its name, kind or colour.':now?'Click or drag on the board to add squares to '+now.name+'.':held.size?held.size+(held.size===1?' square':' squares')+' selected. Name the new room and press Add'+(f.spaces.length?', or click a room below to add them to it.':'.'):'Click squares, or drag across them, to select the squares of a room. Then name it and press Add.';$('fresh').hidden=!now;$('unhold').hidden=!held.size;document.querySelectorAll('.clear-rooms').forEach(b=>{b.hidden=!f.spaces.length&&!f.features.length;});$('old-rooms').hidden=!f.art||!f.spaces.length;
  $('rooms').replaceChildren(...f.spaces.map(s=>roomCard(s,count[s.id]||0)));
  $('thing-note').textContent=thing==='add'?'Drag over the squares an item covers, such as a bed or stairs. Click an item to change it.':thing==='block'?'Drag over squares where nobody can stand and no clue item can go.':'Drag over blocked squares to open them again.';
  $('things').replaceChildren(...f.features.map(thingCard));
@@ -239,7 +244,7 @@ async function save(copy=false){
 }
 async function open(id){
  say('Opening the board…');
- try{const r=await ask(MAPS+'/'+encodeURIComponent(id));board=saved=D.fromMap(r.map,r.record);if(!board.id)board.id=id;floorKey=Object.keys(board.floors).find(k=>board.floors[k].spaces.length)||(board.floors.GF?'GF':Object.keys(board.floors)[0]);past=[];future=[];$('name').value=board.name;first=true;step='rooms';tool='pick';show();fit();say('Opened. Click any room on the board to change it.');}
+ try{const r=await ask(MAPS+'/'+encodeURIComponent(id));board=saved=D.fromMap(r.map,r.record);if(!board.id)board.id=id;floorKey=Object.keys(board.floors).find(k=>board.floors[k].spaces.length)||(board.floors.GF?'GF':Object.keys(board.floors)[0]);past=[];future=[];$('name').value=board.name;first=true;step='rooms';tool='box';show();fit();say('Opened. To change a room, press Edit room and click it.');}
  catch(e){problem(e);}
 }
 
@@ -256,13 +261,14 @@ addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over
 addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');setPicture(e.dataTransfer.files[0]);});
 addEventListener('paste',e=>{const file=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(file){e.preventDefault();setPicture(file);}});
 $('remove-art').onclick=()=>{edit((f,b)=>{f.art=null;f.box={l:.02,t:.02,r:.98,b:.98};b.moved=true;});fit();say('Picture removed. Press Undo to bring it back.');};
-$('floor').onchange=()=>{floorKey=$('floor').value;room=item=null;first=true;show();fit();};
+$('fresh').onclick=()=>{room=null;tool='box';show();say('Select the squares of the next room.');};$('unhold').onclick=()=>{held.clear();show();say('');};document.querySelectorAll('.clear-rooms').forEach(b=>{b.onclick=clearRooms;});
+$('floor').onchange=()=>{held.clear();floorKey=$('floor').value;room=item=null;first=true;show();fit();};
 $('add-floor').onchange=()=>{const k=$('add-floor').value;if(!k)return;edit((f,b)=>{b.floors[k]=D.newFloor(k,b.size);});floorKey=k;room=item=null;show();fit();say(floor().name+' added. Add its picture next.');};
 $('remove-floor').onclick=()=>{const name=floor().name,k=floorKey;edit((f,b)=>{delete b.floors[k];floorKey=Object.keys(b.floors)[0];});fit();say(name+' deleted. Press Undo to bring it back.');};
-$('size').onchange=()=>{const n=Number($('size').value),had=floor().spaces.length;edit((f,b)=>D.resize(b,n));say('The board is now '+n+' × '+n+'.'+(had?' Your rooms were kept. Check their edges.':''));};
+$('size').onchange=()=>{held.clear();const n=Number($('size').value),had=floor().spaces.length;edit((f,b)=>D.resize(b,n));say('The board is now '+n+' × '+n+'.'+(had?' Your rooms were kept. Check their edges.':''));};
 $('corners').onclick=()=>{corner=corner?0:1;hand=false;$('hand').setAttribute('aria-pressed',false);cornerNote();};
 $('whole').onclick=()=>edit((f,b)=>{f.box={l:0,t:0,r:1,b:1};b.moved=true;});$('lines').onchange=()=>{lines=$('lines').value;paint();};
-$('add-room').onsubmit=e=>{e.preventDefault();const name=$('room-name').value.trim();if(!name){$('room-name').focus();return;}const type=/corridor|hallway/i.test(name)?'corridor':/garden|patio|veranda|yard|terrace|deck|pool/i.test(name)?'exterior':'room';edit(f=>{room=D.addSpace(f,floorKey,name,type).id;});tool='box';$('room-name').value='';show();say(name+' added'+(type==='room'?'':type==='corridor'?' as a corridor':' as outdoors')+'. Drag over the board to draw it.');};
+$('add-room').onsubmit=e=>{e.preventDefault();const name=$('room-name').value.trim();if(!name){$('room-name').focus();return;}const type=/corridor|hallway/i.test(name)?'corridor':/garden|patio|veranda|yard|terrace|deck|pool/i.test(name)?'exterior':'room';const list=[...held],as=type==='room'?'':type==='corridor'?' as a corridor':' as outdoors';held.clear();edit(f=>{const s=D.addSpace(f,floorKey,name,type);for(const i of list)f.cells[i]=D.assign(f.cells[i],s);room=list.length?null:s.id;});if(tool==='erase'||tool==='pick')tool='box';$('room-name').value='';show();say(name+' added'+as+(list.length?' with '+list.length+(list.length===1?' square':' squares')+'. Select the next room’s squares.':'. Now click or drag over its squares on the board.'));};
 $('strength').oninput=()=>{strength=Number($('strength').value);paint();};
 $('hand').onclick=()=>{hand=!hand;show();};$('in').onclick=()=>zoomAt(1.35);$('out').onclick=()=>zoomAt(1/1.35);$('fit').onclick=fit;
 $('test').onclick=async()=>{$('test').disabled=true;$('test-note').textContent='Making a test puzzle…';try{const why=await tryPuzzle(D.toMap(board));$('test-note').textContent=why||'This board works: a fair puzzle was made on it. Save it, then approve it in the Map Library.';}catch(e){$('test-note').textContent='The test could not run: '+e.message;}$('test').disabled=false;};
