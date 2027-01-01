@@ -371,7 +371,7 @@ async function handleDeductoMaps(request, env, url) {
         const key = "deducto/maps/" + id + "/" + floorKey + "-" + crypto.randomUUID();
         await env.DEDUCTO_STORAGE.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
         artworkManifest.push({ floorId: floor.floorId || floorKey, floorKey, fileName: file.name.slice(0,180), contentType: file.type, objectKey: key });
-      } else {
+      } else if (form.get("remove_artwork_" + floorKey) !== "1") {
         const old = previousAssets.find(item => item.floorKey === floorKey);
         if (old) artworkManifest.push(old);
       }

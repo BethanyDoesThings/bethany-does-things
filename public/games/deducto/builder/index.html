@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deducto Board Builder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<header>
+ <h1>Board Builder</h1>
+ <label class="name">Board name <input id="name" maxlength="100" placeholder="For example, The Beach House" autocomplete="off"></label>
+ <div class="bar"><button id="undo" type="button">Undo</button><button id="redo" type="button">Redo</button><button id="save" class="main" type="button">Save</button><a href="/games/deducto/map-library.html">Map Library</a></div>
+</header>
+<main>
+ <section id="panel" aria-label="Steps">
+  <nav id="steps" aria-label="Steps"><button data-step="picture" type="button">1 Picture</button><button data-step="grid" type="button">2 Grid</button><button data-step="rooms" type="button">3 Rooms</button><button data-step="things" type="button">4 Furniture</button><button data-step="check" type="button">5 Check</button></nav>
+
+  <div data-panel="picture">
+   <h2>Add your floor plan picture</h2>
+   <label id="drop" tabindex="0"><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif"><b id="drop-title">Choose a picture</b><span>or drop it here, or paste it</span></label>
+   <p class="note" id="art-note"></p>
+   <button id="remove-art" type="button">Remove picture</button>
+   <div id="old-rooms"><p class="note">This floor already has rooms drawn on it. If this picture is a different house, clear them and start fresh.</p><button class="clear-rooms" type="button">Clear all rooms</button></div>
+   <div id="floors"><h3>Floors</h3><label>Floor shown <select id="floor"></select></label><label>Add another floor <select id="add-floor"></select></label><button id="remove-floor" type="button">Delete this floor</button></div>
+  </div>
+
+  <div data-panel="grid" hidden>
+   <h2>Line up the grid</h2>
+   <label>Board size <select id="size"></select></label>
+   <p class="note">Drag the grid to move it. Drag a corner or side to fit it to the house.</p>
+   <button id="corners" type="button" aria-pressed="false">Set it with two clicks</button>
+   <p class="note" id="corner-note"></p>
+   <div class="nudge" role="group" aria-label="Small steps"><span>Small steps</span><select id="nudge-what" aria-label="What to move"><option value="move">Move the grid</option><option value="lt">Top-left corner</option><option value="rb">Bottom-right corner</option></select><button data-nudge="-1,0" type="button" aria-label="Left">←</button><button data-nudge="1,0" type="button" aria-label="Right">→</button><button data-nudge="0,-1" type="button" aria-label="Up">↑</button><button data-nudge="0,1" type="button" aria-label="Down">↓</button></div>
+   <button id="whole" type="button">Cover the whole picture</button>
+   <label>Grid lines <select id="lines"><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#ff2fa8">Pink</option></select></label>
+  </div>
+
+  <div data-panel="rooms" hidden>
+   <h2>Draw the rooms</h2>
+   <p class="note" id="tool-note"></p>
+   <form id="add-room"><label>New room or area <input id="room-name" maxlength="60" placeholder="For example, Kitchen" autocomplete="off"></label><button class="main" type="submit">Add</button></form>
+   <div class="tools" role="group" aria-label="Drawing tool"><button data-tool="box" type="button">Box</button><button data-tool="brush" type="button">Brush</button><button data-tool="erase" type="button">Erase</button><button data-tool="pick" type="button">Edit room</button></div>
+   <button id="fresh" type="button">Start another room</button><button id="unhold" type="button">Clear selected squares</button>
+   <ul id="rooms"></ul>
+   <button class="clear-rooms" type="button">Clear all rooms</button>
+  </div>
+
+  <div data-panel="things" hidden>
+   <h2>Furniture and blocked squares</h2>
+   <div class="tools" role="group" aria-label="What to do"><button data-thing="add" type="button">Add item</button><button data-thing="block" type="button">Block</button><button data-thing="open" type="button">Unblock</button></div>
+   <p class="note" id="thing-note"></p>
+   <ul id="things"></ul>
+  </div>
+
+  <div data-panel="check" hidden>
+   <h2>Check and save</h2>
+   <ul id="notes"></ul>
+   <button id="test" type="button">Try making a puzzle</button>
+   <p class="note" id="test-note" role="status"></p>
+   <button id="copy" type="button">Save as a new copy</button>
+  </div>
+  <p id="say" role="status" aria-live="polite"></p>
+ </section>
+ <section id="view" aria-label="Board">
+  <canvas id="board" tabindex="0" aria-label="Board. Use the arrow keys to move over the squares and Enter to draw."></canvas>
+  <p id="here" hidden></p>
+  <div id="zoom" role="group" aria-label="View"><button id="hand" type="button" aria-pressed="false">Move view</button><button id="out" type="button" aria-label="Zoom out">−</button><button id="in" type="button" aria-label="Zoom in">+</button><button id="fit" type="button">Fit</button></div>
+  <label id="tint">Room colours <input id="strength" type="range" min="0" max="100" value="45"></label>
+ </section>
+</main>
+<script src="../validators/occupancy.js"></script>
+<script src="../play/boards.js"></script>
+<script src="../play/puzzle-client.js"></script>
+<script src="board-data.js"></script>
+<script src="builder.js"></script>
+</body>
+</html>
