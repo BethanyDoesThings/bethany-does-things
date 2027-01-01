@@ -57,44 +57,53 @@ function start(p,saved){
 // read and tap. A big board in a wide window begins with its whole picture as wide as the
 // space between the characters and the clues, and scrolls up and down. Otherwise the first comfortable step is
 // used. Once the player has zoomed, their choice is kept for that size.
-let chose={};try{chose=JSON.parse(localStorage['deducto-play-zoom'])||{};}catch{}
+let chose={};try{chose=JSON.parse(localStorage['deducto-play-zoom-2'])||{};}catch{}
 // The part of the editor's stage that the picture and the grid cover, in percent.
 function extent(){
  const {image:i,grid:g}=puzzle.art,l=Math.min(i.left,g.x),t=Math.min(i.top,g.y);
  return {l,t,w:Math.max(i.left+i.width,g.x+g.scale)-l,h:Math.max(i.top+i.height,g.y+g.scale)-t};
+}
+// With a picture, a wide window shows the land around the house instead of empty space.
+const wider=(W,H)=>!!puzzle.art&&view!=='rooms'&&W>H*1.1;
+// Centres the grid in each direction that it fits in.
+function settle(){
+ const f=$('frame'),s=$('stage'),g=$('plot');
+ if(g.offsetWidth<=f.clientWidth)f.scrollLeft=s.offsetLeft+g.offsetLeft-(f.clientWidth-g.offsetWidth)/2;
+ if(g.offsetHeight<=f.clientHeight)f.scrollTop=s.offsetTop+g.offsetTop-(f.clientHeight-g.offsetHeight)/2;
 }
 const nearest=square=>zooms.reduce((best,z,k)=>Math.abs(z.square-square)<Math.abs(zooms[best].square-square)?k:best,0);
 function setZooms(){
  const f=$('frame'),W=f.offsetWidth,H=f.offsetHeight,least=Math.min(W,H),grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
  // 20 leaves room for the scroll bar.
  const e=grid&&extent(),room=(W-20)/size,wide=e?room*Math.min(.98,grid.scale/e.w):room*.98,full=wide<28?30:wide;
- zooms=[...(e&&grid.scale<93?[{square:Math.min(W/e.w,H/e.h)*grid.scale/size,whole:true}]:[]),{square:fit(.98,least)}];
- for(const s of [30,48,76,full].sort((a,b)=>a-b))if(s>zooms.at(-1).square*1.15)zooms.push({square:s,whole:!!e&&s>=full});
+ zooms=[...(e&&grid.scale<93?[{square:Math.min(W/e.w,H/e.h)*grid.scale/size,whole:true}]:[]),{square:fit(.98,wider(W,H)?least-20:least)}];
+ // The full width is always a step. Others close to it, or to the step before, are left out.
+ for(const s of [30,48,76,full].sort((a,b)=>a-b)){const near=Math.max(s/full,full/s)<1.25;if(s===full?s>zooms.at(-1).square*1.05:!near&&s>zooms.at(-1).square*1.15)zooms.push({square:s,whole:!!e&&s>=full});}
  zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;
  if(size>=16&&f.offsetWidth>f.offsetHeight*1.1)zoom=nearest(full);
  if(chose[size]!==undefined)zoom=Math.min(chose[size],zooms.length-1);
  // Start at the house: a picture can have a lot of land above or beside it.
- setArt();f.scrollTo(Math.max(0,$('plot').offsetLeft-70),Math.max(0,$('plot').offsetTop-70));
+ setArt();f.scrollTo(Math.max(0,$('plot').offsetLeft-70),Math.max(0,$('plot').offsetTop-70));settle();
 }
 // Places the picture and the grid as they were lined up in the board editor.
 function setArt(){
  const a=puzzle.art,img=$('art'),frame=$('frame'),z=zooms[zoom],g=a?.grid||{x:5,y:5,scale:95},on=!!a&&view!=='rooms';
- // A "whole" step shows all of the picture. The others trim it to the grid.
- const W=frame.offsetWidth,H=frame.offsetHeight,e=z.whole?extent():{l:g.x-g.scale/98,t:g.y-g.scale/98,w:g.scale/.98,h:g.scale/.98},unit=z.square*size/g.scale,wide=e.w*unit,tall=e.h*unit;
+ // A "whole" step, or a wide window, shows all of the picture. Otherwise it is trimmed to the grid.
+ const W=frame.offsetWidth,H=frame.offsetHeight,e=z.whole||wider(W,H)?extent():{l:g.x-g.scale/98,t:g.y-g.scale/98,w:g.scale/.98,h:g.scale/.98},unit=z.square*size/g.scale,wide=e.w*unit,tall=e.h*unit;
  const put=(n,l,t,w,h)=>Object.assign(n.style,{left:(l-e.l)/e.w*100+'%',top:(t-e.t)/e.h*100+'%',width:w/e.w*100+'%',height:h/e.h*100+'%'});
  Object.assign($('stage').style,{left:Math.max(0,(W-wide)/2)+'px',top:Math.max(0,(H-tall)/2)+'px',width:wide+'px',height:tall+'px'});put($('plot'),g.x,g.y,g.scale,g.scale);
  if(a){put(img,a.image.left,a.image.top,a.image.width,a.image.height);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
- img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',wide>W+1||tall>H+1);
+ img.hidden=!on;$('frame-box').classList.toggle('pictured',on);if(a)$('frame-box').style.setProperty('--pic',`url("${new URL(a.url,location.href).href}")`);frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',wide>W+1||tall>H+1);
  $('looks').hidden=!a;$('zoom').hidden=zooms.length<2;$('out').disabled=!zoom;$('in').disabled=zoom===zooms.length-1;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
 }
 // Zooming, or a change of window size, keeps whatever was in the middle of the frame in the middle.
 function keepMiddle(change){
- const f=$('frame'),s=$('stage'),part=(scroll,view,from,side)=>(scroll+view/2-from)/side;
- const x=part(f.scrollLeft,f.clientWidth,s.offsetLeft,s.offsetWidth),y=part(f.scrollTop,f.clientHeight,s.offsetTop,s.offsetHeight);change();
- f.scrollTo(x*s.offsetWidth+s.offsetLeft-f.clientWidth/2,y*s.offsetHeight+s.offsetTop-f.clientHeight/2);
+ const f=$('frame'),s=$('stage'),g=$('plot');
+ const x=(f.scrollLeft+f.clientWidth/2-s.offsetLeft-g.offsetLeft)/g.offsetWidth,y=(f.scrollTop+f.clientHeight/2-s.offsetTop-g.offsetTop)/g.offsetHeight;change();
+ f.scrollTo(s.offsetLeft+g.offsetLeft+x*g.offsetWidth-f.clientWidth/2,s.offsetTop+g.offsetTop+y*g.offsetHeight-f.clientHeight/2);settle();
 }
-const zoomBy=step=>keepMiddle(()=>{zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));chose[size]=zoom;try{localStorage['deducto-play-zoom']=JSON.stringify(chose);}catch{}setArt();});
+const zoomBy=step=>keepMiddle(()=>{zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));chose[size]=zoom;try{localStorage['deducto-play-zoom-2']=JSON.stringify(chose);}catch{}setArt();});
 function refit(){
  const f=$('frame'),now=f.offsetWidth+'x'+f.offsetHeight;if(!puzzle||now===lastFit)return;lastFit=now;
  const square=zooms[zoom]?.square,keep=zoom&&chose[size]!==undefined;
@@ -106,7 +115,7 @@ function setBig(on){big=on;document.body.classList.toggle('big',on);$('bigger').
 function reveal(i){const f=$('frame');if(!f.classList.contains('scrolls')||!cells[i])return;const c=cells[i].getBoundingClientRect(),r=f.getBoundingClientRect();
  if(c.left<r.left||c.right>r.right||c.top<r.top||c.bottom>r.bottom)f.scrollBy({left:c.left+c.width/2-r.left-r.width/2,top:c.top+c.height/2-r.top-r.height/2,behavior:'smooth'});}
 $('art').onerror=()=>{if(!puzzle?.art)return;puzzle.art=null;setArt();say('The floor plan picture could not be loaded, so the plain board is shown.');};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;setArt();});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{keepMiddle(()=>{view=b.dataset.view;setArt();});});
 $('in').onclick=()=>zoomBy(1);$('out').onclick=()=>zoomBy(-1);
 $('bigger').onclick=()=>setBig(!big);addEventListener('keydown',e=>{if(e.key==='Escape'&&big)setBig(false);});
 new ResizeObserver(refit).observe($('frame'));
