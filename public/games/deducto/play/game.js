@@ -54,12 +54,19 @@ function start(p,saved){
  say(saved?'Welcome back. Your puzzle is as you left it.':`Pick a character, then tap a square where ${first(person)} might have been.`);
 }
 // Zoom steps: the whole picture, the grid filling the frame, then squares big enough to
-// read and tap. The first step that is comfortable is used to begin with.
+// read and tap. A big board in a wide window begins as wide as the space between the
+// characters and the clues, and scrolls up and down. Otherwise the first comfortable step is
+// used. Once the player has zoomed, their choice is kept for that size.
+let chose={};try{chose=JSON.parse(localStorage['deducto-play-zoom'])||{};}catch{}
+const nearest=square=>zooms.reduce((best,z,k)=>Math.abs(z.square-square)<Math.abs(zooms[best].square-square)?k:best,0);
 function setZooms(){
- const f=$('frame'),least=Math.min(f.offsetWidth,f.offsetHeight),grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
+ const f=$('frame'),least=Math.min(f.offsetWidth,f.offsetHeight),wide=.98*(f.offsetWidth-14)/size,full=wide<28?30:wide,grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
  zooms=[...(grid&&grid.scale<93?[{square:fit(grid.scale/100,least),whole:true}]:[]),{square:fit(.98,least)}];
- for(const s of [30,48,76,Math.max(30,fit(.98,f.offsetWidth-14))].sort((a,b)=>a-b))if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
- zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;setArt();f.scrollTo(0,0);
+ for(const s of [30,48,76,full].sort((a,b)=>a-b))if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
+ zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;
+ if(size>=16&&f.offsetWidth>f.offsetHeight*1.1)zoom=nearest(full);
+ if(chose[size]!==undefined)zoom=Math.min(chose[size],zooms.length-1);
+ setArt();f.scrollTo(0,0);
 }
 // Places the picture and the grid as they were lined up in the board editor.
 function setArt(){
@@ -78,11 +85,11 @@ function keepMiddle(change){
  const x=part(f.scrollLeft,f.clientWidth,s.offsetLeft,s.offsetWidth),y=part(f.scrollTop,f.clientHeight,s.offsetTop,s.offsetHeight);change();
  f.scrollTo(x*s.offsetWidth+s.offsetLeft-f.clientWidth/2,y*s.offsetHeight+s.offsetTop-f.clientHeight/2);
 }
-const zoomBy=step=>keepMiddle(()=>{zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));setArt();});
+const zoomBy=step=>keepMiddle(()=>{zoom=Math.max(0,Math.min(zooms.length-1,zoom+step));chose[size]=zoom;try{localStorage['deducto-play-zoom']=JSON.stringify(chose);}catch{}setArt();});
 function refit(){
  const f=$('frame'),now=f.offsetWidth+'x'+f.offsetHeight;if(!puzzle||now===lastFit)return;lastFit=now;
- const square=zooms[zoom]?.square,out=!zoom;
- keepMiddle(()=>{setZooms();if(square&&!out)zoom=zooms.reduce((best,z,k)=>Math.abs(z.square-square)<Math.abs(zooms[best].square-square)?k:best,0);setArt();});
+ const square=zooms[zoom]?.square,keep=zoom&&chose[size]!==undefined;
+ keepMiddle(()=>{setZooms();if(square&&keep)zoom=nearest(square);setArt();});
 }
 // Bigger board: the board takes the whole window, with only the chosen character's clues beside it.
 function setBig(on){big=on;document.body.classList.toggle('big',on);$('bigger').textContent=on?'Show all clues':'Bigger board';$('bigger').setAttribute('aria-pressed',on);draw();refit();scrollTo(0,0);}
