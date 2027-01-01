@@ -1,6 +1,6 @@
 (function(root){'use strict';
 // Makes a finished case on a square board, from 8 x 8 to 40 x 40. A clue is only ever a sentence: read() works out what
-// it allows using the sentence and what is printed on the board. "Beside" and "directly"
+// it allows using the sentence and what is printed on the board. "Right next to" and "directly"
 // always mean in the same room, which How to play tells the player. Every check
 // below uses read(). There are no diagonal clues.
 const sizeOf=cells=>Math.round(Math.sqrt(cells.length));
@@ -9,7 +9,8 @@ const FORMS=[
  {type:'same-room',re:/^(.+) was in the same room as the (.+)\.$/},
  // No longer written, but puzzles saved earlier may still have one.
  {type:'not-same-room',re:/^(.+) was not in the same room as the (.+)\.$/},
- {type:'beside',re:/^(.+) was beside the (.+)\.$/},
+ // "Beside" was easy to read as "somewhere to the side of". Puzzles saved earlier still say it.
+ {type:'beside',re:/^(.+) was (?:right next to|beside) the (.+)\.$/},
  {type:'straight',re:/^(.+) was directly (north|south|east|west) of the (.+)\.$/}
 ];
 function holds(type,dir,p,o){
@@ -33,7 +34,7 @@ function write(name,cell,view,items=view.objects){
  return items.flatMap(o=>{
   const oc=cellOf(view,o),label=clueNames(view).get(o),out=[];
   if(label===o.label.toLowerCase()&&holds('same-room',null,cell,oc))out.push(`${name} was in the same room as the ${label}.`);
-  if(holds('beside',null,cell,oc))out.push(`${name} was beside the ${label}.`);
+  if(holds('beside',null,cell,oc))out.push(`${name} was right next to the ${label}.`);
   for(const d in DIR)if(holds('straight',d,cell,oc))out.push(`${name} was directly ${d} of the ${label}.`);
   return out;
  });

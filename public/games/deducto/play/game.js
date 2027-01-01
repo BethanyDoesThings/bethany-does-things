@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),SIZES=[8,12,16,20,40],SAVE=size=>`deduct
 const image=new Map(window.DeductoInvestigationObjects.items.map(x=>[x.id,'art/items/'+x.image.split('/').pop()]));
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
 const square=i=>`row ${puzzle.cells[i].row+1}, column ${puzzle.cells[i].column+1}`,room=i=>'the '+puzzle.cells[i].roomName.replace(/^the /i,''),plain=o=>JSON.parse(JSON.stringify(o));
-let size=8,items=[],only=false,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
+let size=8,items=[],meant=[],only=false,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
 // Everything the player has done. Saved with the finished case itself, so a later
 // change to the puzzle maker cannot alter a game in progress.
 let play=null;
@@ -38,11 +38,12 @@ function face(p,cls=''){
 }
 
 function start(p,saved){
- puzzle=p;p.clues.forEach(q=>{q.text=q.text.replace(', in the same room.','.');});size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
+ puzzle=p;p.clues.forEach(q=>{q.text=q.text.replace(', in the same room.','.').replace(' was beside the ',' was right next to the ');});size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
  const pair=[puzzle.culprit,puzzle.victim].map(k=>puzzle.people[k].id);
  engine=window.DeductoPlacementEngine.create({rows:size,columns:size,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
  items=[];puzzle.objects.forEach(o=>{items[o.row*size+o.column]=o;});
  puzzle.objects.forEach(o=>engine.placeObject({...o,id:o.objectId}));
+ const view={cells:puzzle.cells,open:puzzle.open,objects:puzzle.objects,people:puzzle.people.map(q=>q.first)};meant=puzzle.clues.map(q=>window.DeductoPlayPuzzle.read(q.text,view));
  play=saved||fresh();restore(play);person=puzzle.people.find(q=>!engine.state.confirmed[q.id])?.id||puzzle.people[0].id;
  $('difficulty').value=puzzle.difficulty;$('size').value=size;document.body.dataset.size=size;$('board').style.setProperty('--n',size);$('board').setAttribute('aria-label',`${size} by ${size} floor plan`);
  $('case-name').textContent=puzzle.saved?puzzle.boardName:'The '+puzzle.boardName.toLowerCase()+' case';
@@ -136,8 +137,36 @@ function draw(){
  });
  [...$('clues').children].forEach((li,k)=>{li.classList.toggle('ticked',play.ticked.includes(k));li.hidden=(only||big)&&puzzle.people[puzzle.clues[k].person].id!==person;li.lastChild.setAttribute('aria-pressed',lit===k);});
  document.querySelectorAll('[data-tool]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tool===tool);b.disabled=over;});
- $('undo').disabled=over||!history.length;$('hint').disabled=over||!play.hints;$('hint').textContent=`Hint (${play.hints})`;
+ $('undo').disabled=over||!history.length;$('check').disabled=over;$('hint').disabled=over||!play.hints;$('hint').textContent=`Hint (${play.hints})`;
  drawEnding();
+}
+// The first of a person's clues that a square does not fit, or -1. This uses only the
+// clues and the board, never the answer.
+const misfit=(id,i)=>meant.findIndex(q=>puzzle.people[q.person].id===id&&!q.allow[i]);
+const quote=k=>{const t=meant[k].type,means={beside:' That means the very next square, in the same room.',straight:` That means in line with it, in the same ${/ (north|south) of /.test(puzzle.clues[k].text)?'column':'row'} and the same room.`}[t]||'';return `“${puzzle.clues[k].text}”${means}`;};
+// Everything on the board that cannot be right, in words.
+function problems(){
+ const out=[],confirmed=engine.state.confirmed;
+ for(const p of puzzle.people){
+  const c=confirmed[p.id];
+  if(c){const k=misfit(p.id,c.index);if(k>=0)out.push({id:p.id,k,text:`${p.first} does not fit where you placed them. ${quote(k)}`});continue;}
+  const bad=[...engine.state.possible[p.id]||[]].map(i=>misfit(p.id,i)).filter(k=>k>=0);
+  if(bad.length)out.push({id:p.id,k:bad[0],text:`${bad.length===1?'One of '+p.first+'’s markers does':bad.length+' of '+p.first+'’s markers do'} not fit. ${quote(bad[0])}`});
+ }
+ if(out.length)return out;
+ for(const p of puzzle.people)if(!confirmed[p.id]&&!puzzle.cells.some((_,i)=>puzzle.open[i]&&misfit(p.id,i)<0&&!['confirmed','automatic-x'].includes(engine.status(i).kind)))
+  out.push({id:p.id,k:-1,text:`${p.first} has no square left that fits, so someone already placed is in the wrong spot.`});
+ if(out.length||puzzle.people.some(p=>!confirmed[p.id]))return out;
+ const count={};Object.values(confirmed).forEach(c=>{const s=puzzle.cells[c.index];if(s.countsAsRoom)count[s.roomId]=(count[s.roomId]||0)+1;});
+ const pairs=Object.values(count).filter(n=>n===2).length;
+ if(pairs!==1)out.push({id:person,k:-1,text:`Everyone fits their own clues, but ${pairs||'no'} ${pairs===1||!pairs?'room holds':'rooms hold'} exactly two people. It should be one room only.`});
+ return out;
+}
+function check(){
+ if(locked())return;const list=problems();
+ if(!list.length)return say(Object.keys(engine.state.confirmed).length||Object.keys(engine.state.possible).length?'Everything on the board fits the clues so far.':'Nothing to check yet. Mark or place someone first.');
+ person=list[0].id;lit=list[0].k<0?null:list[0].k;draw();showPerson();
+ say(list[0].text+(list.length>1?` ${list.length-1} more to look at after this one: ${list.slice(1).map(x=>first(x.id)).join(', ')}.`:''));
 }
 function act(i,how){
  if(locked())return;
@@ -165,7 +194,9 @@ function act(i,how){
  // Placing someone, or crossing a square out, can leave others with a single marker.
  const single=how==='maybe'?[]:puzzle.people.filter(p=>engine.state.possible[p.id]?.size===1&&before.possible[p.id]?.length>1).map(p=>p.first);
  if(how==='place'&&s.kind!=='confirmed'){const next=puzzle.people.find(p=>!engine.state.confirmed[p.id]);
-  if(next)person=next.id;else done=allRight()?'Everyone is in the right place.':'Everyone is placed, but at least one person is in the wrong square.';}
+  if(next)person=next.id;else done=allRight()?'Everyone is in the right place.':'Everyone is placed, but something does not fit. '+(problems()[0]?.text||'');
+  // Say so at once when the square breaks one of their clues, and stay on that person.
+  const placed=engine.status(i).personId,k=placed&&!allRight()?misfit(placed,i):-1;if(k>=0){person=placed;lit=k;done=`${name} is placed, but that square does not fit. ${quote(k)} Tap them again to pick them up.`;}}
  if(single.length&&!allRight())done+=` Down to one marker: ${single.join(', ')}.`;
  save();draw();say(done);
  if(allRight()&&big)setBig(false);
@@ -209,7 +240,7 @@ async function fetchPuzzle(){
 $('setup').onsubmit=e=>{e.preventDefault();fetchPuzzle();};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;draw();});
 $('undo').onclick=()=>{const m=history.pop();if(!m)return;restore(m);save();draw();say('Undone.');};
-$('hint').onclick=hint;
+$('hint').onclick=hint;$('check').onclick=check;
 $('only').onchange=()=>{only=$('only').checked;draw();$('clues').scrollTop=0;};
 // Reset replays the same case from the start. Undo brings the marks back.
 $('reset').onclick=()=>{if(busy||!puzzle)return;const before=marks(),used=play.over||allRight();play=fresh();restore(play);history=used?[]:[before];lit=null;buildClues();save();draw();say('Same case, clean board.');};

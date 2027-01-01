@@ -25,6 +25,13 @@ test('no clue leaves a long list of squares, and nobody has a second clue that a
 test('no diagonal clue, no coordinate, no answer in the wording',()=>{
  for(const {c} of made)for(const {text} of c.clues){assert.doesNotMatch(text,/diagonal|north-?east|north-?west|south-?east|south-?west|victim|culprit/i);assert.doesNotMatch(text,/\b[A-H][1-8]\b/);}
 });
+test('"right next to" means a touching square in the same room, and older saved wording still reads the same',()=>{
+ let seen=0;
+ for(const {c} of made)for(const {text} of c.clues){assert.doesNotMatch(text,/ beside /);if(!/ right next to /.test(text))continue;seen++;
+  const v=view(c),q=P.read(text,v),o=c.objects[c.clues.find(x=>x.text===text).item];assert.deepEqual(P.read(text.replace(' right next to ',' beside '),v).allow,q.allow);
+  q.allow.forEach((ok,i)=>{if(ok)assert.equal(Math.abs(v.cells[i].row-o.row)+Math.abs(v.cells[i].column-o.column),1);});}
+ assert.ok(seen);
+});
 test('the culprit and victim are the only two in their room, and no other room holds two',()=>{
  for(const {c} of made){const count={};c.where.forEach((i,p)=>{if(c.cells[i].countsAsRoom)(count[c.cells[i].roomId]??=[]).push(p);});
   const pairs=Object.values(count).filter(l=>l.length===2);assert.equal(pairs.length,1);assert.deepEqual(new Set(pairs[0]),new Set([c.culprit,c.victim]));
