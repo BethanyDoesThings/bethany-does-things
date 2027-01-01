@@ -26,7 +26,7 @@
   <div id="frame-box"><div id="frame"><div id="stage"><img id="art" alt="" hidden><div id="plot"><div id="board" role="grid" aria-label="Floor plan"></div></div></div></div><p id="wait" role="status" hidden>Setting the scene…</p></div>
   <div id="tools">
    <div role="group" aria-label="What a tap on the board does"><button data-tool="maybe">Maybe here</button><button data-tool="place">Place</button><button data-tool="cross">Cross out</button></div>
-   <div role="group" aria-label="Puzzle"><button id="undo">Undo</button><button id="hint">Hint</button><button id="reset">Reset</button></div>
+   <div role="group" aria-label="Puzzle"><button id="undo">Undo</button><button id="check">Check</button><button id="hint">Hint</button><button id="reset">Reset</button></div>
   </div>
   <p id="say" role="status" aria-live="polite"></p>
  </section>
@@ -42,8 +42,8 @@
     <li id="lines">No two people share a row or a column.</li>
     <li>The victim and the culprit were alone together in one room. No other room held exactly two people. A garden is not a room.</li>
     <li>Nobody stands on an item, in a corridor or on a shaded square.</li>
-    <li>When a clue says where someone was from an item, they were both in the same room, or both in the same outdoor area. This is true for every “beside” and “directly” clue.</li>
-    <li>“Beside” means sharing an edge. Touching at a corner does not count.</li>
+    <li>When a clue says where someone was from an item, they were both in the same room, or both in the same outdoor area. This is true for every “right next to” and “directly” clue.</li>
+    <li>“Right next to” means the very next square, above, below, left or right. Two squares away does not count, and neither does touching at a corner.</li>
     <li>“Directly north” means straight up the same column, at any distance. South, east and west work the same way.</li>
     <li>Stuck? When every row and column holds one person, look for a row or column that only one character could still fit in. That is where they were.</li>
     <li>Pick a character, then tap a square. Press and hold for a second to place them. Right-click crosses a square out.</li>
@@ -51,6 +51,7 @@
     <li>With a mouse, point at a marker or an item to see its name.</li>
     <li>On the biggest boards the same item can appear in more than one room. The clue then says which room it means, such as “the wallet in the study”.</li>
     <li>“Bigger board” gives the board the whole window and shows only the chosen character’s clues. Press it again, or Escape, to go back.</li>
+    <li>“Check” tells you if anyone you have placed or marked does not fit a clue. Use it as often as you like.</li>
     <li>Tap a clue to light up its item. Tick it when you are done with it.</li>
     <li>When everyone is in the right place, you learn who the victim was. Then name the culprit.</li>
    </ul>
@@ -62,6 +63,7 @@
 <script src="../assets/investigation-object-library.js"></script>
 <script src="../validators/occupancy.js"></script>
 <script src="boards.js"></script>
+<script src="puzzle.js"></script>
 <script src="puzzle-client.js"></script>
 <script src="game.js"></script>
 </body>
