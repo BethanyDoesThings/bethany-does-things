@@ -16,7 +16,7 @@
 </header>
 <main>
  <section id="panel" aria-label="Steps">
-  <nav id="steps" aria-label="Steps"><button data-step="picture" type="button">1 Picture</button><button data-step="grid" type="button">2 Grid</button><button data-step="rooms" type="button">3 Rooms</button><button data-step="things" type="button">4 Furniture</button><button data-step="check" type="button">5 Check</button></nav>
+  <nav id="steps" aria-label="Steps"><button data-step="picture" type="button">1 Picture</button><button data-step="grid" type="button">2 Grid</button><button data-step="rooms" type="button">3 Rooms</button><button data-step="check" type="button">4 Check</button></nav>
 
   <div data-panel="picture">
    <h2>Add your floor plan picture</h2>
@@ -46,13 +46,6 @@
    <button id="fresh" type="button">Start another room</button><button id="unhold" type="button">Clear selected squares</button>
    <ul id="rooms"></ul>
    <button class="clear-rooms" type="button">Clear all rooms</button>
-  </div>
-
-  <div data-panel="things" hidden>
-   <h2>Furniture and blocked squares</h2>
-   <div class="tools" role="group" aria-label="What to do"><button data-thing="add" type="button">Add item</button><button data-thing="block" type="button">Block</button><button data-thing="open" type="button">Unblock</button></div>
-   <p class="note" id="thing-note"></p>
-   <ul id="things"></ul>
   </div>
 
   <div data-panel="check" hidden>

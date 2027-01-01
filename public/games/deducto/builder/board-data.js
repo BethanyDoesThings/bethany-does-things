@@ -92,7 +92,7 @@ function check(board,key){
  const none=f.spaces.filter(s=>!count[s.id]),split=f.spaces.filter(s=>{const all=new Set(count[s.id]);if(!all.size)return false;const go=[[...all][0]];all.delete(go[0]);while(go.length){const i=go.pop();for(const j of [i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1])if(all.delete(j))go.push(j);}return all.size>0;});
  const loose=f.cells.filter(c=>!c.spaceId).length,halls=f.spaces.filter(s=>corridor(s)&&count[s.id]),unnamed=f.spaces.filter(s=>!s.name.trim()),lost=f.features.filter(x=>!x.name.trim());
  if(unnamed.length)notes.push({stop:true,text:'A room needs a name.'});
- if(lost.length)notes.push({stop:true,text:'A furniture item needs a name.'});
+ if(lost.length)notes.push({warn:true,text:'A furniture item has no name. You can name it in the old editor.'});
  if(!f.spaces.length)notes.push({text:'No rooms yet on '+f.name+'.'});
  if(none.length)notes.push({warn:true,text:'No squares yet: '+q(none)+'.'});
  if(split.length)notes.push({warn:true,text:'In separate pieces: '+q(split)+'. Check for stray squares.'});
