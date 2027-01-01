@@ -54,15 +54,22 @@ function start(p,saved){
  say(saved?'Welcome back. Your puzzle is as you left it.':`Pick a character, then tap a square where ${first(person)} might have been.`);
 }
 // Zoom steps: the whole picture, the grid filling the frame, then squares big enough to
-// read and tap. A big board in a wide window begins as wide as the space between the
-// characters and the clues, and scrolls up and down. Otherwise the first comfortable step is
+// read and tap. A big board in a wide window begins with its whole picture as wide as the
+// space between the characters and the clues, and scrolls up and down. Otherwise the first comfortable step is
 // used. Once the player has zoomed, their choice is kept for that size.
 let chose={};try{chose=JSON.parse(localStorage['deducto-play-zoom'])||{};}catch{}
+// The part of the editor's stage that the picture and the grid cover, in percent.
+function extent(){
+ const {image:i,grid:g}=puzzle.art,l=Math.min(i.left,g.x),t=Math.min(i.top,g.y);
+ return {l,t,w:Math.max(i.left+i.width,g.x+g.scale)-l,h:Math.max(i.top+i.height,g.y+g.scale)-t};
+}
 const nearest=square=>zooms.reduce((best,z,k)=>Math.abs(z.square-square)<Math.abs(zooms[best].square-square)?k:best,0);
 function setZooms(){
- const f=$('frame'),least=Math.min(f.offsetWidth,f.offsetHeight),wide=.98*(f.offsetWidth-14)/size,full=wide<28?30:wide,grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
- zooms=[...(grid&&grid.scale<93?[{square:fit(grid.scale/100,least),whole:true}]:[]),{square:fit(.98,least)}];
- for(const s of [30,48,76,full].sort((a,b)=>a-b))if(s>zooms.at(-1).square*1.15)zooms.push({square:s});
+ const f=$('frame'),W=f.offsetWidth,H=f.offsetHeight,least=Math.min(W,H),grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
+ // 20 leaves room for the scroll bar.
+ const e=grid&&extent(),room=(W-20)/size,wide=e?room*Math.min(.98,grid.scale/e.w):room*.98,full=wide<28?30:wide;
+ zooms=[...(e&&grid.scale<93?[{square:Math.min(W/e.w,H/e.h)*grid.scale/size,whole:true}]:[]),{square:fit(.98,least)}];
+ for(const s of [30,48,76,full].sort((a,b)=>a-b))if(s>zooms.at(-1).square*1.15)zooms.push({square:s,whole:!!e&&s>=full});
  zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;
  if(size>=16&&f.offsetWidth>f.offsetHeight*1.1)zoom=nearest(full);
  if(chose[size]!==undefined)zoom=Math.min(chose[size],zooms.length-1);
@@ -71,11 +78,12 @@ function setZooms(){
 // Places the picture and the grid as they were lined up in the board editor.
 function setArt(){
  const a=puzzle.art,img=$('art'),frame=$('frame'),z=zooms[zoom],g=a?.grid||{x:5,y:5,scale:95},on=!!a&&view!=='rooms';
- const k=z.whole?1:98/g.scale,x=z.whole?g.x:1,y=z.whole?g.y:1,W=frame.offsetWidth,H=frame.offsetHeight,side=z.whole?Math.min(W,H):z.square*size/.98;
- const put=(n,l,t,w,h)=>Object.assign(n.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});
- Object.assign($('stage').style,{left:Math.max(0,(W-side)/2)+'px',top:Math.max(0,(H-side)/2)+'px',width:side+'px',height:side+'px'});put($('plot'),x,y,g.scale*k,g.scale*k);
- if(a){put(img,x+(a.image.left-g.x)*k,y+(a.image.top-g.y)*k,a.image.width*k,a.image.height*k);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
- img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',side>Math.min(W,H)+1);
+ // A "whole" step shows all of the picture. The others trim it to the grid.
+ const W=frame.offsetWidth,H=frame.offsetHeight,e=z.whole?extent():{l:g.x-g.scale/98,t:g.y-g.scale/98,w:g.scale/.98,h:g.scale/.98},unit=z.square*size/g.scale,wide=e.w*unit,tall=e.h*unit;
+ const put=(n,l,t,w,h)=>Object.assign(n.style,{left:(l-e.l)/e.w*100+'%',top:(t-e.t)/e.h*100+'%',width:w/e.w*100+'%',height:h/e.h*100+'%'});
+ Object.assign($('stage').style,{left:Math.max(0,(W-wide)/2)+'px',top:Math.max(0,(H-tall)/2)+'px',width:wide+'px',height:tall+'px'});put($('plot'),g.x,g.y,g.scale,g.scale);
+ if(a){put(img,a.image.left,a.image.top,a.image.width,a.image.height);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
+ img.hidden=!on;frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',wide>W+1||tall>H+1);
  $('looks').hidden=!a;$('zoom').hidden=zooms.length<2;$('out').disabled=!zoom;$('in').disabled=zoom===zooms.length-1;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
 }
