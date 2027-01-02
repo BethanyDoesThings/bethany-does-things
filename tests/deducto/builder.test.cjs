@@ -37,6 +37,18 @@ test('editing: kind, delete, unblock and board size',()=>{
  const two=D.addSpace(f,'GF','Den');assert.equal(new Set(f.spaces.map(s=>s.id)).size,4);D.removeSpace(f,'GF',lib.id);assert.ok(f.cells.every(c=>c.spaceId!==lib.id));
  assert.ok(D.check(b,'GF').some(n=>n.warn&&n.text.includes(two.name)));
 });
+test('changing to 40 x 20 draws even squares around the same house and keeps the rooms on it',()=>{
+ const W=4096,H=2475,b=D.newBoard(40),f=b.floors.GF,house={l:.04,t:.23,r:.92,b:.86},[left,right]=['Garage','Kitchen'].map(n=>D.addSpace(f,'GF',n));
+ f.art={url:'blob:x',file:null,fileName:'barn.png',w:W,h:H};f.box={...house};f.cells=f.cells.map(c=>D.assign(c,c.x<20?left:right));
+ D.reshape(b,40,20,x=>[x.art.w,x.art.h]);assert.deepEqual([b.size,b.rows,f.cells.length],[40,20,800]);near(D.stretch(f.box,W,H,.5),1,'even squares');
+ near(f.box.l,house.l,'left');near(f.box.r,house.r,'right');assert.ok(f.box.t<house.t&&f.box.b>house.b);assert.deepEqual(D.pictureNotes(f,40,W,H,20),[]);
+ // Rows above and below the old grid start empty. On the picture, every room is where it was.
+ for(const c of f.cells){const y=f.box.t+(c.y+.5)/20*(f.box.b-f.box.t);assert.equal(c.spaceId,y<house.t||y>house.b?null:c.x<20?left.id:right.id);}
+ const c=reopen(b);assert.deepEqual([c.size,c.rows],[40,20]);assert.deepEqual(c.floors.GF.cells,f.cells);for(const k of ['l','t','r','b'])near(c.floors.GF.box[k],f.box[k],k);
+ const m=D.toMap(b),a=m.artworkAssociations[0].alignment;near(a.width/a.height/(W/H),1,'picture keeps its shape');assert.ok(a.top>=-.001&&a.top+a.height<=100.001);
+ // A new picture with nothing drawn gets the guide's own space for the house.
+ const n=D.newBoard(20);n.floors.GF.art={w:3000,h:2000};n.floors.GF.box=D.houseBox(3000,2000);D.reshape(n,40,20,()=>[3000,2000]);assert.deepEqual(n.floors.GF.box,D.houseBox(3000,2000,.5));
+});
 test('pictures are measured against the guide',()=>{
  const f=D.newFloor('GF',20),notes=(w,h,box,n=20)=>{f.box=box||D.houseBox(w,h);return D.pictureNotes(f,n,w,h).map(q=>q.text);};
  assert.deepEqual(notes(3000,2000,null,40),[]);assert.deepEqual(notes(1536,1024),[]);near(D.stretch(D.houseBox(3000,2000),3000,2000),1,'house square');

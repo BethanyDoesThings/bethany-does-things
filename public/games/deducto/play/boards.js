@@ -1,10 +1,11 @@
 (function(root){'use strict';
-// The starter boards for the new game, in five sizes. Letters are rooms, '#' is a corridor
+// The starter boards for the new game, in six sizes: five square, and 40 x 20 for long houses. Letters are rooms, '#' is a corridor
 // (closed to people and items) and '*' is a garden (open, but not a room).
 // Boards from the Map Library are read by fromSaved() and carry their own cells.
 const ROOM={L:['Library','library'],D:['Dining room','dining-room'],K:['Kitchen','kitchen'],V:['Living room','living-room'],S:['Study','study'],B:['Bathroom','bathroom'],E:['Entrance hall','entry'],R:['Bedroom','bedroom'],
  M:['Music room','living-room','#f2c3a7'],C:['Conservatory','garden','#c4e6b8'],G:['Guest room','bedroom','#e3c4e8'],P:['Pantry','kitchen','#e6dba8'],O:['Office','study','#c9d0e6'],N:['Nursery','bedroom','#fbe3a8'],
  A:['Art gallery','library','#f0d2d8'],F:['Fencing hall','utility','#d5d9c4'],H:['Trophy hall','entry','#e8cfa0'],I:['Ice house','kitchen','#cfe9f5'],J:['Games room','living-room','#d9e8b0'],Q:['Servants’ hall','dining-room','#e0cbb4'],T:['Tea room','dining-room','#f6d5c0'],U:['Laundry','utility','#c8dcec'],W:['Workshop','utility','#d8c3a5'],X:['Map room','library','#e6e0a8'],Y:['Chapel','utility','#d7d0ee'],Z:['Observatory','study','#b9c8ea']};
+const keyFor=(across,down)=>across===down?across:across+'x'+down;
 // Bigger boards are written as bands: how many rows tall, then each room and its width.
 const bands=(...list)=>list.flatMap(([tall,band])=>Array(tall).fill(band.split(' ').map(t=>t[0].repeat(Number(t.slice(1)))).join('')));
 const LAYOUTS=[
@@ -24,8 +25,13 @@ const LAYOUTS=[
  {id:'seaside-resort',name:'Seaside resort',rows:bands([3,'*20'],[6,'V7 D7 K6'],[5,'S5 E6 M5 P4'],[6,'R5 G5 B4 N6'])},
  {id:'observatory',name:'Observatory',rows:bands([5,'M6 L8 S6'],[5,'C5 *10 R5'],[5,'D5 V10 G5'],[5,'K7 E6 B4 P3'])},
  {id:'ravenscourt',name:'Ravenscourt Palace',rows:bands([8,'L10 D9 A11 S10'],[2,'L10 #20 S10'],[8,'M9 #2 V9 J9 #2 K9'],[2,'M9 *22 K9'],[2,'C9 *22 P9'],[8,'C9 #2 E9 H9 #2 P9'],[2,'R10 #20 G10'],[8,'R10 X9 B11 G10'])},
- {id:'grand-institute',name:'Grand Institute',rows:bands([7,'O8 L12 X9 Z11'],[7,'T10 F13 W8 U9'],[2,'T10 #20 I10'],[8,'Q9 #1 *20 #1 I9'],[2,'Q9 #22 K9'],[7,'D11 V9 H11 K9'],[7,'B8 R12 N9 Y11'])}
-].map(b=>Object.freeze({...b,size:b.rows.length}));
+ {id:'grand-institute',name:'Grand Institute',rows:bands([7,'O8 L12 X9 Z11'],[7,'T10 F13 W8 U9'],[2,'T10 #20 I10'],[8,'Q9 #1 *20 #1 I9'],[2,'Q9 #22 K9'],[7,'D11 V9 H11 K9'],[7,'B8 R12 N9 Y11'])},
+ {id:'riverside-lodge',name:'Riverside Lodge',rows:bands([7,'S8 L10 D12 K10'],[2,'S8 #22 K10'],[5,'B8 V14 J10 P8'],[6,'G10 *18 R12'])},
+ {id:'railway-hotel',name:'Railway Hotel',rows:bands([6,'M12 Q9 F10 O9'],[6,'T10 E12 A10 N8'],[2,'T10 #22 N8'],[6,'C11 H9 X10 U10'])}
+].map(b=>Object.freeze({...b,size:keyFor(b.rows[0].length,b.rows.length)}));
+// Squares are always listed row by row. A board's size is a number when it is square, and
+// text such as "40x20" (40 across, 20 down) when it is not.
+const widthOf=cells=>cells[cells.length-1].column+1,sizeOf=cells=>keyFor(widthOf(cells),cells.length/widthOf(cells));
 function cells(board){
  if(board.cells)return board.cells.map(c=>({...c}));
  return board.rows.flatMap((line,row)=>[...line].map((ch,column)=>{
@@ -52,9 +58,9 @@ function fromSaved(saved){
   });
   root.DeductoOccupancy.closeSquares(list,f.features);
   const a=f.artwork?.alignment||{};
-  return {id:saved.id+':'+key,name:used.length>1?saved.name+', '+f.name:saved.name,saved:true,size:Math.round(Math.sqrt(list.length)),cells:list,
+  return {id:saved.id+':'+key,name:used.length>1?saved.name+', '+f.name:saved.name,saved:true,size:sizeOf(list),cells:list,
    art:f.artwork?{url:f.artwork.url,image:{left:percent(a.left,0),top:percent(a.top,0),width:percent(a.width,100),height:percent(a.height,100)},grid:{x:percent(g.x,0),y:percent(g.y,0),scale:percent(g.scale,100)||100}}:null};
  });
 }
-root.DeductoPlayBoards=Object.freeze({list:Object.freeze(LAYOUTS),sizeOf:cells=>Math.round(Math.sqrt(cells.length)),cells,fromSaved,get:id=>LAYOUTS.find(b=>b.id===id)||null,version:'2.0.0'});
+root.DeductoPlayBoards=Object.freeze({list:Object.freeze(LAYOUTS),sizeOf,widthOf,cells,fromSaved,get:id=>LAYOUTS.find(b=>b.id===id)||null,version:'2.0.0'});
 })(typeof self!=='undefined'?self:globalThis);

@@ -4,7 +4,7 @@
 const ask=async(path,options)=>{const r=await fetch(path,{credentials:'same-origin',cache:'no-store',...options}),d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed.');return d;};
 function addTo(card,actions,record,badge){
  const note=Object.assign(document.createElement('p'),{className:'muted'});note.setAttribute('aria-live','polite');
- if(![8,12,16,20,40].includes(record.columns_count)){note.textContent='The new game uses boards of 8, 12, 16, 20 or 40 squares a side.';card.append(note);return;}
+ if(!['8x8','12x12','16x16','20x20','40x20','40x40'].includes(record.columns_count+'x'+record.rows_count)){note.textContent='The new game uses boards of 8, 12, 16, 20 or 40 squares a side, or 40 × 20.';card.append(note);return;}
  const button=Object.assign(document.createElement('button'),{className:'btn',type:'button'});let status=record.status;
  const show=()=>{badge.textContent=status;button.textContent=status==='approved'?'Remove from game':'Approve for game';};
  const set=async next=>{status=(await ask('/api/deducto/maps/'+record.id+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:next})})).status;};

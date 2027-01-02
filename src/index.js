@@ -295,10 +295,12 @@ function deductoAuth(request, env) {
   const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   return !!expected && supplied.length >= 32 && supplied === expected;
 }
+// Squares across, then down.
+const DEDUCTO_SIZES = ["8x8", "12x12", "16x16", "20x20", "40x20", "40x40"];
 function validMapPayload(map) {
   if (!map || typeof map !== "object" || !map.board || !map.floors) return "Map JSON must include board and floors.";
   const cols = Number(map.board.dimensions?.columns), rows = Number(map.board.dimensions?.rows);
-  if (![8,12,16,20,40].includes(cols) || rows !== cols) return "Board must use an approved fixed square profile (8, 12, 16, 20 or 40).";
+  if (!DEDUCTO_SIZES.includes(cols + "x" + rows)) return "Board must be 8 × 8, 12 × 12, 16 × 16, 20 × 20, 40 × 20 or 40 × 40 squares.";
   const floors = Object.values(map.floors);
   if (!floors.length || floors.length > 8) return "Map must contain between 1 and 8 floors.";
   for (const floor of floors) {
@@ -412,9 +414,9 @@ async function handleDeductoMaps(request, env, url) {
   if (statusMatch && request.method === "POST") {
     const status = (await request.json().catch(() => ({}))).status;
     if (!["approved","draft"].includes(status)) return json({ error: "Status must be approved or draft." }, 400, cors);
-    const row = await env.DEDUCTO_DB.prepare("SELECT map_json,columns_count FROM deducto_maps WHERE id = ?").bind(statusMatch[1]).first();
+    const row = await env.DEDUCTO_DB.prepare("SELECT map_json,columns_count,rows_count FROM deducto_maps WHERE id = ?").bind(statusMatch[1]).first();
     if (!row) return json({ error: "Map not found." }, 404, cors);
-    if (status === "approved" && !PLAY_SIZES.includes(row.columns_count)) return json({ error: "The game uses 8 × 8, 12 × 12, 16 × 16, 20 × 20 and 40 × 40 boards." }, 400, cors);
+    if (status === "approved" && !DEDUCTO_SIZES.includes(row.columns_count + "x" + row.rows_count)) return json({ error: "The game uses 8 × 8, 12 × 12, 16 × 16, 20 × 20, 40 × 20 and 40 × 40 boards." }, 400, cors);
     // The editor reads the status from the saved map, so both copies must agree.
     const map = JSON.parse(row.map_json);
     map.board.status = status;
@@ -423,18 +425,18 @@ async function handleDeductoMaps(request, env, url) {
   }
   return json({ error: "Deducto Map Library endpoint not found." }, 404, cors);
 }
-const PLAY_SIZES = [8, 12, 16, 20, 40];
 // What players may read, without signing in: approved boards of one size and their artwork.
 // Drafts, notes and storage details are never sent, and nothing here can write.
 async function handleDeductoPlay(request, env, url) {
   if (request.method !== "GET") return json({ error: "Read only." }, 405);
   if (!env.DEDUCTO_DB || !env.DEDUCTO_STORAGE) return json({ error: "Deducto storage bindings are not configured." }, 503);
   if (url.pathname === "/api/deducto/play/boards") {
-    const size = Number(url.searchParams.get("size") || 8);
-    if (!PLAY_SIZES.includes(size)) return json({ boards: [] });
+    // "20" means 20 × 20. A board that is not square gives both numbers, such as "40x20".
+    const asked = url.searchParams.get("size") || "8", size = asked.includes("x") ? asked : asked + "x" + asked;
+    if (!DEDUCTO_SIZES.includes(size)) return json({ boards: [] });
     const result = await env.DEDUCTO_DB.prepare(
-      "SELECT id,name,map_json,artwork_manifest,updated_at FROM deducto_maps WHERE status='approved' AND columns_count=? ORDER BY updated_at DESC LIMIT ?"
-    ).bind(size, size === 40 ? 12 : 40).all();
+      "SELECT id,name,map_json,artwork_manifest,updated_at FROM deducto_maps WHERE status='approved' AND columns_count=? AND rows_count=? ORDER BY updated_at DESC LIMIT ?"
+    ).bind(...size.split("x").map(Number), size.startsWith("40x") ? 12 : 40).all();
     return json({ boards: (result.results || []).map(row => {
       const map = JSON.parse(row.map_json), art = new Set(JSON.parse(row.artwork_manifest || "[]").map(item => item.floorKey));
       return {
