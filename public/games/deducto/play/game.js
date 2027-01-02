@@ -1,14 +1,17 @@
 'use strict';
 {
-const $=id=>document.getElementById(id),SIZES=[8,12,16,20,40],SAVE=size=>`deducto-play-${size}x${size}`,HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
+const $=id=>document.getElementById(id),SIZES=[8,12,16,20,'40x20',40],SAVE=size=>`deducto-play-${typeof size==='number'?size+'x'+size:size}`,HINTS={easy:1,standard:2,hard:3},ATTEMPTS=3;
 const image=new Map(window.DeductoInvestigationObjects.items.map(x=>[x.id,'art/items/'+x.image.split('/').pop()]));
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
 const square=i=>`row ${puzzle.cells[i].row+1}, column ${puzzle.cells[i].column+1}`,room=i=>'the '+puzzle.cells[i].roomName.replace(/^the /i,''),plain=o=>JSON.parse(JSON.stringify(o));
-let size=8,items=[],meant=[],only=false,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
+// size names the board's size: a number when it is square, or text such as "40x20".
+// cols and rows are the squares across and down of the puzzle being played.
+const sizeFrom=text=>SIZES.find(n=>String(n)===text);
+let size=8,cols=8,rows=8,items=[],meant=[],only=false,puzzle=null,engine=null,busy=false,cells=[],hold=null,history=[];
 // Everything the player has done. Saved with the finished case itself, so a later
 // change to the puzzle maker cannot alter a game in progress.
 let play=null;
-const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty]+Math.min(5,(size-8)/4),attempts:ATTEMPTS,accused:[],over:null});
+const fresh=()=>({confirmed:{},possible:{},crossed:[],ticked:[],hints:HINTS[puzzle.difficulty]+Math.min(5,(rows-8)/4),attempts:ATTEMPTS,accused:[],over:null});
 let person=null,tool='maybe',lit=null,view='both',zoom=0,zooms=[],big=false,lastFit='';
 // Boards approved in the Map Library. Without any, the starter boards are used.
 // Each size is asked for once, the first time it is played.
@@ -38,18 +41,20 @@ function face(p,cls=''){
 }
 
 function start(p,saved){
- puzzle=p;p.clues.forEach(q=>{q.text=q.text.replace(', in the same room.','.').replace(' was beside the ',' was right next to the ');});size=window.DeductoPlayBoards.sizeOf(p.cells);history=[];lit=null;tool='maybe';
+ puzzle=p;p.clues.forEach(q=>{q.text=q.text.replace(', in the same room.','.').replace(' was beside the ',' was right next to the ');});size=window.DeductoPlayBoards.sizeOf(p.cells);cols=window.DeductoPlayBoards.widthOf(p.cells);rows=p.cells.length/cols;history=[];lit=null;tool='maybe';
  const pair=[puzzle.culprit,puzzle.victim].map(k=>puzzle.people[k].id);
- engine=window.DeductoPlacementEngine.create({rows:size,columns:size,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
- items=[];puzzle.objects.forEach(o=>{items[o.row*size+o.column]=o;});
+ engine=window.DeductoPlacementEngine.create({rows,columns:cols,cells:puzzle.cells,people:puzzle.people,culpritId:pair[0],victimId:pair[1]});
+ items=[];puzzle.objects.forEach(o=>{items[o.row*cols+o.column]=o;});
  puzzle.objects.forEach(o=>engine.placeObject({...o,id:o.objectId}));
  const view={cells:puzzle.cells,open:puzzle.open,objects:puzzle.objects,people:puzzle.people.map(q=>q.first)};meant=puzzle.clues.map(q=>window.DeductoPlayPuzzle.read(q.text,view));
  play=saved||fresh();restore(play);person=puzzle.people.find(q=>!engine.state.confirmed[q.id])?.id||puzzle.people[0].id;
- $('difficulty').value=puzzle.difficulty;$('size').value=size;document.body.dataset.size=size;$('board').style.setProperty('--n',size);$('board').setAttribute('aria-label',`${size} by ${size} floor plan`);
+ $('difficulty').value=puzzle.difficulty;$('size').value=size;
+ // The page is laid out for the number of people, which is the number of rows.
+ document.body.dataset.size=rows;document.body.classList.toggle('long',cols>rows);$('board').style.setProperty('--n',cols);$('board').style.setProperty('--rows',rows);$('board').setAttribute('aria-label',`${cols} by ${rows} floor plan`);
  $('case-name').textContent=puzzle.saved?puzzle.boardName:'The '+puzzle.boardName.toLowerCase()+' case';
  const n=puzzle.people.length;
  $('story').textContent=`${n} people were in the house when it happened. Two of them, the victim and the culprit, were alone together in one room, and no other room held exactly two people. Work out where everyone stood.`;
- $('lines').textContent=n===size?'Every row and every column holds exactly one person.':`No two people share a row or a column. With ${n} people, the other rows and columns stay empty.`;
+ $('lines').textContent=n===rows?cols===rows?'Every row and every column holds exactly one person.':`Every row holds exactly one person. No two people share a column, so ${cols-n} of the ${cols} columns stay empty.`:`No two people share a row or a column. With ${n} people, the other rows and columns stay empty.`;
  buildBoard();setZooms();buildClues();draw();save();
  say(saved?'Welcome back. Your puzzle is as you left it.':`Pick a character, then tap a square where ${first(person)} might have been.`);
 }
@@ -60,8 +65,8 @@ function start(p,saved){
 let chose={};try{chose=JSON.parse(localStorage['deducto-play-zoom-2'])||{};}catch{}
 // The part of the editor's stage that the picture and the grid cover, in percent.
 function extent(){
- const {image:i,grid:g}=puzzle.art,l=Math.min(i.left,g.x),t=Math.min(i.top,g.y);
- return {l,t,w:Math.max(i.left+i.width,g.x+g.scale)-l,h:Math.max(i.top+i.height,g.y+g.scale)-t};
+ const {image:i,grid:g}=puzzle.art,high=g.scale*rows/cols,l=Math.min(i.left,g.x),t=Math.min(i.top,g.y);
+ return {l,t,w:Math.max(i.left+i.width,g.x+g.scale)-l,h:Math.max(i.top+i.height,g.y+high)-t};
 }
 // With a picture, a wide window shows the land around the house instead of empty space.
 const wider=(W,H)=>!!puzzle.art&&view!=='rooms'&&W>H*1.1;
@@ -73,14 +78,14 @@ function settle(){
 }
 const nearest=square=>zooms.reduce((best,z,k)=>Math.abs(z.square-square)<Math.abs(zooms[best].square-square)?k:best,0);
 function setZooms(){
- const f=$('frame'),W=f.offsetWidth,H=f.offsetHeight,least=Math.min(W,H),grid=puzzle.art?.grid,fit=(k,side)=>side*k/size;
+ const f=$('frame'),W=f.offsetWidth,H=f.offsetHeight,grid=puzzle.art?.grid,bar=wider(W,H)?20:0;
  // 20 leaves room for the scroll bar.
- const e=grid&&extent(),room=(W-20)/size,wide=e?room*Math.min(.98,grid.scale/e.w):room*.98,full=wide<28?30:wide;
- zooms=[...(e&&grid.scale<93?[{square:Math.min(W/e.w,H/e.h)*grid.scale/size,whole:true}]:[]),{square:fit(.98,wider(W,H)?least-20:least)}];
+ const e=grid&&extent(),room=(W-20)/cols,wide=e?room*Math.min(.98,grid.scale/e.w):room*.98,full=wide<28?30:wide;
+ zooms=[...(e&&grid.scale<93?[{square:Math.min(W/e.w,H/e.h)*grid.scale/cols,whole:true}]:[]),{square:.98*Math.min(W/cols,(H-bar)/rows)}];
  // The full width is always a step. Others close to it, or to the step before, are left out.
  for(const s of [30,48,76,full].sort((a,b)=>a-b)){const near=Math.max(s/full,full/s)<1.25;if(s===full?s>zooms.at(-1).square*1.05:!near&&s>zooms.at(-1).square*1.15)zooms.push({square:s,whole:!!e&&s>=full});}
  zoom=zooms.findIndex(z=>z.square>=30);if(zoom<0)zoom=zooms.length-1;
- if(size>=16&&f.offsetWidth>f.offsetHeight*1.1)zoom=nearest(full);
+ if(cols>=16&&f.offsetWidth>f.offsetHeight*1.1)zoom=nearest(full);
  if(chose[size]!==undefined)zoom=Math.min(chose[size],zooms.length-1);
  // Start at the house: a picture can have a lot of land above or beside it.
  setArt();f.scrollTo(Math.max(0,$('plot').offsetLeft-70),Math.max(0,$('plot').offsetTop-70));settle();
@@ -89,9 +94,9 @@ function setZooms(){
 function setArt(){
  const a=puzzle.art,img=$('art'),frame=$('frame'),z=zooms[zoom],g=a?.grid||{x:5,y:5,scale:95},on=!!a&&view!=='rooms';
  // A "whole" step, or a wide window, shows all of the picture. Otherwise it is trimmed to the grid.
- const W=frame.offsetWidth,H=frame.offsetHeight,e=z.whole||wider(W,H)?extent():{l:g.x-g.scale/98,t:g.y-g.scale/98,w:g.scale/.98,h:g.scale/.98},unit=z.square*size/g.scale,wide=e.w*unit,tall=e.h*unit;
+ const W=frame.offsetWidth,H=frame.offsetHeight,high=g.scale*rows/cols,e=z.whole||wider(W,H)?extent():{l:g.x-g.scale/98,t:g.y-g.scale/98,w:g.scale/.98,h:high+g.scale/49},unit=z.square*cols/g.scale,wide=e.w*unit,tall=e.h*unit;
  const put=(n,l,t,w,h)=>Object.assign(n.style,{left:(l-e.l)/e.w*100+'%',top:(t-e.t)/e.h*100+'%',width:w/e.w*100+'%',height:h/e.h*100+'%'});
- Object.assign($('stage').style,{left:Math.max(0,(W-wide)/2)+'px',top:Math.max(0,(H-tall)/2)+'px',width:wide+'px',height:tall+'px'});put($('plot'),g.x,g.y,g.scale,g.scale);
+ Object.assign($('stage').style,{left:Math.max(0,(W-wide)/2)+'px',top:Math.max(0,(H-tall)/2)+'px',width:wide+'px',height:tall+'px'});put($('plot'),g.x,g.y,g.scale,high);
  if(a){put(img,a.image.left,a.image.top,a.image.width,a.image.height);if(img.getAttribute('src')!==a.url)img.src=a.url;}else img.removeAttribute('src');
  img.hidden=!on;$('frame-box').classList.toggle('pictured',on);if(a)$('frame-box').style.setProperty('--pic',`url("${new URL(a.url,location.href).href}")`);frame.classList.toggle('art',on);frame.classList.toggle('picture',on&&view==='picture');frame.classList.toggle('scrolls',wide>W+1||tall>H+1);
  $('looks').hidden=!a;$('zoom').hidden=zooms.length<2;$('out').disabled=!zoom;$('in').disabled=zoom===zooms.length-1;
@@ -124,9 +129,9 @@ function buildBoard(){
  cells=puzzle.cells.map((c,i)=>{
   const o=items[i],n=el('button',{className:'cell',type:'button',tabIndex:i?-1:0});
   n.setAttribute('role','gridcell');n.dataset.type=c.roomType;n.dataset.i=i;if(c.roomColor&&c.roomType!=='corridor')n.style.setProperty('--floor',puzzle.saved?`color-mix(in srgb,${c.roomColor} 45%,#fff)`:c.roomColor);if(!puzzle.open[i]&&!o&&c.roomType!=='void'&&c.roomType!=='corridor')n.classList.add('shut');
-  if(c.column<size-1&&room(i)!==room(i+1))n.classList.add('wall-e');
-  if(c.row<size-1&&room(i)!==room(i+size))n.classList.add('wall-s');
-  if(!seen.has(c.roomId)&&c.roomType!=='corridor'&&c.roomType!=='void'){seen.add(c.roomId);let run=1;while(c.column+run<size&&room(i+run)===c.roomId)run++;const tag=el('span',{className:'room',textContent:c.roomName});tag.style.maxWidth=`calc(${run*100}cqw - 6px)`;n.append(tag);}
+  if(c.column<cols-1&&room(i)!==room(i+1))n.classList.add('wall-e');
+  if(c.row<rows-1&&room(i)!==room(i+cols))n.classList.add('wall-s');
+  if(!seen.has(c.roomId)&&c.roomType!=='corridor'&&c.roomType!=='void'){seen.add(c.roomId);let run=1;while(c.column+run<cols&&room(i+run)===c.roomId)run++;const tag=el('span',{className:'room',textContent:c.roomName});tag.style.maxWidth=`calc(${run*100}cqw - 6px)`;n.append(tag);}
   if(o){n.append(el('img',{className:'item',src:image.get(o.objectId),alt:''}),el('span',{className:'tag',textContent:o.label}));}
   n.append(el('span',{className:'marks'}));return n;
  });
@@ -137,7 +142,7 @@ function buildClues(){
   const tick=el('input',{type:'checkbox',id:'tick-'+k,checked:play.ticked.includes(k)}),label=el('label',{},tick),text=el('button',{type:'button',textContent:q.text});
   tick.setAttribute('aria-label','Done with clue '+(k+1));
   tick.onchange=()=>{play.ticked=tick.checked?[...play.ticked,k]:play.ticked.filter(x=>x!==k);draw();save();};
-  text.onclick=()=>{lit=lit===k?null:k;if(lit!==null&&!locked())person=puzzle.people[q.person].id;draw();if(lit!==null){const o=puzzle.objects[q.item];reveal(o.row*size+o.column);showPerson();}};
+  text.onclick=()=>{lit=lit===k?null:k;if(lit!==null&&!locked())person=puzzle.people[q.person].id;draw();if(lit!==null){const o=puzzle.objects[q.item];reveal(o.row*cols+o.column);showPerson();}};
   return el('li',{},label,text);
  }));
 }
@@ -294,7 +299,7 @@ for(const t of ['pointerup','pointercancel','pointerleave'])board.addEventListen
 board.onpointermove=e=>{if(hold&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell')!==cells[hold.i])letGo();};
 board.onclick=e=>{const i=at(e);if(held){held=false;return;}if(i!==null)act(i,tool);};
 board.oncontextmenu=e=>{e.preventDefault();const i=at(e);if(i!==null&&e.pointerType!=='touch'&&!held)act(i,'cross');};
-board.onkeydown=e=>{const i=at(e),to={ArrowUp:i-size,ArrowDown:i+size,ArrowLeft:i%size?i-1:i,ArrowRight:i%size<size-1?i+1:i}[e.key];
+board.onkeydown=e=>{const i=at(e),to={ArrowUp:i-cols,ArrowDown:i+cols,ArrowLeft:i%cols?i-1:i,ArrowRight:i%cols<cols-1?i+1:i}[e.key];
  if(to!==undefined){e.preventDefault();if(cells[to]){cells[i].tabIndex=-1;cells[to].tabIndex=0;cells[to].focus();}}
  else if(e.key==='x'||e.key==='X')act(i,'cross');else if(e.key==='p'||e.key==='P')act(i,'place');};
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE(size)));return s?.puzzle?.version===1&&s.play?s:null;}catch{return null;}}
@@ -303,7 +308,7 @@ function open(n){
  size=n;$('size').value=n;$('plan').value='';try{localStorage['deducto-play-size']=n;}catch{}
  listPlans();const saved=load();if(saved)start(saved.puzzle,saved.play);else return fetchPuzzle();
 }
-$('size').onchange=()=>{if(busy)$('size').value=size;else open(Number($('size').value));};
-let last=8;try{last=Number(localStorage['deducto-play-size']);}catch{}
-open(SIZES.includes(last)?last:8);
+$('size').onchange=()=>{if(busy)$('size').value=size;else open(sizeFrom($('size').value));};
+let last;try{last=sizeFrom(localStorage['deducto-play-size']);}catch{}
+open(last??8);
 }

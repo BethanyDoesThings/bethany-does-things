@@ -2,7 +2,7 @@
 
 A separate page at `/games/deducto/play/`.
 
-Boards come from the Map Library: save an 8 × 8, 12 × 12, 16 × 16, 20 × 20 or 40 × 40 board in the editor, then choose **Approve for game** on its library card. Approving first makes a test puzzle on every floor in use. Players can read approved boards and their artwork only. With no approved boards, the starter boards are used.
+Boards come from the Map Library: save an 8 × 8, 12 × 12, 16 × 16, 20 × 20, 40 × 20 or 40 × 40 board in the editor, then choose **Approve for game** on its library card. Approving first makes a test puzzle on every floor in use. Players can read approved boards and their artwork only. With no approved boards, the starter boards are used.
 
 - `boards.js`: starter boards, and the reader for saved boards
 - `puzzle.js`: writes clues as sentences, picks them, and approves a case only if it has one answer reachable without guessing

@@ -1,9 +1,11 @@
 (function(root){'use strict';
-// Makes a finished case on a square board, from 8 x 8 to 40 x 40. A clue is only ever a sentence: read() works out what
+// Makes a finished case on a board from 8 x 8 to 40 x 40, or 40 across by 20 down. A clue is only ever a sentence: read() works out what
 // it allows using the sentence and what is printed on the board. "Right next to" and "directly"
 // always mean in the same room, which How to play tells the player. Every check
 // below uses read(). There are no diagonal clues.
-const sizeOf=cells=>Math.round(Math.sqrt(cells.length));
+// How many squares across and down. On a long board there is one person for each row, so
+// some columns stay empty and only the rows can be used to say "someone must be here".
+const sizeOf=cells=>cells[cells.length-1].column+1,rowsOf=cells=>cells.length/sizeOf(cells);
 const DIR={north:[-1,0],south:[1,0],east:[0,1],west:[0,-1]};
 const FORMS=[
  {type:'same-room',re:/^(.+) was in the same room as the (.+)\.$/},
@@ -21,7 +23,7 @@ function holds(type,dir,p,o){
  const [a,b]=DIR[dir];return same&&(a?dc===0&&dr*a>0:dr===0&&dc*b>0);
 }
 const cellOf=(view,o)=>view.cells[o.row*sizeOf(view.cells)+o.column];
-// The biggest boards need more items than there are different pictures. An item that
+// Boards 40 across need more items than there are different pictures. An item that
 // appears more than once is always named with its room: "the wallet in the study".
 const roomName=c=>c.roomName.replace(/\w{2,}/g,w=>w.toLowerCase()).replace(/^the /,''),namings=new WeakMap();
 function clueNames(view){
@@ -154,10 +156,10 @@ function arrange(board,random,most){
  const library=root.DeductoInvestigationObjects.items.filter(x=>x.image&&x.occupiable===false&&(x.footprint||'1x1')==='1x1'&&!['mystery','spy','structural'].includes(String(x.category).toLowerCase()));
  const free=new Set(cells.flatMap((c,i)=>c.objectAllowed&&!where.includes(i)?[i]:[]));
  const add=i=>{const c=cells[i],mixed=shuffle(library,random).filter(x=>x.room==='any'||x.room===c.roomType);free.delete(i);
-  const fit=mixed.find(x=>!objects.some(o=>alike(o.label,x.name)))||(cells.length>900&&mixed.find(x=>!objects.some(o=>o.label===x.name?roomName(cells[o.row*sizeOf(cells)+o.column])===roomName(c):alike(o.label,x.name))));
+  const fit=mixed.find(x=>!objects.some(o=>alike(o.label,x.name)))||(cells.length>700&&mixed.find(x=>!objects.some(o=>o.label===x.name?roomName(cells[o.row*sizeOf(cells)+o.column])===roomName(c):alike(o.label,x.name))));
   if(!fit)return false;objects.push({objectId:fit.id,label:fit.name,row:c.row,column:c.column,width:1,height:1,floor:'GF',roomId:c.roomId,occupiable:false});return true;};
  for(const r of new Set([...free].map(i=>cells[i].roomId)))add(shuffle([...free].filter(i=>cells[i].roomId===r),random)[0]);
- while(objects.length<itemCount*(cells.length>900?.2:cells.length>200?.4:.7)&&free.size)add(shuffle([...free],random)[0]);
+ while(objects.length<itemCount*(cells.length>700?.2:cells.length>200?.4:.7)&&free.size)add(shuffle([...free],random)[0]);
  const view=()=>({cells,open:cells.map((c,i)=>standable(i)&&!objects.some(o=>o.row===c.row&&o.column===c.column)),objects,people:people.map(p=>p.first)});
  // The rest go where the clues cannot yet pin someone down: in line with them, in their room.
  const help=stuck=>{
@@ -236,15 +238,17 @@ function rules(difficulty,size){
  const most={easy:0,standard:2,hard:Math.min(7,Math.round(size/3))}[difficulty],least=difficulty==='hard'?3:0;
  return {...kind,extra:difficulty==='hard'?0:Math.round(size*(difficulty==='easy'?.4:.2)),widest:{easy:8,standard:12,hard:25}[difficulty],limits:{highest:2,scans:most},fits:d=>d.scanned>=least};
 }
-const itemsFor=size=>size>20?size*3:size>12?Math.round(size*2.5):size*2;
+const itemsFor=cells=>{const size=rowsOf(cells);return sizeOf(cells)>size?size*4:size>20?size*3:size>12?Math.round(size*2.5):size*2;};
 // Tries one board for a while, then another. Returns an approved case or null.
 // choices: the boards to pick from, when they are not the starter boards.
-function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,size=8,items=itemsFor(size),perBoard=40}){
+function make({difficulty='standard',seed,choices=null,boardId=null,avoid=null,size=8,perBoard=40}){
  const random=randomFrom(seed),Boards=root.DeductoPlayBoards;let tries=0;
  let boards=shuffle(choices||(boardId?[Boards.get(boardId)]:Boards.list.filter(b=>b.size===size)),random);
  if(!boardId&&boards.length>1&&boards[0].id===avoid)boards.push(boards.shift());
- for(let round=0;round<3;round++)for(const board of boards)for(let k=0;k<perBoard;k++){
-  tries++;const kind=rules(difficulty,sizeOf(Boards.cells(board))),a=arrange(board,random,boardId||choices?itemsFor(sizeOf(Boards.cells(board))):items);if(!a)continue;
+ // A hard puzzle on a long board takes more tries, because only the rows help to place people.
+ const long=boards.some(b=>{const c=Boards.cells(b);return sizeOf(c)>rowsOf(c);}),rounds=long?9:3;
+ for(let round=0;round<rounds;round++)for(const board of boards)for(let k=0;k<perBoard;k++){
+  tries++;const plan=Boards.cells(board),kind=rules(difficulty,rowsOf(plan)),a=arrange(board,random,itemsFor(plan));if(!a)continue;
   // Sentences are kept per item, so adding an item only writes the new ones.
   const parts=new Map(a.view.objects.map(o=>[o,candidates(a,[o])])),pooled=()=>[...parts.values()].flat().filter(c=>c.size<=MOST[c.type]),stuck=()=>all.left.flatMap((l,p)=>l.length>1?[p]:[]);
   let pool=pooled(),all=deduce(a.view,pool,kind.limits);

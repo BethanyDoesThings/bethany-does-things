@@ -7,7 +7,7 @@ const ROOMS={L:['Grand Library','room'],K:['Kitchen','room'],B:['Master Bedroom'
 const PLAN=['LLLHKKKK','LLLHKKKK','LLLHKKKK','LLLHKKKK','BBBBBBGG','BBBBBBGG','BBBBBBGG','BBBBBB..'];
 const floor=(rows,id)=>({floorId:id,name:id,spaces:Object.entries(ROOMS).map(([k,[name,type]])=>({id:k,name,type,color:'#abcdef'})),
  squares:rows.flatMap((l,y)=>[...l].map((c,x)=>({squareId:id+x+','+y,x,y,spaceId:c==='.'?null:c,playable:c!=='.',placementPermissions:c==='.'?{}:all,occupancy:{secret:1}})))});
-const map=(rows=PLAN,size=8)=>({board:{name:'Rose House',boardId:'MNS-001',status:'draft',dimensions:{columns:size,rows:size},sourceNote:'private'},gridAlignment:{x:10,y:12,scale:80},
+const map=(rows=PLAN,size=8,tall=size)=>({board:{name:'Rose House',boardId:'MNS-001',status:'draft',dimensions:{columns:size,rows:tall},sourceNote:'private'},gridAlignment:{x:10,y:12,scale:80},
  floors:{GF:floor(rows,'FLOOR-GF'),UF:floor(Array(8).fill('........'),'FLOOR-UF')},
  architecturalFeatures:{floors:{GF:[{id:'f',name:'Fireplace',notes:'private',charactersCanStand:false,footprint:[{x:0,y:0}]}]}},
  artworkAssociations:[{floorId:'FLOOR-GF',alignment:{left:1,top:2,width:103,height:104}}]});
@@ -48,6 +48,13 @@ test('a 12 x 12 board is listed for its own size only, and a 40 x 40 board can b
  assert.deepEqual((await at(12)).map(b=>b.id),[id]);assert.deepEqual(await at(20),[]);assert.deepEqual(await at(24),[]);
  const big=map(Array(40).fill('L'.repeat(20)+'K'.repeat(20)),40);big.floors={GF:big.floors.GF};
  const bigId=await save(s,big,false);assert.equal((await setStatus(s,bigId,'approved')).status,200);assert.deepEqual((await at(40)).map(b=>b.id),[bigId]);
+});
+test('a 40 x 20 board is kept apart from 40 x 40, and other shapes are refused',async()=>{
+ const s=await site(),at=async n=>(await (await s.call('/api/deducto/play/boards?size='+n)).json()).boards,one=(cols,rows)=>{const m=map(Array(rows).fill('L'.repeat(cols/2)+'K'.repeat(cols/2)),cols,rows);m.floors={GF:m.floors.GF};return m;};
+ const id=await save(s,one(40,20),false);assert.equal((await setStatus(s,id,'approved')).status,200);
+ assert.deepEqual((await at('40x20')).map(b=>b.id),[id]);assert.deepEqual(await at(40),[]);assert.deepEqual(await at(20),[]);assert.deepEqual(await at('20x40'),[]);
+ const [b]=(await at('40x20')).flatMap(DeductoPlayBoards.fromSaved);assert.equal(b.size,'40x20');assert.equal(DeductoPlayBoards.widthOf(b.cells),40);
+ const form=new FormData();form.append('name','x');form.append('map',JSON.stringify(one(20,40)));assert.equal((await s.call('/api/deducto/maps',{method:'POST',body:form,admin:true})).status,400);
 });
 test('a saved floor plan keeps its rooms, closed squares and alignment, and makes fair puzzles',async()=>{
  const s=await site(),id=await save(s,map());await setStatus(s,id,'approved');
